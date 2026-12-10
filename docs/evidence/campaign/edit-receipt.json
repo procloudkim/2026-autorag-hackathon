@@ -1,0 +1,91 @@
+{
+  "title": "RiskGraph | 하루 차이",
+  "duration": 86.4,
+  "frames": 2592,
+  "video_sha256": "4be316f1ded2a9355d1c8df0736f5501722de6c40caed356078002cbba522dea",
+  "bytes": 12505350,
+  "sections": [
+    {
+      "scene": "opening",
+      "start": 0.0,
+      "duration": 5.8
+    },
+    {
+      "scene": "day",
+      "start": 5.8,
+      "duration": 10.0
+    },
+    {
+      "scene": "number",
+      "start": 15.8,
+      "duration": 6.3
+    },
+    {
+      "scene": "question",
+      "start": 22.1,
+      "duration": 7.0
+    },
+    {
+      "scene": "graph",
+      "start": 29.1,
+      "duration": 8.4
+    },
+    {
+      "scene": "aside",
+      "start": 37.5,
+      "duration": 4.1
+    },
+    {
+      "scene": "pipeline",
+      "start": 41.6,
+      "duration": 6.2
+    },
+    {
+      "scene": "retrieve",
+      "start": 47.8,
+      "duration": 5.1
+    },
+    {
+      "scene": "select",
+      "start": 52.9,
+      "duration": 3.8
+    },
+    {
+      "scene": "generate",
+      "start": 56.7,
+      "duration": 5.5
+    },
+    {
+      "scene": "source",
+      "start": 62.2,
+      "duration": 10.4
+    },
+    {
+      "scene": "followup",
+      "start": 72.6,
+      "duration": 6.8
+    },
+    {
+      "scene": "closing",
+      "start": 79.4,
+      "duration": 7.0
+    }
+  ],
+  "voice": "Windows Microsoft Heami Desktop, local",
+  "primary_execution": "a5c6ead7-03fc-48fa-bcc7-aa384f89a639",
+  "followup_execution": "6fb7c131-7643-4cab-98ec-d0773110c7c5",
+  "footage": "ChatGPT Images staged human shots and recordings of the working RiskGraph product and DART viewer",
+  "cue_starts": {
+    "01": 0.39,
+    "02": 6.04,
+    "03": 16.12,
+    "04-date": 22.46,
+    "04b": 29.57,
+    "aside": 37.99,
+    "pipe": 42.13,
+    "05": 48.02,
+    "06": 62.58,
+    "follow": 72.95,
+    "07": 79.76
+  }
+}

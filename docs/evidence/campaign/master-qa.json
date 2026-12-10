@@ -1,0 +1,211 @@
+{
+  "sha256": "4be316f1ded2a9355d1c8df0736f5501722de6c40caed356078002cbba522dea",
+  "frames": 2592,
+  "runtime_seconds": 86.4,
+  "matched_reference_frames": 39,
+  "sections": 13,
+  "maximum_mean_rgb_error_255": 0.5,
+  "black_intervals_over_quarter_second": 0,
+  "audio": {
+    "input_i": -16.14,
+    "input_tp": -1.5,
+    "input_lra": 5.5
+  },
+  "samples": [
+    {
+      "scene": "opening",
+      "at": 0.4,
+      "mean_rgb_error_255": 0.43
+    },
+    {
+      "scene": "opening",
+      "at": 2.833,
+      "mean_rgb_error_255": 0.46
+    },
+    {
+      "scene": "opening",
+      "at": 5.1,
+      "mean_rgb_error_255": 0.5
+    },
+    {
+      "scene": "day",
+      "at": 6.5,
+      "mean_rgb_error_255": 0.41
+    },
+    {
+      "scene": "day",
+      "at": 10.7,
+      "mean_rgb_error_255": 0.45
+    },
+    {
+      "scene": "day",
+      "at": 14.6,
+      "mean_rgb_error_255": 0.46
+    },
+    {
+      "scene": "number",
+      "at": 16.233,
+      "mean_rgb_error_255": 0.33
+    },
+    {
+      "scene": "number",
+      "at": 18.9,
+      "mean_rgb_error_255": 0.18
+    },
+    {
+      "scene": "number",
+      "at": 21.333,
+      "mean_rgb_error_255": 0.18
+    },
+    {
+      "scene": "question",
+      "at": 22.6,
+      "mean_rgb_error_255": 0.15
+    },
+    {
+      "scene": "question",
+      "at": 25.533,
+      "mean_rgb_error_255": 0.15
+    },
+    {
+      "scene": "question",
+      "at": 28.267,
+      "mean_rgb_error_255": 0.13
+    },
+    {
+      "scene": "graph",
+      "at": 29.7,
+      "mean_rgb_error_255": 0.18
+    },
+    {
+      "scene": "graph",
+      "at": 33.2,
+      "mean_rgb_error_255": 0.19
+    },
+    {
+      "scene": "graph",
+      "at": 36.5,
+      "mean_rgb_error_255": 0.18
+    },
+    {
+      "scene": "aside",
+      "at": 37.8,
+      "mean_rgb_error_255": 0.35
+    },
+    {
+      "scene": "aside",
+      "at": 39.5,
+      "mean_rgb_error_255": 0.41
+    },
+    {
+      "scene": "aside",
+      "at": 41.1,
+      "mean_rgb_error_255": 0.43
+    },
+    {
+      "scene": "pipeline",
+      "at": 42.033,
+      "mean_rgb_error_255": 0.14
+    },
+    {
+      "scene": "pipeline",
+      "at": 44.633,
+      "mean_rgb_error_255": 0.18
+    },
+    {
+      "scene": "pipeline",
+      "at": 47.067,
+      "mean_rgb_error_255": 0.18
+    },
+    {
+      "scene": "retrieve",
+      "at": 48.167,
+      "mean_rgb_error_255": 0.13
+    },
+    {
+      "scene": "retrieve",
+      "at": 50.3,
+      "mean_rgb_error_255": 0.14
+    },
+    {
+      "scene": "retrieve",
+      "at": 52.3,
+      "mean_rgb_error_255": 0.15
+    },
+    {
+      "scene": "select",
+      "at": 53.167,
+      "mean_rgb_error_255": 0.12
+    },
+    {
+      "scene": "select",
+      "at": 54.767,
+      "mean_rgb_error_255": 0.12
+    },
+    {
+      "scene": "select",
+      "at": 56.233,
+      "mean_rgb_error_255": 0.11
+    },
+    {
+      "scene": "generate",
+      "at": 57.1,
+      "mean_rgb_error_255": 0.16
+    },
+    {
+      "scene": "generate",
+      "at": 59.4,
+      "mean_rgb_error_255": 0.16
+    },
+    {
+      "scene": "generate",
+      "at": 61.533,
+      "mean_rgb_error_255": 0.16
+    },
+    {
+      "scene": "source",
+      "at": 62.933,
+      "mean_rgb_error_255": 0.16
+    },
+    {
+      "scene": "source",
+      "at": 67.3,
+      "mean_rgb_error_255": 0.13
+    },
+    {
+      "scene": "source",
+      "at": 71.367,
+      "mean_rgb_error_255": 0.22
+    },
+    {
+      "scene": "followup",
+      "at": 73.067,
+      "mean_rgb_error_255": 0.14
+    },
+    {
+      "scene": "followup",
+      "at": 75.933,
+      "mean_rgb_error_255": 0.13
+    },
+    {
+      "scene": "followup",
+      "at": 78.6,
+      "mean_rgb_error_255": 0.13
+    },
+    {
+      "scene": "closing",
+      "at": 79.9,
+      "mean_rgb_error_255": 0.38
+    },
+    {
+      "scene": "closing",
+      "at": 82.833,
+      "mean_rgb_error_255": 0.43
+    },
+    {
+      "scene": "closing",
+      "at": 85.567,
+      "mean_rgb_error_255": 0.15
+    }
+  ]
+}
