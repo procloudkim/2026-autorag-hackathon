@@ -18,3 +18,7 @@ State: GRAPH_ETL_VERIFIED_PUBLICATION_HELD
 - 모델 검사를 제외한 초기 `full-live-gate.log`는 100개 통과, 2개 생략. 모델까지 켠 `all-live-final.log`는 105개 통과와 추가 적격 ID 검증 실패 1개. 검증 계약 수정 후 `RISKGRAPH_GROUNDING_LIVE=1`도 켠 전체 `graph-etl-audit/all-live-oracle-recheck.log`는 108개 및 하위 검사 15개 통과, 두 DB 결과 42. 실패와 시정 실행을 따로 보존했습니다.
 - [비공개 PR CI](https://github.com/procloudkim/2026-autorag-hackathon/actions/runs/48490776267) 성공 후 Git 발행 담당이 `df8fb413`으로 병합했습니다. 공식 원문 재취득과 실제 모델 호출 수치는 WSL에서 실측했습니다.
 - 병합 커밋 `df8fb413`의 비공개 main CI도 성공했습니다. [병합 커밋 검사](https://github.com/procloudkim/2026-autorag-hackathon/actions/runs/48490965193)
+
+## 기업 검색부터 후속 질문까지
+
+2026-12-10 16:00 KST. 영풍제지 `00141404`로 Windows Chrome 검색 및 선택 → 공시 공개일/기준일 → 카드 3 → DART 원문 → 후속 질문과 같은 기준일의 새 영수증을 실측했습니다. 별도 영상 촬영이나 가격 데이터는 사용하지 않았습니다. [화면 동작 및 실행 ID](../../docs/graph-etl-results.md). DEV-04에 로컬 UI, 상태 및 준비 URL, 재현 명령과 조작 순서를 전달했습니다. 개발 파일은 `src/riskgraph/{api,ui,presentation}.py`, UI 및 API 통합 테스트, README, ADR 0007.14입니다. 실행 증거는 `graph-etl-audit/demo-flow.json`입니다.
