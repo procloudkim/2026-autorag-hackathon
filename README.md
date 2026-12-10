@@ -39,7 +39,11 @@ curl --fail-with-body -sS http://127.0.0.1:8000/analyze \
   -d '{"company":"신라젠","cutoff":"2019-07-10","question":"무용성 평가가 전환사채 상환 부담에 미치는 조건은?"}'
 ```
 
-응답의 `cards`에는 근거 카드가, `coverage`와 `warnings`에는 데이터 범위와 실행 제약이 담깁니다. Qwen 인증은 팀원이 로컬 터미널에서 `environment/qwen-setup`으로 등록합니다. 해당 요청에서 실제로 호출했는지는 분석 결과의 실행 상태로 확인합니다.
+응답의 `cards`에는 원문 인용과 확인된 두 단계 경로가, `coverage`와 `warnings`에는 데이터 범위와 실행 제약이 담깁니다. 화면의 공시 타임라인과 주석은 이 요청에서 반환된 근거 ID와 기준일을 모두 통과한 항목으로 제한합니다. 영풍제지 사례에서는 담보계약이 존재한다는 사실과 실제 담보 실행 여부를 구분합니다.
+
+**실행 증빙.** 화면의 **실행 기록 및 다운로드**에서 요청 ID, UTC 시작 시각, AutoRAG 검색 방식과 지연, Qwen 상태를 확인하고 같은 요청의 JSON을 저장할 수 있습니다. 다른 실행은 새 ID를 받습니다. AutoRAG Lite에서 확인한 검색 방식은 `minsync-bm25`입니다. 현재 분석 요청의 CPU 임베딩 사용 상태는 `not_used`입니다. [증빙 필드 계약](docs/dev02-execution-evidence.md)
+
+Qwen 인증은 팀원이 본인 WSL 터미널에서 `environment/qwen-setup`으로 등록합니다. `coverage.qwen.call`이 비어 있으면 호출 기록이 없습니다. 호출 시각과 지연, HTTP 상태, 요청 및 응답 모델을 확인할 수 있고 원문과 대조한 생성 인용만 결과에 표시합니다. 이 경로의 용도는 행사 Qwen 텍스트 생성입니다.
 
 ## 재현
 

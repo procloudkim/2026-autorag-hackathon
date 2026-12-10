@@ -57,7 +57,8 @@ def safe_path(name):
 RECORDS_PATH = re.compile(
     r"records/(?:README\.md|control/(?:[^/]+\.md|acks/[^/]+\.json)|"
     r"operations/(?:AGENTS\.md|docs/implementation-readiness\.md|submission-env-status\.md|"
-    r"2026-12-10/(?:[^/]+\.(?:md|yaml|json)|acks/[^/]+\.json|adr/[^/]+\.md|monitor\.py))|"
+    r"2026-12-10/(?:[^/]+\.(?:md|yaml|json)|acks/[^/]+\.json|adr/[^/]+\.md|monitor\.py|"
+    r"video/(?:creative-references\.md|windows-api-verification\.json)))|"
     r"windows-audit/(?:audit\.py|test_audit\.py|ADR\.md|README\.md|evidence\.json)|"
     r"preparation/[^/]+\.(?:md|tsv))"
 )

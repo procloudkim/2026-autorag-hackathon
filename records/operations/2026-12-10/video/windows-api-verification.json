@@ -1,0 +1,49 @@
+{
+  "observed_date_kst": "2026-12-10",
+  "observed_minute_kst": "15:11",
+  "caller": "Windows observer",
+  "results": [
+    {
+      "company": "신라젠",
+      "cutoff": "2019-07-10",
+      "http": 200,
+      "cards": 1,
+      "paths": 1,
+      "autorag": "ok",
+      "graph": "ok",
+      "qwen": "unverified_missing_key",
+      "latency_seconds": 2.36
+    },
+    {
+      "company": "태영건설",
+      "cutoff": "2023-06-30",
+      "http": 200,
+      "cards": 1,
+      "paths": 1,
+      "autorag": "ok",
+      "graph": "ok",
+      "qwen": "unverified_missing_key",
+      "latency_seconds": 2.5
+    },
+    {
+      "company": "영풍제지",
+      "cutoff": "2023-08-31",
+      "http": 200,
+      "cards": 1,
+      "paths": 1,
+      "autorag": "ok",
+      "graph": "ok",
+      "qwen": "unverified_missing_key",
+      "latency_seconds": 2.36
+    },
+    {
+      "company": "신라젠",
+      "cutoff": "2019-03-18",
+      "http": 200,
+      "cards": 0,
+      "paths": 0,
+      "autorag": "not_run",
+      "qwen": "not_run"
+    }
+  ]
+}
