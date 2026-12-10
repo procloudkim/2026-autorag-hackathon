@@ -27,20 +27,21 @@ def read_private(path: Path) -> str:
     return data.decode("utf-8")
 
 
-def generate(private: Path, company, cutoff, question, evidence) -> tuple[str, dict | None, dict | None]:
-    context = {
+def _context(company, cutoff, question, evidence):
+    return {
         "company": company, "cutoff": cutoff, "question": question,
         "evidence": [{"evidence_id": item.evidence_id, "quote": item.quote} for item in evidence],
     }
+
+
+def generate(private: Path, company, cutoff, question, evidence) -> tuple[str, dict | None, dict | None]:
+    context = _context(company, cutoff, question, evidence)
     return _generate(private, context)
 
 
 def generate_in_worker(company, cutoff, question, evidence) -> tuple[str, dict | None, dict | None]:
     """Bound provider DNS and transport wall time outside the API thread."""
-    context = {
-        "company": company, "cutoff": cutoff, "question": question,
-        "evidence": [{"evidence_id": item.evidence_id, "quote": item.quote} for item in evidence],
-    }
+    context = _context(company, cutoff, question, evidence)
     env = {**os.environ, "PYTHONPATH": str(Path(__file__).resolve().parents[2])}
     try:
         response = subprocess.run(
@@ -96,16 +97,20 @@ def _generate(private: Path, context: dict) -> tuple[str, dict | None, dict | No
     def result(status, answer=None):
         return status, answer, {**call, **call_timing(started_at, started)}
 
+    parameters = {
+        "model": config["model"], "temperature": 0, "max_tokens": 1024,
+        "messages": [{"role": "system", "content": instructions},
+                     {"role": "user", "content": json.dumps(context, ensure_ascii=False)}],
+    }
+    if config["model"].startswith("qwen3.7-plus"):
+        parameters["thinking_budget"] = 512
+
     try:
         with httpx.Client(timeout=httpx.Timeout(25, connect=5), trust_env=False, follow_redirects=False) as client:
             with client.stream(
                 "POST", config["base_url"].rstrip("/") + "/chat/completions",
                 headers={"Authorization": f"Bearer {key}"},
-                json={
-                    "model": config["model"], "temperature": 0, "max_tokens": 1024,
-                    "messages": [{"role": "system", "content": instructions},
-                                 {"role": "user", "content": json.dumps(context, ensure_ascii=False)}],
-                },
+                json=parameters,
             ) as response:
                 call["http_status"] = response.status_code
                 if response.status_code != 200:
@@ -119,10 +124,16 @@ def _generate(private: Path, context: dict) -> tuple[str, dict | None, dict | No
         reported_model = payload.get("model")
         if isinstance(reported_model, str) and re.fullmatch(r"qwen[0-9A-Za-z.-]{1,127}", reported_model):
             call["response_model"] = reported_model
-        message = payload["choices"][0]["message"]
-        if message.get("role") != "assistant":
+        choice = payload["choices"][0]
+        finish_reason = choice.get("finish_reason")
+        if finish_reason in ("stop", "length", "content_filter", "tool_calls"):
+            call["finish_reason"] = finish_reason
+        message = choice["message"]
+        if message.get("role") != "assistant" or not isinstance(message.get("content"), str):
             return result("unverified_output")
-        return result("responded", json.loads(message["content"]))
+        content = message["content"].strip()
+        fence = re.fullmatch(r"```(?:json)?[ \t]*\n(.*?)\n```", content, flags=re.IGNORECASE | re.DOTALL)
+        return result("responded", json.loads(fence[1] if fence else content))
     except httpx.HTTPError:
         return result("unverified_transport")
     except (ValueError, TypeError, IndexError, KeyError, AttributeError):

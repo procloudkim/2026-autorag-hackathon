@@ -22,13 +22,15 @@ RiskGraph는 질문의 분석 기준일까지 공개된 금융 공시와 보고�
 2. API를 기동합니다. 대화형 API 명세는 로컬 `http://127.0.0.1:8000/docs`에서 열 수 있습니다.
 
    ```bash
-   PYTHONPATH=src .venv/bin/python -m uvicorn riskgraph.api:app --host 127.0.0.1 --port 8000
+   RES_OPTIONS="edns0 attempts:1 timeout:2" PYTHONPATH="$PWD/src" \
+     .venv/bin/python -m uvicorn riskgraph.api:app --host 127.0.0.1 --port 8000 --timeout-graceful-shutdown 5
    ```
 
 3. 별도 터미널에서 화면을 기동하고 `http://127.0.0.1:8501`을 엽니다. 기업, 기준일, 질문을 확인한 뒤 **근거 분석**을 누르세요.
 
    ```bash
-   PYTHONPATH=src .venv/bin/python -m streamlit run src/riskgraph/ui.py --server.address 127.0.0.1 --server.port 8501
+   PYTHONPATH="$PWD/src" .venv/bin/python -m streamlit run src/riskgraph/ui.py \
+     --server.address 127.0.0.1 --server.port 8501 --server.fileWatcherType none
    ```
 
 화면은 FastAPI의 `POST /analyze`를 호출하고, API는 `riskgraph.application.analysis.analyze(company, cutoff, question)`에 전달합니다. 날짜 형식은 `YYYY-MM-DD`입니다. 아래 요청은 화면과 같은 경로를 사용합니다.

@@ -22,7 +22,7 @@ def test_provider_call_trace_keeps_public_metadata_only(tmp_path, monkeypatch):
         path.chmod(0o600)
     provider_response = {
         "model": "qwen-test-version", "id": uuid4().hex,
-        "choices": [{"message": {"role": "assistant", "content": '{"status":"abstain","claims":[]}'}}],
+        "choices": [{"message": {"role": "assistant", "content": '```json\n{"status":"abstain","claims":[]}\n```'}}],
     }
 
     def provider(request):

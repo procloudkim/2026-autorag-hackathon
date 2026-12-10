@@ -107,6 +107,7 @@ def render_coverage(coverage: dict) -> None:
         "unverified_output": "응답 검증 실패",
         "unverified_configuration": "설정 미확인", "unverified_transport": "통신 실패",
         "unverified_provider_rejection": "요청 거절",
+        "unverified_worker_timeout": "생성 시간 초과",
     }
     columns = st.columns(3)
     columns[0].metric("기준일 이내 근거", str(evidence.get("eligible", "미확인")))

@@ -1,0 +1,203 @@
+[
+  {
+    "company": "신라젠",
+    "cutoff": "2019-07-10",
+    "execution": {
+      "id": "c1d68411-6aa1-49e1-ae35-f01ad13fa4f6",
+      "started_at": "2026-12-10T06:20:51.050Z",
+      "cpu_embedding": {
+        "status": "not_used",
+        "scope": "analysis_request"
+      }
+    },
+    "coverage": {
+      "autorag": {
+        "status": "ok",
+        "methods": [
+          "minsync-bm25"
+        ],
+        "stale": false,
+        "evidence_ids": [
+          "SL-KIND-20190319002301-20C",
+          "SL-KIND-20190319002301-20C-COUNTER"
+        ],
+        "retrieved_sources": [
+          {
+            "evidence_id": "SL-KIND-20190319002301-20C",
+            "document_id": "SL-KIND-20190319002301",
+            "title": "신라젠 제30회 전환사채권 발행결정",
+            "published_at": "2019-03-19",
+            "location": "§20 무용성 평가 1)~2)",
+            "source_url": "https://kind.krx.co.kr/external/2019/03/19/000667/20190319002301/11324.htm"
+          },
+          {
+            "evidence_id": "SL-KIND-20190319002301-20C-COUNTER",
+            "document_id": "SL-KIND-20190319002301",
+            "title": "신라젠 제30회 전환사채권 발행결정",
+            "published_at": "2019-03-19",
+            "location": "§20 무용성 평가 2) 긍정 조건",
+            "source_url": "https://kind.krx.co.kr/external/2019/03/19/000667/20190319002301/11324.htm"
+          }
+        ],
+        "call": {
+          "started_at": "2026-12-10T06:20:51.054Z",
+          "elapsed_ms": 2400
+        }
+      },
+      "qwen": {
+        "status": "unverified_output",
+        "call": {
+          "started_at": "2026-12-10T06:20:53.623Z",
+          "elapsed_ms": 16982,
+          "purpose": "grounded_evidence_generation",
+          "requested_model": "qwen3.7-plus",
+          "response_model": "qwen3.7-plus",
+          "http_status": 200
+        },
+        "verified_excerpt": null
+      }
+    }
+  },
+  {
+    "company": "태영건설",
+    "cutoff": "2023-06-30",
+    "execution": {
+      "id": "50f644c0-0593-4988-8bce-0bce0de74098",
+      "started_at": "2026-12-10T06:20:51.051Z",
+      "cpu_embedding": {
+        "status": "not_used",
+        "scope": "analysis_request"
+      }
+    },
+    "coverage": {
+      "autorag": {
+        "status": "ok",
+        "methods": [
+          "minsync-bm25"
+        ],
+        "stale": false,
+        "evidence_ids": [
+          "TY-KIS-rs20230616-39-p1",
+          "TY-KIS-rs20230616-39-p2"
+        ],
+        "retrieved_sources": [
+          {
+            "evidence_id": "TY-KIS-rs20230616-39-p1",
+            "document_id": "TY-KIS-rs20230616-39",
+            "title": "한국신용평가 태영건설 정기평가",
+            "published_at": "2023-06-16",
+            "location": "PDF 1쪽 등급전망",
+            "source_url": "https://m.kisrating.com/fileDown.do?fileName=rs20230616-39.pdf&gubun=2&menuCd=R8"
+          },
+          {
+            "evidence_id": "TY-KIS-rs20230616-39-p2",
+            "document_id": "TY-KIS-rs20230616-39",
+            "title": "한국신용평가 태영건설 정기평가",
+            "published_at": "2023-06-16",
+            "location": "PDF 2쪽 주요 등급논리",
+            "source_url": "https://m.kisrating.com/fileDown.do?fileName=rs20230616-39.pdf&gubun=2&menuCd=R8"
+          }
+        ],
+        "call": {
+          "started_at": "2026-12-10T06:20:51.054Z",
+          "elapsed_ms": 2479
+        }
+      },
+      "qwen": {
+        "status": "unverified_transport",
+        "call": {
+          "started_at": "2026-12-10T06:20:53.683Z",
+          "elapsed_ms": 27050,
+          "purpose": "grounded_evidence_generation",
+          "requested_model": "qwen3.7-plus",
+          "response_model": null,
+          "http_status": null
+        },
+        "verified_excerpt": null
+      }
+    }
+  },
+  {
+    "company": "영풍제지",
+    "cutoff": "2023-08-31",
+    "execution": {
+      "id": "2de58ec9-e5f7-4249-9e55-ce3c6c6eb087",
+      "started_at": "2026-12-10T06:21:10.712Z",
+      "cpu_embedding": {
+        "status": "not_used",
+        "scope": "analysis_request"
+      }
+    },
+    "coverage": {
+      "autorag": {
+        "status": "ok",
+        "methods": [
+          "minsync-bm25"
+        ],
+        "stale": false,
+        "evidence_ids": [
+          "YP-DART-20230818000424-PLEDGE",
+          "YP-DART-20230818000424-COVER"
+        ],
+        "retrieved_sources": [
+          {
+            "evidence_id": "YP-DART-20230818000424-PLEDGE",
+            "document_id": "YP-DART-20230818000424",
+            "title": "대양금속의 영풍제지 주식등 대량보유상황보고서",
+            "published_at": "2023-08-18",
+            "location": "제2부 2. 보유주식등에 관한 계약 (dcmNo 9398790, eleId 15)",
+            "source_url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20230818000424&dcmNo=9398790&eleId=15&offset=50791&length=14298&dtd=dart3.xsd"
+          },
+          {
+            "evidence_id": "YP-DART-20230818000424-COVER",
+            "document_id": "YP-DART-20230818000424",
+            "title": "대양금속의 영풍제지 주식등 대량보유상황보고서",
+            "published_at": "2023-08-18",
+            "location": "표지 요약정보 (dcmNo 9398790, eleId 1)",
+            "source_url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20230818000424&dcmNo=9398790&eleId=1&offset=786&length=5286&dtd=dart3.xsd"
+          }
+        ],
+        "call": {
+          "started_at": "2026-12-10T06:21:10.712Z",
+          "elapsed_ms": 2165
+        }
+      },
+      "qwen": {
+        "status": "unverified_transport",
+        "call": {
+          "started_at": "2026-12-10T06:21:13.024Z",
+          "elapsed_ms": 33603,
+          "purpose": "grounded_evidence_generation",
+          "requested_model": "qwen3.7-plus",
+          "response_model": null,
+          "http_status": null
+        },
+        "verified_excerpt": null
+      }
+    }
+  },
+  {
+    "company": "신라젠",
+    "cutoff": "2019-03-18",
+    "execution": {
+      "id": "2f694e62-b4a4-465e-9a74-5fe90926bd10",
+      "started_at": "2026-12-10T06:21:18.608Z",
+      "cpu_embedding": {
+        "status": "not_used",
+        "scope": "analysis_request"
+      }
+    },
+    "coverage": {
+      "autorag": {
+        "status": "not_run",
+        "retrieved_sources": [],
+        "call": null
+      },
+      "qwen": {
+        "status": "not_run",
+        "call": null,
+        "verified_excerpt": null
+      }
+    }
+  }
+]
