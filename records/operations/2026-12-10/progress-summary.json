@@ -1,8 +1,8 @@
 {
   "operational_milestone": "Integration",
   "submission": "HOLD",
-  "snapshot_kst": "2026-12-10T15:55:00+09:00",
-  "operational_observations": 24,
-  "resource_observations": 24,
+  "snapshot_kst": "2026-12-10T15:56:58+09:00",
+  "operational_observations": 25,
+  "resource_observations": 25,
   "note": "Counts only. The user personally submits the official form."
 }

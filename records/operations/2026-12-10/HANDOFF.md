@@ -140,3 +140,17 @@ DEV-05 당시 대조에서 기존 ETL은 원문 발췌에 성공했으나 관계
 최신 인계에서 안내한 6개 광고와 5개 밈 출처, 제품팀 타임코드를 기존 자료에 연결했다. 촬영 결과와 제출 답안은 확정 파일 SHA 및 해당 실행 영수증을 기준으로 인계한다. 가산점 판정은 주최 측에 맡긴다. [광고와 밈 출처](video/creative-references.md), [제품팀 타임코드](../../autorag-hackathon/docs/agents/demo-handoff.md#영상-구성), [확정 영상](video/RiskGraph-IF-I-HAD-KNOWN-175s.mp4), [폼 답안](FORM_DRAFT.md)
 
 15:53 KST 읽기 조회에서 지정 저장소는 PRIVATE, Pages 메타데이터는 404였다. 다음 갱신은 Pages 공개 뒤 비로그인 전체 재생을 확인한 제출 URL이다.
+
+## Windows 공개 담당 인계
+
+15:55 KST 사용자가 최종 점검을 마친 GitHub 저장소와 데모 Pages의 비로그인 공개를 승인했다. 배포 실행은 **Windows 공개 담당**, 공식 폼 이메일 동의와 전송은 **사용자 전담**이다. [공개 권한 결정 3002.13](adr/3002-submission-authorization.md)
+
+배포할 파일은 [확정 175초 MP4](video/RiskGraph-IF-I-HAD-KNOWN-175s.mp4)다. 파일 크기 5,299,595 bytes, 1920×1080, 30fps, SHA-256 f696df74bba20bb46934671b8c26a7f809f305db87378bffbb1208b5c3978b01. Windows에서 사용하는 공유 경로는 아래와 같다.
+
+~~~text
+\\wsl.localhost\AX-BASE\home\k\autorag-hackathon-output\2026-12-10\video\RiskGraph-IF-I-HAD-KNOWN-175s.mp4
+~~~
+
+확정본의 01:40~02:00에 같은 제품 요청의 OpenAI `gpt-6-luna`와 행사 Qwen `qwen3.7-plus` 실제 화면이 있으며, 두 호출 모두 HTTP 200 및 `verified`였다. [본 촬영 영수증](video/final-main-receipt.json), [후속 질문 영수증](video/final-followup-receipt.json), [QA 및 장면별 증거](video/PRODUCTION.md)
+
+15:55 KST 읽기 조회에서 원격 main `df8fb413`의 README에 문제, 실행 방법, 실제 모델 ID와 용도, AutoRAG 검색 설명을 확인했다. 관측 당시 저장소는 PRIVATE, Pages 메타데이터는 HTTP 404였다. 게시 뒤 비로그인 저장소 접근과 영상 전체 175초 재생을 확인하고 확정 MP4의 SHA를 대조해 [폼 답안 6번](FORM_DRAFT.md#6-데모-영상-링크-3분-이하-바로-재생-가능)에 확인된 URL만 넣는다. 사용자 접수 확인 전까지 제출 상태는 준비 중이다.

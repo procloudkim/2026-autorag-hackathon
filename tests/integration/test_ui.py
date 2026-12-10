@@ -154,3 +154,48 @@ def test_result_rejects_cross_snapshot_edges_and_untraceable_citations():
 
     mismatched_edge = {**path, "lineage": [dict(path["lineage"][0], kind="OTHER"), path["lineage"][1]]}
     assert not traceable_card({**card, "graph_path": mismatched_edge}, READY_ETL, "2023-06-30")
+
+
+def test_timeline_opens_the_dated_source_and_links_its_graph():
+    sources = [
+        {"document_id": "b", "title": "대여 결정", "published_at": "2023-08-10", "source_url": "https://dart.fss.or.kr/b"},
+        {"document_id": "a", "title": "담보 신고", "published_at": "2023-08-01", "source_url": "https://dart.fss.or.kr/a"},
+    ]
+    def display(sources):
+        from riskgraph.presentation import render_timeline
+        render_timeline([{"citations": sources}, {"citations": [sources[0]]}], "2023-08-31")
+    ui = AppTest.from_function(display, args=(sources,)).run()
+    assert not ui.exception
+    assert len(ui.get("vega_lite_chart")) == 1
+    assert [b.url for b in ui.get("link_button")] == [s["source_url"] for s in reversed(sources)]
+    assert any("#riskgraph-card-1" in m.value for m in ui.markdown)
+
+
+def test_followup_reuses_the_selected_company_cutoff_and_previous_question(monkeypatch):
+    import httpx
+
+    calls = []
+    def answer(client, url, *, json):
+        calls.append(json)
+        return httpx.Response(200, request=httpx.Request("POST", "http://localhost/analyze"),
+                              json={**json, "cards": [], "coverage": {"etl": READY_ETL}, "warnings": []})
+    monkeypatch.setattr(httpx.Client, "post", answer)
+    ui = AppTest.from_file(str(ENTRY)).run()
+    ui.text_area[0].input("어떤 담보인가요?")
+    ui.button[0].click().run()
+    ui.text_input[0].input("그 계약에 붙은 조건은?")
+    next(b for b in ui.button if b.label == "후속 질문 분석").click().run()
+    assert not ui.exception
+    assert len(calls) == 2 and calls[1]["company"] == "신라젠" and calls[1]["cutoff"] == "2019-07-10"
+    assert "그 계약에 붙은 조건은?" in calls[1]["question"] and "어떤 담보인가요?" in calls[1]["question"]
+    ui.selectbox[0].select("태영건설").run()
+    assert not any(b.label == "후속 질문 분석" for b in ui.button)
+
+
+def test_company_picker_searches_all_indexed_issuers_by_historic_name_and_identifier():
+    ui = AppTest.from_file(str(ENTRY)).run()
+    options = ui.selectbox[0].options
+    assert any("대양금속" in v and "00111111" in v for v in options)
+    assert not any("블루산업개발" in v for v in options)
+    ui.selectbox[0].select("대양금속").run()
+    assert ui.date_input[0].value.isoformat() == "2023-08-31"

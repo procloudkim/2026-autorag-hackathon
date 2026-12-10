@@ -28,9 +28,9 @@
 https://github.com/procloudkim/2026-autorag-hackathon
 ```
 
-개발 기준선은 `3613540`이다. 15:42 KST의 원격 `main` 관측 HEAD는 `47c222e9232a25355287d9447745a5418bc7f04f`다. 제출용 SHA는 발행 담당 확정과 재검증을 기다린다.
+개발 기준선은 `3613540`이다. 15:55 KST 원격 `main` 관측 HEAD는 `df8fb41307bac773700dda142dabf69c32b4a842`다. Windows 공개 담당의 배포 이후 제출용 SHA를 다시 확인한다.
 
-**상태** 15:42 KST 조회에서 GitHub 가시성 `PRIVATE`, 비로그인 링크 요청은 HTTP `404`였다. 원격 `main` README에서 실행 방법과 AutoRAG 설명을 확인했고, 정확한 모델 ID 및 용도 보완을 발행 담당에 인계했다. 공개가 별도로 승인되면 로그아웃 브라우저에서 해당 저장소, 제출 SHA의 파일 목록과 README를 실제로 열어 확인한다.
+**상태** 사용자가 최종 점검한 GitHub 저장소의 비로그인 공개를 승인했고 실제 배포는 Windows 공개 담당이 진행한다. 15:55 KST 조회 당시 `PRIVATE`였다. 원격 README에서 실행 방법, 실제 모델 ID 및 용도, AutoRAG 설명을 확인했다. 배포 뒤 로그아웃 브라우저에서 저장소, 제출 SHA의 파일 목록과 README를 확인한다.
 
 README에는 다음 네 항목을 기록하고 제출할 빌드와 맞춘다.
 
@@ -63,7 +63,7 @@ qwen3-tts-flash: 한국어 데모 영상 내레이션 합성, Serena 음성(영�
 
 **확정 영상.** [RiskGraph-IF-I-HAD-KNOWN-175s.mp4](video/RiskGraph-IF-I-HAD-KNOWN-175s.mp4), 175.000초, 1920×1080, 30fps, 5,299,595 bytes. SHA-256 `f696df74bba20bb46934671b8c26a7f809f305db87378bffbb1208b5c3978b01`. Windows가 전체 디코딩, 표본 프레임과 실제 제품 실행 영수증 2개를 검증했다. [제작 및 QA 기록](video/PRODUCTION.md)
 
-**복사할 제출 URL은 Pages 익명 재생 확인 대기.** Windows 담당이 공개 여부를 판단한다. Pages 공개 뒤 비로그인 상태에서 즉시 재생되고 175초 전체가 재생된 주소만 이 항목에 추가한다. 사용자가 이메일에 동의하고 공식 폼을 직접 전송한다.
+**복사할 제출 URL은 Pages 익명 재생 확인 대기.** 사용자가 데모 Pages의 비로그인 공개를 승인했으며 Windows 담당이 배포한다. Pages 공개 뒤 비로그인 상태에서 즉시 재생되고 175초 전체가 재생된 주소만 이 항목에 추가한다. 사용자가 이메일에 동의하고 공식 폼을 직접 전송한다.
 
 ## README 및 영상 증거 교차 확인
 

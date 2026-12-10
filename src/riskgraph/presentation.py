@@ -175,9 +175,42 @@ def render_citation(source: dict, key: str) -> None:
         st.link_button(f"원문 열기 ({ref})", url, key=key)
 
 
+def render_timeline(cards: list, cutoff: str) -> None:
+    documents = {}
+    for number, card in enumerate(cards, 1):
+        for source in card.get("citations", []) + card.get("mitigations", []):
+            documents.setdefault(source["document_id"], (source, number))
+    if not documents:
+        return
+    ordered = sorted(documents.values(), key=lambda item: (item[0]["published_at"], item[0]["document_id"]))
+    rows = [{"날짜": s["published_at"], "문서": s.get("title") or s["document_id"], "구분": "공개일",
+             "원문": source_url(s["source_url"])} for s, _ in ordered]
+    rows.append({"날짜": cutoff, "문서": "분석 기준일", "구분": "분석 기준일"})
+    st.subheader("공시 공개 시간선")
+    st.caption("점은 이번 분석에 인용된 문서의 공개일입니다. 마름모는 분석 기준일입니다. 점을 누르면 원문이 열립니다. 검증된 거래일별 시세는 제공되지 않습니다.")
+    st.vega_lite_chart(rows, {
+        "mark": {"type": "point", "filled": True, "size": 130},
+        "encoding": {
+            "x": {"field": "날짜", "type": "temporal", "axis": {"format": "%Y-%m-%d", "title": None}},
+            "y": {"field": "문서", "type": "nominal", "sort": None,
+                  "axis": {"title": None, "labelLimit": 130}},
+            "shape": {"field": "구분", "type": "nominal", "legend": None,
+                      "scale": {"domain": ["공개일", "분석 기준일"], "range": ["circle", "diamond"]}},
+            "color": {"value": "#13646C"}, "href": {"field": "원문", "type": "nominal"},
+            "tooltip": [{"field": "문서"}, {"field": "구분"}, {"field": "날짜", "type": "nominal"}],
+        },
+    }, width="stretch")
+    with st.expander("날짜별 공시와 근거 카드"):
+        for source, number in ordered:
+            text, link = st.columns([3, 1])
+            text.text(f"{source['published_at']}  {source.get('title') or source['document_id']}")
+            text.markdown(f"[근거 카드 {number}의 그래프로 이동](#riskgraph-card-{number})")
+            link.link_button("공시 원문", source["source_url"], key=f"timeline-{source['document_id']}")
+
+
 def render_card(card: dict, index: int) -> None:
     with st.container(border=True):
-        st.subheader(card.get("title") or f"근거 카드 {index}", anchor=False)
+        st.subheader(card.get("title") or f"근거 카드 {index}", anchor=f"riskgraph-card-{index}")
         if card.get("path_kind") == "provenance":
             st.caption("출처 경로  /  DART 색인 기업 → 문서 → 원문 구간")
         elif card.get("path_kind") == "risk":

@@ -1,10 +1,12 @@
+import json
 import os
+from pathlib import Path
 from datetime import date
 
 import httpx
 import streamlit as st
 
-from riskgraph.presentation import render_card, render_coverage, render_execution, traceable_card
+from riskgraph.presentation import render_card, render_coverage, render_execution, render_timeline, traceable_card
 
 
 CASES = {
@@ -14,12 +16,52 @@ CASES = {
 }
 
 
+def issuer_directory():
+    catalog = Path(__file__).resolve().parents[2] / "data/filing-recipe/source-catalog.jsonl"
+    rows = map(json.loads, catalog.read_text(encoding="utf-8").splitlines())
+    return {row["filing_company"]: (row["dart_corp_code"], row["cutoff"]) for row in rows
+            if row["time_partition"] == "as_of" and row["parts"]}
+
+
+def submit_question(company, cutoff, question, prior=""):
+    question = question.strip()
+    if not question:
+        st.error("분석 질문을 입력하세요.")
+        return False
+    query = f"이전 질문: {prior}\n후속 질문: {question}" if prior else question
+    if len(query) > 2000:
+        st.error("이전 질문과 후속 질문을 합해 2,000자 이내로 입력하세요.")
+        return False
+    payload = {"company": company, "cutoff": cutoff, "question": query}
+    api = os.getenv("RISKGRAPH_API_URL", "http://127.0.0.1:8000")
+    try:
+        with st.spinner("기준일까지 공개된 근거를 찾고 있습니다."), httpx.Client(
+            base_url=api, timeout=httpx.Timeout(120.0, connect=3.0), trust_env=False
+        ) as client:
+            response = client.post("/analyze", json=payload)
+            response.raise_for_status()
+            result = response.json()
+    except (httpx.HTTPError, ValueError):
+        st.error("분석 API에서 결과를 받지 못했습니다. API 실행 상태를 확인한 뒤 다시 시도하세요.")
+        return False
+    st.session_state.analysis_result = (payload, result)
+    st.session_state.last_question = question
+    return True
+
+
 def main():
     st.set_page_config(page_title="RiskGraph | 시점별 기업 분석", layout="centered")
     st.title("RiskGraph")
     st.write("분석 기준일까지 공개된 공시와 보고서에서 위험 요인과 반증을 확인하세요.")
-    company = st.selectbox("분석 기업", list(CASES), format_func=lambda name: f"{name} ({CASES[name][0]})")
-    _, benchmark, example = CASES[company]
+    directory = issuer_directory()
+    companies = [name for name in CASES if name in directory] + sorted(set(directory) - CASES.keys())
+    def company_label(name):
+        stock = CASES[name][0] + " / " if name in CASES else ""
+        return f"{name} ({stock}DART {directory[name][0]})"
+    company = st.selectbox("분석 기업", companies, format_func=company_label,
+                           help="공시 자료에 있는 당시 기업명이나 DART 기업코드를 입력해 검색하세요.")
+    _, benchmark = directory[company]
+    example = CASES[company][2] if company in CASES else "당시 공개된 공시에서 확인할 수 있는 계약 조건은 무엇인가요?"
     with st.form(f"analysis-{company}"):
         cutoff = st.date_input("분석 기준일", value=date.fromisoformat(benchmark), min_value=date(1900, 1, 1), max_value=date.today(), format="YYYY-MM-DD", key=f"cutoff-{company}")
         question = st.text_area("분석 질문", value=example, max_chars=2000, key=f"question-{company}")
@@ -27,22 +69,8 @@ def main():
 
     if submitted:
         st.session_state.pop("analysis_result", None)
-        if not question.strip():
-            st.error("분석 질문을 입력하세요.")
+        if not submit_question(company, cutoff.isoformat(), question):
             return
-        payload = {"company": company, "cutoff": cutoff.isoformat(), "question": question.strip()}
-        api = os.getenv("RISKGRAPH_API_URL", "http://127.0.0.1:8000")
-        try:
-            with st.spinner("기준일 이전의 근거를 찾고 있습니다."), httpx.Client(
-                base_url=api, timeout=httpx.Timeout(120.0, connect=3.0), trust_env=False
-            ) as client:
-                response = client.post("/analyze", json=payload)
-                response.raise_for_status()
-                result = response.json()
-        except (httpx.HTTPError, ValueError):
-            st.error("분석 API에서 결과를 받지 못했습니다. API 실행 상태를 확인한 뒤 다시 시도하세요.")
-            return
-        st.session_state.analysis_result = (payload, result)
 
     previous = st.session_state.get("analysis_result")
     if previous and previous[0]["company"] == company:
@@ -51,6 +79,12 @@ def main():
         st.header(f"{company} 분석 결과")
         st.caption(f"분석 기준일 {payload['cutoff']}")
         st.text(payload["question"])
+        with st.form(f"followup-{company}", clear_on_submit=True):
+            followup = st.text_input("후속 질문", key=f"followup-input-{company}", max_chars=2000)
+            if st.form_submit_button("후속 질문 분석") and submit_question(
+                company, payload["cutoff"], followup, st.session_state.last_question
+            ):
+                st.rerun()
         for warning in result["warnings"]:
             st.warning(warning)
         etl = result["coverage"].get("etl", {})
@@ -62,6 +96,7 @@ def main():
         if not all(traceable_card(card, etl, payload["cutoff"]) for card in result["cards"]):
             st.warning("ETL 실행과 관계의 원문 위치가 일치하지 않아 결과 표시를 보류합니다.")
             return
+        render_timeline(result["cards"], payload["cutoff"])
         render_coverage(result["coverage"])
         render_execution(result)
         if not result["cards"]:
