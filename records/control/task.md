@@ -1,6 +1,10 @@
-State: GRAPH_ETL_VERIFIED_PUBLICATION_HELD
+State: VERCEL_APP_LIVE_GRAPH_ETL_VERIFIED
 
 # RiskGraph 작업 인계
+
+## PUBLIC-01 공개 앱과 UX-AUDIT
+
+사용자가 Vercel 공개 앱과 WSL 분석 서버를 확정했습니다. 담당은 RAG-오케입니다. 운영 URL, 원문 확인, 익명 질의 및 로컬 감사는 [실행 결과](public-01.md)와 [ADR 0008](../../docs/adr/0008-vercel-public-analysis.md)에 연결합니다.
 
 ## GRAPH-ETL 단일 명령 재검증
 

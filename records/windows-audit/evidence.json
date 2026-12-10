@@ -2,7 +2,7 @@
   "tests_passed": 13,
   "old_baseline_preserved": true,
   "old_events_preserved": true,
-  "documents_observed": 123,
+  "documents_observed": 132,
   "acknowledgements": {
     "orchestrator": "ACK_DOCUMENTS_VERIFIED",
     "coder": "ACK_DOCUMENTS_VERIFIED",
@@ -11,5 +11,5 @@
   },
   "technical_execution": "NOT_VERIFIED",
   "submission": "AWAITING_MARKER",
-  "snapshot_kst": "2026-12-10T16:10:23+09:00"
+  "snapshot_kst": "2026-12-10T17:08:36+09:00"
 }
