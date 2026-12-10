@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="기업과 기준일을 정해 그날까지 공개된 공시에서 계약 조건을 찾고, 질문의 근거가 된 문장을 원문에서 확인하세요.">
+  <title>RiskGraph | 기준일까지 공개된 기업 공시 분석</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#form">분석 입력으로 건너뛰기</a>
+  <header>
+    <div class="wrap bar">
+      <strong lang="en">RiskGraph</strong>
+      <nav aria-label="프로젝트">
+        <a href="https://procloudkim.github.io/2026-autorag-hackathon/" target="_blank" rel="noopener noreferrer">데모 영상<span class="sr-only"> (새 탭)</span></a>
+        <a href="https://github.com/procloudkim/2026-autorag-hackathon" target="_blank" rel="noopener noreferrer">GitHub<span class="sr-only"> (새 탭)</span></a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <h1>공시에서 계약 조건과<br>그 근거를 확인하세요.</h1>
+    <p class="intro">기업과 기준일을 정하면 그날까지 공개된 자료에서 질문과 관련된 관계를 찾습니다. 근거가 된 문장을 공시 원문과 대조할 수 있어요.</p>
+    <p class="scope">시연 범위는 세 가지 사례에 등장하는 기업 4곳과 공시 및 보고서 36건입니다. <a href="https://github.com/procloudkim/2026-autorag-hackathon/blob/main/DATA_MANIFEST.md" target="_blank" rel="noopener noreferrer">자료 범위 보기<span class="sr-only"> (새 탭)</span></a></p>
+    <form id="form" aria-label="공시 분석">
+      <div class="pair">
+        <div>
+          <label for="company">분석 기업</label>
+          <select id="company" aria-describedby="company-help"></select>
+          <small id="company-help">기업을 바꾸면 예시 날짜와 질문도 바뀝니다.</small>
+        </div>
+        <div>
+          <label for="date">분석 기준일</label>
+          <input required id="date" type="date" aria-describedby="date-help">
+          <small id="date-help">이 날짜에 공개된 자료까지 포함해요.</small>
+        </div>
+      </div>
+      <label for="question">공시에서 확인할 질문</label>
+      <textarea id="question" maxlength="2000" required rows="3" aria-describedby="question-help"></textarea>
+      <small id="question-help">예시를 그대로 쓰거나 질문을 바꿔 보세요. 질문은 분석 서버와 모델 제공자에게 전달됩니다.</small>
+      <div class="action">
+        <button id="submit">근거 분석</button>
+        <small>요청할 때마다 분석합니다. 서버가 실행 중일 때 결과를 받을 수 있으며, 대기에는 몇 분이 걸릴 수 있어요.</small>
+      </div>
+    </form>
+    <div class="progress">
+      <p id="status" role="status" aria-live="polite" aria-atomic="true"></p>
+      <span id="elapsed" aria-hidden="true"></span>
+    </div>
+    <section id="results" aria-label="분석 결과"></section>
+  </main>
+</body>
+</html>

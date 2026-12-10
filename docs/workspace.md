@@ -1,10 +1,10 @@
 # 리서치 워크스페이스
 
-RiskGraph의 소비자용 화면입니다. 기존 Streamlit 화면은 질문 폼 하나로 구성돼 있어요. 워크스페이스는 같은 활성 스냅숏과 같은 분석 API 위에서 기업 탐색, 패턴 스크리너, 사례 라이브러리를 한 화면에 묶습니다. 기존 `POST /analyze`, Streamlit 화면, ETL은 그대로 동작합니다.
+WSL에서 실행하는 React 리서치 화면입니다. 기업 탐색, 패턴 스크리너, 사례 라이브러리에서 같은 활성 스냅숏을 조회해요. 질문을 제출하면 Streamlit과 같은 분석 유스케이스를 호출합니다. 웹에서 바로 질문하려면 [공개 기업 분석 폼](https://riskgraph-live.vercel.app/)을 여세요.
 
 ## 실행
 
-저장소 루트에서 실행합니다. 활성 스냅숏이 준비돼 있어야 하고, 질문 분석에는 [실행 안내](../README.md)의 Neo4j와 AutoRAG Lite가 필요해요.
+저장소 루트에서 실행합니다. 활성 스냅숏이 준비돼 있어야 하고, 질문 분석에는 Neo4j와 AutoRAG Lite가 필요해요. [설치, 원문 재구축과 서비스 점검](development/stack-and-setup.md)
 
 ```bash
 RES_OPTIONS="edns0 attempts:1 timeout:2" PYTHONPATH="$PWD/src" \
@@ -25,7 +25,7 @@ RES_OPTIONS="edns0 attempts:1 timeout:2" PYTHONPATH="$PWD/src" \
 
 ## API
 
-모든 조회는 `as_of`(형식 `YYYY-MM-DD`)를 받고 공개일이 기준일 이하인 문서만 돌려줍니다. 기준일 당일 공시는 포함하고 다음 날 공시는 제외해요. 기업별 적격 문서 규칙은 `Analysis.analyze`와 같고, 두 구현이 같은 문서 집합을 내는지 계약 테스트로 고정했습니다.
+기업 탐색과 스크리너의 `as_of`(형식 `YYYY-MM-DD`)는 공개일이 기준일 이하인 자료를 선택합니다. 기업 목록과 사례 목록은 인수 없이 조회해요. 기준일 당일 공시는 포함하고 다음 날 공시는 제외해요. 기업별 적격 문서 규칙은 `Analysis.analyze`와 같고, 두 구현이 같은 문서 집합을 내는지 계약 테스트로 고정했습니다.
 
 | 메서드와 경로 | 응답 |
 | --- | --- |

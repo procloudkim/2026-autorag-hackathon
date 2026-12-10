@@ -1,0 +1,12 @@
+[Unit]
+Description=RiskGraph public analysis API on WSL loopback
+After=network-online.target
+
+[Service]
+WorkingDirectory=%h/autorag-hackathon
+Environment=PYTHONPATH=src
+ExecStart=%h/autorag-hackathon/.venv/bin/python -B -m uvicorn riskgraph.api:app --host 127.0.0.1 --port 18081 --no-access-log
+Restart=on-failure
+RestartSec=5
+[Install]
+WantedBy=default.target

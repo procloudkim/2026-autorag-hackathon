@@ -1,0 +1,14 @@
+[Unit]
+Description=RiskGraph private outbound Vercel worker
+After=riskgraph-public-api.service
+Requires=riskgraph-public-api.service
+
+[Service]
+WorkingDirectory=%h/autorag-hackathon
+EnvironmentFile=%h/.config/riskgraph/vercel-worker.env
+ExecStart=@NODE@ deploy/wsl/worker.mjs
+Restart=on-failure
+RestartSec=5
+UMask=0077
+[Install]
+WantedBy=default.target

@@ -175,3 +175,7 @@ DEV-05 당시 대조에서 기존 ETL은 원문 발췌에 성공했으나 관계
 ## 60초 설명 영상
 
 17:18 KST 사용자 요청으로 제출 영상과 별개인 [60초 설명 영상](video/explainer-60s/README.md)을 로컬에서 만들었다. HTML 애니메이션과 1920×1080, 30fps, 60.00초 MP4이며 SHA-256은 `cd70bbe164a4c262b86a66efef44a85b16b93eef3624e2228d093c2de39100e7`다. 확정 175초 파일, 제출 상태표와 폼 답안은 바꾸지 않았다. 외부 게시는 사용자 별도 승인 대기이고 Windows 독립 감사는 후속이다. [결정 3008](adr/3008-explainer-60s.md)
+
+## 154.4초 광고형 시연 공개 인계
+
+공개된 최종본은 인물 연출, 실제 제품 화면과 DART를 연결한 「하루 차이」입니다. 최종 영상 154.4초, 19,477,268바이트, SHA-256 `a406e17f8f6caadc7a13cedd096f9ae009f7a0bfb2d5881fb3f43baf477d0dc1`입니다. [공개 플레이어](https://procloudkim.github.io/2026-autorag-hackathon/?v=a406e17f8f6c), [GitHub Pages에 공급한 코드](https://github.com/procloudkim/2026-autorag-hackathon/commit/5a8f3f43ae9cd816cf22a38d111f404aa173b9cb) 익명 페이지와 MP4 응답 HTTP 200, 바이트 범위 요청 HTTP 206을 확인했습니다. 공개 MP4는 19,477,268바이트이고 로컬 QA 파일과 SHA-256 `a406e17f8f6caadc7a13cedd096f9ae009f7a0bfb2d5881fb3f43baf477d0dc1`가 일치합니다. 새 Windows Edge 프로필에서 기본 음량에서 가청 오디오 신호와 영상의 마지막 프레임까지 확인했어요. 공식 폼은 사용자가 직접 제출합니다. [복사용 답안](FORM_DRAFT.md)
