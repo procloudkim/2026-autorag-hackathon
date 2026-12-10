@@ -15,6 +15,7 @@ import sys
 import tarfile
 import time
 import zipfile
+from urllib.parse import parse_qs, urlsplit
 
 REPO = "procloudkim/2026-autorag-hackathon"
 ROOT = Path(__file__).resolve().parents[1]
@@ -29,6 +30,16 @@ MAX_BLOB = 40 * 1024 * 1024
 DEMO_HTML = "docs/index.html"
 DEMO_MOVIE = "docs/media/riskgraph-demo.mp4"
 APPROVED_DEMO = {}  # Review-approved byte counts and SHA-256 digests for the complete pair.
+FILING_DIR = "data/filing-recipe/"
+FILING_FILES = {FILING_DIR + name for name in ("hydrate.py", "source-catalog.jsonl", "README.md")}
+CATALOG_FIELDS = set("cutoff dart_corp_code document_id filing_company index_company_label index_html_sha256 "
+                     "index_title official_list_url parts published_at receipt_no source_url time_partition title title_screen".split())
+SECTION_FIELDS = set("capture_id document_number element_id raw_bytes section_title sha256 source_kind source_url text_sha256".split())
+FILING_URLS = {
+    "/dsaf001/main.do": {"rcpNo"},
+    "/dsab007/detailSearch.ax": {"currentPage", "endDate", "maxResults", "series", "sort", "startDate", "textCrpNm"},
+    "/report/viewer.do": {"dcmNo", "dtd", "eleId", "length", "offset", "rcpNo"},
+}
 ROOT_FILES = {"AGENTS.md", "PRD.md", "README.md", "GLOSSARY.md", "ARCHITECTURE.md", "ONTOLOGY.md",
               "EVALUATION.md", "DATA_MANIFEST.md", "SECURITY.md", "pyproject.toml", "uv.lock",
               "docker-compose.yml", ".gitignore", ".python-version", ".env.example", "app.py",
@@ -76,7 +87,7 @@ def managed(name):
     if name == DEMO_HTML or name.startswith("docs/media/"):
         return name in {DEMO_HTML, DEMO_MOVIE} and name in APPROVED_DEMO
     path = PurePosixPath(name)
-    if name in ROOT_FILES or name == WORKFLOW or RECORDS_PATH.fullmatch(name) or name in {
+    if name in FILING_FILES or name in ROOT_FILES or name == WORKFLOW or RECORDS_PATH.fullmatch(name) or name in {
         "data/manifest.jsonl", "data/web-evidence.json", "data/dev03-sources.json", "data/README-dev03.md", "data/README-web-evidence.md"
     }:
         return True
@@ -90,9 +101,38 @@ def managed(name):
                                                           "qwen-check", "qwen-setup", "start-release-publisher"}
 
 
+def validate_filing_catalog(data):
+    try:
+        entries = [json.loads(line) for line in data.splitlines() if line.strip()]
+        if not entries:
+            raise ValueError()
+        for row in entries:
+            if set(row) != CATALOG_FIELDS or not isinstance(row["parts"], list):
+                raise ValueError()
+            for item, fields in [(row, CATALOG_FIELDS), *((part, SECTION_FIELDS) for part in row["parts"])]:
+                if set(item) != fields:
+                    raise ValueError()
+                for key, value in item.items():
+                    if key == "parts":
+                        continue
+                    if key in {"source_url", "official_list_url"}:
+                        url = urlsplit(value)
+                        if (url.scheme != "https" or url.netloc != "dart.fss.or.kr" or url.fragment or
+                                set(parse_qs(url.query, keep_blank_values=True)) != FILING_URLS.get(url.path)):
+                            raise ValueError()
+                    elif not isinstance(value, (str, int)) or len(str(value)) > 256:
+                        raise ValueError()
+    except (ValueError, TypeError, KeyError, AttributeError) as error:
+        raise Hold("filing catalog must contain only bounded official DART metadata") from error
+
+
 def validate_blob(name, data):
     if not managed(name):
         raise Hold("blocked staged path: " + name)
+    if name in FILING_FILES and re.search(rb"/home/[^/\s]+/|/mnt/[A-Za-z]/|(?<![A-Za-z])[A-Za-z]:[\\/]|\\\\wsl", data):
+        raise Hold("local path in filing recipe: " + name)
+    if name == FILING_DIR + "source-catalog.jsonl":
+        validate_filing_catalog(data)
     if name in APPROVED_DEMO:
         if (len(data), hashlib.sha256(data).hexdigest()) != APPROVED_DEMO[name]:
             raise Hold("reviewed demo checksum or size changed: " + name)

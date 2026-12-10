@@ -68,3 +68,9 @@ TTS는 제출 담당이 승인된 행사 환경에서 `qwen3-tts-flash` / Serena
 ### DART 공개일 당일 표지 종단 확인
 
 영풍제지 2023-08-18의 DART 표지 인용 질문을 현재 활성 ETL `3e82bb99f9cb…`의 실제 `POST /analyze`에서 실행했습니다. 실행 ID `[private session reference omitted]`의 AutoRAG, Neo4j, OpenAI, Qwen 단계가 모두 검증됐습니다. `gpt-6-luna` HTTP 200 / 5,344ms, `qwen3.7-plus` HTTP 200 / 13,120ms입니다. Qwen의 `evidence_ids` 선택에서 DART 표지 인용을 복원했고, 독립 검증기로 해당 OpenAI 선택과 Qwen 인용이 동일 DART 표지 범위에 연속 포함되는지 확인했습니다. 제품 오프셋은 원문 HTML의 공백 정규화 문자열에 대한 값입니다. 이전 태영건설 HTTP 응답은 사용자 보고대로 `unverified_output`이며 이 성공에 포함하지 않습니다. [공개 가능 증빙](dev-02-evidence/dart-publication-verified-receipt.json)
+
+### 현재 활성 ETL의 신규 발행결과와 공개일 경계
+
+현재 run `3e82bb99f9cb3b5a57f3591c446d08801bca58638f09e1532559c5180ab0cbac`으로 신라젠 2019-03-21 기준 “2019년 3월 21일 증권 발행결과 공시의 제30회 전환사채 실제발행금액과 납입일은 무엇인가요?”를 로컬 `POST /analyze`로 다시 실행했습니다. 실행 ID `[private session reference omitted]`에서 실제 Neo4j `REPORTED_BOND_SETTLEMENT` 관계와 `DART-20190321901014-SETTLEMENT`를 확인했습니다. 원천 SHA, 원문 오프셋과 관계 출처, OpenAI 선택 구간, Qwen의 동일 ID 인용 범위를 각각 대조했습니다. AutoRAG와 Neo4j는 ok, gpt-6-luna와 qwen3.7-plus는 verified입니다. 모델 입력과 응답은 읽기 전용 관계 조회 이후에 처리합니다. [실행 증빙](dev-02-evidence/current-new-disclosure-receipt.json)
+
+확대 스냅샷에는 이전 공개 문서가 있으므로 기존 3문서 대조의 카드 0건 조건을 그대로 적용할 수 없습니다. 확대 검사는 2023-08-17 응답에서 다음 날 DART 접수번호 `20230818000424`가 모든 결과 필드에서 제외됐는지 확인합니다. 새 회귀 테스트는 helper 추가 전에 ImportError로 실패했습니다. 추가 후 검증 12건 통과, live opt-in 2건 제외를 확인했습니다. 현재 스냅샷의 실제 API로 별도 실행한 공개일 전 검사는 1건 통과했습니다. 재현은 로컬 API 기동 후 `RISKGRAPH_GROUNDING_LIVE=1 RISKGRAPH_API_URL=http://127.0.0.1:18048 .venv/bin/python -m pytest -q tests/verification/test_release_grounding.py -k live_analyze_before_publication`입니다. [실행 로그](dev-02-evidence/broad-cutoff-live.log)

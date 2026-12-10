@@ -165,6 +165,27 @@ def test_expanded_cutoff_control_allows_older_documents_only():
         assert_document_prepublication(earlier)
 
 
+def test_etl_span_requires_exact_offsets_and_cutoff():
+    from types import SimpleNamespace
+    from grounding_contract import assert_etl_span
+
+    source = SimpleNamespace(
+        published_at=CUTOFF, original_sha256="a" * 64,
+        original_start=40, original_end=58, quote="공시 원문에서 확인된 주식담보 내용",
+    )
+    quote = source.quote[4:18]
+    selection = {"source_sha256": source.original_sha256, "source_span": [44, 58], "quote": quote}
+    assert_etl_span(selection, source)
+    for mutation in (
+        {"source_span": [43, 57]}, {"source_sha256": "b" * 64}, {"quote": quote[:-1]},
+    ):
+        with pytest.raises(AssertionError):
+            assert_etl_span(selection | mutation, source)
+    source.published_at = "2023-08-19"
+    with pytest.raises(AssertionError):
+        assert_etl_span(selection, source)
+
+
 @pytest.mark.skipif(os.getenv("RISKGRAPH_GROUNDING_LIVE") != "1", reason="opt-in product API call")
 def test_live_analyze_openai_to_qwen():
     originals = source_ranges()

@@ -56,6 +56,16 @@ class ReleasePolicyTests(unittest.TestCase):
             self.assertTrue(all(src in {"media/riskgraph-demo.mp4", "./media/riskgraph-demo.mp4"}
                                 for src in html.sources))
 
+    def test_filing_recipe_scopes_metadata_and_paths(self):
+        for name in ("hydrate.py", "source-catalog.jsonl", "README.md"):
+            self.assertTrue(publisher.managed("data/filing-recipe/" + name))
+        for name in ("raw.html", "source.txt", "other.py", "secrets.json", "private/document.jsonl"):
+            self.assertFalse(publisher.managed("data/filing-recipe/" + name))
+        with self.assertRaises(publisher.Hold):
+            publisher.validate_blob("data/filing-recipe/source-catalog.jsonl", b'{"body":"private raw filing"}\n')
+        with self.assertRaises(publisher.Hold):
+            publisher.validate_blob("data/filing-recipe/README.md", b"local /home/example/data")
+
     def test_candidate_scope(self):
         self.assertTrue(publisher.managed("src/riskgraph/api.py"))
         self.assertTrue(publisher.managed("tests/test_retrieval.py"))
