@@ -185,7 +185,13 @@ def parse_credit_report(records, source):
         guarantee = company + " PF 보증"
         records.event(document, "CREDIT_REVIEW", company, risk, day, {"guarantee_trillion_krw": amount[1]})
         records.relation(company, guarantee, "PROVIDES_GUARANTEE", risk)
-        if "상환부담이 동사로 전이될 가능성" in text:
+        if re.search(
+            r"착공\s*(?:및|또는|[·ㆍ])\s*분양이\s*지연"
+            r"(?:되면|(?:되거나|되는|될)[^.!?]*?경우)\s+"
+            r"(?:PF차입금\s+)?상환\s*부담이\s+동사로\s+전이될\s+가능성이\s+"
+            r"(?:상존하고\s+있다|상존한다|있다|높다)(?=[.!?]|$)",
+            text,
+        ):
             records.relation(guarantee, "착공·분양 지연 시 PF 상환 부담 전이 가능성",
                              "MAY_TRANSFER_REPAYMENT_BURDEN", risk)
     support = records.section(document, source.source_id, 1, "p1", "차입금 및 PF우발채무로 인한",
@@ -556,6 +562,56 @@ def packaged_manifest(records, lineage, include_document_spans=False):
     return list(docs.values())
 
 
+def verify_path_lineage(paths, sources):
+    for path in paths:
+        for evidence_id, ref in zip(path["evidence_ids"], path["lineage"], strict=True):
+            expected = sources[evidence_id]
+            same_span = all(ref[key] == expected[key] for key in (
+                "document_id", "quote", "location", "page", "start_offset", "end_offset",
+            ))
+            if not (
+                same_span and ref["source_sha256"] == expected["raw_sha256"]
+                and ref["source_url"] == expected["url"]
+                and ref["published_at"] == expected["published_at"].isoformat()
+            ):
+                raise ValueError("graph citation contradicts staged lineage")
+
+
+def parse_as_of(values):
+    requests = []
+    for value in values:
+        company, separator, cutoff = value.rpartition("=")
+        company = company.strip()
+        if not separator or not company or re.fullmatch(r"\d{4}-\d{2}-\d{2}", cutoff) is None:
+            raise ValueError("--as-of requires COMPANY=YYYY-MM-DD")
+        requests.append((company, date.fromisoformat(cutoff)))
+    return requests
+
+
+def query_as_of(driver, projection, entities, lineage, requests):
+    from neo4j import RoutingControl
+
+    sql = query("neo4j", "dev03_etl_paths.cypher")
+    responses = []
+    for company, cutoff in requests:
+        subjects = [row["entity_id"] for row in entities if row["name"] == normalized_name(company)]
+        if len(subjects) > 1:
+            raise ValueError("company name resolves to more than one ETL entity")
+        sources = {row["span_id"]: row for row in lineage if row["published_at"] <= cutoff}
+        paths = []
+        if subjects and sources:
+            allowed = sorted(sources)
+            rows, _, _ = driver.execute_query(
+                sql, projection | {"subject": subjects[0], "cutoff": cutoff.isoformat(),
+                                   "budget": 4, "allowed_ids": allowed, "seed_ids": allowed},
+                database_="neo4j", routing_=RoutingControl.READ,
+            )
+            paths = [row.data() for row in rows]
+            verify_path_lineage(paths, sources)
+        responses.append({"company": company, "cutoff": cutoff.isoformat(), "path_count": len(paths), "paths": paths})
+    return responses
+
+
 def validate_cutoffs(driver, args, records, lineage):
     from datetime import timedelta
     from neo4j import RoutingControl
@@ -590,13 +646,7 @@ def validate_cutoffs(driver, args, records, lineage):
         paths = [row.data() for row in on_day if row["lineage"][0]["document_id"] == event["document_id"]]
         if any(ref["document_id"] == event["document_id"] for row in early for ref in row["lineage"]):
             raise ValueError("graph returned unpublished evidence")
-        for path in paths:
-            for evidence_id, ref in zip(path["evidence_ids"], path["lineage"], strict=True):
-                expected = sources[evidence_id]
-                if (ref["quote"], ref["source_sha256"], ref["start_offset"], ref["end_offset"]) != (
-                    expected["quote"], expected["raw_sha256"], expected["start_offset"], expected["end_offset"]
-                ):
-                    raise ValueError("graph citation contradicts staged lineage")
+        verify_path_lineage(paths, sources)
         checks.append({
             "document_id": event["document_id"], "subject_id": start, "subject": subjects.get(start),
             "prior_cutoff": before.isoformat(), "prior_paths": 0, "published_at": published.isoformat(),
@@ -737,11 +787,13 @@ def rebuild(options):
     stage_path = work / "staging.duckdb"
     records, lineage, before, after = stage(stage_path, namespace, snapshot, records)
     projection = {"namespace": namespace, "snapshot": snapshot}
+    requested = getattr(options, "as_of", [])
     with bolt() as driver:
         graph = project(driver, projection, records, lineage)
         if graph["after"] != {"nodes": sum(after[table] for table in TABLES[:-1]), "relationships": after["relation"]}:
             raise ValueError("stored Neo4j counts do not match DuckDB")
         cutoffs = validate_cutoffs(driver, projection, records, lineage)
+        as_of = query_as_of(driver, projection, records["entity"], lineage, requested) if requested else []
     core_checks = [row for row in cutoffs if row["document_id"] in base_documents]
     if product and (len(core_checks) != 3 or any(not row["day_paths"] for row in core_checks)):
         raise ValueError("canonical rebuild must supply all three dated paths")
@@ -772,6 +824,8 @@ def rebuild(options):
                    "created": {name: after[name] - before[name] for name in after}},
         "neo4j": graph, "cutoffs": cutoffs,
     }
+    if requested:
+        receipt["as_of"] = as_of
     write_json(output / "lineage.json", lineage)
     receipt["lineage_path"] = str(output / "lineage.json")
     if product:
