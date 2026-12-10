@@ -23,6 +23,7 @@ class Evidence:
     original_start: int | None = None
     original_end: int | None = None
     relations: tuple[tuple[str, str, str], ...] = ()
+    source_page: int | None = None
 
     def citation(self) -> dict:
         citation = {
@@ -30,6 +31,8 @@ class Evidence:
             "title": self.title, "published_at": self.published_at,
             "source_url": self.source_url, "location": self.location, "quote": self.quote,
         }
+        if self.source_page is not None:
+            citation["page"] = self.source_page
         if self.original_sha256:
             citation["source_sha256"] = self.original_sha256
         if self.original_start is not None and self.original_end is not None:
@@ -43,6 +46,10 @@ class AnalysisUnavailable(Exception):
 
 class ETLNotReady(AnalysisUnavailable):
     """No consistent active acquisition, warehouse and graph snapshot."""
+
+
+class GraphLineageMismatch(AnalysisUnavailable):
+    """Neo4j and the ETL warehouse disagree about a returned edge."""
 
 
 class AnalysisPorts(Protocol):
@@ -139,6 +146,10 @@ class Analysis:
 
         try:
             paths = self.ports.paths(company, cutoff, allowed, seeds)
+        except GraphLineageMismatch:
+            coverage["graph"]["status"] = "inconsistent_lineage"
+            warnings.append("그래프와 ETL 창고의 원천 기록이 일치하지 않아 판단을 유보합니다.")
+            return result
         except AnalysisUnavailable:
             coverage["graph"]["status"] = "unavailable"
             warnings.append("Neo4j에서 관계 경로를 확인하지 못해 판단을 유보합니다.")

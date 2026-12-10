@@ -7,6 +7,9 @@ class Ports:
     def __init__(self):
         self.calls = []
 
+    def etl(self):
+        return {"status": "ready", "run_id": "fixture", "namespace": "fixture"}
+
     def evidence(self):
         return [
             Evidence("e1", "d1", "공식 보고서", "2023-01-01", "https://example.org/report",
@@ -22,6 +25,9 @@ class Ports:
         return [{"entities": ["회사", "계약", "조건"], "relations": ["HAS", "REQUIRES"],
                  "evidence_ids": ["e1", "e1"]}]
 
+    def extract(self, evidence):
+        return "responded", {"claims": [{"evidence_id": item.evidence_id, "quote": item.quote} for item in evidence]}, None
+
     def generate(self, company, cutoff, question, evidence):
         return "unverified_missing_key", None, None
 
@@ -35,19 +41,6 @@ def test_graph_and_original_citation_survive_missing_qwen_key():
     assert result["coverage"]["qwen"]["status"] == "unverified_missing_key"
     assert result["coverage"]["graph"]["status"] == "ok"
     assert ("graph", "2023-01-01", {"e1"}, ["e1"]) in ports.calls
-
-
-def test_public_entrypoint_can_load_default_ports(monkeypatch, tmp_path):
-    from riskgraph.adapters import analysis_runtime
-    from riskgraph.application.analysis import analyze
-
-    data = tmp_path / "data"
-    data.mkdir()
-    (data / "manifest.jsonl").touch()
-    monkeypatch.setattr(analysis_runtime, "ROOT", tmp_path)
-    result = analyze("회사", "1900-01-01", "계약의 조건은?")
-    assert result["cards"] == []
-    assert result["coverage"]["evidence"]["status"] == "no_evidence"
 
 
 class ConditionalPorts(Ports):
@@ -141,3 +134,52 @@ def test_openai_with_no_valid_quotes_keeps_sources_but_skips_qwen():
     assert result["cards"][0]["citations"][0]["evidence_id"] == "e1"
     assert result["coverage"]["openai"]["status"] == "unverified_output"
     assert result["coverage"]["qwen"]["status"] == "not_run_no_verified_selection"
+
+
+def test_unbuilt_etl_returns_waiting_state_even_when_legacy_manifest_exists(monkeypatch, tmp_path):
+    from riskgraph.adapters import analysis_runtime
+    from riskgraph.application.analysis import analyze
+
+    (tmp_path / "data").mkdir()
+    (tmp_path / "data/manifest.jsonl").write_text('{"status":"verified"}\n')
+    monkeypatch.setattr(analysis_runtime, "ROOT", tmp_path)
+    result = analyze("회사", "2023-01-01", "조건은?")
+    assert result["coverage"]["etl"]["status"] == "not_ready"
+    assert result["coverage"]["autorag"]["status"] == "not_run"
+    assert result["cards"] == []
+
+
+def test_graph_lineage_rejects_a_fabricated_edge_even_with_an_existing_id():
+    from riskgraph.adapters.analysis_runtime import linked_edges
+
+    evidence = replace(Ports().evidence()[0], original_sha256="a" * 64,
+                       relations=(("회사", "HAS", "계약"), ("계약", "REQUIRES", "조건")))
+    metadata = {
+        "source_url": evidence.source_url, "source_sha256": evidence.original_sha256,
+        "document_id": evidence.document_id, "published_at": evidence.published_at,
+        "page": evidence.source_page, "location": evidence.location,
+        "start_offset": evidence.original_start, "end_offset": evidence.original_end, "quote": evidence.quote,
+    }
+    approved = {"entities": ["회사", "계약", "조건"], "relations": ["RG_ETL_HAS", "REQUIRES"],
+                "evidence_ids": ["e1", "e1"], "lineage": [metadata, metadata]}
+    lineage = linked_edges(approved, {"e1": evidence})
+    assert lineage[0]["source_sha256"] == "a" * 64
+    assert lineage[0]["kind"] == "HAS"
+    invented = {**approved, "relations": ["HAS", "CAUSES"]}
+    assert linked_edges(invented, {"e1": evidence}) is None
+
+
+def test_graph_does_not_paper_over_a_mismatched_source_hash():
+    from riskgraph.adapters.analysis_runtime import linked_edges
+
+    witness = replace(Ports().evidence()[0], original_sha256="a" * 64, original_start=8,
+                      original_end=37, source_page=1,
+                      relations=(("회사", "HAS", "계약"), ("계약", "REQUIRES", "조건")))
+    metadata = {
+        "source_url": witness.source_url, "source_sha256": "b" * 64, "document_id": witness.document_id,
+        "published_at": witness.published_at, "page": 1, "location": witness.location,
+        "start_offset": 8, "end_offset": 37, "quote": witness.quote,
+    }
+    path = {"entities": ["회사", "계약", "조건"], "relations": ["HAS", "REQUIRES"],
+            "evidence_ids": ["e1", "e1"], "lineage": [metadata, metadata]}
+    assert linked_edges(path, {"e1": witness}) is None

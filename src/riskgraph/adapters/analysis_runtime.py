@@ -2,13 +2,16 @@
 
 from dataclasses import dataclass, replace
 from datetime import date
+from hashlib import sha256
+from io import BytesIO
 import json
+import os
 from pathlib import Path, PurePosixPath
 import re
 import subprocess
 from urllib.parse import urlsplit
 
-from riskgraph.application.analysis import AnalysisUnavailable, ETLNotReady, Evidence
+from riskgraph.application.analysis import AnalysisUnavailable, ETLNotReady, Evidence, GraphLineageMismatch
 from riskgraph.adapters.openai_extraction import extract_in_worker
 from riskgraph.adapters.qwen import generate_in_worker
 
@@ -26,6 +29,7 @@ class ActiveETL:
     manifest: Path
     corpus: Path
     scope: PurePosixPath
+    raw_paths: dict[str, Path]
 
 
 def owned_path(value: str) -> Path:
@@ -36,7 +40,8 @@ def owned_path(value: str) -> Path:
 
 
 def active_snapshot() -> ActiveETL:
-    data = json.loads((ROOT / ".scratch/dev03-etl/active.json").read_text(encoding="utf-8"))
+    pointer = owned_path(os.getenv("RISKGRAPH_ETL_ACTIVE", ".scratch/dev03-etl/active.json"))
+    data = json.loads(pointer.read_text(encoding="utf-8"))
     snapshot, namespace = data["snapshot"], data["namespace"]
     if not IDENTIFIER.fullmatch(snapshot) or not IDENTIFIER.fullmatch(namespace):
         raise ValueError("invalid ETL identifier")
@@ -47,7 +52,8 @@ def active_snapshot() -> ActiveETL:
     if corpus != ROOT / "corpus/dev03-etl" / snapshot:
         raise ValueError("ETL corpus does not match active snapshot")
     return ActiveETL(namespace, snapshot, owned_path(data["duckdb_path"]),
-                     owned_path(data["manifest_path"]), corpus, scope)
+                     owned_path(data["manifest_path"]), corpus, scope,
+                     {sid: owned_path(path) for sid, path in data["raw_paths"].items()})
 
 
 class LocalAnalysisPorts:
@@ -67,11 +73,12 @@ class LocalAnalysisPorts:
                 raise ValueError("incomplete active ETL")
             queries = ROOT / "db/duckdb/queries"
             with duckdb.connect(str(snapshot.warehouse), read_only=True) as warehouse:
+                keys = [snapshot.namespace, snapshot.snapshot]
                 document_count, capture_count = warehouse.execute(
-                    (queries / "dev02_etl_tables.sql").read_text(encoding="utf-8")
+                    (queries / "dev02_etl_tables.sql").read_text(encoding="utf-8"), keys,
                 ).fetchone()
                 evidence_rows = warehouse.execute(
-                    (queries / "dev02_etl_evidence.sql").read_text(encoding="utf-8")
+                    (queries / "dev02_etl_evidence.sql").read_text(encoding="utf-8"), keys,
                 ).fetchall()
             rows = warehouse_evidence(snapshot, evidence_rows)
             if not rows or not any(item.quote for item in rows):
@@ -81,7 +88,7 @@ class LocalAnalysisPorts:
                 "status": "ready", "namespace": snapshot.namespace, "run_id": snapshot.snapshot,
                 "document_count": document_count, "capture_count": capture_count,
             }
-        except (OSError, ValueError, KeyError, TypeError, duckdb.Error) as exc:
+        except (OSError, ValueError, KeyError, TypeError, IndexError, duckdb.Error) as exc:
             raise ETLNotReady from exc
         return rows
 
@@ -136,9 +143,10 @@ class LocalAnalysisPorts:
                     for record in records:
                         path = record.data()
                         lineage = linked_edges(path, allowed)
-                        if lineage is not None:
-                            paths.append({**path, "lineage": lineage, "namespace": self.snapshot.namespace,
-                                          "run_id": self.snapshot.snapshot})
+                        if lineage is None:
+                            raise GraphLineageMismatch
+                        paths.append({**path, "lineage": lineage, "namespace": self.snapshot.namespace,
+                                      "run_id": self.snapshot.snapshot})
             return paths[:4]
         except (OSError, ValueError, DriverError, Neo4jError) as exc:
             raise AnalysisUnavailable from exc
@@ -152,7 +160,8 @@ class LocalAnalysisPorts:
 
 def linked_edges(path, allowed):
     names, kinds, ids = path["entities"], path["relations"], path["evidence_ids"]
-    if len(names) != 3 or len(kinds) != 2 or len(ids) != 2:
+    graph_sources = path.get("lineage")
+    if len(names) != 3 or len(kinds) != 2 or len(ids) != 2 or not isinstance(graph_sources, list) or len(graph_sources) != 2:
         return None
     lineage = []
     for index, (kind, evidence_id) in enumerate(zip(kinds, ids)):
@@ -160,17 +169,42 @@ def linked_edges(path, allowed):
         edge = (names[index], kind.removeprefix("RG_ETL_"), names[index + 1])
         if not evidence or edge not in evidence.relations:
             return None
+        expected = {
+            "source_url": evidence.source_url, "source_sha256": evidence.original_sha256,
+            "document_id": evidence.document_id, "published_at": evidence.published_at,
+            "page": evidence.source_page, "location": evidence.location,
+            "start_offset": evidence.original_start, "end_offset": evidence.original_end, "quote": evidence.quote,
+        }
+        if graph_sources[index] != expected:
+            return None
         fields = evidence.citation()
         fields.pop("quote")
         lineage.append({"from": edge[0], "kind": edge[1], "to": edge[2], **fields})
     return lineage
 
 
+def original_page(path, page, expected_sha):
+    with path.open("rb") as handle:
+        raw = handle.read(24 * 1024 * 1024 + 1)
+    if len(raw) > 24 * 1024 * 1024 or sha256(raw).hexdigest() != expected_sha:
+        raise ValueError("raw capture SHA mismatch")
+    if page:
+        from pypdf import PdfReader
+
+        text = PdfReader(BytesIO(raw)).pages[page - 1].extract_text()
+    else:
+        from bs4 import BeautifulSoup
+
+        text = BeautifulSoup(raw, "html.parser").get_text(" ", strip=True)
+    return " ".join(text.split())
+
+
 def warehouse_evidence(snapshot, evidence_rows):
     entries = {}
+    pages = {}
     for row in evidence_rows:
         (evidence_id, document_id, title, published, source_url, location, quote,
-         sha, start, end, page, normalized_sha, filename, origin_id, origin, target_id,
+         sha, start, end, page, normalized_sha, source_id, origin_id, origin, target_id,
          target, kind, stance) = row
         if not IDENTIFIER.fullmatch(evidence_id):
             raise ValueError("invalid evidence identifier")
@@ -189,6 +223,12 @@ def warehouse_evidence(snapshot, evidence_rows):
                 current, entities={**current.entities, **names}, relations=(*current.relations, relation)
             )
             continue
+        page_key = (source_id, page, sha)
+        if page_key not in pages:
+            pages[page_key] = original_page(snapshot.raw_paths[source_id], page, sha)
+        original = pages[page_key]
+        if sha256(original.encode()).hexdigest() != normalized_sha or original[start:end] != quote:
+            raise ValueError("ETL evidence does not match normalized original")
         indexed = snapshot.corpus / f"{evidence_id}.txt"
         validated = ""
         if not indexed.is_symlink() and indexed.is_file():
@@ -197,6 +237,6 @@ def warehouse_evidence(snapshot, evidence_rows):
                     validated = quote
         entries[evidence_id] = Evidence(
             evidence_id, document_id, title, date.fromisoformat(published).isoformat(),
-            source_url, location, validated, names, stance, sha, start, end, (relation,),
+            source_url, location, validated, names, stance, sha, start, end, (relation,), page,
         )
     return list(entries.values())

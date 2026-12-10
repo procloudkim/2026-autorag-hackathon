@@ -216,9 +216,22 @@ def compare(driver, documents):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=["fetch", "load", "compare"])
-    command = parser.parse_args().command
+    parser.add_argument("command", choices=["fetch", "load", "compare", "rebuild"])
+    parser.add_argument("--namespace", default="dev03-etl-v1")
+    parser.add_argument("--work-dir", type=Path, default=ROOT / ".scratch/dev03-etl")
+    parser.add_argument("--raw-dir", type=Path, default=CORPUS)
+    parser.add_argument("--sources", type=Path, default=ROOT / "data/dev03-sources.json")
+    parser.add_argument("--fetch", action="store_true")
+    parser.add_argument("--additional-inputs", type=Path)
+    parser.add_argument("--additional-document", action="append", default=[])
+    options = parser.parse_args()
+    command = options.command
     try:
+        if command == "rebuild":
+            from dev03_etl import rebuild
+
+            print(json.dumps(rebuild(options), ensure_ascii=False, default=str))
+            return 0
         documents = manifest()
         if command == "fetch":
             acquire(documents)
@@ -229,7 +242,8 @@ def main():
                 else:
                     compare(driver, documents)
     except Exception as error:
-        print(f"DEV-03 {command} failed: {type(error).__name__}", file=sys.stderr)
+        detail = f": {error}" if command == "rebuild" and isinstance(error, ValueError) else ""
+        print(f"DEV-03 {command} failed: {type(error).__name__}{detail}", file=sys.stderr)
         return 1
     return 0
 

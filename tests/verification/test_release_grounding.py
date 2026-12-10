@@ -87,6 +87,12 @@ def test_dart_original_candidate_locators_and_case_cutoff():
 @pytest.mark.parametrize("valid_quote", [True, False])
 def test_product_route_accepts_exact_qwen_output_and_rejects_mismatch(originals, valid_quote):
     class Ports:
+        def etl(self):
+            return {"status": "ready", "namespace": "verification-double", "run_id": "fixture"}
+
+        def extract(self, evidence):
+            return "responded", {"claims": [{"evidence_id": COVER, "quote": originals[COVER]}]}, None
+
         def evidence(self):
             return [
                 Evidence(
@@ -121,6 +127,7 @@ def test_product_route_accepts_exact_qwen_output_and_rejects_mismatch(originals,
         response = client.post("/analyze", json=CASE_REQUEST)
     assert response.status_code == 200
     result = response.json()
+    assert result["coverage"]["openai"]["status"] == "verified"
     stage = result["coverage"]["qwen"]
     if valid_quote:
         assert stage["status"] == "verified"

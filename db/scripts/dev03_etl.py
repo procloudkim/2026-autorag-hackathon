@@ -145,7 +145,7 @@ def parse_bond(records, source):
     clause = records.section(document, source.source_id, 0, "20C",
                              start[0], positive, "§20 무용성 평가 1)~2)")
     condition = records.quote(clause)
-    if "무용성 평가가 부정적일 경우" in condition and re.search(r"연복리 [\d.]+%로 상향", condition):
+    if re.search(r"무용성 평가(?: 결과)?가 부정적일 경우", condition) and re.search(r"연복리 [\d.]+%로 상향", condition):
         records.relation(bond, drug, "YIELD_CONDITIONED_ON", clause)
     counter = records.section(document, source.source_id, 0, "20C-COUNTER",
                               positive, "라. 자금사용목적", "§20 무용성 평가 2) 긍정 조건")
@@ -265,3 +265,268 @@ def extract(captures, pages):
     for parts in holdings.values():
         parse_dart_holdings(records, parts["cover"], parts["contract"], parts["index"])
     return records.rows
+
+
+def query(engine, name, folder="queries"):
+    return (DB / engine / folder / name).read_text(encoding="utf-8")
+
+
+def list_rows(cursor):
+    columns = [column[0] for column in cursor.description]
+    return [dict(zip(columns, row)) for row in cursor.fetchall()]
+
+
+def stage(path, namespace, snapshot, records):
+    import duckdb
+
+    schema = query("duckdb", "dev03_etl_001_staging.sql", "migrations")
+    commands = query("duckdb", "dev03_etl_stage.sql").strip().rstrip(";").split(";")
+    selects = query("duckdb", "dev03_etl_read.sql").strip().rstrip(";").split(";")
+    counts_sql = query("duckdb", "dev03_etl_counts.sql")
+    keys = [namespace, snapshot]
+    with duckdb.connect(str(path)) as connection:
+        connection.execute(schema)
+        before = list_rows(connection.execute(counts_sql, keys))[0]
+        connection.execute("BEGIN")
+        try:
+            for table, insert in zip(TABLES, commands, strict=True):
+                if records[table]:
+                    connection.executemany(insert, [keys + list(row.values()) for row in records[table]])
+            after = list_rows(connection.execute(counts_sql, keys))[0]
+            if after != {table: len(records[table]) for table in TABLES}:
+                raise ValueError("staging counts do not match parsed records")
+            connection.execute("COMMIT")
+        except BaseException:
+            connection.execute("ROLLBACK")
+            raise
+        staged = {
+            table: list_rows(connection.execute(select, keys))
+            for table, select in zip(TABLES, selects, strict=True)
+        }
+        lineage = list_rows(connection.execute(query("duckdb", "dev03_etl_lineage.sql"), keys))
+    if len(lineage) != len(staged["relation"]):
+        raise ValueError("relation lineage join is incomplete")
+    return staged, lineage, before, after
+
+
+def project(driver, args, records, lineage):
+    from neo4j import RoutingControl
+
+    nodes = []
+    for table in TABLES[:-1]:
+        for row in records[table]:
+            identifier = next(iter(row.values()))
+            props = {key: value.isoformat() if isinstance(value, date) else value for key, value in row.items()}
+            nodes.append({
+                "record_id": f"{table}:{identifier}", "label": f"RG_ETL_{table.title()}",
+                "properties": props,
+            })
+    edges = [
+        {key: row[key] for key in ("relation_id", "origin_id", "target_id", "kind", "span_id", "stance", "document_id")}
+        | {"published_at": row["published_at"].isoformat(), "relationship_type": "RG_ETL_" + row["kind"]}
+        for row in lineage
+    ]
+    driver.execute_query(query("neo4j", "dev03_etl_001_record_constraint.cypher", "migrations"), database_="neo4j")
+    counts = query("neo4j", "dev03_etl_counts.cypher")
+    before, _, _ = driver.execute_query(counts, args, routing_=RoutingControl.READ, database_="neo4j")
+    with driver.session(database="neo4j") as session:
+        def load(tx):
+            node_result = tx.run(query("neo4j", "dev03_etl_nodes.cypher"), args | {"nodes": nodes})
+            node_count = node_result.single(strict=True)["count"]
+            node_summary = node_result.consume()
+            edge_result = tx.run(query("neo4j", "dev03_etl_edges.cypher"), args | {"edges": edges})
+            edge_count = edge_result.single(strict=True)["count"]
+            edge_summary = edge_result.consume()
+            if (node_count, edge_count) != (len(nodes), len(edges)):
+                raise ValueError("Neo4j projection counts do not match staging")
+            return {"nodes": node_summary.counters.nodes_created, "relationships": edge_summary.counters.relationships_created}
+
+        created = session.execute_write(load)
+    after, _, _ = driver.execute_query(counts, args, routing_=RoutingControl.READ, database_="neo4j")
+    return {"before": before[0].data(), "after": after[0].data(), "created": created}
+
+
+def packaged_manifest(records, lineage):
+    names = {row["entity_id"]: row["name"] for row in records["entity"]}
+    docs = {
+        row["document_id"]: {
+            "document_id": row["document_id"], "title": row["title"],
+            "published_at": row["published_at"].isoformat(), "source_url": row["source_url"],
+            "date_span_id": row["date_span_id"], "status": "verified", "evidence": [],
+        }
+        for row in records["document"]
+    }
+    evidence = {}
+    for row in lineage:
+        if row["span_id"] not in evidence:
+            evidence[row["span_id"]] = {
+                "evidence_id": row["span_id"], "location": row["location"], "capture_url": row["url"],
+                "source_sha256": row["raw_sha256"], "normalized_sha256": row["normalized_sha256"],
+                "page": row["page"], "start_offset": row["start_offset"], "end_offset": row["end_offset"],
+                "anchor": row["quote"][: min(40, len(row["quote"]))],
+                "stance": row["stance"], "entities": [], "relations": [],
+            }
+            docs[row["document_id"]]["evidence"].append(evidence[row["span_id"]])
+        item = evidence[row["span_id"]]
+        for key in (row["origin_id"], row["target_id"]):
+            entity = {"id": key, "name": names[key]}
+            if entity not in item["entities"]:
+                item["entities"].append(entity)
+        item["relations"].append({"from": row["origin_id"], "to": row["target_id"], "type": row["kind"]})
+    return list(docs.values())
+
+
+def validate_cutoffs(driver, args, records, lineage):
+    from datetime import timedelta
+    from neo4j import RoutingControl
+
+    sql = query("neo4j", "dev03_etl_paths.cypher")
+    allowed = sorted({row["span_id"] for row in lineage})
+    sources = {row["span_id"]: row for row in lineage}
+    subjects = {row["entity_id"]: row["name"] for row in records["entity"]}
+    possible_starts = {
+        "BOND_ISSUANCE_DECISION": "ANNOUNCED_BOND_ISSUANCE",
+        "CREDIT_REVIEW": "PROVIDES_GUARANTEE",
+        "HOLDINGS_REPORT_OBLIGATION": "HAS_MAJOR_SHAREHOLDER",
+    }
+    checks = []
+    for event in records["event"]:
+        kind = possible_starts.get(event["event_type"])
+        related = [row for row in lineage if row["document_id"] == event["document_id"]]
+        if not kind or not related:
+            continue
+        start = next((row["origin_id"] for row in related if row["kind"] == kind), event["subject_id"])
+        if kind == "HAS_MAJOR_SHAREHOLDER" and not any(row["kind"] == kind for row in related):
+            # The issuer remains identifiable in the cover even if the role is no longer asserted.
+            cover = next(row["quote"] for row in records["span"] if row["span_id"] == event["document_id"] + "-COVER")
+            start = entity_key(normalized_name(match(r"발행회사명 (\S+)", cover)[1]))
+        published = related[0]["published_at"]
+        before = published - timedelta(days=1)
+        options = args | {"subject": start, "budget": 4, "allowed_ids": allowed, "seed_ids": allowed}
+        early, _, _ = driver.execute_query(sql, options | {"cutoff": before.isoformat()}, database_="neo4j", routing_=RoutingControl.READ)
+        on_day, _, _ = driver.execute_query(sql, options | {"cutoff": published.isoformat()}, database_="neo4j", routing_=RoutingControl.READ)
+        paths = [row.data() for row in on_day if row["lineage"][0]["document_id"] == event["document_id"]]
+        if any(row["lineage"][0]["document_id"] == event["document_id"] for row in early):
+            raise ValueError("graph returned unpublished evidence")
+        for path in paths:
+            for evidence_id, ref in zip(path["evidence_ids"], path["lineage"], strict=True):
+                expected = sources[evidence_id]
+                if (ref["quote"], ref["source_sha256"], ref["start_offset"], ref["end_offset"]) != (
+                    expected["quote"], expected["raw_sha256"], expected["start_offset"], expected["end_offset"]
+                ):
+                    raise ValueError("graph citation contradicts staged lineage")
+        checks.append({
+            "document_id": event["document_id"], "subject_id": start, "subject": subjects.get(start),
+            "prior_cutoff": before.isoformat(), "prior_paths": 0, "published_at": published.isoformat(),
+            "day_paths": paths,
+        })
+    return checks
+
+
+def write_json(path, value):
+    temporary = path.with_suffix(path.suffix + ".tmp")
+    temporary.write_text(json.dumps(value, ensure_ascii=False, indent=2, default=str) + "\n", encoding="utf-8")
+    temporary.replace(path)
+
+
+def rebuild(options):
+    from dev03_evidence import bolt, plain_text, retrieve
+
+    namespace = options.namespace
+    if re.fullmatch(r"[a-z][a-z0-9-]{2,63}", namespace) is None:
+        raise ValueError("invalid namespace")
+    work = options.work_dir.resolve()
+    product = (namespace == "dev03-etl-v1" and options.sources.resolve() == REGISTRY
+               and options.additional_inputs is None and options.raw_dir.resolve() == ROOT / "corpus/dev03")
+    if namespace == "dev03-etl-v1" and not product:
+        raise ValueError("alternate inputs require a separate namespace")
+    if not product and work == (ROOT / ".scratch/dev03-etl").resolve():
+        raise ValueError("alternate namespace requires a separate work directory")
+    work.mkdir(mode=0o700, parents=True, exist_ok=True)
+    captures = [Capture(**row) for row in source_registry(options.sources)]
+    raw_paths = {capture.source_id: options.raw_dir / capture.file for capture in captures}
+    if options.additional_inputs:
+        rows = [json.loads(line) for line in options.additional_inputs.read_text().splitlines() if line.strip()]
+        for row in rows:
+            if row["document_id"] not in options.additional_document:
+                continue
+            ident = row["document_id"]
+            original = Path(row["raw_path"])
+            captures.append(Capture(ident, row["source_url"], row["sha256"], original.name))
+            raw_paths[ident] = original
+        if not set(options.additional_document) or not set(options.additional_document) <= raw_paths.keys():
+            raise ValueError("requested additional document was not found")
+    elif options.additional_document:
+        raise ValueError("additional document requires an input list")
+    if not captures or len(raw_paths) != len(captures):
+        raise ValueError("empty source catalog or duplicate source IDs")
+
+    pages = {}
+    raw_dir = work / "raw"
+    raw_dir.mkdir(exist_ok=True)
+    capture_paths = {}
+    for capture in captures:
+        url = urlsplit(capture.url)
+        if (url.scheme != "https" or url.username is not None or
+            url.hostname not in {"kind.krx.co.kr", "dart.fss.or.kr", "m.kisrating.com", "kisrating.com", "www.kisrating.com"}):
+            raise ValueError("invalid official source URL")
+        if Path(capture.file).name != capture.file or re.fullmatch(r"[a-f0-9]{64}", capture.sha256) is None:
+            raise ValueError("invalid source pin")
+        try:
+            content = retrieve(capture.url) if options.fetch else raw_paths[capture.source_id].read_bytes()
+        except OSError as error:
+            raise ValueError(f"{capture.source_id}: official capture unavailable ({type(error).__name__})") from error
+        if sha256(content).hexdigest() != capture.sha256:
+            raise ValueError(f"{capture.source_id}: official capture SHA-256 mismatch")
+        cache = raw_dir / f"{capture.sha256}{Path(capture.file).suffix}"
+        if not cache.exists():
+            cache.write_bytes(content)
+        if sha256(cache.read_bytes()).hexdigest() != capture.sha256:
+            raise ValueError("working raw cache does not match source pin")
+        capture_paths[capture.source_id] = str(cache)
+        numbered = (1, 2) if capture.file.lower().endswith(".pdf") else (0,)
+        pages[capture.source_id] = {p: plain_text(content, p or None) for p in numbered}
+
+    records = extract(captures, pages)
+    for span in records["span"]:
+        text = pages[span["source_id"]][span["page"]]
+        if text[span["start_offset"]:span["end_offset"]] != span["quote"]:
+            raise ValueError("normalized span does not match its raw capture")
+    serial = json.dumps(records, sort_keys=True, ensure_ascii=False)
+    snapshot = sha256(serial.encode()).hexdigest()
+    stage_path = work / "staging.duckdb"
+    records, lineage, before, after = stage(stage_path, namespace, snapshot, records)
+    projection = {"namespace": namespace, "snapshot": snapshot}
+    with bolt() as driver:
+        graph = project(driver, projection, records, lineage)
+        if graph["after"] != {"nodes": sum(after[table] for table in TABLES[:-1]), "relationships": after["relation"]}:
+            raise ValueError("stored Neo4j counts do not match DuckDB")
+        cutoffs = validate_cutoffs(driver, projection, records, lineage)
+    if product and (len(cutoffs) != 3 or any(not row["day_paths"] for row in cutoffs)):
+        raise ValueError("canonical rebuild must supply all three dated paths")
+    output = work / snapshot
+    output.mkdir(exist_ok=True)
+    excerpts = ROOT / "corpus/dev03-etl" / snapshot if product else output / "excerpts"
+    excerpts.mkdir(parents=True, exist_ok=True)
+    manifest_path = output / "manifest.jsonl"
+    generated = packaged_manifest(records, lineage)
+    manifest_path.write_text("".join(json.dumps(doc, ensure_ascii=False) + "\n" for doc in generated), encoding="utf-8")
+    for row in lineage:
+        (excerpts / f"{row['span_id']}.txt").write_text(row["quote"] + "\n", encoding="utf-8")
+    pointer = projection | {
+        "duckdb_path": str(stage_path), "manifest_path": str(manifest_path),
+        "corpus_path": str(excerpts), "raw_paths": capture_paths,
+        "autorag_scope": f"/corpus/dev03-etl/{snapshot}" if product else None,
+    }
+    receipt = pointer | {
+        "status": "ok", "source_hashes": {capture.source_id: capture.sha256 for capture in captures},
+        "duckdb": {"before": before, "after": after,
+                   "created": {name: after[name] - before[name] for name in after}},
+        "neo4j": graph, "cutoffs": cutoffs,
+    }
+    write_json(output / "lineage.json", lineage)
+    receipt["lineage_path"] = str(output / "lineage.json")
+    write_json(work / "receipt.json", receipt)
+    if product:
+        write_json(work / "active.json", pointer)
+    return receipt
