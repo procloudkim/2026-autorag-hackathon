@@ -1,4 +1,4 @@
-# RiskGraph | 그날 공개된 공시만으로 위험을 설명할 수 있을까?
+# RiskGraph | 그날까지 공개된 공시로 위험을 설명할 수 있을까?
 
 2026년 12월 10일 AutoRAG 해커톤 자유 아이디어 트랙에서 만든 개인투자자용 공시 리서치 도구입니다. 기업과 분석 기준일을 고르면 그날까지 공개된 계약과 재무 관계를 찾아, 사용자가 답변의 근거를 원문 표의 해당 행까지 따라갈 수 있어요.
 
@@ -19,7 +19,7 @@
 | 설계 질문 | 구현과 검증 |
 | --- | --- |
 | 그날 어떤 정보를 쓸 수 있었나? | 공시 HTML과 보고서 PDF에서 공개일, 문단, 표를 추출해 DuckDB에 저장했습니다. 원문 바이트의 SHA-256과 정규화한 문자의 위치를 보존하고, 기업과 기준일로 후보를 제한해요. [수집 및 적재 실측](https://github.com/procloudkim/2026-autorag-hackathon/blob/5a8f3f43ae9cd816cf22a38d111f404aa173b9cb/docs/graph-etl-results.md) |
-| 기업 간 관계가 어느 문장에서 나왔나? | Neo4j에 기업, 계약, 조건을 연결하고 각 관계에서 원문으로 돌아갈 수 있게 했습니다. 같은 입력으로 빈 환경에서 그래프를 다시 만들어 운영 데이터와 대조했어요. [독립 재구축 결과](https://github.com/procloudkim/2026-autorag-hackathon/blob/5a8f3f43ae9cd816cf22a38d111f404aa173b9cb/docs/evidence/isolated-graph-rebuild.json) |
+| 기업 간 관계가 어느 문장에서 나왔나? | Neo4j에 기업, 계약, 조건을 연결하고 각 관계에서 원문으로 돌아갈 수 있게 했습니다. 비어 있는 원문 폴더와 새 DB 네임스페이스에서 그래프를 재구축해 운영 스냅샷과 대조했어요. [독립 재구축 결과](https://github.com/procloudkim/2026-autorag-hackathon/blob/5a8f3f43ae9cd816cf22a38d111f404aa173b9cb/docs/evidence/isolated-graph-rebuild.json) |
 | 모델이 인용을 고른 뒤 무엇을 검사하나? | AutoRAG Lite의 BM25가 후보를 찾고 OpenAI `gpt-6-luna`가 근거 구간을 선택합니다. 서비스가 원문과 대조한 후보 중에서 행사 Qwen `qwen3.7-plus`가 답변에 쓸 인용을 고릅니다. 신라젠 공시에서는 실제 발행금액 1,100억 원과 납입일 2019-03-21을 공식 문서와 대조했어요. [모델 호출과 원문 대조 기록](https://github.com/procloudkim/2026-autorag-hackathon/blob/5a8f3f43ae9cd816cf22a38d111f404aa173b9cb/docs/evidence/shillajen-model-citations.json) |
 
 **재현 결과.** 독립 발행물 35건을 저장 문서 36개로 관리했고, 원문 구간 **180/180**의 지문과 위치를 확인했습니다. 기준일 내 추가 공시 **34/34건**이 들어갔고, 이후 대조 공시 9건은 모두 제외됐어요. 같은 원문으로 적재를 반복했을 때 새 행, 노드, 관계가 생기지 않았습니다. [데이터 명세](https://github.com/procloudkim/2026-autorag-hackathon/blob/5a8f3f43ae9cd816cf22a38d111f404aa173b9cb/DATA_MANIFEST.md) | [검증 결과와 재현 명령](https://github.com/procloudkim/2026-autorag-hackathon/blob/5a8f3f43ae9cd816cf22a38d111f404aa173b9cb/docs/graph-etl-results.md)
