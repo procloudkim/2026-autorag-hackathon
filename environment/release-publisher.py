@@ -30,8 +30,8 @@ MAX_BLOB = 40 * 1024 * 1024
 DEMO_HTML = "docs/index.html"
 DEMO_MOVIE = "docs/media/riskgraph-demo.mp4"
 APPROVED_DEMO = {
-    DEMO_HTML: (3332, "f926a8553ce62501cbf478287821286bf3eda04db4dbe0e0e0b1791348065290"),
-    DEMO_MOVIE: (12505350, "4be316f1ded2a9355d1c8df0736f5501722de6c40caed356078002cbba522dea"),
+    DEMO_HTML: (3522, "2cec002bafb5d121b7b1c9963b70ebbf3659bf0538a4aba7df103231214348de"),
+    DEMO_MOVIE: (13134227, "e0801578967813bbba23ad643115fb1fa95fe967c3e077191b286fc4990e1d27"),
 }
 FILING_DIR = "data/filing-recipe/"
 FILING_FILES = {FILING_DIR + name for name in ("hydrate.py", "source-catalog.jsonl", "README.md")}

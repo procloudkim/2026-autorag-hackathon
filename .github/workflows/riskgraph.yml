@@ -75,17 +75,17 @@ jobs:
           movie=docs/media/riskgraph-demo.mp4
           test -f "$page" && test ! -L "$page"
           test -f "$movie" && test ! -L "$movie"
-          test "$(stat -c '%s' "$page")" = 3332
-          test "$(stat -c '%s' "$movie")" = 12505350
-          printf '%s  %s\n' f926a8553ce62501cbf478287821286bf3eda04db4dbe0e0e0b1791348065290 "$page" | sha256sum --check --strict
-          printf '%s  %s\n' 4be316f1ded2a9355d1c8df0736f5501722de6c40caed356078002cbba522dea "$movie" | sha256sum --check --strict
+          test "$(stat -c '%s' "$page")" = 3522
+          test "$(stat -c '%s' "$movie")" = 13134227
+          printf '%s  %s\n' 2cec002bafb5d121b7b1c9963b70ebbf3659bf0538a4aba7df103231214348de "$page" | sha256sum --check --strict
+          printf '%s  %s\n' e0801578967813bbba23ad643115fb1fa95fe967c3e077191b286fc4990e1d27 "$movie" | sha256sum --check --strict
           stage="$RUNNER_TEMP/riskgraph-demo"
           mkdir "$stage"
           install -Dm644 "$page" "$stage/index.html"
           install -Dm644 "$movie" "$stage/media/riskgraph-demo.mp4"
           cd "$stage"
-          printf '%s  %s\n' f926a8553ce62501cbf478287821286bf3eda04db4dbe0e0e0b1791348065290 index.html | sha256sum --check --strict
-          printf '%s  %s\n' 4be316f1ded2a9355d1c8df0736f5501722de6c40caed356078002cbba522dea media/riskgraph-demo.mp4 | sha256sum --check --strict
+          printf '%s  %s\n' 2cec002bafb5d121b7b1c9963b70ebbf3659bf0538a4aba7df103231214348de index.html | sha256sum --check --strict
+          printf '%s  %s\n' e0801578967813bbba23ad643115fb1fa95fe967c3e077191b286fc4990e1d27 media/riskgraph-demo.mp4 | sha256sum --check --strict
           printf 'verified=true\n' >> "$GITHUB_OUTPUT"
       - name: Store the two reviewed files as a private artifact
         if: success() && steps.private_demo.outputs.verified == 'true'
