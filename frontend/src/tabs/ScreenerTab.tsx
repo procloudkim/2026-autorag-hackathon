@@ -2,7 +2,12 @@ import { Fragment, useEffect, useState } from "react";
 import { errorMessage, fetchScreener, isAbort } from "../api";
 import { ChevronIcon, ErrorBanner, PatternChip, Placeholder, SourceLink } from "../components/Chips";
 import { formatCount, isIsoDate, shortId } from "../lib/format";
-import type { ScreenerResponse } from "../types";
+import type { ScreenerResponse, ScreenerScope } from "../types";
+
+const SCOPE_OPTIONS: { value: ScreenerScope; label: string }[] = [
+  { value: "verified", label: "검증 기업" },
+  { value: "market", label: "시장 전체 (공시 목록)" },
+];
 
 interface Props {
   initialAsOf: string;
@@ -18,13 +23,14 @@ export function ScreenerTab({ initialAsOf, initialConditions, onOpenCompany }: P
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [expanded, setExpanded] = useState<string | null>(null);
+  const [scope, setScope] = useState<ScreenerScope>("verified");
 
   useEffect(() => {
     if (!isIsoDate(asOf)) return;
     const controller = new AbortController();
     setLoading(true);
     setError(null);
-    fetchScreener(asOf, selected, minMatches, controller.signal)
+    fetchScreener(asOf, selected, minMatches, scope, controller.signal)
       .then((response) => {
         setData(response);
         setLoading(false);
@@ -35,10 +41,15 @@ export function ScreenerTab({ initialAsOf, initialConditions, onOpenCompany }: P
         setLoading(false);
       });
     return () => controller.abort();
-  }, [asOf, selected, minMatches]);
+  }, [asOf, selected, minMatches, scope]);
 
   const toggle = (code: string) =>
     setSelected((codes) => (codes.includes(code) ? codes.filter((item) => item !== code) : [...codes, code]));
+
+  const notices = data?.notices ?? [];
+  const shownRows = data?.rows.length ?? 0;
+  const totalRows = data?.total_rows ?? shownRows;
+  const marketIndex = data && data.scope === "market" ? (data.universe.index ?? null) : null;
 
   return (
     <div className="flex flex-col gap-3 p-3">
@@ -54,7 +65,31 @@ export function ScreenerTab({ initialAsOf, initialConditions, onOpenCompany }: P
             </span>
           )}
         </div>
+        {marketIndex && (
+          <p className="px-3 pt-2 text-xs text-muted">
+            {`OpenDART 공시 목록 ${marketIndex.period_start}~${marketIndex.period_end}, ${marketIndex.markets.join(", ")}, ${marketIndex.disclosure_types.join(", ")}. 제목과 접수일만 수집한 목록 메타데이터이며, 원문 검증 근거는 검증 기업에만 있습니다.`}
+            {marketIndex.complete === false ? " 일부 조회는 수집 상한으로 잘렸습니다." : ""}
+          </p>
+        )}
         <div className="flex flex-wrap items-end gap-4 p-3">
+          <div role="group" aria-labelledby="screener-scope-label">
+            <span id="screener-scope-label" className="text-xs font-semibold text-ink-2">
+              범위
+            </span>
+            <div className="mt-1 flex flex-wrap gap-1">
+              {SCOPE_OPTIONS.map((option) => (
+                <button
+                  key={option.value}
+                  type="button"
+                  className={`btn btn-small ${scope === option.value ? "btn-primary" : ""}`}
+                  aria-pressed={scope === option.value}
+                  onClick={() => setScope(option.value)}
+                >
+                  {option.label}
+                </button>
+              ))}
+            </div>
+          </div>
           <div>
             <label htmlFor="screener-asof" className="text-xs font-semibold text-ink-2">
               분석 기준일
@@ -113,6 +148,11 @@ export function ScreenerTab({ initialAsOf, initialConditions, onOpenCompany }: P
           </fieldset>
         </div>
         {data && <p className="border-t border-line bg-canvas px-3 py-2 text-sm text-ink">{data.disclaimer}</p>}
+        {notices.map((notice, index) => (
+          <p key={`${index}-${notice}`} className="bg-canvas px-3 pb-2 text-xs text-ink-2">
+            {notice}
+          </p>
+        ))}
       </section>
 
       {error && <ErrorBanner message={error} />}
@@ -124,6 +164,11 @@ export function ScreenerTab({ initialAsOf, initialConditions, onOpenCompany }: P
           </h2>
           {data && <span className="tnum text-xs text-muted">{formatCount(data.rows.length)}개</span>}
         </div>
+        {data && totalRows > shownRows && (
+          <p className="tnum px-3 py-2 text-xs text-ink-2">
+            {`일치 기업 ${totalRows}곳 중 상위 ${shownRows}곳을 표시합니다.`}
+          </p>
+        )}
         {loading && !data ? (
           <Placeholder rows={4} />
         ) : (
@@ -163,7 +208,10 @@ export function ScreenerTab({ initialAsOf, initialConditions, onOpenCompany }: P
                           <ChevronIcon open={open} />
                           {row.company}
                         </button>
-                        <div className="tnum pl-5 text-xs text-muted">DART {row.dart_corp_code}</div>
+                        <div className="tnum pl-5 text-xs text-muted">
+                          DART {row.dart_corp_code}
+                          {row.market ? `, ${row.market}` : ""}
+                        </div>
                       </td>
                       <td className="tnum font-semibold">{row.matched_count}</td>
                       <td>
@@ -176,13 +224,15 @@ export function ScreenerTab({ initialAsOf, initialConditions, onOpenCompany }: P
                       <td className="tnum whitespace-nowrap text-ink-2">{row.latest_matched_at ?? ""}</td>
                       <td className="tnum">{formatCount(row.document_count)}</td>
                       <td className="whitespace-nowrap text-right">
-                        <button
-                          type="button"
-                          className="btn btn-small"
-                          onClick={() => onOpenCompany(row.company, data?.as_of ?? asOf)}
-                        >
-                          기업 탐색에서 열기
-                        </button>
+                        {row.workspace !== false && (
+                          <button
+                            type="button"
+                            className="btn btn-small"
+                            onClick={() => onOpenCompany(row.company, data?.as_of ?? asOf)}
+                          >
+                            기업 탐색에서 열기
+                          </button>
+                        )}
                       </td>
                     </tr>
                     {open && (

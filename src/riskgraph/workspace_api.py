@@ -120,9 +120,11 @@ def create_workspace_app(workspace_factory=local_workspace, analyzer=run_analysi
 
     @service.get("/api/v1/screener")
     def screener(as_of: str = Query(pattern=DAY_PATTERN), conditions: str | None = Query(None, max_length=400),
-                 min_matches: int = Query(1, ge=0, le=20)) -> dict:
+                 min_matches: int = Query(1, ge=0, le=20),
+                 scope: str = Query("verified", pattern=r"^(verified|market)$"),
+                 limit: int = Query(100, ge=1, le=500)) -> dict:
         day, codes = calendar_day(as_of), condition_codes(conditions)
-        return read(lambda workspace: workspace.screener(day, codes, min_matches))
+        return read(lambda workspace: workspace.screener(day, codes, min_matches, scope=scope, limit=limit))
 
     @service.get("/api/v1/cases")
     def cases() -> dict:

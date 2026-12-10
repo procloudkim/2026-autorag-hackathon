@@ -1,6 +1,7 @@
 """Deterministic disclosure title patterns and the company screen built on them."""
 
 from dataclasses import dataclass
+from functools import lru_cache
 from typing import Iterable, Mapping, Sequence
 
 
@@ -39,6 +40,7 @@ def normalized(text: str) -> str:
     return "".join(character for character in text if not character.isspace() and character not in SEPARATORS)
 
 
+@lru_cache(maxsize=8192)
 def classify(title: str) -> tuple[str, ...]:
     compact = normalized(title)
     return tuple(pattern.code for pattern in PATTERNS

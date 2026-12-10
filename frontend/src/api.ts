@@ -70,9 +70,10 @@ export function fetchScreener(
   asOf: string,
   conditions: string[],
   minMatches: number,
+  scope: "verified" | "market",
   signal?: AbortSignal,
 ): Promise<ScreenerResponse> {
-  const params = query({ as_of: asOf, conditions: conditions.join(","), min_matches: minMatches });
+  const params = query({ as_of: asOf, conditions: conditions.join(","), min_matches: minMatches, scope });
   return request(`/api/v1/screener?${params}`, { signal });
 }
 

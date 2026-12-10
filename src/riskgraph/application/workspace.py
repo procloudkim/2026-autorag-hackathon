@@ -4,9 +4,15 @@ from typing import Iterable, Mapping, Protocol, Sequence
 
 from riskgraph.application.analysis import Evidence, path_kind
 from riskgraph.domain.case_library import CASES, Case
-from riskgraph.domain.disclosure_patterns import PATTERN_BY_CODE, PATTERNS, classify, screen, selected_patterns
+from riskgraph.domain.disclosure_patterns import (
+    PATTERN_BY_CODE, PATTERNS, classify, matched_patterns, screen, selected_patterns,
+)
 
 
+DART_VIEWER = "https://dart.fss.or.kr/dsaf001/main.do?rcpNo="
+MARKET_DISCLAIMER = "시장 전체 범위는 공시 목록의 제목과 접수일만 사용합니다. 원문 검증 근거는 검증 기업에만 있습니다."
+BEFORE_INDEX_NOTICE = "기준일이 공시 목록 수집 기간보다 앞서 표시할 기업이 없습니다."
+AFTER_INDEX_NOTICE = "공시 목록 수집 기간 이후의 공시는 포함하지 않습니다."
 PRICE_NOTICE = "검증된 시세 데이터는 아직 연동되지 않았습니다."
 SCREEN_DISCLAIMER = "패턴 일치 수는 위법 가능성이나 투자 위험 확률을 뜻하지 않습니다. 공시 제목 기준의 결정론적 분류입니다."
 CASE_NOTICE = "원문과 기준일을 검증한 세 사례만 싣습니다. 추가 후보는 검증 전이라 표시하지 않습니다."
@@ -109,10 +115,13 @@ class Workspace:
             "notices": [PRICE_NOTICE],
         }
 
-    def screener(self, as_of: str, conditions: Sequence[str] | None, min_matches: int) -> dict:
+    def screener(self, as_of: str, conditions: Sequence[str] | None, min_matches: int,
+                 scope: str = "verified", limit: int = 100) -> dict:
         selected = selected_patterns(conditions or [pattern.code for pattern in PATTERNS])
         library, etl = self.verified_library()
         issuers = self.ports.issuers()
+        if scope == "market":
+            return self.market_screen(as_of, selected, min_matches, limit, etl, issuers)
         documents_by_company = {}
         for company in issuers:
             documents, _ = company_documents(library, company, as_of)
@@ -121,22 +130,64 @@ class Workspace:
                 for document in documents
             ]
         published = {item.document_id: item.published_at for item in library if item.published_at <= as_of}
+        rows = [{"company": row["company"], "dart_corp_code": issuers[row["company"]][0],
+                 **{key: row[key] for key in ("matched_count", "latest_matched_at", "document_count", "matched")},
+                 "workspace": True, "market": None, "stock_code": None}
+                for row in screen(documents_by_company, selected, min_matches)]
         return {
-            "as_of": as_of, "snapshot": snapshot_identity(etl),
+            "as_of": as_of, "scope": "verified", "snapshot": snapshot_identity(etl),
             "universe": {
                 "company_count": len(issuers), "document_count": len(published),
                 "first_published_at": min(published.values(), default=None),
-                "last_published_at": max(published.values(), default=None),
+                "last_published_at": max(published.values(), default=None), "index": None,
             },
-            "patterns": [{"code": pattern.code, "label": pattern.label, "description": pattern.description}
-                         for pattern in PATTERNS],
-            "selected": list(selected), "min_matches": min_matches,
-            "rows": [{"company": row["company"], "dart_corp_code": issuers[row["company"]][0],
-                      **{key: row[key] for key in ("matched_count", "latest_matched_at", "document_count", "matched")}}
-                     for row in screen(documents_by_company, selected, min_matches)],
+            "patterns": pattern_catalog(), "selected": list(selected), "min_matches": min_matches,
+            "rows": rows[:limit], "total_rows": len(rows), "row_limit": limit,
             "insufficient": [{"company": company, "dart_corp_code": issuers[company][0], "reason": "no_documents"}
                              for company in sorted(issuers) if not documents_by_company[company]],
-            "disclaimer": SCREEN_DISCLAIMER,
+            "disclaimer": SCREEN_DISCLAIMER, "notices": [],
+        }
+
+    def market_screen(self, as_of: str, selected: Sequence[str], min_matches: int, limit: int,
+                      etl: Mapping, issuers: Mapping[str, tuple[str, str]]) -> dict:
+        """Screen every listed company of the collected filing list, using titles and receipt dates only."""
+        index = self.ports.disclosure_index()
+        companies = index_companies(index, as_of)
+        verified_codes = {code for code, _ in issuers.values()}
+        rows = []
+        for code, company in companies.items():
+            matched = matched_patterns(company["documents"], selected)
+            if len(matched) >= min_matches:
+                rows.append({
+                    "company": company["label"], "dart_corp_code": code, "matched_count": len(matched),
+                    "latest_matched_at": max((match["latest_published_at"] for match in matched), default=None),
+                    "document_count": len(company["documents"]), "matched": matched,
+                    "workspace": code in verified_codes, "market": company["market"], "stock_code": company["stock_code"],
+                })
+        rows.sort(key=lambda row: (row["company"], row["dart_corp_code"]))
+        rows.sort(key=lambda row: (row["matched_count"], row["latest_matched_at"] or ""), reverse=True)
+        days = [document["published_at"] for company in companies.values() for document in company["documents"]]
+        notices = []
+        if as_of < index["period_start"]:
+            notices.append(BEFORE_INDEX_NOTICE)
+        elif as_of > index["period_end"]:
+            notices.append(AFTER_INDEX_NOTICE)
+        return {
+            "as_of": as_of, "scope": "market", "snapshot": snapshot_identity(etl),
+            "universe": {
+                "company_count": len(companies), "document_count": len(days),
+                "first_published_at": min(days, default=None), "last_published_at": max(days, default=None),
+                "index": {
+                    "source": index["source"], "period_start": index["period_start"], "period_end": index["period_end"],
+                    "markets": list(index["markets"].values()),
+                    "disclosure_types": list(index["disclosure_types"].values()),
+                    "row_count": index["row_count"], "fetched_at": index["fetched_at"],
+                    "complete": all(query["complete"] for query in index["queries"]),
+                },
+            },
+            "patterns": pattern_catalog(), "selected": list(selected), "min_matches": min_matches,
+            "rows": rows[:limit], "total_rows": len(rows), "row_limit": limit, "insufficient": [],
+            "disclaimer": SCREEN_DISCLAIMER + " " + MARKET_DISCLAIMER, "notices": notices,
         }
 
     def cases(self) -> dict:
@@ -158,6 +209,32 @@ class Workspace:
                              for pattern in PATTERNS if pattern.code in counts],
             })
         return {"cases": cases, "notice": CASE_NOTICE}
+
+
+def pattern_catalog() -> list[dict]:
+    return [{"code": pattern.code, "label": pattern.label, "description": pattern.description} for pattern in PATTERNS]
+
+
+def index_companies(index: Mapping, as_of: str) -> dict[str, dict]:
+    """Group the filing list by company code, keeping filings received on or before the day."""
+    companies: dict[str, dict] = {}
+    for code, name, stock_code, market, title, receipt_no, published_at in index["rows"]:
+        if published_at > as_of:
+            continue
+        company = companies.setdefault(code, {
+            "label": name, "stock_code": stock_code or None, "market": index["markets"].get(market), "documents": [],
+        })
+        company["documents"].append({
+            "document_id": "DART-" + receipt_no, "title": title, "published_at": published_at,
+            "source_url": DART_VIEWER + receipt_no,
+        })
+    names: dict[str, int] = {}
+    for company in companies.values():
+        names[company["label"]] = names.get(company["label"], 0) + 1
+    for code, company in companies.items():
+        if names[company["label"]] > 1:
+            company["label"] = f"{company['label']} ({code})"
+    return companies
 
 
 def snapshot_identity(etl: Mapping) -> dict:

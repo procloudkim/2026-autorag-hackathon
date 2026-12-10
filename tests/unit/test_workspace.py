@@ -117,7 +117,8 @@ def test_screener_rows_and_counts_follow_the_as_of_day():
     assert [(row["company"], row["matched_count"], row["latest_matched_at"], row["document_count"])
             for row in before["rows"]] == [("다라", 2, "2023-02-20", 2), ("가나", 2, "2023-02-01", 3)]
     assert on_day["universe"] == {"company_count": 3, "document_count": 6,
-                                  "first_published_at": "2023-01-05", "last_published_at": "2023-03-01"}
+                                  "first_published_at": "2023-01-05", "last_published_at": "2023-03-01",
+                                  "index": None}
     assert before["universe"]["document_count"] == 5 and before["universe"]["last_published_at"] == "2023-02-20"
     assert on_day["rows"][0]["dart_corp_code"] == "00000001"
     assert len(on_day["patterns"]) == 9 and len(on_day["selected"]) == 9 and on_day["min_matches"] == 1
@@ -174,3 +175,69 @@ def test_verified_case_library_matches_the_product_requirements():
     for case in CASES:
         text = " ".join((case.summary, case.question, case.source_title, case.risk_type, *case.relation_chain))
         assert not set(text) & set(map(chr, (0x2014, 0x00B7, 0x318D, 0x30FB))) and case.source_url.startswith("https://")
+
+
+INDEX = {
+    "source": "시험 목록", "period_start": "2023-02-20", "period_end": "2023-03-03",
+    "markets": {"K": "코스닥"}, "disclosure_types": {"B": "주요사항보고"},
+    "fetched_at": "2026-12-10T08:00:00+00:00", "queries": [{"complete": True}], "row_count": 5,
+    "rows": [
+        ["00000001", "가나", "000001", "K", "주요사항보고서(전환사채권발행결정)", "20230301000001", "2023-03-01"],
+        ["00000009", "사아", "000009", "K", "주식등의대량보유상황보고서(일반)", "20230301000002", "2023-03-01"],
+        ["00000009", "사아", "000009", "K", "금전대여결정", "20230302000003", "2023-03-02"],
+        ["00000008", "자차", "", "K", "타인에대한채무보증결정", "20230228000004", "2023-02-28"],
+        ["00000007", "카타", "000007", "K", "분기보고서 (2023.03)", "20230228000005", "2023-02-28"],
+    ],
+}
+
+
+class MarketPorts(Ports):
+    def disclosure_index(self):
+        return INDEX
+
+
+def market(as_of, min_matches=1, **options):
+    return Workspace(MarketPorts(), cases=(FIXTURE_CASE,)).screener(as_of, None, min_matches, scope="market", **options)
+
+
+def test_market_scope_includes_filings_on_the_day_and_excludes_the_next_day():
+    on_day = market("2023-03-01")
+    assert [(row["company"], row["matched_count"]) for row in on_day["rows"]] == [("가나", 1), ("사아", 1), ("자차", 1)]
+    assert all(document["published_at"] <= "2023-03-01"
+               for row in on_day["rows"] for match in row["matched"] for document in match["documents"])
+    assert on_day["universe"]["document_count"] == 4
+    next_day = market("2023-03-02")
+    assert next(row for row in next_day["rows"] if row["company"] == "사아")["matched_count"] == 2
+
+
+def test_market_scope_marks_which_companies_have_a_verified_workspace():
+    rows = {row["company"]: row for row in market("2023-03-02")["rows"]}
+    assert rows["가나"]["workspace"] is True and rows["사아"]["workspace"] is False
+    assert rows["사아"]["market"] == "코스닥" and rows["자차"]["stock_code"] is None
+    document = rows["사아"]["matched"][0]["documents"][0]
+    assert document["source_url"] == "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=" + document["document_id"][5:]
+
+
+def test_market_scope_reports_its_universe_and_collection_window():
+    result = market("2023-03-02")
+    assert result["scope"] == "market" and result["insufficient"] == []
+    assert result["universe"]["company_count"] == 4 and result["universe"]["document_count"] == 5
+    assert result["universe"]["index"]["period_start"] == "2023-02-20"
+    assert result["universe"]["index"]["complete"] is True and result["universe"]["index"]["markets"] == ["코스닥"]
+
+
+def test_market_scope_caps_rows_and_reports_the_total():
+    result = market("2023-03-02", limit=2)
+    assert len(result["rows"]) == 2 and result["total_rows"] == 3 and result["row_limit"] == 2
+
+
+def test_market_scope_before_the_collection_window_returns_no_rows_and_a_notice():
+    result = market("2023-02-19")
+    assert result["rows"] == [] and result["universe"]["document_count"] == 0 and result["notices"]
+
+
+def test_verified_scope_keeps_its_rows_and_never_reads_the_index():
+    result = workspace().screener(ON_THE_DAY, None, 1)
+    assert result["scope"] == "verified" and result["universe"]["index"] is None
+    assert result["rows"] and all(row["workspace"] for row in result["rows"])
+    assert result["total_rows"] == len(result["rows"])
