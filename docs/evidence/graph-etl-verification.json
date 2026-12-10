@@ -1559,5 +1559,32 @@
       "failed": 1,
       "failure": "test_live_analyze_openai_to_qwen: previously valid additional filing span rejected by fixed-ID oracle"
     }
+  },
+  "interactive_demo_flow": {
+    "first": {
+      "id": "6107de75-30b9-43c2-a19a-c365a00be0f8",
+      "company": "영풍제지",
+      "cutoff": "2023-08-31",
+      "snapshot": "3e82bb99f9cb3b5a57f3591c446d08801bca58638f09e1532559c5180ab0cbac",
+      "candidates": 9,
+      "openai": "verified",
+      "qwen": "verified"
+    },
+    "second": {
+      "id": "0efb404e-b7fa-48ec-bd80-969a9b03e9d5",
+      "company": "영풍제지",
+      "cutoff": "2023-08-31",
+      "snapshot": "3e82bb99f9cb3b5a57f3591c446d08801bca58638f09e1532559c5180ab0cbac",
+      "candidates": 9,
+      "openai": "verified",
+      "qwen": "verified"
+    },
+    "graphCount": 4,
+    "sourceHost": "dart.fss.or.kr",
+    "cardAnchor": "#riskgraph-card-3",
+    "timeline": true,
+    "followup": "그 담보계약의 담보주식 합계와 원문에서 확인되는 조건은 무엇인가요?",
+    "client": "Windows Chrome, Streamlit 8501, FastAPI 8000",
+    "observed_at": "2026-12-10T16:00:26+09:00"
   }
 }

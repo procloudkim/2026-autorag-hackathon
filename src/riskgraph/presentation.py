@@ -118,8 +118,12 @@ def traceable_card(card: dict, etl: dict, cutoff: str) -> bool:
     if any(path.get(key) != etl[key] for key in ("namespace", "run_id")):
         return False
     fields = ("document_id", "published_at", "location", "source_url", "source_sha256", "source_span")
-    sources = {s["evidence_id"]: s for s in card.get("citations", []) + card.get("mitigations", [])}
-    for source in sources.values():
+    sources = {}
+    for source in card.get("citations", []) + card.get("mitigations", []):
+        key = source["evidence_id"]
+        if key in sources and any(sources[key].get(k) != source.get(k) for k in fields):
+            return False
+        sources[key] = source
         if (not all(source.get(key) for key in fields) or source["published_at"] > cutoff
                 or not source_url(source["source_url"]) or not re.fullmatch(r"[0-9a-f]{64}", source["source_sha256"])):
             return False

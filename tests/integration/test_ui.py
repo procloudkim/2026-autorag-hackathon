@@ -154,6 +154,8 @@ def test_result_rejects_cross_snapshot_edges_and_untraceable_citations():
 
     mismatched_edge = {**path, "lineage": [dict(path["lineage"][0], kind="OTHER"), path["lineage"][1]]}
     assert not traceable_card({**card, "graph_path": mismatched_edge}, READY_ETL, "2023-06-30")
+    future = {**source, "published_at": "2023-07-01"}
+    assert not traceable_card({**card, "citations": [future, source]}, READY_ETL, "2023-06-30")
 
 
 def test_timeline_opens_the_dated_source_and_links_its_graph():
@@ -161,10 +163,11 @@ def test_timeline_opens_the_dated_source_and_links_its_graph():
         {"document_id": "b", "title": "대여 결정", "published_at": "2023-08-10", "source_url": "https://dart.fss.or.kr/b"},
         {"document_id": "a", "title": "담보 신고", "published_at": "2023-08-01", "source_url": "https://dart.fss.or.kr/a"},
     ]
-    def display(sources):
-        from riskgraph.presentation import render_timeline
-        render_timeline([{"citations": sources}, {"citations": [sources[0]]}], "2023-08-31")
-    ui = AppTest.from_function(display, args=(sources,)).run()
+    cards = [{"citations": sources}, {"citations": [sources[0]]}]
+    ui = AppTest.from_string(
+        "from riskgraph.presentation import render_timeline\n"
+        f"render_timeline({cards!r}, '2023-08-31')"
+    ).run()
     assert not ui.exception
     assert len(ui.get("vega_lite_chart")) == 1
     assert [b.url for b in ui.get("link_button")] == [s["source_url"] for s in reversed(sources)]

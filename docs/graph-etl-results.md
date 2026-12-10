@@ -51,6 +51,10 @@ Streamlit의 실제 분석 버튼을 AppTest로 누르고 정상 HTTP 진입점 
 - 별도 감사 namespace에서 DART 원천의 Neo4j SHA 값 하나를 바꿨습니다. 정상 분석 라우트가 HTTP 200과 `inconsistent_lineage`, 카드 0개, 모델 미호출을 반환했습니다. 실험 뒤 해당 감사 노드의 원래 값을 복구했습니다. 기존 수기 그래프 11노드와 관계 8개의 지문, PRD와 수기 manifest는 보존 대조를 통과했습니다.
 - 해시 회귀를 포함한 private PR `4d1e1498`의 `riskgraph-verify`와 해당 병합 SHA `47c222e9`의 CI가 성공했습니다. 이 실행 이후의 작업 트리 및 서비스 E2E는 위의 로컬 실측으로 구분합니다. [PR 검사](https://github.com/procloudkim/2026-autorag-hackathon/actions/runs/48487980812), [병합 SHA 검사](https://github.com/procloudkim/2026-autorag-hackathon/actions/runs/48488181533)
 
+## 화면 조작 검증
+
+Windows Chrome에서 DART 코드 `00141404`로 당시 기업명 영풍제지를 찾고 2023-08-31을 기준일로 분석했습니다. 공시 공개 시간선에서 세 번째 근거 카드로 이동하고 공시 원문을 눌러 금융감독원 DART 페이지가 실제로 열리는 것을 확인했습니다. 첫 결과에 그래프 4개가 있었습니다. 후속 질문 입력란에 담보주식 합계와 조건을 물었을 때 같은 기업, 기준일, 적격 문서 9건에서 다시 검색했습니다. 첫 실행 `6107de75-30b9-43c2-a19a-c365a00be0f8`과 후속 실행 `0efb404e-b7fa-48ec-bd80-969a9b03e9d5`은 각각 새 영수증을 반환했습니다. 두 영수증 모두 ETL 스냅샷이 일치하고 OpenAI와 Qwen의 인용 검증 상태가 `verified`였습니다. 거래일별 가격은 적재되지 않아 공시 공개일과 분석 기준일만 표시했습니다. [화면별 실측](evidence/graph-etl-verification.json)
+
 ## 새 checkout과 CI
 
 비공개 PR 커밋 `3c97b563`의 Git 트리를 빈 폴더에 풀었습니다. 레시피 세 파일의 Git 지문이 WSL의 검토본과 일치했습니다. 기존 Python 환경과 Neo4j 서비스를 사용하되 원문 폴더, DuckDB, 그래프 namespace는 새로 만들었습니다. README의 취득 명령으로 기준일 내 DART 34건을 받았고, `rebuild --fetch --filings`를 두 번 실행했습니다. 첫 실행에서 운영과 같은 `3e82bb99…` 스냅샷 및 523노드와 176관계를 얻었습니다. 두 번째 실행에서는 여섯 테이블, 노드와 관계의 신규 수가 모두 0이었습니다. [취득 및 재실행 수치](evidence/graph-etl-verification.json)
