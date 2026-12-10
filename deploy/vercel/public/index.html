@@ -22,7 +22,7 @@
   <main class="wrap">
     <h1>공시에서 계약 조건과<br>그 근거를 확인하세요.</h1>
     <p class="intro">기업과 기준일을 정하면 그날까지 공개된 자료에서 질문과 관련된 관계를 찾습니다. 근거가 된 문장을 공시 원문과 대조할 수 있어요.</p>
-    <p class="scope">시연 범위는 세 가지 사례에 등장하는 기업 4곳과 공시 및 보고서 36건입니다. <a href="https://github.com/procloudkim/2026-autorag-hackathon/blob/main/DATA_MANIFEST.md" target="_blank" rel="noopener noreferrer">자료 범위 보기<span class="sr-only"> (새 탭)</span></a></p>
+    <p class="scope">세 사례에 등장하는 기업 4곳을 분석합니다. 같은 공시의 중복 게재를 한 번 세면 발행물은 35건이며, 저장된 문서는 36개입니다. <a href="https://github.com/procloudkim/2026-autorag-hackathon/blob/main/DATA_MANIFEST.md" target="_blank" rel="noopener noreferrer">자료 범위 보기<span class="sr-only"> (새 탭)</span></a></p>
     <form id="form" aria-label="공시 분석">
       <div class="pair">
         <div>
@@ -38,7 +38,7 @@
       </div>
       <label for="question">공시에서 확인할 질문</label>
       <textarea id="question" maxlength="2000" required rows="3" aria-describedby="question-help"></textarea>
-      <small id="question-help">예시를 그대로 쓰거나 질문을 바꿔 보세요. 질문은 분석 서버와 모델 제공자에게 전달됩니다.</small>
+      <small id="question-help">공개 자료에 관한 질문만 입력하세요. OpenAI는 공시 발췌를 받고, Qwen이 인용을 선택할 때는 질문과 근거가 함께 전달됩니다.</small>
       <div class="action">
         <button id="submit">근거 분석</button>
         <small>요청할 때마다 분석합니다. 서버가 실행 중일 때 결과를 받을 수 있으며, 대기에는 몇 분이 걸릴 수 있어요.</small>

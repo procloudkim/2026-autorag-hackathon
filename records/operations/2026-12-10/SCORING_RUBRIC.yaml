@@ -1,5 +1,7 @@
 source: "사용자 제공 주최 측 AutoRAG_Hackathon_2026.pptx 11번"
 target_points: 120
+score_owner: "최종 점수와 가산점 인정은 주최 측이 결정합니다. 아래 상태는 팀의 증빙 준비 기록입니다."
+video_url: "https://procloudkim.github.io/2026-autorag-hackathon/?v=a406e17f8f6c"
 allowed_status: [PASS, PARTIAL, FAIL, UNKNOWN]
 submission_draft: FORM_DRAFT.md
 submission_form:
@@ -12,7 +14,7 @@ submission_form:
   email_confirmation: "최종 접수 시 본인 계정 이메일 기록 동의 확인"
   observed_on_signed_in_windows: "개인 선택 표시, 이메일 기록 체크 해제, 나머지 필수 입력란 비어 있음"
   anonymous_form_access: "미검증"
-  anonymous_video_playback: "최종 영상의 로그인 없는 즉시 재생이 필요하며 외부 링크는 대기"
+  anonymous_video_playback: "GitHub Pages에서 154.4초 최종 영상의 익명 재생과 공개 파일 SHA-256 일치 확인"
 criteria:
   - name: 문제 정의와 실용성
     max_points: 40
@@ -21,28 +23,28 @@ criteria:
   - name: 완성도와 시연
     max_points: 40
     status: PARTIAL
-    evidence: "정본 ETL 독립 재현 및 영풍제지 실제 서비스 시연. 175초 로컬 영상과 실제 DART 원문. 외부 영상 재생 대기"
+    evidence: "정본 ETL 독립 재현 및 영풍제지 실제 서비스 시연. 154.4초 공개 영상에서 시연과 DART 계약표 대조, 로그인 없는 재생 검증 완료"
     form_fields: [6]
   - name: 기술 설계
     max_points: 20
     status: PARTIAL
-    evidence: "실제 근거 검색과 관계 조회 확인. 문제, 사용 모델, 실행 방법, AutoRAG 위치가 들어간 README를 제출 SHA와 대조 대기"
+    evidence: "실제 근거 검색과 관계 조회 확인. 공개 README에 문제, 사용 모델의 역할, 실행 방법과 AutoRAG 사용 위치를 기록"
     form_fields: [3, 4, 5]
   - name: Qwen API
     max_points: 10
     status: PARTIAL
     evidence: "영풍제지 실제 녹화 실행 [private session reference omitted]. qwen3.7-plus, 14157ms, HTTP 200, verified, DART-20230818000424-COVER"
-    receipt: video/final-main-receipt.json
+    receipt: "https://github.com/procloudkim/2026-autorag-hackathon/blob/main/docs/evidence/campaign/edit.md"
     evidence_needed: "행사 Qwen 서비스 호출, README와 폼에 모델 및 용도 기재, 최종 영상 장면 대조. 제작용 TTS와 별개"
     form_fields: [4, 6]
-    review_timecodes: ["02:06", "02:10", "02:16"]
-    local_video_timecode: "01:40~02:00"
+    review_timecodes: ["00:56.7", "01:02.2", "01:05.8"]
+    local_video_timecode: "00:56.7~01:02.2"
   - name: AutoRAG Agent
     max_points: 10
     status: PARTIAL
     evidence: "같은 영풍제지 실제 녹화 실행. minsync-bm25 3221ms, 원문 근거 8개, Qwen에 사용된 근거 ID가 검색 반환 목록에 포함"
-    receipt: video/final-main-receipt.json
+    receipt: "https://github.com/procloudkim/2026-autorag-hackathon/blob/main/docs/evidence/campaign/edit.md"
     evidence_needed: "README와 폼에 호출 위치 기재, 최종 영상에서 서비스 런타임 호출과 결과 대조. 설치, 코딩 도구 사용, AutoRAG 1.x 단독 사용은 인정 제외"
     form_fields: [5, 6]
-    review_timecodes: ["01:55", "02:00"]
-    local_video_timecode: "01:20~01:40"
+    review_timecodes: ["00:47.8", "00:52.9"]
+    local_video_timecode: "00:47.8~00:52.9"
