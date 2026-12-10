@@ -67,7 +67,7 @@ function draw(data, input) {
   const excerpt = cov.qwen.verified_excerpt;
   if (cov.qwen.status === 'verified' && excerpt?.quote) {
     const answer = text('article', '', target);
-    text('h3', '답의 근거가 된 문장', answer);
+    text('h3', 'Qwen이 선택한 원문 인용', answer);
     text('blockquote', excerpt.quote, answer);
     const src = [...allSources, ...(cov.openai.verified_evidence || [])]
       .find(item => item.evidence_id === excerpt.evidence_id && item.source_url);
