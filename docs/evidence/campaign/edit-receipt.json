@@ -1,9 +1,9 @@
 {
   "title": "RiskGraph | 하루 차이",
-  "duration": 86.4,
-  "frames": 2592,
-  "video_sha256": "4be316f1ded2a9355d1c8df0736f5501722de6c40caed356078002cbba522dea",
-  "bytes": 12505350,
+  "duration": 94.4,
+  "frames": 2832,
+  "video_sha256": "e0801578967813bbba23ad643115fb1fa95fe967c3e077191b286fc4990e1d27",
+  "bytes": 13134227,
   "sections": [
     {
       "scene": "opening",
@@ -66,15 +66,20 @@
       "duration": 6.8
     },
     {
-      "scene": "closing",
+      "scene": "workspace",
       "start": 79.4,
+      "duration": 8.0
+    },
+    {
+      "scene": "closing",
+      "start": 87.4,
       "duration": 7.0
     }
   ],
   "voice": "Windows Microsoft Heami Desktop, local",
   "primary_execution": "a5c6ead7-03fc-48fa-bcc7-aa384f89a639",
   "followup_execution": "6fb7c131-7643-4cab-98ec-d0773110c7c5",
-  "footage": "ChatGPT Images staged human shots and recordings of the working RiskGraph product and DART viewer",
+  "footage": "ChatGPT Images staged human shots, recordings of the working Streamlit analysis and DART viewer, and WSL React research workspace navigation",
   "cue_starts": {
     "01": 0.39,
     "02": 6.04,
@@ -86,6 +91,7 @@
     "05": 48.02,
     "06": 62.58,
     "follow": 72.95,
-    "07": 79.76
+    "workspace-filings": 79.7,
+    "07": 87.76
   }
 }

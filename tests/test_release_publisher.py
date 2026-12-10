@@ -53,8 +53,9 @@ class ReleasePolicyTests(unittest.TestCase):
             html = VideoSources()
             html.feed((publisher.ROOT / publisher.DEMO_HTML).read_text(encoding="utf-8"))
             self.assertTrue(html.sources)
-            self.assertTrue(all(src in {"media/riskgraph-demo.mp4", "./media/riskgraph-demo.mp4"}
-                                for src in html.sources))
+            revision = publisher.APPROVED_DEMO[publisher.DEMO_MOVIE][1][:12]
+            source = f"media/riskgraph-demo.mp4?v={revision}"
+            self.assertTrue(all(src in {source, "./" + source} for src in html.sources))
 
     def test_filing_recipe_scopes_metadata_and_paths(self):
         for name in ("hydrate.py", "source-catalog.jsonl", "README.md"):

@@ -1,6 +1,6 @@
 # RiskGraph
 
-[한국어 제품 데모 (1분 26초)](https://procloudkim.github.io/2026-autorag-hackathon/)에서 영풍제지 담보계약의 원문, 위험 관계, AutoRAG 검색과 Qwen 인용을 실제 화면으로 확인할 수 있습니다. [편집 기록과 근거](docs/evidence/campaign/edit.md)
+[한국어 제품 데모 (1분 34초)](https://procloudkim.github.io/2026-autorag-hackathon/?v=e08015789678)에서 공시의 담보 조건, AutoRAG 검색, Qwen 인용과 WSL 사례 라이브러리 및 스크리너를 실제 화면으로 확인할 수 있습니다. [편집 기록과 근거](docs/evidence/campaign/edit.md)
 
 RiskGraph는 질문의 분석 기준일까지 공개된 금융 공시와 보고서를 탐색합니다. 기업과 기준일을 선택하면 원문 근거, 위험이 발생하는 조건, 반증과 확인할 수 없는 부분을 한 화면에서 검토할 수 있습니다.
 
