@@ -4,7 +4,7 @@ from datetime import date
 import httpx
 import streamlit as st
 
-from riskgraph.presentation import cited_items, display_case, render_card, render_coverage, render_timeline
+from riskgraph.presentation import cited_items, display_case, render_card, render_coverage, render_execution, render_timeline
 
 
 CASES = {
@@ -52,6 +52,7 @@ def main():
         st.caption(f"분석 기준일 {payload['cutoff']}")
         st.text(payload["question"])
         render_coverage(result["coverage"])
+        render_execution(result)
         for warning in result["warnings"]:
             st.warning(warning)
         if not result["cards"]:

@@ -93,3 +93,26 @@ def test_display_notes_need_all_returned_citations_and_a_publication_by_cutoff()
     future = note("2019-03-19", [("original", "2019-03-20")])
     future_event = note("2019-03-20", [("original", "2019-03-19")])
     assert cited_items([eligible, mixed, future, future_event, note("2019-03-19", [])], "2019-03-19", {"original"}) == [eligible]
+
+
+def test_download_uses_the_same_execution_and_omits_raw_text_and_private_fields():
+    import json
+    from riskgraph.presentation import public_receipt
+
+    result = {
+        "company": "신라젠", "cutoff": "2019-07-10", "question": "private question",
+        "execution": {"id": "run-1", "started_at": "2026-12-10T06:00:00Z", "cpu_embedding": {"status": "not_used"}},
+        "coverage": {
+            "evidence": {"status": "ok", "eligible": 1},
+            "autorag": {"status": "ok", "call": {"started_at": "2026-12-10T06:00:00Z", "elapsed_ms": 21},
+                        "retrieved_sources": [{"evidence_id": "e1", "source_url": "https://example.org/doc", "quote": "private quote"}]},
+            "graph": {"status": "ok", "paths": []},
+            "qwen": {"status": "unverified_missing_key", "call": None, "header": "private credential"},
+        }, "cards": [], "warnings": [],
+    }
+    data = public_receipt(result)
+    assert data["execution"]["id"] == "run-1"
+    assert data["autorag"]["call"]["elapsed_ms"] == 21
+    assert data["qwen"]["call"] is None
+    assert data["autorag"]["retrieved_sources"][0]["evidence_id"] == "e1"
+    assert "private" not in json.dumps(data)

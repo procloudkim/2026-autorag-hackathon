@@ -1,8 +1,8 @@
 {
   "operational_milestone": "Core Development",
   "submission": "HOLD",
-  "snapshot_kst": "2026-12-10T15:11:20+09:00",
-  "operational_observations": 12,
-  "resource_observations": 12,
+  "snapshot_kst": "2026-12-10T15:15:15+09:00",
+  "operational_observations": 13,
+  "resource_observations": 13,
   "note": "Counts only. The user personally submits the official form."
 }

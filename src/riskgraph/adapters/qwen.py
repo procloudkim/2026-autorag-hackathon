@@ -42,7 +42,7 @@ def generate(private: Path, company, cutoff, question, evidence) -> tuple[str, d
             url.scheme != "https" or not url.hostname or not url.hostname.endswith(".maas.aliyuncs.com")
             or url.port not in (None, 443) or url.username is not None or url.password is not None
             or url.query or url.fragment or url.path.rstrip("/") != "/compatible-mode/v1"
-            or not re.fullmatch(r"qwen[0-9A-Za-z.-]+", config["model"])
+            or not re.fullmatch(r"qwen[0-9A-Za-z.-]{1,127}", config["model"])
         ):
             return "unverified_configuration", None, None
     except (OSError, ValueError, TypeError, KeyError):
@@ -61,7 +61,10 @@ def generate(private: Path, company, cutoff, question, evidence) -> tuple[str, d
         'If evidence cannot answer, return {"status":"abstain","claims":[]}.'
     )
     started_at, started = utc_now(), monotonic()
-    call = {"purpose": "grounded_evidence_generation", "requested_model": config["model"], "response_model": None}
+    call = {
+        "purpose": "grounded_evidence_generation", "requested_model": config["model"],
+        "response_model": None, "http_status": None,
+    }
 
     def result(status, answer=None):
         return status, answer, {**call, **call_timing(started_at, started)}
@@ -77,6 +80,7 @@ def generate(private: Path, company, cutoff, question, evidence) -> tuple[str, d
                                  {"role": "user", "content": json.dumps(context, ensure_ascii=False)}],
                 },
             ) as response:
+                call["http_status"] = response.status_code
                 if response.status_code != 200:
                     return result("unverified_provider_rejection")
                 body = bytearray()

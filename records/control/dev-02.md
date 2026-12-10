@@ -24,3 +24,9 @@ RISKGRAPH_LIVE_E2E=1 RISKGRAPH_API_URL=http://127.0.0.1:18032 \
 [실제 API 테스트](dev-02-evidence/live-api.log)는 세 기업과 공개일 전 대조군 4건 통과. [Python 3.12 단위 테스트](dev-02-evidence/unit.log)는 5건 통과. [관리형 Python 3.15 회귀](dev-02-evidence/managed-regression.log)는 13건 통과. 최초 red는 응용 모듈 부재, 이어 공용 진입점의 어댑터 부재, 조건 발췌 키 부재였습니다. 각 구현 뒤 green을 관측했습니다. 실제 AutoRAG CLI가 `--`를 인식하지 않아 첫 실호출에 실패했고 문자가 고정된 접두어를 포함한 위치 인수로 시정했습니다.
 
 조건 및 영향의 근거 ID는 신라젠 `SL-KIND-20190319002301-20C`, 태영건설 `TY-KIS-rs20230616-39-p2`입니다. 영풍제지는 공식 대량보유 및 담보계약의 존재 경로를 표시하고 확인되지 않은 실행이나 지배력 변동을 유보합니다. 별도 인덱스 재구축이나 원문 발행은 수행하지 않았습니다.
+
+## 최신 웹 기획 실행 증빙
+
+[같은 실행의 계약](../../docs/dev02-execution-evidence.md)과 [1002.09~11](../../docs/adr/1002-point-in-time-analysis.md)을 갱신했습니다. 실제 신라젠 API 요청의 실행 ID는 `[private session reference omitted]`, AutoRAG 시작은 `2026-12-10T06:14:12.443Z`, 지연은 2,134ms였습니다. 같은 응답에서 검증된 검색 출처 3건, Qwen `unverified_missing_key` 및 `call=null`, CPU 임베딩 `not_used`를 확인했습니다. [실행 증빙 JSON](dev-02-evidence/linked-execution.json), [단위 및 실제 HTTP 테스트 11건](dev-02-evidence/linked-execution-tests.log).
+
+TDD는 실행 ID 키 부재와 HTTP 상태 키 부재의 실패를 각각 확인한 후 구현하여 통과했습니다. 소유 파일은 기존 응용 계층과 Qwen 어댑터, 단위 테스트 및 증빙 문서입니다. RAG-오케에는 UI와 README 연결용 필드를, 제출 담당에는 폼과 영상의 실행 연결 방식과 TTS 공식 문서를 전달했습니다. 행사 TTS 권한 미확인으로 시도하지 않았고 사용자가 직접 제출합니다.

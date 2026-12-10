@@ -4,9 +4,9 @@
 | --- | --- |
 | 행사 당일 신규 Git 저장소 | UNKNOWN |
 | 13:00 이후 개발 커밋 이력 및 주최 측 개발 시작 준수 | UNKNOWN |
-| 핵심 서비스 정상 실행 | UNKNOWN |
+| 핵심 서비스 정상 실행 | PARTIAL, 태영건설 실제 API 200 및 근거 카드 확인. 브라우저 녹화 확인 중 |
 | Qwen API 실제 호출 성공 | UNKNOWN, 키 미등록 및 실제 호출 미검증 |
-| AutoRAG Agent 실제 호출 성공 | UNKNOWN, 환경 점검 성공 인계 및 서비스 실제 호출 미검증 |
+| AutoRAG Agent 실제 호출 성공 | PARTIAL, 태영건설 서비스 조회에서 minsync-bm25 확인. 영상과 반환 근거의 연결 검증 대기 |
 | 영상에 두 API 실제 호출 증빙 포함 | UNKNOWN, 영상 미검증 |
 | README에 모델과 용도 명시 | UNKNOWN |
 | 문제 정의 및 대상 사용자 명시 | PARTIAL, 로컬 PRD 섹션 확인 |

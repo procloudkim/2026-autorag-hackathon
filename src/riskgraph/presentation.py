@@ -5,6 +5,56 @@ from urllib.parse import urlsplit
 import streamlit as st
 
 
+def public_receipt(result: dict) -> dict:
+    coverage = result["coverage"]
+    execution = result["execution"]
+    search = coverage.get("autorag", {})
+    graph = coverage.get("graph", {})
+    qwen = coverage.get("qwen", {})
+
+    def select(row, keys):
+        return {key: row[key] for key in keys if key in row}
+
+    timing = ("started_at", "elapsed_ms")
+    sources = []
+    for row in search.get("retrieved_sources", []):
+        source = select(row, ("evidence_id", "document_id", "title", "published_at", "location"))
+        source["source_url"] = source_url(row.get("source_url"))
+        sources.append(source)
+    return {
+        "company": result["company"], "cutoff": result["cutoff"],
+        "execution": {**select(execution, ("id", "started_at")), "cpu_embedding": select(execution.get("cpu_embedding", {}), ("status",))},
+        "evidence": select(coverage.get("evidence", {}), ("status", "eligible")),
+        "autorag": {**select(search, ("status", "methods", "stale", "evidence_ids")), "retrieved_sources": sources,
+                    "call": select(search["call"], timing) if search.get("call") else None},
+        "graph": {"status": graph.get("status"), "paths": [
+            select(path, ("entities", "relations", "evidence_ids")) for path in graph.get("paths", [])
+        ]},
+        "qwen": {"status": qwen.get("status"), "call": select(qwen["call"], (*timing, "purpose", "requested_model", "response_model"))
+                 if qwen.get("call") else None, "verified_evidence_id": (qwen.get("verified_excerpt") or {}).get("evidence_id")},
+    }
+
+
+def render_execution(result: dict) -> None:
+    if not result.get("execution"):
+        return
+    receipt = public_receipt(result)
+    run = receipt["execution"]
+    with st.expander(f"실행 기록 및 다운로드  |  {run['id']}"):
+        st.text(f"실행 ID  {run['id']}\n시작 시각 (UTC)  {run['started_at']}\nCPU 임베딩  {run['cpu_embedding'].get('status', 'unknown')}")
+        for stage, name in (("autorag", "AutoRAG"), ("qwen", "Qwen")):
+            call = receipt[stage]["call"]
+            st.markdown(f"**{name} 호출**")
+            if call:
+                st.text(f"{call['started_at']}  /  {call['elapsed_ms']} ms")
+                if stage == "qwen":
+                    st.text(f"용도 {call.get('purpose')}  /  요청 모델 {call.get('requested_model')}  /  응답 모델 {call.get('response_model') or '미확인'}")
+            else:
+                st.text("호출 기록 없음")
+        st.download_button("실행 증빙 JSON 저장", json.dumps(receipt, ensure_ascii=False, indent=2),
+                           file_name=f"riskgraph-{run['id']}.json", mime="application/json", on_click="ignore")
+
+
 def display_case(company: str) -> dict:
     path = Path(__file__).resolve().parents[2] / "data/web-evidence.json"
     if not path.is_file():

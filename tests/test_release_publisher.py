@@ -40,6 +40,41 @@ class ReleasePolicyTests(unittest.TestCase):
                              ("head_repository", {"full_name": "a/fork"})):
             self.assertIsNone(publisher.match_run([{**run, field: value}], sha, "pull_request"))
 
+    def test_snapshot_keeps_the_live_index_and_rejects_deleted_tracked_files(self):
+        import subprocess
+        import tempfile
+        from unittest.mock import patch
+
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp) / "workspace"
+            state = Path(temp) / "publisher-state"
+            root.mkdir()
+            state.mkdir()
+            subprocess.run(["git", "init", "-q", "-b", "main"], cwd=root, check=True)
+            readme = root / "README.md"
+            readme.write_text("initial\n")
+            subprocess.run(["git", "add", "README.md"], cwd=root, check=True)
+            subprocess.run(["git", "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
+                            "commit", "-qm", "initial"], cwd=root, check=True)
+            base = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root).decode().strip()
+            original_cmd = publisher.cmd
+
+            def run_local(args, **kwargs):
+                kwargs.setdefault("cwd", root)
+                return original_cmd(args, **kwargs)
+
+            with patch.object(publisher, "ROOT", root), patch.object(publisher, "STATE", state), \
+                    patch.object(publisher, "cmd", run_local):
+                readme.write_text("source update\n")
+                _, first_paths, seen = publisher.snapshot(base, base, {})
+                self.assertEqual(first_paths, [])
+                _, paths, _ = publisher.snapshot(base, base, seen)
+                self.assertEqual(paths, ["README.md"])
+                self.assertEqual(publisher.git("diff", "--cached", "--name-only"), b"")
+                readme.rename(root / "moved.md")
+                with self.assertRaisesRegex(publisher.Hold, "removed or renamed"):
+                    publisher.snapshot(base, base)
+
     def test_archive_paths_must_be_relative(self):
         for path in ("/etc/passwd", "../root.txt", "safe/../../file", "C:\\foo"):
             self.assertFalse(publisher.safe_path(path))
