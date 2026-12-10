@@ -68,6 +68,9 @@ DART 기준일 이내 34개 접수번호에서 본문 및 섹션 49개를 취득
 ```bash
 .venv/bin/python -B -m pytest -q tests/integration/test_api.py tests/integration/test_ui.py
 RISKGRAPH_LIVE_E2E=1 .venv/bin/python -B -m pytest -q tests/integration/test_live_analysis.py
+RISKGRAPH_ETL_RAW=.scratch/dev03-etl/raw \
+RISKGRAPH_FILING_CATALOG=.scratch/dart-filings/as_of/document-inputs.jsonl \
+  .venv/bin/python -B -m pytest -q tests/integration/test_etl_sources.py tests/integration/test_serving_etl.py
 ```
 
-첫 명령은 입력 검증과 화면 동작을 격리해 검사합니다. 두 번째 명령은 기동 중인 API에 세 사례와 첫 공시 하루 전 질의를 보냅니다. 서비스 주소를 바꿀 때는 UI와 실제 E2E에 같은 `RISKGRAPH_API_URL`을 설정합니다. [제품 명세](PRD.md), [설치 및 환경 실측](docs/implementation-readiness.md)
+첫 명령은 입력 검증과 화면 동작을 격리해 검사합니다. 두 번째 명령은 기동 중인 API에 세 사례와 첫 공시 하루 전 질의를 보냅니다. 마지막 명령은 원문 이름 및 내용 변형, 공개일 근거, 전체 문서의 기업코드와 이후 문서 격리를 확인합니다. 서비스 주소를 바꿀 때는 UI와 실제 E2E에 같은 `RISKGRAPH_API_URL`을 설정합니다. [제품 명세](PRD.md), [설치 및 환경 실측](docs/implementation-readiness.md)

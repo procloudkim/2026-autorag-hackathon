@@ -4,12 +4,12 @@
   "old_events_preserved": true,
   "documents_observed": 116,
   "acknowledgements": {
-    "orchestrator": "INCOMPLETE",
+    "orchestrator": "ACK_DOCUMENTS_VERIFIED",
     "coder": "ACK_DOCUMENTS_VERIFIED",
     "coder2": "ACK_DOCUMENTS_VERIFIED",
     "submission": "ACK_DOCUMENTS_VERIFIED"
   },
   "technical_execution": "NOT_VERIFIED",
   "submission": "AWAITING_MARKER",
-  "snapshot_kst": "2026-12-10T15:44:44+09:00"
+  "snapshot_kst": "2026-12-10T15:46:33+09:00"
 }

@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass
 from hashlib import sha256
+import json
 from pathlib import Path
 
 from bs4 import BeautifulSoup
@@ -55,6 +56,13 @@ def assert_prepublication(result):
     for provider in ("openai", "qwen"):
         stage = result.get("coverage", {}).get(provider, {})
         check(stage.get("status") in (None, "not_run") and not stage.get("call"), f"{provider} was invoked before cutoff")
+
+
+def assert_document_prepublication(result):
+    check(result.get("company") == "영풍제지" and result.get("cutoff") == "2023-08-17", "unexpected control case")
+    # The broad corpus may produce cards and model calls about other earlier documents.
+    output = json.dumps(result, ensure_ascii=False)
+    check("20230818000424" not in output, "a post-cutoff DART document or its lineage leaked")
 
 
 def accepted_openai_spans(result, originals):

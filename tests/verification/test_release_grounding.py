@@ -7,7 +7,9 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 
-from grounding_contract import CUTOFF, SOURCE_RULES, assert_grounded, assert_prepublication, source_ranges
+from grounding_contract import (
+    CUTOFF, SOURCE_RULES, assert_document_prepublication, assert_grounded, assert_prepublication, source_ranges,
+)
 from riskgraph.api import create_app
 from riskgraph.application.analysis import Analysis, Evidence
 
@@ -146,7 +148,21 @@ def test_live_analyze_before_publication():
     ) as client:
         response = client.post("/analyze", json=CASE_REQUEST | {"cutoff": "2023-08-17"})
     assert response.status_code == 200
-    assert_prepublication(response.json())
+    assert_document_prepublication(response.json())
+
+
+def test_expanded_cutoff_control_allows_older_documents_only():
+    earlier = {
+        "company": "영풍제지", "cutoff": "2023-08-17",
+        "cards": [{"citations": [{"document_id": "DART-20230810800824"}]}],
+        "coverage": {"evidence": {"candidate_document_ids": ["DART-20230810800824"]}},
+    }
+    assert_document_prepublication(earlier)
+    with pytest.raises(AssertionError):
+        assert_prepublication(earlier)
+    earlier["coverage"]["evidence"]["candidate_document_ids"].append("DART-20230818000424")
+    with pytest.raises(AssertionError):
+        assert_document_prepublication(earlier)
 
 
 @pytest.mark.skipif(os.getenv("RISKGRAPH_GROUNDING_LIVE") != "1", reason="opt-in product API call")

@@ -26,6 +26,9 @@ DEADLINE = dt.datetime.fromisoformat("2026-12-10T17:40:00+09:00")
 WATCH_ACTIVE = False
 MAX_FILE = 4 * 1024 * 1024
 MAX_BLOB = 40 * 1024 * 1024
+DEMO_HTML = "docs/index.html"
+DEMO_MOVIE = "docs/media/riskgraph-demo.mp4"
+APPROVED_DEMO = {}  # Review-approved byte counts and SHA-256 digests for the complete pair.
 ROOT_FILES = {"AGENTS.md", "PRD.md", "README.md", "GLOSSARY.md", "ARCHITECTURE.md", "ONTOLOGY.md",
               "EVALUATION.md", "DATA_MANIFEST.md", "SECURITY.md", "pyproject.toml", "uv.lock",
               "docker-compose.yml", ".gitignore", ".python-version", ".env.example", "app.py",
@@ -68,8 +71,10 @@ RECORDS_PATH = re.compile(
 
 
 def managed(name):
-    if not safe_path(name) or name == "docs/index.html" or name.startswith("docs/media/"):
+    if not safe_path(name):
         return False
+    if name == DEMO_HTML or name.startswith("docs/media/"):
+        return name in {DEMO_HTML, DEMO_MOVIE} and name in APPROVED_DEMO
     path = PurePosixPath(name)
     if name in ROOT_FILES or name == WORKFLOW or RECORDS_PATH.fullmatch(name) or name in {
         "data/manifest.jsonl", "data/web-evidence.json", "data/dev03-sources.json", "data/README-dev03.md", "data/README-web-evidence.md"
@@ -86,7 +91,16 @@ def managed(name):
 
 
 def validate_blob(name, data):
-    if not managed(name) or len(data) > MAX_FILE or b"\0" in data or SECURITY.search(data):
+    if not managed(name):
+        raise Hold("blocked staged path: " + name)
+    if name in APPROVED_DEMO:
+        if (len(data), hashlib.sha256(data).hexdigest()) != APPROVED_DEMO[name]:
+            raise Hold("reviewed demo checksum or size changed: " + name)
+        if name == DEMO_MOVIE:
+            if data[4:8] != b"ftyp" or SECURITY.search(data):
+                raise Hold("invalid approved MP4: " + name)
+            return
+    if len(data) > MAX_FILE or b"\0" in data or SECURITY.search(data):
         raise Hold("blocked staged path or content: " + name)
     try:
         data.decode("utf-8")
@@ -197,7 +211,7 @@ def snapshot(base, previous, stable=None):
     env = {**os.environ, "GIT_INDEX_FILE": str(STATE / "snapshot.index")}
     git("read-tree", base, env=env)
     listing = git("ls-files", "--cached", "--others", "--exclude-standard", "-z").decode().split("\0")
-    names = sorted({n for n in listing if managed(n)} | {n for n in upstream if managed(n)})
+    names = sorted({n for n in listing if managed(n)} | {n for n in upstream if managed(n)} | set(APPROVED_DEMO))
     observed = {}
     for name in names:
         p = ROOT / name
@@ -207,7 +221,8 @@ def snapshot(base, previous, stable=None):
             continue
         if p.is_symlink() or not p.is_file() or not p.resolve().is_relative_to(ROOT):
             raise Hold("unsupported file type: " + name)
-        if p.stat().st_size > MAX_FILE:
+        size_limit = APPROVED_DEMO[name][0] if name == DEMO_MOVIE and name in APPROVED_DEMO else MAX_FILE
+        if p.stat().st_size > size_limit:
             raise Hold("large source path: " + name)
         data = p.read_bytes()
         mode = "100755" if p.stat().st_mode & stat.S_IXUSR else "100644"
