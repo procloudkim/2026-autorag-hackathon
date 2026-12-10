@@ -2,6 +2,8 @@
 
 RiskGraph는 질문의 분석 기준일까지 공개된 금융 공시와 보고서를 탐색합니다. 기업과 기준일을 선택하면 원문 근거, 위험이 발생하는 조건, 반증과 확인할 수 없는 부분을 한 화면에서 검토할 수 있습니다.
 
+개발을 시작하려면 [개발자 가이드](docs/development/README.md)에서 [기술 스택과 설치](docs/development/stack-and-setup.md), [DB 설계와 조회 예제](docs/development/database.md), [HTTP API 계약](docs/development/api.md), [용어집](GLOSSARY.md)을 확인하세요.
+
 | 사례 | 기본 분석 기준일 | 확인할 질문 |
 | --- | --- | --- |
 | 신라젠 | 2019-07-10 | 임상 무용성 평가와 전환사채 수익률은 어떤 조건으로 연결되는가? |
