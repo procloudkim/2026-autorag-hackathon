@@ -22,8 +22,23 @@ def run_analysis(company: str, cutoff: str, question: str) -> dict:
     return analyze(company=company, cutoff=cutoff, question=question)
 
 
-def create_app(analyzer=run_analysis) -> FastAPI:
+def verified_snapshot() -> dict:
+    from riskgraph.adapters.analysis_runtime import LocalAnalysisPorts
+
+    ports = LocalAnalysisPorts()
+    ports.evidence()
+    return ports.etl()
+
+
+def create_app(analyzer=run_analysis, readiness=verified_snapshot) -> FastAPI:
     service = FastAPI(title="RiskGraph")
+
+    @service.get("/ready")
+    def ready():
+        try:
+            return readiness()
+        except Exception:
+            raise HTTPException(status_code=503, detail="원문 스냅샷을 확인할 수 없습니다.") from None
 
     @service.post("/analyze")
     def analyze_request(request: AnalysisRequest) -> dict:

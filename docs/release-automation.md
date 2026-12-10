@@ -22,6 +22,12 @@ CI는 WSL과 같은 CPython 3.15.3 GNU 아카이브를 공식 SHA-256으로 검�
 
 ## 로컬 배포
 
-main의 병합 SHA에서 다시 CI를 통과하면 `riskgraph-<SHA>` 아티팩트가 생성됩니다. 게시기는 리비전, 체크섬과 소스 파일별 Git blob을 비교한 뒤 별도 버전 디렉터리에 Python 환경을 동기화하고 DuckDB 읽기 쿼리를 실행해요. API가 있는 버전은 해당 배포본에서 FastAPI를 가져와 OpenAPI의 POST /analyze 계약도 확인합니다. CI의 제품 테스트, ETL 원문과 그래프 검증, 사용자 제출은 각각의 근거로 판정합니다. 외부 공개와 영상 배포가 보류된 동안에는 Pages 및 영상 경로를 자동으로 올리지 않아요. 성공한 버전의 정보는 `~/.local/share/riskgraph/releases/current.json`에서 확인합니다. 배포 기록에 서비스 프로세스의 시작 여부와 사용자 제출은 포함되지 않습니다.
+main의 병합 SHA에서 다시 CI를 통과하면 `riskgraph-<SHA>` 아티팩트가 생성됩니다. 게시기는 리비전, 체크섬과 소스 파일별 Git blob을 비교한 뒤 별도 버전 디렉터리에 Python 환경을 동기화하고 DuckDB 읽기 쿼리를 실행해요. API가 있는 버전은 해당 배포본에서 FastAPI를 가져와 OpenAPI의 POST /analyze 계약도 확인합니다. CI의 제품 테스트, ETL 원문과 그래프 검증, 사용자 제출은 각각의 근거로 판정합니다. 최종 검수한 영상과 정적 페이지는 각각 바이트 수와 SHA-256을 고정해 별도 비공개 배포물에 담아요. 성공한 버전의 정보는 `~/.local/share/riskgraph/releases/current.json`에서 확인합니다. 배포 기록에 서비스 프로세스의 시작 여부와 사용자 제출은 포함되지 않습니다.
+
+## 데모 페이지
+
+CI는 `docs/index.html`과 `docs/media/riskgraph-demo.mp4` 원본 및 복사본을 검증하고, `riskgraph-demo-<SHA>`에 `index.html`과 `media/riskgraph-demo.mp4`만 저장합니다. 공개 승인 후 Git 담당자는 배포물 ZIP과 두 파일의 해시를 원격 main과 대조해요. 두 파일을 담은 독립 Git 브랜치 `codex/demo-pages`의 루트가 Pages 원본입니다. 공개 담당자는 이 브랜치의 두 파일을 다시 검사한 뒤 저장소 공개 설정과 Pages 연결을 수행해요. 배포 후에는 로그인 없이 HTML 응답, 영상의 범위 요청과 전체 파일 해시를 확인합니다.
+
+원격 가시성이 공개로 바뀌면 담당자가 `python3 environment/release-publisher.py --baseline <확인된-main-기준선-SHA> --enable-public`을 실행해요. 검증한 기존 저장소, green main, 원격 Pages 브랜치 SHA와 자동 브랜치 삭제 해제 상태가 일치하면 사용자 전용 공개 모드 파일을 생성합니다. 이후 일반 변경도 동일한 비밀 검사, 삭제 차단, SHA별 CI와 종료 시각으로 관리해요.
 
 제출관리의 `STATUS.json`에서 제출 확인을 관측하거나 2026-12-10 17:40 KST에 도달하면 게시기가 멈춥니다. 작업 상태는 `~/.local/state/riskgraph-publisher/state.json`에 보존합니다. 권한 문제가 나오면 Git 담당자가 Windows GitHub CLI의 기존 계정과 workflow 범위를 확인합니다. 검사 실패는 해당 변경 담당자가 수정해요.

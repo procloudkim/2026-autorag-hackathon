@@ -2,6 +2,8 @@ State: PLAN_01_ACKNOWLEDGED
 
 # RiskGraph CLI 배정 브리프
 
+아래 배정과 시각은 PLAN-01 당시 기록입니다. 사용자의 개발 시작 지시 이후의 역할별 결과는 [작업 인계](task.md)와 [원문 재구축 실측](../../docs/graph-etl-results.md)에서 확인할 수 있습니다.
+
 READY-01의 설치 버전, 최소 구동 결과, 영역별 담당과 후속 조치의 정본은 [구현 준비 체크리스트](../../docs/implementation-readiness.md)입니다. 아래 PLAN-02 수치는 14:36 시점 기록입니다.
 
 2026-12-10 14:36 KST, RAG-오케가 Windows 감시자의 PLAN-01 배정을 수신했습니다. 지금 시작하는 일은 계획, 공개 근거 조사, 기존 환경 점검입니다. 제품은 RiskGraph로 확정됐습니다. 금융 사례, 분석 기준일, 시연과 평가 지표는 원본 PRD를 따르고 ChangeLens에서는 공통 기술과 평가 기준만 참고합니다. 1억 건은 MVP 필수 조건에서 해제됐습니다. [사용자 결정](context-applied.md), [작업 지침](../../AGENTS.md), [원본 PRD](../../PRD.md)

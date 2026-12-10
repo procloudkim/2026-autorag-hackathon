@@ -417,6 +417,53 @@ def fix_branch(s, pending, newbase):
     return True
 
 
+def expected_visibility():
+    pin = STATE / "publication.json"
+    if pin.is_symlink():
+        raise Hold("symbolic publication control file")
+    if not pin.exists():
+        return "private"
+    st = pin.stat()
+    if not stat.S_ISREG(st.st_mode) or stat.S_IMODE(st.st_mode) != 0o600 or st.st_uid != os.getuid():
+        raise Hold("publication control file must be owned by this user and mode 0600")
+    data = json.loads(pin.read_text())
+    if (set(data) != {"repo", "visibility", "source_main", "pages_commit"} or
+            data["repo"] != REPO or data["visibility"] != "public"):
+        raise Hold("publication control file does not match authorized target")
+    sha(data["source_main"])
+    sha(data["pages_commit"])
+    return "public"
+
+
+def verify_settings(info, visibility=None):
+    expected = expected_visibility() if visibility is None else visibility
+    if (expected not in {"private", "public"} or info.get("full_name") != REPO or
+            info.get("visibility") != expected or info.get("delete_branch_on_merge") is not False):
+        raise Hold("repository identity, visibility or automatic branch deletion differs from authorized settings")
+
+
+def authorize_public(baseline):
+    state = json.loads((STATE / "state.json").read_text())
+    proof = json.loads((STATE / "demo-pages-candidate.json").read_text())
+    if sha(state["baseline"]) != baseline or proof["branch"] != "codex/demo-pages":
+        raise Hold("publication baseline or Pages branch differs")
+    main, pages = sha(proof["source_main"]), sha(proof["candidate"])
+    verify_settings(api(""), "public")
+    current = remote_head()
+    git("merge-base", "--is-ancestor", baseline, main)
+    git("merge-base", "--is-ancestor", main, current)
+    if api("git/ref/heads/codex/demo-pages")["object"]["sha"] != pages or not wait_green(main, "push"):
+        raise Hold("verified Pages ref or successful source main required")
+    pin = {"repo": REPO, "visibility": "public", "source_main": main, "pages_commit": pages}
+    control = STATE / "publication.json"
+    if control.exists():
+        if expected_visibility() != "public" or json.loads(control.read_text()) != pin:
+            raise Hold("refusing to replace a different authorized release pin")
+    else:
+        save(control, pin)
+    log("visibility-authorized", visibility="public", main=main, pages=pages)
+
+
 def advance(s):
     pending = s.get("pending")
     if not pending:
@@ -426,9 +473,7 @@ def advance(s):
         s["seen"] = seen
         if not paths:
             return "debounce" if seen else "idle"
-        info = api("")
-        if info.get("full_name") != REPO or info.get("visibility") != "private" or info.get("delete_branch_on_merge") is not False:
-            raise Hold("repository privacy or automatic head branch deletion settings do not match")
+        verify_settings(api(""))
         msg = "feat: publish verified RiskGraph updates\n\nFiles: " + ", ".join(paths[:12])
         head = sha(git("commit-tree", tx, "-p", base, "-F", "-", data=msg.encode()).decode().strip())
         s["pending"] = {"base": base, "head": head, "branch": "codex/ralph-" + head[:14], "paths": paths}
@@ -436,6 +481,7 @@ def advance(s):
         return "snapshot"
     head, branch = pending["head"], pending["branch"]
     if not pending.get("pushed"):
+        verify_settings(api(""))
         git("push", "origin", head + ":refs/heads/" + branch)
         pending["pushed"] = True
         log("pushed", head=head, branch=branch)
@@ -445,6 +491,7 @@ def advance(s):
         prs = api("pulls?state=all&base=main&head=" + owner + ":" + branch)
         pr = next((p for p in prs if p["head"]["sha"] == head), None)
         if not pr:
+            verify_settings(api(""))
             pr = api("pulls", "POST", {"title": "RiskGraph changes " + head[:10], "body":
                 "Automated source snapshot. Merge is gated on the exact riskgraph-verify CI result.",
                 "head": branch, "base": "main", "draft": False})
@@ -471,9 +518,7 @@ def advance(s):
             if fix_branch(s, pending, newbase):
                 return "revalidating"
             raise Hold("base moved; revalidation required")
-        settings = api("")
-        if settings.get("delete_branch_on_merge") is not False or settings.get("visibility") != "private":
-            raise Hold("repository settings changed before merge")
+        verify_settings(api(""))
         result = api(f"pulls/{number}/merge", "PUT", {"sha": head, "merge_method": "merge"})
         if not result.get("merged"):
             raise Hold("GitHub did not confirm merge")
@@ -498,10 +543,15 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--baseline", required=True)
     p.add_argument("--once", action="store_true")
+    p.add_argument("--enable-public", action="store_true",
+                   help="Pin the reviewed existing public repository and Pages release for subsequent CI publishing.")
     p.add_argument("--interval", type=int, default=12)
     args = p.parse_args()
     os.umask(0o077)
     STATE.mkdir(parents=True, exist_ok=True)
+    if args.enable_public:
+        authorize_public(sha(args.baseline))
+        return 0
     lock = (STATE / "publisher.lock").open("a")
     try:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)

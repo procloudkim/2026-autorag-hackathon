@@ -33,3 +33,13 @@ def test_unavailable_adapter_returns_no_fabricated_cards_or_error_details():
     response = client.post("/analyze", json={"company": "신라젠", "cutoff": "2019-07-10", "question": "계약 조건은?"})
     assert response.status_code == 503
     assert "cards" not in response.json() and "private" not in response.text
+
+
+def test_ready_reports_the_readable_etl_snapshot_and_withholds_internal_errors():
+    snapshot = {"status": "ready", "namespace": "audit", "run_id": "abc", "document_count": 3, "capture_count": 5}
+    client = TestClient(create_app(readiness=lambda: snapshot))
+    assert client.get("/ready").json() == snapshot
+    def unavailable():
+        raise ValueError("private path")
+    response = TestClient(create_app(readiness=unavailable)).get("/ready")
+    assert response.status_code == 503 and "private" not in response.text

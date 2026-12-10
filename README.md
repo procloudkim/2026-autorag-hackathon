@@ -74,3 +74,7 @@ RISKGRAPH_FILING_CATALOG=.scratch/dart-filings/as_of/document-inputs.jsonl \
 ```
 
 첫 명령은 입력 검증과 화면 동작을 격리해 검사합니다. 두 번째 명령은 기동 중인 API에 세 사례와 첫 공시 하루 전 질의를 보냅니다. 마지막 명령은 원문 이름 및 내용 변형, 공개일 근거, 전체 문서의 기업코드와 이후 문서 격리를 확인합니다. 서비스 주소를 바꿀 때는 UI와 실제 E2E에 같은 `RISKGRAPH_API_URL`을 설정합니다. [제품 명세](PRD.md), [설치 및 환경 실측](docs/implementation-readiness.md)
+
+## 기술 문서
+
+[시스템 아키텍처](ARCHITECTURE.md) | [개체와 관계](ONTOLOGY.md) | [데이터 명세](DATA_MANIFEST.md) | [평가 방법과 결과](EVALUATION.md)

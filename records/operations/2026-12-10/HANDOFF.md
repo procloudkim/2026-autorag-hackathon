@@ -3,10 +3,11 @@
 - **운영 루트** `~/autorag-hackathon-output/2026-12-10`
 - **원본 소스** `~/autorag-hackathon`, RAG-오케, RAG-coder, RAG-codeer-2 담당, 읽기 전용 점검
 - **채팅 경로** 소스팀 → 사용자 지정 **해커톤제출관리** → 이 문서와 [제출 체크리스트](SUBMISSION_CHECKLIST.md)
+- **최신 작업** [175초 확정본과 Windows 인계](#dev-04-175초-확정-영상-및-windows-인계), [사용자 제출 답안](FORM_DRAFT.md)
 
 ## 운영 상태
 
-| 항목 | 초기 확인 |
+| 항목 | 초기 확인 기록 |
 | --- | --- |
 | 시각과 잔여 시간 | 첫 자동 점검 14:23:46 KST, 당시 3시간 16분 13초 남음 |
 | 현재 마일스톤 | 운영 초기화, 범위 확정 구간. 최신 값은 [STATUS.json](STATUS.json) |
@@ -101,7 +102,7 @@ DEV-01 인계 기준 첫 통합 15:30, 안정화 15:45, 재현 및 영상 자료
 
 ## DEV-04 영상 및 실제 결과 인계
 
-**현재 우선순위는 원문 ETL 검증이다.** 아래 촬영 계획과 실측은 보존 기록이다. 새 영상 작업은 보류 상태다.
+아래는 원문 ETL 시정 전의 촬영 계획과 실측 기록이다. 현재 확정 파일과 Pages 인계는 아래의 최신 항목을 따른다.
 
 실제 결과 목표는 16:00 KST 전이며 15:30 통합, 15:45 핵심 동결, 15:55 재현과 데모를 권장 체크포인트로 운영한다. 17:40 KST 공식 마감을 적용한다. 구현은 READY, GOV, Qwen 키 및 최신 후보 대기와 별개로 진행하고 감사, ADR, ACK는 결과에 붙인다. 사후 점검에서는 근거와 재현 가능한 결함을 해당 소유자에게 돌려보낸다.
 
@@ -113,13 +114,43 @@ DEV-01 인계 기준 첫 통합 15:30, 안정화 15:45, 재현 및 영상 자료
 
 2026-12-10T15:26:23+09:00 KST, 주최 측 `AutoRAG_Hackathon_2026.pptx` 15장 확인. 2번 일정, 4번 트랙, 7번 참가 규정, 8~9번 제출, 10번 심사 절차, 11번 배점을 [MECE 제출 체크리스트 및 ETL 증거표](SUBMISSION_CHECKLIST.md)에 반영했다. 17:40 KST 마감과 사용자 직접 제출을 적용한다. 15:24 KST 원격 저장소 조회에서 PRIVATE를 확인했다.
 
-기존 [175초 검토본](video/RiskGraph-v2-review-175s.mp4) 및 [Qwen 음성 포함 로컬 검토본](video/RiskGraph-v2-175s-local.mp4)의 SHA-256은 각각 `007fa271edf437cbe876ece6ccc139dba3e1ad5614a59bd21fcd5700a6feb1a6` 및 `353c638a7aaf99d2b4765d4b2515ecb665597a25cb70333dfae2222c4ada3ea9`이다. 새 영상 작업과 외부 공개는 보류 중이다. 데이터 담당에게 정확한 명령, 공식 원문 해시와 단계별 결과, 적재 전후 실제 노드 및 관계 건수와 기준일 경계·원문 역추적 증거를 요청했다. 기존 매니페스트 집계와 이전 적재 실측은 증거표에 남겼다.
+기존 [175초 검토본](video/RiskGraph-v2-review-175s.mp4) 및 [Qwen 음성 포함 로컬 검토본](video/RiskGraph-v2-175s-local.mp4)의 SHA-256은 각각 `007fa271edf437cbe876ece6ccc139dba3e1ad5614a59bd21fcd5700a6feb1a6` 및 `353c638a7aaf99d2b4765d4b2515ecb665597a25cb70333dfae2222c4ada3ea9`이다. 당시 새 제작과 공개는 보류했고, 공식 원문 해시와 단계별 결과, DB 집계, 기준일 검사 및 역추적 증거를 요청했다. 이전 실측은 제출 증거표에 보존했다.
 
-DEV-05 대조에서 기존 ETL은 원문 발췌에 성공했으나 관계는 매니페스트 선언에서 적재하는 것으로 확인됐다. 독립 감사의 원문 변경 반례에서 관계가 유지되어 원문 기반 재현 게이트는 FAIL이다. 기존 운영 그래프의 11노드, 8관계는 관측값으로 보존하고 시정본의 독립 재구축 증빙은 대기한다. [DEV-05 감사](../../autorag-hackathon/.scratch/control/dev-05-etl-audit.md), [제출 증거표](SUBMISSION_CHECKLIST.md#3-데이터-및-etl-제출-증거표)
+DEV-05 당시 대조에서 기존 ETL은 원문 발췌에 성공했으나 관계는 매니페스트 선언에서 적재했다. 원문 변경 반례에서 관계가 유지되어 기존 경로의 재현 게이트는 FAIL이었다. 기존 운영 그래프의 11노드와 8관계는 당시 관측값으로 보존했다. [DEV-05 감사](../../autorag-hackathon/.scratch/control/dev-05-etl-audit.md), [시정본과 제출 증거표](SUBMISSION_CHECKLIST.md#3-데이터-및-etl-제출-증거표)
 
 
-## DEV-04 최신 175초 광고
+## DEV-04 175초 확정 영상 및 Windows 인계
 
 [새 스토리보드](DEMO_SCRIPT.md), [밈과 Cannes 연출 참고](video/creative-references.md), [175초 자막](video/captions-v3.srt). 새 타임코드는 본 제품 00:30~01:15, 제4의 벽 01:15~01:20, AutoRAG 01:20~01:40, Qwen 및 TTS 01:40~02:00, 구조와 근거 02:00~02:15, 원문과 후속 질의 02:15~02:35, 매수 보류와 엔딩 02:35~02:55다. 기존 검토본의 타임코드와 구분한다.
 
-이전 원문 변형 결함은 기록으로 보존했다. 시정본의 신규 격리 실측 34노드 및 8관계, 같은 입력 재실행 증가 0, 변형 시 33노드 및 7관계를 증거표에 추가했다. 제품 루프백의 신라젠 공개일 이전 대조에서 dev03-etl-v1 상태 ready 및 카드 0개를 확인했다. 제품 화면의 ETL 표시와 별도 요청 영수증을 대조하는 로컬 촬영을 진행한다. 공개 링크와 공식 폼 전송은 사용자 권한을 적용하며, 이메일 동의를 포함한 [7개 제출 항목](FORM_DRAFT.md)은 사용자가 처리한다.
+정본 ETL `3e82bb99f9cb`에서 공식 원문을 DuckDB와 Neo4j로 재구축했다. 저장 문서 36개와 발췌 180개, Neo4j 523노드와 176관계, 신규 재실행 증가 0을 대조했다. 금융 공시 사본의 `최대주주`를 `해당 없음`으로 바꿔 해당 `HAS_MAJOR_SHAREHOLDER` 간선 한 건만 소멸함을 확인했다. [원문 재현 및 반례](SUBMISSION_CHECKLIST.md#3-데이터-및-etl-제출-증거표)
+
+확정 파일은 [RiskGraph-IF-I-HAD-KNOWN-175s.mp4](video/RiskGraph-IF-I-HAD-KNOWN-175s.mp4)다. 5,299,595 bytes, SHA-256 `f696df74bba20bb46934671b8c26a7f809f305db87378bffbb1208b5c3978b01`. Windows가 175초 전체 디코딩, 표본 프레임과 실제 영수증 2개를 독립 대조했고 사용자가 이 SHA를 확정했다. 추가 렌더에서 동명 출력은 거부한다. [제작 QA](video/PRODUCTION.md), [본 촬영 영수증](video/final-main-receipt.json), [후속 질문 영수증](video/final-followup-receipt.json), [결정 기록](adr/3007-dev04-video-production.md)
+
+15:42 KST의 GitHub 읽기 관측은 원격 `47c222e`, PRIVATE 및 무인증 404였다. 15:50 KST 읽기 조회에서도 PRIVATE이며 Pages 메타데이터는 HTTP 404였다. README의 모델 ID와 용도, 공개 가능한 운영 문안은 RAG-오케를 통해 단일 발행 담당에게 인계했다. Windows 담당은 확정 파일의 Pages 공개 여부와 비로그인 전체 재생을 확인한다. [7개 제출 항목](FORM_DRAFT.md)에 검증된 재생 URL만 추가한다. 사용자가 최종 이메일 동의, 공식 폼 전송과 접수 확인을 수행한다. 내부 접수 목표는 17:30 KST, 공식 마감은 **17:40 KST**다. 현재 접수 상태는 **준비 중**이다.
+
+기존 5분 모니터는 WSL 호스트 PID 25398, 명령 세션 18841에서 유지한다. 15:48:46 KST 정기 점검과 15:52:13 KST 즉시 인계 점검 실측, 다음 정기 예정 15:53:46 KST. [실측 로그](logs/checks.jsonl) 및 상단의 즉시 점검 경로를 참조한다. 17:40 KST 또는 사용자 접수 확인을 기록한 시점 중 이른 시점에 자동 종료한다.
+
+## 촬영 준비 실측 추가 인계
+
+촬영 준비 인계에서 신라젠, 태영건설, 영풍제지는 각각 API 200, 인용 카드 1개, Neo4j 경로 1개, AutoRAG `ok`, 소요 2.36~2.50초였으며 신라젠 2019-03-18은 0건 및 판단 유보였다. Qwen은 해당 점검에서 `unverified_missing_key`였다. 각 양성 요청의 실행 ID와 관측 시각은 UNKNOWN이며 175초 확정본의 호출 영수증과 구분한다.
+
+15:53 KST WSL에서 `http://127.0.0.1:8501/`는 200이었다. `POST http://127.0.0.1:8000/analyze` 두 건 모두 HTTP 200 및 정본 ETL `3e82bb99f9cb`였다. 신라젠 2019-03-18 실행 `[private session reference omitted]`는 카드와 경로가 각각 0이고 검색과 모델 호출을 생략했다. 영풍제지 2023-08-31 실행 `[private session reference omitted]`는 카드와 경로가 각각 4, AutoRAG `ok` 및 2,209ms, OpenAI와 `qwen3.7-plus` 모두 `verified`였다. 이는 재점검 결과다. 확정 영상과 제출 답안의 모델 및 타임코드는 본 촬영 영수증 `[private session reference omitted]`를 따른다.
+
+최신 인계에서 안내한 6개 광고와 5개 밈 출처, 제품팀 타임코드를 기존 자료에 연결했다. 촬영 결과와 제출 답안은 확정 파일 SHA 및 해당 실행 영수증을 기준으로 인계한다. 가산점 판정은 주최 측에 맡긴다. [광고와 밈 출처](video/creative-references.md), [제품팀 타임코드](../../autorag-hackathon/docs/agents/demo-handoff.md#영상-구성), [확정 영상](video/RiskGraph-IF-I-HAD-KNOWN-175s.mp4), [폼 답안](FORM_DRAFT.md)
+
+15:53 KST 읽기 조회에서 지정 저장소는 PRIVATE, Pages 메타데이터는 404였다. 다음 갱신은 Pages 공개 뒤 비로그인 전체 재생을 확인한 제출 URL이다.
+
+## Windows 공개 담당 인계
+
+15:55 KST 사용자가 최종 점검을 마친 GitHub 저장소와 데모 Pages의 비로그인 공개를 승인했다. 배포 실행은 **Windows 공개 담당**, 공식 폼 이메일 동의와 전송은 **사용자 전담**이다. [공개 권한 결정 3002.13](adr/3002-submission-authorization.md)
+
+배포할 파일은 [확정 175초 MP4](video/RiskGraph-IF-I-HAD-KNOWN-175s.mp4)다. 파일 크기 5,299,595 bytes, 1920×1080, 30fps, SHA-256 f696df74bba20bb46934671b8c26a7f809f305db87378bffbb1208b5c3978b01. Windows에서 사용하는 공유 경로는 아래와 같다.
+
+~~~text
+\\wsl.localhost\AX-BASE\home\k\autorag-hackathon-output\2026-12-10\video\RiskGraph-IF-I-HAD-KNOWN-175s.mp4
+~~~
+
+확정본의 01:40~02:00에 같은 제품 요청의 OpenAI `gpt-6-luna`와 행사 Qwen `qwen3.7-plus` 실제 화면이 있으며, 두 호출 모두 HTTP 200 및 `verified`였다. [본 촬영 영수증](video/final-main-receipt.json), [후속 질문 영수증](video/final-followup-receipt.json), [QA 및 장면별 증거](video/PRODUCTION.md)
+
+15:55 KST 읽기 조회에서 원격 main `df8fb413`의 README에 문제, 실행 방법, 실제 모델 ID와 용도, AutoRAG 검색 설명을 확인했다. 관측 당시 저장소는 PRIVATE, Pages 메타데이터는 HTTP 404였다. 게시 뒤 비로그인 저장소 접근과 영상 전체 175초 재생을 확인하고 확정 MP4의 SHA를 대조해 [폼 답안 6번](FORM_DRAFT.md#6-데모-영상-링크-3분-이하-바로-재생-가능)에 확인된 URL만 넣는다. 사용자 접수 확인 전까지 제출 상태는 준비 중이다.

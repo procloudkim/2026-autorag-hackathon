@@ -10,16 +10,16 @@
 | Qwen API 실제 호출 성공 | PASS, 로컬 제품 런타임 범위. 촬영 실행과 같은 영수증에서 qwen3.7-plus, HTTP 200, 14,157ms, verified |
 | AutoRAG Agent 실제 호출 성공 | PASS, 로컬 제품 런타임 범위. 같은 실행의 minsync-bm25, 3,221ms, 원문 근거 8개와 생성 인용 연결 |
 | 영상에 두 API 실제 호출 증빙 포함 | PARTIAL, 175초 로컬 영상의 01:20~02:00과 [동일 실행 영수증](video/final-main-receipt.json)을 대조. 외부 익명 재생 HOLD |
-| README에 모델과 용도 명시 | PARTIAL, 15:42 원격 `47c222e`의 실행 방법과 AutoRAG 설명 확인. 정확한 모델과 용도 추가를 발행 담당에게 인계 |
+| README에 모델과 용도 명시 | 15:55 KST 비공개 원격 `df8fb413`에서 `gpt-6-luna`, `qwen3.7-plus`, `qwen3-tts-flash`의 용도, 실행 방법과 AutoRAG 설명을 확인. 공개 후 같은 내용 확인 대기 |
 | 문제 정의 및 대상 사용자 명시 | PARTIAL, 로컬 PRD 섹션 확인 |
 | 기술 아키텍처 및 실행 방법 명시 | UNKNOWN |
 | 공식 제출 폼 필수 항목 확인 | PARTIAL, 필수 답안 6문항과 이메일 기록 체크 1개 확인. 최종 접수 시 본인 계정 이메일 기록 동의 확인 및 입력값 대기 |
 | Secret 및 API Key 노출 검사 | PARTIAL, 확정본 타임코드별 표본 프레임 및 대본, 자막, 영수증의 키와 개인 경로 패턴 확인. 공개 빌드 자산 별도 확인 대기 |
-| 제출 링크 접근 및 접수 완료 확인 | 준비 중. 15:42 원격 `47c222e`는 PRIVATE 및 비로그인 404. Windows 영상 QA 및 외부 링크, 사용자 접수 확인 대기 |
+| 제출 링크 접근 및 접수 완료 확인 | 준비 중. 사용자 공개 승인 완료, Windows 배포 및 비로그인 검증 대기. 15:55 KST 원격 `df8fb413`은 PRIVATE, Pages 메타데이터 404. 공식 폼 접수는 사용자 전담 |
 
 1차 심사 시연 영상의 제작 및 제출은 필수다. 영상은 3분 이하이며 비로그인 상태에서 재생돼야 한다. 결선 발표자료는 선택 사항으로 처리한다.
 
-각 행에 검증 시각과 증빙을 붙인다. 제출 전에 확인 가능한 행을 심사하고 접수 후 마지막 행을 마감한다. 외부 게시, Git 커밋, 푸시, 제출 실행에는 별도 사용자 승인이 필요하다.
+각 행에 검증 시각과 증빙을 붙인다. 제출 전에 확인 가능한 행을 심사하고 접수 후 마지막 행을 마감한다. 사용자가 최종 점검한 지정 저장소와 데모 Pages의 비로그인 공개를 승인했고, 실제 배포는 Windows 담당이 맡는다. [공개 권한 결정 3002.13](adr/3002-submission-authorization.md)
 
 ## READY-04 구현 환경 게이트
 
@@ -27,7 +27,7 @@
 
 AUD-01에서 DB 환경 스모크를 **PASS**로 수락했다. DuckDB와 인증 Bolt 결과는 각각 42이며, Windows 독립 테스트가 정상 인증 HTTP 202와 미인증 401을 보고했다. 전체 환경은 개발 정본의 **PARTIAL** 판정을 참조한다. [개발 구현 준비 정본](../../autorag-hackathon/docs/implementation-readiness.md), [READY-03 DB 실측](../../autorag-hackathon/.scratch/control/ready-03-db.md)
 
-정본 ETL을 사용하는 제품에서 Qwen 및 AutoRAG Agent의 런타임 호출과 촬영 증거를 확보했다. 공개 제출 SHA, README, 익명 영상 URL과 최종 폼 접수는 **HOLD**다. 심사 점수는 주최 측 판정을 따른다.
+정본 ETL을 사용하는 제품에서 Qwen 및 AutoRAG Agent의 런타임 호출과 촬영 증거를 확보했다. 승인된 Windows 배포와 비로그인 접근 검증을 거쳐 공개 제출 SHA와 영상 URL을 확인한다. 심사 점수는 주최 측이 판정한다.
 
 ## GOV-01 외부 실행 사전 감사
 
