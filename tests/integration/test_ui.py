@@ -80,3 +80,16 @@ def test_retrieved_card_shows_text_path_and_safe_original_link(monkeypatch):
     assert ui.get("graphviz_chart")
     assert any(b.url == "https://example.org/source" for b in ui.get("link_button"))
 
+
+
+def test_display_notes_need_all_returned_citations_and_a_publication_by_cutoff():
+    from riskgraph.presentation import cited_items
+
+    def note(event_day, refs):
+        return {"event_date": event_day, "citations": [{"evidence_id": ref, "published_at": day} for ref, day in refs]}
+
+    eligible = note("2019-03-19", [("original", "2019-03-19")])
+    mixed = note("2019-03-19", [("original", "2019-03-19"), ("unreturned", "2019-03-19")])
+    future = note("2019-03-19", [("original", "2019-03-20")])
+    future_event = note("2019-03-20", [("original", "2019-03-19")])
+    assert cited_items([eligible, mixed, future, future_event, note("2019-03-19", [])], "2019-03-19", {"original"}) == [eligible]

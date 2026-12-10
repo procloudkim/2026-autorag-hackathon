@@ -23,7 +23,7 @@ class Ports:
                  "evidence_ids": ["e1", "e1"]}]
 
     def generate(self, company, cutoff, question, evidence):
-        return "unverified_missing_key", None
+        return "unverified_missing_key", None, None
 
 
 def test_graph_and_original_citation_survive_missing_qwen_key():
@@ -60,7 +60,7 @@ class ConditionalPorts(Ports):
         return "responded", {
             "status": "supported",
             "claims": [{"evidence_id": "e1", "quote": "채권의 만기보장수익률은 연복리 6.0%로 상향조정된다."}],
-        }
+        }, None
 
 
 def test_condition_and_impact_are_quoted_without_accepting_a_decontextualized_claim():
@@ -85,8 +85,24 @@ def test_qwen_can_select_an_entire_cited_conditional_sentence():
         def generate(self, company, cutoff, question, evidence):
             return "responded", {
                 "status": "supported", "claims": [{"evidence_id": "e1", "quote": self.quote}],
-            }
+            }, {"response_model": "qwen-test", "purpose": "grounded_evidence_generation"}
 
     result = Analysis(GroundedPorts()).analyze("회사", "2023-01-01", "평가 결과는?")
     assert result["coverage"]["qwen"]["status"] == "verified"
+    assert result["coverage"]["qwen"]["verified_excerpt"]["evidence_id"] == "e1"
     assert result["cards"][0]["generated_claims"] == [{"evidence_id": "e1", "quote": ConditionalPorts.quote}]
+
+
+def test_execution_links_actual_search_evidence_but_missing_key_has_no_qwen_call():
+    from uuid import UUID
+
+    result = Analysis(Ports()).analyze("회사", "2023-01-01", "계약의 조건은?")
+    assert UUID(result["execution"]["id"]).version == 4
+    search = result["coverage"]["autorag"]
+    assert search["call"]["started_at"].endswith("Z") and search["call"]["elapsed_ms"] >= 0
+    assert search["retrieved_sources"] == [{
+        "evidence_id": "e1", "document_id": "d1", "title": "공식 보고서",
+        "location": "p. 2", "source_url": "https://example.org/report", "published_at": "2023-01-01",
+    }]
+    assert result["coverage"]["qwen"]["call"] is None
+    assert result["execution"]["cpu_embedding"]["status"] == "not_used"

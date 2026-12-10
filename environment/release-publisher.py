@@ -276,7 +276,14 @@ def deliver(head, runid):
         tar.extractall(source, filter="data")
     uv = shutil.which("uv") or str(Path.home() / ".local/bin/uv")
     env = {**os.environ, "UV_PROJECT_ENVIRONMENT": str(dest / "venv"), "PYTHONDONTWRITEBYTECODE": "1"}
-    cmd([uv, "sync", "--frozen", "--group", "dev"], cwd=source, env=env, timeout=720)
+    install = [uv, "sync", "--frozen", "--group", "dev"]
+    local_python = ROOT / ".venv/bin/python"
+    pin = source / ".python-version"
+    if pin.is_file() and local_python.exists():
+        version = cmd([str(local_python), "--version"]).decode().strip().split()[-1]
+        if version == pin.read_text().strip():
+            install += ["--python", str(local_python.resolve())]
+    cmd(install, cwd=source, env=env, timeout=720)
     p = cmd([str(dest / "venv/bin/python"), "-B", "db/scripts/smoke.py", "duckdb"], cwd=source, env=env)
     if b"PASS duckdb" not in p:
         raise Hold("release smoke did not pass")
@@ -286,19 +293,22 @@ def deliver(head, runid):
 
 
 def fix_branch(s, pending, newbase):
-    tx, paths, _ = snapshot(newbase, s["last_base"])
     head = pending["head"]
-    if tx == git("rev-parse", head + "^{tree}").decode().strip() and newbase == pending["base"]:
-        return False
-    if pending.get("fix_candidate") != [newbase, tx]:
-        pending["fix_candidate"] = [newbase, tx]
-        return True
+    if newbase == pending["base"]:
+        tx, paths, seen = snapshot(head, head, pending.get("fix_seen", {}))
+        pending["fix_seen"] = seen
+        if not paths:
+            return bool(seen)
+    else:
+        tx, paths, _ = snapshot(newbase, s["last_base"])
+    changes = git("diff-tree", "--no-renames", "--name-status", "-r", "-z", head, tx).decode().split("\0")
+    validate_status(list(zip(changes[0:-1:2], changes[1:-1:2])))
     parents = ["-p", head]
     if newbase != pending["base"]:
         parents += ["-p", newbase]
     revision = sha(git("commit-tree", tx, *parents, "-m", "fix: revalidate updated RiskGraph snapshot").decode().strip())
     pending.update(head=revision, base=newbase, pushed=False, paths=paths)
-    pending.pop("fix_candidate", None)
+    pending.pop("fix_seen", None)
     log("pr-updated", head=revision, previous=head, branch=pending["branch"])
     return True
 
@@ -357,6 +367,9 @@ def advance(s):
             if fix_branch(s, pending, newbase):
                 return "revalidating"
             raise Hold("base moved; revalidation required")
+        settings = api("")
+        if settings.get("delete_branch_on_merge") is not False or settings.get("visibility") != "private":
+            raise Hold("repository settings changed before merge")
         result = api(f"pulls/{number}/merge", "PUT", {"sha": head, "merge_method": "merge"})
         if not result.get("merged"):
             raise Hold("GitHub did not confirm merge")

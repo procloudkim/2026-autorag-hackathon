@@ -4,7 +4,7 @@ from datetime import date
 import httpx
 import streamlit as st
 
-from riskgraph.presentation import render_card, render_coverage
+from riskgraph.presentation import cited_items, display_case, render_card, render_coverage, render_timeline
 
 
 CASES = {
@@ -56,9 +56,13 @@ def main():
             st.warning(warning)
         if not result["cards"]:
             st.info("판단 유보. 선택한 기준일과 질문에 대해 제시할 수 있는 근거 카드가 없습니다.")
+        case = display_case(company)
+        retrieved = set()
         for index, card in enumerate(result["cards"], start=1):
-            render_card(card, index)
-
+            refs = {s["evidence_id"] for s in card.get("citations", []) + card.get("mitigations", [])}
+            retrieved.update(refs)
+            render_card(card, index, cited_items(case.get("claims", []), payload["cutoff"], refs))
+        render_timeline(cited_items(case.get("timeline", []), payload["cutoff"], retrieved))
 
 
 if __name__ == "__main__":

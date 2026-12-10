@@ -1,7 +1,38 @@
 import json
+from pathlib import Path
 from urllib.parse import urlsplit
 
 import streamlit as st
+
+
+def display_case(company: str) -> dict:
+    path = Path(__file__).resolve().parents[2] / "data/web-evidence.json"
+    if not path.is_file():
+        return {}
+    data = json.loads(path.read_text(encoding="utf-8"))
+    return next((case for case in data["cases"] if case["company"] == company), {})
+
+
+def cited_items(items: list, cutoff: str, retrieved: set[str]) -> list:
+    eligible = []
+    for item in items:
+        refs = item.get("citations", [])
+        if item.get("event_date", cutoff) <= cutoff and refs and all(
+            ref["evidence_id"] in retrieved and ref.get("published_at") and ref["published_at"] <= cutoff
+            for ref in refs
+        ):
+            eligible.append(item)
+    return eligible
+
+
+def render_timeline(events: list[dict]) -> None:
+    if not events:
+        return
+    st.subheader("공시 사건 타임라인", anchor=False)
+    for i, event in enumerate(events):
+        with st.expander(f"{event['event_date']}  |  {event['label']}"):
+            for j, source in enumerate(event["citations"]):
+                render_citation(source, f"event-{i}-{j}")
 
 
 def render_coverage(coverage: dict) -> None:
@@ -13,6 +44,8 @@ def render_coverage(coverage: dict) -> None:
         "not_run": "미호출", "unverified_missing_key": "키 미등록 / 미호출",
         "verified": "호출 및 인용 검증", "abstained": "응답에서 유보",
         "unverified_output": "응답 검증 실패",
+        "unverified_configuration": "설정 미확인", "unverified_transport": "통신 실패",
+        "unverified_provider_rejection": "요청 거절",
     }
     columns = st.columns(3)
     columns[0].metric("기준일 이내 근거", str(evidence.get("eligible", "미확인")))
@@ -36,7 +69,7 @@ def source_url(value: str | None) -> str | None:
     return None
 
 
-def render_path(path: dict) -> None:
+def render_path(path: dict, sources: dict, card_number: int) -> None:
     names = path.get("entities", [])
     if not names:
         return
@@ -50,8 +83,11 @@ def render_path(path: dict) -> None:
         'edge [color="#53756E"]; ' + "; ".join(nodes + edges) + "; }",
         width="stretch", alt=" → ".join(names),
     )
-    for kind, ref in zip(path.get("relations", []), path.get("evidence_ids", [])):
-        st.caption(f"{kind}  /  {ref}")
+    for i, (kind, ref) in enumerate(zip(path.get("relations", []), path.get("evidence_ids", []))):
+        with st.expander(f"{i + 1}. {names[i]} → {names[i + 1]}"):
+            st.text(kind)
+            if ref in sources:
+                render_citation(sources[ref], f"edge-{card_number}-{i}")
 
 
 def render_citation(source: dict, key: str) -> None:
@@ -59,18 +95,32 @@ def render_citation(source: dict, key: str) -> None:
     st.text(source.get("title") or ref)
     st.caption("  /  ".join(filter(None, (source.get("published_at"), source.get("location"), ref))))
     if source.get("quote"):
-        st.text(source["quote"])
+        with st.expander(f"원문 발췌 보기 ({ref})"):
+            st.text(source["quote"])
     url = source_url(source.get("source_url"))
     if url:
         st.link_button(f"원문 열기 ({ref})", url, key=key)
 
 
-def render_card(card: dict, index: int) -> None:
+def render_card(card: dict, index: int, notes: list[dict]) -> None:
     with st.container(border=True):
         st.subheader(card.get("title") or f"근거 카드 {index}", anchor=False)
         if card.get("summary"):
             st.text(card["summary"])
-        render_path(card.get("graph_path", {}))
+        sources = {s["evidence_id"]: s for s in card.get("citations", []) + card.get("mitigations", [])}
+        labels = {"fact": "확인된 사실", "conditional": "조건부 영향", "mitigation": "완화 근거", "uncertainty": "미확인 사항"}
+        for note in notes:
+            st.markdown(f"**{labels[note['kind']]}**")
+            st.text(note["text"])
+            st.caption(", ".join(ref["evidence_id"] for ref in note["citations"]))
+        condition_id = card.get("conditional_evidence_id")
+        if condition_id in sources:
+            with st.expander(f"위험 발생 조건과 잠재적 영향의 원문 ({condition_id})"):
+                for key, heading in (("risk_trigger", "발생 조건"), ("potential_impact", "잠재적 영향")):
+                    if card.get(key):
+                        st.markdown(f"**{heading}**")
+                        st.text(card[key])
+        render_path(card.get("graph_path", {}), sources, index)
         st.markdown("**원문 근거**")
         for number, source in enumerate(card.get("citations", [])):
             render_citation(source, f"source-{index}-{number}")

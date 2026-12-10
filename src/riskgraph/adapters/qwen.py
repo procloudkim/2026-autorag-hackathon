@@ -5,9 +5,12 @@ import os
 from pathlib import Path
 import re
 import stat
+from time import monotonic
 from urllib.parse import urlsplit
 
 import httpx
+
+from riskgraph.application.analysis import call_timing, utc_now
 
 
 def read_private(path: Path) -> str:
@@ -22,17 +25,17 @@ def read_private(path: Path) -> str:
     return data.decode("utf-8")
 
 
-def generate(private: Path, company, cutoff, question, evidence) -> tuple[str, dict | None]:
+def generate(private: Path, company, cutoff, question, evidence) -> tuple[str, dict | None, dict | None]:
     try:
         directory = private.lstat()
         if not stat.S_ISDIR(directory.st_mode) or directory.st_uid != os.getuid() or stat.S_IMODE(directory.st_mode) != 0o700:
-            return "unverified_configuration", None
+            return "unverified_configuration", None, None
         try:
             key = read_private(private / "qwen.key").strip()
         except FileNotFoundError:
-            return "unverified_missing_key", None
+            return "unverified_missing_key", None, None
         if not key or any(not 33 <= ord(character) <= 126 for character in key):
-            return "unverified_configuration", None
+            return "unverified_configuration", None, None
         config = json.loads(read_private(private / "provider.json"))
         url = urlsplit(config["base_url"])
         if (
@@ -41,9 +44,9 @@ def generate(private: Path, company, cutoff, question, evidence) -> tuple[str, d
             or url.query or url.fragment or url.path.rstrip("/") != "/compatible-mode/v1"
             or not re.fullmatch(r"qwen[0-9A-Za-z.-]+", config["model"])
         ):
-            return "unverified_configuration", None
+            return "unverified_configuration", None, None
     except (OSError, ValueError, TypeError, KeyError):
-        return "unverified_configuration", None
+        return "unverified_configuration", None, None
 
     context = {
         "company": company, "cutoff": cutoff, "question": question,
@@ -57,6 +60,12 @@ def generate(private: Path, company, cutoff, question, evidence) -> tuple[str, d
         '{"status":"supported","claims":[{"evidence_id":"provided id","quote":"verbatim excerpt"}]}. '
         'If evidence cannot answer, return {"status":"abstain","claims":[]}.'
     )
+    started_at, started = utc_now(), monotonic()
+    call = {"purpose": "grounded_evidence_generation", "requested_model": config["model"], "response_model": None}
+
+    def result(status, answer=None):
+        return status, answer, {**call, **call_timing(started_at, started)}
+
     try:
         with httpx.Client(timeout=httpx.Timeout(25, connect=5), trust_env=False, follow_redirects=False) as client:
             with client.stream(
@@ -69,17 +78,21 @@ def generate(private: Path, company, cutoff, question, evidence) -> tuple[str, d
                 },
             ) as response:
                 if response.status_code != 200:
-                    return "unverified_provider_rejection", None
+                    return result("unverified_provider_rejection")
                 body = bytearray()
                 for chunk in response.iter_bytes(chunk_size=8192):
                     if len(body) + len(chunk) > 65536:
-                        return "unverified_output", None
+                        return result("unverified_output")
                     body.extend(chunk)
-        message = json.loads(body)["choices"][0]["message"]
+        payload = json.loads(body)
+        reported_model = payload.get("model")
+        if isinstance(reported_model, str) and re.fullmatch(r"qwen[0-9A-Za-z.-]{1,127}", reported_model):
+            call["response_model"] = reported_model
+        message = payload["choices"][0]["message"]
         if message.get("role") != "assistant":
-            return "unverified_output", None
-        return "responded", json.loads(message["content"])
+            return result("unverified_output")
+        return result("responded", json.loads(message["content"]))
     except httpx.HTTPError:
-        return "unverified_transport", None
+        return result("unverified_transport")
     except (ValueError, TypeError, IndexError, KeyError, AttributeError):
-        return "unverified_output", None
+        return result("unverified_output")

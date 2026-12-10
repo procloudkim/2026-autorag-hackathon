@@ -1,9 +1,11 @@
 """Coordinate point-in-time retrieval, graph evidence and extractive generation."""
 
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, datetime, timezone
 import re
+from time import monotonic
 from typing import Mapping, Protocol
+from uuid import uuid4
 
 
 @dataclass(frozen=True)
@@ -34,7 +36,15 @@ class AnalysisPorts(Protocol):
     def evidence(self) -> list[Evidence]: ...
     def search(self, company: str, question: str, allowed: Mapping[str, Evidence]) -> tuple[list[str], list[str], bool]: ...
     def paths(self, company: str, cutoff: str, allowed: Mapping[str, Evidence], seeds: list[str]) -> list[dict]: ...
-    def generate(self, company: str, cutoff: str, question: str, evidence: list[Evidence]) -> tuple[str, dict | None]: ...
+    def generate(self, company: str, cutoff: str, question: str, evidence: list[Evidence]) -> tuple[str, dict | None, dict | None]: ...
+
+
+def utc_now() -> str:
+    return datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
+
+
+def call_timing(started_at: str, start: float) -> dict:
+    return {"started_at": started_at, "elapsed_ms": round((monotonic() - start) * 1000)}
 
 
 class Analysis:
@@ -49,7 +59,15 @@ class Analysis:
         question = question.strip()
         warnings = []
         coverage = {name: {"status": "not_run"} for name in ("evidence", "autorag", "graph", "qwen")}
-        result = {"company": company, "cutoff": cutoff, "cards": [], "coverage": coverage, "warnings": warnings}
+        coverage["autorag"].update({"call": None, "retrieved_sources": []})
+        coverage["qwen"]["call"] = None
+        result = {
+            "company": company, "cutoff": cutoff, "cards": [], "coverage": coverage, "warnings": warnings,
+            "execution": {
+                "id": str(uuid4()), "started_at": utc_now(),
+                "cpu_embedding": {"status": "not_used", "scope": "analysis_request"},
+            },
+        }
         try:
             library = self.ports.evidence()
         except AnalysisUnavailable:
@@ -76,16 +94,21 @@ class Analysis:
             warnings.append("선택한 기업과 기준일에 적격 원문 근거가 없어 판단을 유보합니다.")
             return result
 
+        started_at, started = utc_now(), monotonic()
         try:
             seeds, methods, stale = self.ports.search(company, question, allowed)
         except AnalysisUnavailable:
-            coverage["autorag"]["status"] = "unavailable"
+            coverage["autorag"].update({"status": "unavailable", "call": call_timing(started_at, started)})
             warnings.append("AutoRAG 응답을 확인하지 못해 판단을 유보합니다.")
             return result
         seeds = list(dict.fromkeys(eid for eid in seeds if eid in allowed))
         coverage["autorag"] = {
             "status": "ok" if seeds else "no_evidence", "evidence_ids": seeds,
-            "methods": methods, "stale": stale,
+            "methods": methods, "stale": stale, "call": call_timing(started_at, started),
+            "retrieved_sources": [
+                {key: value for key, value in allowed[eid].citation().items() if key != "quote"}
+                for eid in seeds
+            ],
         }
         if stale:
             warnings.append("AutoRAG 인덱스 갱신이 필요합니다. 원문 발췌와 기준일을 확인한 근거만 표시합니다.")
@@ -131,7 +154,8 @@ class Analysis:
                 **conditional_details(evidence),
             })
 
-        qwen_status, answer = self.ports.generate(company, cutoff, question, list(used.values()))
+        qwen_status, answer, qwen_call = self.ports.generate(company, cutoff, question, list(used.values()))
+        coverage["qwen"]["call"] = qwen_call
         if qwen_status == "responded":
             if answer == {"status": "abstain", "claims": []}:
                 qwen_status = "abstained"
@@ -139,6 +163,9 @@ class Analysis:
                 claims = verified_claims(answer, used)
                 qwen_status = "verified" if claims else "unverified_output"
                 if claims:
+                    coverage["qwen"]["verified_excerpt"] = next(
+                        (claim for claim in claims if len(claim["quote"]) <= 320), None
+                    )
                     for card in result["cards"]:
                         linked = {item["evidence_id"] for item in card["citations"] + card["mitigations"]}
                         card["generated_claims"] = [claim for claim in claims if claim["evidence_id"] in linked]
