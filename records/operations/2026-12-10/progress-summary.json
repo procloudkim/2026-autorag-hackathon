@@ -1,8 +1,8 @@
 {
-  "snapshot_kst": "2026-12-10T15:03:14+09:00",
-  "operational_milestone": "Core Development",
+  "operational_milestone": "Integration",
   "submission": "HOLD",
-  "operational_observations": 10,
-  "resource_observations": 10,
-  "note": "Historical observations; no raw process IDs, account identifiers, request contents, or credential values."
+  "snapshot_kst": "2026-12-10T15:30:26+09:00",
+  "operational_observations": 17,
+  "resource_observations": 17,
+  "note": "Counts only. The user personally submits the official form."
 }

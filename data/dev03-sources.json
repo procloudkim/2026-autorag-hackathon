@@ -1,0 +1,32 @@
+[
+  {
+    "source_id": "sl-html",
+    "file": "SL-KIND-20190319002301-1.html",
+    "url": "https://kind.krx.co.kr/external/2019/03/19/000667/20190319002301/11324.htm",
+    "sha256": "f596cdd9e547a009345ab4d74367f678aa75e783f42e28843e5c5ede865c376c"
+  },
+  {
+    "source_id": "ty-pdf",
+    "file": "TY-KIS-rs20230616-39-1.pdf",
+    "url": "https://m.kisrating.com/fileDown.do?fileName=rs20230616-39.pdf&gubun=2&menuCd=R8",
+    "sha256": "c6b7caab3eee6d842488c6d7dbf018786eeb7970b076b8e62470de580f234e1e"
+  },
+  {
+    "source_id": "yp-cover",
+    "file": "YP-DART-20230818000424-1.html",
+    "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20230818000424&dcmNo=9398790&eleId=1&offset=786&length=5286&dtd=dart3.xsd",
+    "sha256": "93ea34aad5af4e8d1d3139002426c48125c1acc1ff0531b7aa45acbe0bcf87f8"
+  },
+  {
+    "source_id": "yp-contract",
+    "file": "YP-DART-20230818000424-2.html",
+    "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20230818000424&dcmNo=9398790&eleId=15&offset=50791&length=14298&dtd=dart3.xsd",
+    "sha256": "f8b33a17d3d2be1160cd9cd1de3ecf111c8461e7f260480ecb8c1ca7537f7ab5"
+  },
+  {
+    "source_id": "yp-index",
+    "file": "YP-DART-20230818000424-3.html",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20230818000424",
+    "sha256": "8f86ab31598fbbca36da408f8ff8adf68d589b2e40130bf32227329bc0dab187"
+  }
+]

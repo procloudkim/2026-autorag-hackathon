@@ -5,6 +5,7 @@ WHERE subject <> target
   AND second.published_at <= date($cutoff)
   AND first.stance <> 'mitigation' AND second.stance <> 'mitigation'
   AND first.evidence_id IN $allowed_ids AND second.evidence_id IN $allowed_ids
+  AND (first.evidence_id IN $seed_ids OR second.evidence_id IN $seed_ids)
 RETURN [subject.name, middle.name, target.name] AS entities,
        [first.kind, second.kind] AS relations,
        [first.evidence_id, second.evidence_id] AS evidence_ids

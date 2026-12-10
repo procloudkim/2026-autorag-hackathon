@@ -105,3 +105,27 @@ WSL 호스트 설치 담당자가 95개 wheel 해시 대조, `uv sync --locked -
 - 동일 Qwen 스냅샷 `97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3`에서 기본 bfloat16 로딩은 노름 허용오차를 통과하지 못했습니다. CPU 모델 로딩에 `model_kwargs={"dtype": torch.float32}`를 명시하자 한국어 두 문장 모두 유한한 `(2, 1024)` 벡터와 노름 `[1.0, 1.0]`을 반환했습니다. 제품 구현의 CPU 임베딩 스모크에도 이 설정을 사용합니다.
 
 재현 증거는 `.scratch/runtime/py315/smoke.py`와 `.scratch/runtime/py315/promoted-smoke.log`입니다. Neo4j는 `.venv/bin/python db/scripts/smoke.py neo4j`로 재현합니다. 전환 전 `.venv` 디렉터리와 `pyproject.toml`, `uv.lock`을 `.scratch/runtime/rollback-py312/`에 보존했고 해당 Python은 3.12.3으로 실행됩니다. 복구할 때는 프로젝트 `.venv` 심볼릭 링크를 해제한 뒤 백업 디렉터리를 원래 `.venv` 위치로 이동하고 두 선언 파일을 복원한 다음 신규 `.python-version`을 제거합니다. 이 순서로 이전 실행 스크립트의 경로도 함께 복원됩니다. Qwen 생성 API와 원천 인증은 이번 런타임 전환의 로컬 검증에서 다루지 않았습니다.
+
+## GOV-01 담당 자체 확인
+
+[1000 Python 런타임 및 공급망](../../docs/adr/1000-python-runtime-and-supply-chain.md)과 [1001 검색 런타임 및 실제 증거](../../docs/adr/1001-retrieval-runtime-and-evidence.md)에 ENV-02, PLAN-02, READY-02 실질 결정을 식별했습니다. [구현 준비 색인](../../docs/implementation-readiness.md#decision-index)에서 실제 인계와 결과를 연결합니다. `git check-ignore -v .venv`는 심볼릭 링크에 대해 루트 Git 제외 규칙을 확인했습니다.
+
+15:01 이후 공식 PyPI JSON에서 uv 0.13.13, Sentence Transformers 6.3.0, Transformers 5.27.0, Torch 2.15.0, DuckDB 2.0.1, PyArrow 26.0.1, FastAPI 0.166.0, Neo4j Python 드라이버 6.4.1, Streamlit 1.68.0을 확인했습니다. 프로젝트 설치는 CPU Torch 2.15.0+cpu이며 신규 버전 차이로 인한 잠금 변경은 없었습니다. 암시적 기본 Python 3.15.3, 설치 비교 및 호환 검사 105개를 재확인했습니다. `docker exec autorag-hackathon npm list -g --depth=0 @autorag/librarian`에서 2.17.2, 컨테이너 MinSync 실행 경로에서 0.7.9를 관측했습니다. Qwen 상태는 NEEDS_KEY입니다. Windows의 독립 감사와 역할별 자체 확인은 구분합니다.
+
+### MinSync 0.7.10 후보 판정
+
+공식 Linux GNU 아카이브를 끝까지 받아 SHA-256 `874dfc20cc2dc16f807a4cbd234b61e39d69e2988087e906a4ed6b76baec0628`과 대조했습니다. 첫 다운로드는 curl 28로 중단됐고 나머지 범위를 공식 URL에서 이어받았습니다. `.scratch/tools/minsync/0.7.10/minsync --version`에서 `GLIBC_2.43 not found`, `readelf --version-info`에서 2.43 요구를 확인했습니다. `getconf GNU_LIBC_VERSION`은 WSL 2.39, 기존 운영 컨테이너 2.36을 반환했습니다. 해당 릴리스의 공식 Linux 자산 목록에는 GNU x86_64 하나만 있습니다. 운영 경로의 `minsync --version`은 0.7.9입니다. 최신 후보 검색이나 교체는 수행하지 않았습니다. [1001.03~06](../../docs/adr/1001-retrieval-runtime-and-evidence.md)
+
+### MinSync 운영 런처 전환 및 추가 수신 증거
+
+사용자가 전달한 기존 실제 경로는 컨테이너 `/state/work/.autorag/bin/minsync`의 0.7.9였고 bare 실행은 GLIBC_2.43 요구로 실패했습니다. 런처를 직접 읽어 `/state/tools/glibc-2.43-9/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2` 및 같은 라이브러리 경로를 사용하는 구조를 확인했습니다. Windows FastAPI 및 Streamlit HTTP 200, AutoRAG success/stale=false와 부가기능 duplicate-scan-failed 경고는 사용자 전달 검증으로 기록합니다.
+
+운영 이미지와 동일한 이미지에서 네트워크를 차단하고 운영 도구 및 인덱스 마운트를 읽기 전용으로 했습니다. 동일 glibc 런처 형태로 공식 0.7.10이 실행됐습니다. 합성 인덱스에서 0.7.10이 0.7.9 데이터를 읽고 증분 갱신했으며 0.7.9도 갱신된 인덱스를 읽었습니다. 운영 설정은 dense와 sparse 모두 none, BM25 multilingual이었습니다. 운영 인덱스의 사본에서 기존 및 후보 BM25 표식 질의의 JSON 결과가 동일했습니다.
+
+전송 바이너리 해시를 컨테이너 안에서 재검증하고, 운영 `/state/work/.autorag/bin/minsync --version`이 0.7.10을 반환하도록 기존 glibc 런처의 바이너리 경로를 원자적으로 교체했습니다. 이전 런처는 `minsync.ready02-0.7.9`, 이전 바이너리는 기존 `/state/tools/minsync-0.7.9/minsync` 위치에 보존했습니다. 복구는 같은 런처 디렉터리에서 기존 백업을 임시 파일로 복사한 뒤 해당 런처 위치로 원자적으로 이동하는 방식입니다.
+
+전환 후 MCP에서 표식 1건을 검증했습니다. 직접 관측한 상태는 success와 stale=true이며 stale-index 진단에 parser-changed가 포함됐습니다. duplicate-scan-failed 경고도 남았습니다. Windows가 앞서 전달한 stale=false와는 시점이 다릅니다. 이번 전환에서 운영 인덱스 refresh는 수행하지 않았습니다. [1001.07~10](../../docs/adr/1001-retrieval-runtime-and-evidence.md)
+
+### 외부 후보 캐시 인계
+
+외부 WSL 후보 캐시는 공식 네트워크 장애에 대비한 예비 경로입니다. 요청 조합은 외부 캐시 수령을 기다리는 동안 개발 루트의 격리 시험을 거쳐 이미 전환됐습니다. 최신 보완 지시 후 직접 대조한 기본 환경은 uv 0.13.13, Python 3.15.3, Torch 2.15.0+cpu, Transformers 5.27.0, Sentence Transformers 6.3.0이며 잠금 SHA-256도 1000.12의 전환 기록과 일치합니다. 외부 후보를 읽거나 복제할 필요가 없어 추가 다운로드와 재설치는 실행하지 않았습니다. [1000.17](../../docs/adr/1000-python-runtime-and-supply-chain.md)

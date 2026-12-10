@@ -1,0 +1,67 @@
+name: RiskGraph CI
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: riskgraph-verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 22
+    services:
+      neo4j:
+        image: neo4j:2026.10.2
+        env:
+          NEO4J_AUTH: neo4j/ephemeral-ci-fixture
+        ports:
+          - 7687:7687
+        options: >-
+          --health-cmd "bash -c 'exec 3<>/dev/tcp/127.0.0.1/7687'"
+          --health-interval 10s --health-timeout 3s --health-retries 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951
+        with:
+          version: '0.13.13'
+          enable-cache: false
+      - name: Install WSL-verified CPython distribution
+        run: |
+          archive="$RUNNER_TEMP/cpython-3.15.3.tar.gz"
+          curl --proto '=https' --fail --location --retry 2 --output "$archive" \
+            'https://github.com/astral-sh/python-build-standalone/releases/download/20261208/cpython-3.15.3%2B20261208-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz'
+          printf '%s  %s\n' c2c2993b2596ecab4aeee241a61d3aa52b0420782604b3dfac499c0aa8942323 "$archive" | sha256sum --check
+          mkdir -p "$RUNNER_TEMP/riskgraph-python"
+          tar --extract --gzip --file="$archive" --strip-components=1 --directory="$RUNNER_TEMP/riskgraph-python"
+          "$RUNNER_TEMP/riskgraph-python/bin/python3" --version
+      - name: Install locked environment
+        run: uv sync --locked --group dev --python "$RUNNER_TEMP/riskgraph-python/bin/python3"
+      - name: Verify architecture, tests and both database queries
+        run: |
+          umask 077
+          mkdir -p ~/.config/riskgraph
+          printf '%s\n' 'neo4j/ephemeral-ci-fixture' > ~/.config/riskgraph/neo4j-auth
+          uv run --frozen python environment/ci-gate.py
+      - name: Package verified main revision
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          mkdir -p "$RUNNER_TEMP/riskgraph-release"
+          git archive --format=tar.gz --output="$RUNNER_TEMP/riskgraph-release/riskgraph.tar.gz" HEAD
+          cd "$RUNNER_TEMP/riskgraph-release"
+          sha256sum riskgraph.tar.gz > SHA256SUMS
+          printf '%s\n' "$GITHUB_SHA" > REVISION
+      - name: Store installable locked source artifact
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: riskgraph-${{ github.sha }}
+          path: ${{ runner.temp }}/riskgraph-release/
+          if-no-files-found: error
+          retention-days: 7

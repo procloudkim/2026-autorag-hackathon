@@ -1,0 +1,85 @@
+"""Independent oracle for the DART OpenAI-to-Qwen grounding gate."""
+
+from dataclasses import dataclass
+from hashlib import sha256
+from pathlib import Path
+
+from bs4 import BeautifulSoup
+
+ROOT = Path(__file__).resolve().parents[2]
+CUTOFF = "2023-08-18"
+DOCUMENT_ID = "YP-DART-20230818000424"
+
+
+@dataclass(frozen=True)
+class SourceRange:
+    capture: int
+    sha256: str
+    start: str
+    exclusive_end: str
+
+
+SOURCE_RULES = {
+    f"{DOCUMENT_ID}-COVER": SourceRange(
+        1, "93ea34aad5af4e8d1d3139002426c48125c1acc1ff0531b7aa45acbe0bcf87f8",
+        "보고자 : 주식회사 대양금속", "보고구분 변경",
+    ),
+    f"{DOCUMENT_ID}-PLEDGE": SourceRange(
+        2, "f8b33a17d3d2be1160cd9cd1de3ecf111c8461e7f260480ecb8c1ca7537f7ab5",
+        "2. 보유주식등에 관한 계약", "다. 주요계약이 담보계약인 경우 추가 기재사항",
+    ),
+}
+
+
+def source_ranges():
+    excerpts = {}
+    for evidence_id, rule in SOURCE_RULES.items():
+        path = ROOT / f"corpus/dev03/{DOCUMENT_ID}-{rule.capture}.html"
+        payload = path.read_bytes()
+        assert sha256(payload).hexdigest() == rule.sha256, f"DART capture changed for {evidence_id}"
+        text = " ".join(BeautifulSoup(payload, "html.parser").get_text(" ", strip=True).split())
+        start = text.index(rule.start)
+        end = text.index(rule.exclusive_end, start + len(rule.start))
+        excerpts[evidence_id] = text[start:end].rstrip()
+    return excerpts
+
+
+def check(condition, message):
+    if not condition:
+        raise AssertionError(message)
+
+
+def assert_prepublication(result):
+    check(result.get("company") == "영풍제지" and result.get("cutoff") == "2023-08-17", "unexpected control case")
+    check(result.get("cards") == [], "analysis exposed cards before the source was public")
+    for provider in ("openai", "qwen"):
+        stage = result.get("coverage", {}).get(provider, {})
+        check(stage.get("status") in (None, "not_run") and not stage.get("call"), f"{provider} was invoked before cutoff")
+
+
+def assert_grounded(result, originals):
+    check(result.get("company") == "영풍제지" and result.get("cutoff") == CUTOFF, "unexpected DART case or cutoff")
+    coverage = result.get("coverage", {})
+    openai = coverage.get("openai", {})
+    qwen = coverage.get("qwen", {})
+    check(openai.get("status") == "verified", "OpenAI verified stage is missing")
+    check(qwen.get("status") == "verified", "Qwen verified stage is missing")
+    selected = openai.get("verified_evidence")
+    check(isinstance(selected, list) and bool(selected), "OpenAI selected no auditable source span")
+    accepted = {}
+    for item in selected:
+        evidence_id, quote = item.get("evidence_id"), item.get("quote")
+        check(evidence_id in originals and isinstance(quote, str) and len(quote.strip()) >= 12,
+              "OpenAI evidence ID or quote is invalid")
+        check(quote in originals[evidence_id], "OpenAI quote is not contiguous under its original source ID")
+        accepted.setdefault(evidence_id, []).append(quote)
+    claims = [claim for card in result.get("cards", []) for claim in card.get("generated_claims", [])]
+    check(bool(claims), "Qwen returned no visible verified claim")
+    evidence = qwen.get("verified_excerpt")
+    if evidence is not None:
+        claims.append(evidence)
+    for claim in claims:
+        evidence_id, quote = claim.get("evidence_id"), claim.get("quote")
+        check(isinstance(quote, str) and len(quote.strip()) >= 12, "Qwen returned an invalid quote")
+        check(any(quote in span for span in accepted.get(evidence_id, [])),
+              "Qwen quote is outside the OpenAI-selected span for its evidence ID")

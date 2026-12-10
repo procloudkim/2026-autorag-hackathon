@@ -1,16 +1,20 @@
 {
   "role": "coder2",
-  "protocol_sha256": "1a2fbd7704808c1b052f1a1264732b1a968b5bd6a0d7ff1b13281716adf744aa",
+  "protocol_sha256": "1ecb9813e6decf742778f44024684b0c58a960c0acc89f6b43dfa1ce24c04beb",
   "task_ids": [
-    "GOV-01",
+    "DEV-03",
     "ENV-03",
+    "GOV-01",
     "PLAN-03",
     "READY-03"
   ],
   "adr_ids": [
     "2000",
     "2001",
-    "2002"
+    "2002",
+    "2003",
+    "2004",
+    "2005"
   ],
   "evidence": [
     "src:docs/adr/2000-financial-evidence-and-evaluation.md",
@@ -26,8 +30,28 @@
     "src:db/neo4j/queries/smoke.cypher",
     "src:db/neo4j/migrations/.gitkeep",
     "src:db/scripts/smoke.py",
-    "src:db/scripts/test_smoke.py"
+    "src:db/scripts/test_smoke.py",
+    "src:docs/adr/2003-product-evidence-graph-and-comparison.md",
+    "src:.scratch/control/dev-03-contract.md",
+    "src:data/manifest.jsonl",
+    "src:data/README-dev03.md",
+    "src:db/scripts/dev03_evidence.py",
+    "src:db/scripts/test_dev03_evidence.py",
+    "src:db/duckdb/queries/dev03_keyword.sql",
+    "src:db/neo4j/migrations/dev03_001_entity_constraint.cypher",
+    "src:db/neo4j/queries/dev03_load_evidence.cypher",
+    "src:db/neo4j/queries/dev03_two_hop.cypher",
+    "src:eval/dev03/comparison.jsonl",
+    "src:data/web-evidence.json",
+    "src:data/README-web-evidence.md",
+    "src:docs/dev03-retrospective-sources.md",
+    "src:docs/adr/2004-web-evidence-and-capture-boundary.md",
+    "ops:2026-12-10/video/DEV03_CAPTURE_EVIDENCE.md",
+    "src:tests/verification/grounding_contract.py",
+    "src:tests/verification/test_release_grounding.py",
+    "src:docs/adr/2005-product-grounding-verification.md",
+    "src:.scratch/control/dev-03-openai-grounding.md"
   ],
-  "understood": "금융 근거는 공개 기준일과 공식 원문 대조 상태를 ADR 및 PLAN-03에 연결하고 정답과 사후 자료는 검색에서 격리합니다. DB는 설치 출처, 이미지 다이제스트, 읽기·인증 결과와 실제 TDD 실행을 READY-03에 남깁니다. Windows 감시의 기록 이벤트와 실시간 미확인을 구분합니다. 새 선택은 실행 전에 소유 ADR에 쓰고 작업, 결정 또는 정본이 바뀌면 직접 다시 읽고 증거와 ACK를 갱신합니다. Windows 경유 재검증의 SQL과 인증된 Bolt 결과, 기존 TDD 재실행, 공식 저장소의 사용 중인 다이제스트와 현재 태그 다이제스트를 READY-03과 ADR 2001에 연결했습니다.",
-  "recorded_at": "2026-12-10T14:52:57+09:00"
+  "understood": "금융 원문의 공식 공개일과 조항을 검증하고 비공개 원문과 평가를 격리했습니다. DB 설치·인증·읽기와 Windows 경유 결과를 READY-03에 연결했습니다. DEV-03의 실제 두 단계 그래프, 기준일 차단, 유보, B0와 AutoRAG 비교 및 TDD 결과를 ADR 2003과 인계에 기록했습니다. 개발 결과 이후 지침 해시와 본인 ACK를 갱신합니다. 기업 사건과 위험 간선은 원문 공개일, 기준일, 위치와 링크를 대조하고 사후 회고를 분석 및 촬영에서 분리합니다. OpenAI 근거의 공식 원문 연속 범위와 Qwen의 선택 근거 내부 인용을 독립 검증합니다. 대역 및 실제 API 제어 결과와 출시본의 두 모델 실측 상태를 구분합니다.",
+  "recorded_at": "2026-12-10T15:23:35+09:00"
 }

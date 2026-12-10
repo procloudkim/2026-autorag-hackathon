@@ -1,0 +1,36 @@
+import json
+from uuid import uuid4
+
+import httpx
+
+from riskgraph.adapters import openai_extraction
+
+
+def test_extraction_posts_only_public_excerpts_and_returns_public_metadata(tmp_path, monkeypatch):
+    tmp_path.chmod(0o700)
+    key = tmp_path / "openai.key"
+    key.write_text(uuid4().hex)
+    key.chmod(0o600)
+    evidence = [{"evidence_id": "doc-evidence", "quote": "공개된 원문 발췌입니다."}]
+
+    def provider(request):
+        assert str(request.url) == "https://api.openai.com/v1/responses"
+        payload = json.loads(request.content)
+        assert json.loads(payload["input"]) == evidence
+        assert payload["store"] is False
+        return httpx.Response(200, json={
+            "id": uuid4().hex, "model": "gpt-6-luna", "status": "completed",
+            "output": [{"type": "message", "role": "assistant", "content": [
+                {"type": "output_text", "text": json.dumps({"claims": evidence})}
+            ]}],
+        })
+
+    client = httpx.Client
+    monkeypatch.setattr(openai_extraction.httpx, "Client", lambda **kwargs: client(
+        transport=httpx.MockTransport(provider), **kwargs,
+    ))
+    status, selection, call = openai_extraction.extract(tmp_path, evidence)
+    assert status == "responded" and selection == {"claims": evidence}
+    assert call["response_model"] == "gpt-6-luna"
+    assert call["http_status"] == 200 and call["elapsed_ms"] >= 0
+    assert key.read_text() not in json.dumps(call)

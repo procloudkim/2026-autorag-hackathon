@@ -1,0 +1,74 @@
+import os
+from datetime import date
+
+import httpx
+import streamlit as st
+
+from riskgraph.presentation import render_card, render_coverage, render_execution, traceable_card
+
+
+CASES = {
+    "신라젠": ("215600", "2019-07-10", "임상시험 결과가 부정적일 경우 연구개발 성과 외에 어떤 재무적 영향이 발생할 수 있는가?"),
+    "태영건설": ("009410", "2023-06-30", "재무제표상 차입금 이외에 특정 조건에서 회사가 추가로 부담할 가능성이 있는 채무는 무엇인가?"),
+    "영풍제지": ("006740", "2023-08-31", "최대주주의 자금조달 구조가 해당 기업의 지분 및 경영권에 영향을 줄 수 있는가?"),
+}
+
+
+def main():
+    st.set_page_config(page_title="RiskGraph | 시점별 기업 분석", layout="centered")
+    st.title("RiskGraph")
+    st.write("분석 기준일까지 공개된 공시와 보고서에서 위험 요인과 반증을 확인하세요.")
+    company = st.selectbox("분석 기업", list(CASES), format_func=lambda name: f"{name} ({CASES[name][0]})")
+    _, benchmark, example = CASES[company]
+    with st.form(f"analysis-{company}"):
+        cutoff = st.date_input("분석 기준일", value=date.fromisoformat(benchmark), min_value=date(1900, 1, 1), max_value=date.today(), format="YYYY-MM-DD", key=f"cutoff-{company}")
+        question = st.text_area("분석 질문", value=example, max_chars=2000, key=f"question-{company}")
+        submitted = st.form_submit_button("근거 분석", type="primary")
+
+    if submitted:
+        st.session_state.pop("analysis_result", None)
+        if not question.strip():
+            st.error("분석 질문을 입력하세요.")
+            return
+        payload = {"company": company, "cutoff": cutoff.isoformat(), "question": question.strip()}
+        api = os.getenv("RISKGRAPH_API_URL", "http://127.0.0.1:8000")
+        try:
+            with st.spinner("기준일 이전의 근거를 찾고 있습니다."), httpx.Client(
+                base_url=api, timeout=httpx.Timeout(120.0, connect=3.0), trust_env=False
+            ) as client:
+                response = client.post("/analyze", json=payload)
+                response.raise_for_status()
+                result = response.json()
+        except (httpx.HTTPError, ValueError):
+            st.error("분석 API에서 결과를 받지 못했습니다. API 실행 상태를 확인한 뒤 다시 시도하세요.")
+            return
+        st.session_state.analysis_result = (payload, result)
+
+    previous = st.session_state.get("analysis_result")
+    if previous and previous[0]["company"] == company:
+        payload, result = previous
+        st.divider()
+        st.header(f"{company} 분석 결과")
+        st.caption(f"분석 기준일 {payload['cutoff']}")
+        st.text(payload["question"])
+        for warning in result["warnings"]:
+            st.warning(warning)
+        etl = result["coverage"].get("etl", {})
+        if etl.get("status") != "ready" or not etl.get("run_id") or not etl.get("namespace"):
+            st.warning("원문 ETL 적재 실행을 확인할 수 없어 관계와 인용의 표시를 보류합니다.")
+            return
+        st.caption(f"ETL 실행 {etl['run_id']}  /  그래프 공간 {etl['namespace']}")
+        st.caption(f"적재한 독립 문서 {etl['document_count']}건  /  원문 파일 {etl['capture_count']}개")
+        if not all(traceable_card(card, etl, payload["cutoff"]) for card in result["cards"]):
+            st.warning("ETL 실행과 관계의 원문 위치가 일치하지 않아 결과 표시를 보류합니다.")
+            return
+        render_coverage(result["coverage"])
+        render_execution(result)
+        if not result["cards"]:
+            st.info("판단 유보. 선택한 기준일과 질문에 대해 제시할 수 있는 근거 카드가 없습니다.")
+        for index, card in enumerate(result["cards"], start=1):
+            render_card(card, index)
+
+
+if __name__ == "__main__":
+    main()

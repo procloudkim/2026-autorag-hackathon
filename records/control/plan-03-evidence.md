@@ -39,3 +39,7 @@ State: EVIDENCE_REVIEWED
 ## GOV-01 결정 기록
 
 결정 `2000.01`~`2000.06`의 선택, 근거와 후속은 [ADR 2000](../../docs/adr/2000-financial-evidence-and-evaluation.md)에 기록했습니다.
+
+## DEV-03 원문 및 평가 갱신
+
+PLAN-03의 영풍제지 원본 미대조 판정은 당시 기록입니다. 2026-12-10 15:00~15:04 KST에 WSL에서 DART 접수번호 20230818000424의 원문 표지와 제2부 계약표를 직접 취득해 검증했습니다. 공식 DOM의 문서번호는 9398790이며 표지와 계약표의 요소 ID는 각각 1과 15입니다. 근거 ID는 `YP-DART-20230818000424-COVER`, `YP-DART-20230818000424-PLEDGE`입니다. 신라젠 제30회 동일 회차의 정정본 및 정정 시각은 계속 미확인입니다. 채점용 원문 기준과 실제 검색 결과는 [DEV-03 계약 및 검증](dev-03-contract.md)과 [ADR 2003](../../docs/adr/2003-product-evidence-graph-and-comparison.md)에 연결합니다.

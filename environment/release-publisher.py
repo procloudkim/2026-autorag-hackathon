@@ -1,0 +1,460 @@
+"""Snapshot approved project files, verify the exact GitHub run and deliver a versioned WSL release."""
+import argparse
+import datetime as dt
+import fcntl
+import hashlib
+import io
+import json
+import os
+from pathlib import Path, PurePosixPath
+import re
+import shutil
+import stat
+import subprocess
+import sys
+import tarfile
+import time
+import zipfile
+
+REPO = "procloudkim/2026-autorag-hackathon"
+ROOT = Path(__file__).resolve().parents[1]
+STATE = Path.home() / ".local/state/riskgraph-publisher"
+RELEASES = Path.home() / ".local/share/riskgraph/releases"
+OPS = Path.home() / "autorag-hackathon-output/2026-12-10"
+WORKFLOW = ".github/workflows/riskgraph.yml"
+DEADLINE = dt.datetime.fromisoformat("2026-12-10T17:40:00+09:00")
+WATCH_ACTIVE = False
+MAX_FILE = 4 * 1024 * 1024
+MAX_BLOB = 40 * 1024 * 1024
+ROOT_FILES = {"AGENTS.md", "PRD.md", "README.md", "GLOSSARY.md", "ARCHITECTURE.md", "ONTOLOGY.md",
+              "EVALUATION.md", "DATA_MANIFEST.md", "SECURITY.md", "pyproject.toml", "uv.lock",
+              "docker-compose.yml", ".gitignore", ".python-version", ".env.example", "app.py",
+              "streamlit_app.py", "Makefile", "LICENSE", "pytest.ini", "conftest.py"}
+TREES = {"src", "app", "backend", "frontend", "riskgraph", "db", "tests", "docs", "scripts", "environment",
+         "etl", "pipeline", "pipelines", "ingestion"}
+SUFFIX = {".py", ".md", ".toml", ".sql", ".cypher", ".yml", ".yaml", ".json", ".txt", ".sh",
+          ".ts", ".tsx", ".js", ".jsx", ".html", ".css", ".csv", ".gitkeep"}
+DENIED_NAMES = {".aws", ".ssh", ".codex", ".agents", ".scratch", ".git", ".venv", "node_modules",
+                "__pycache__", "credentials", "credentials.json", "secrets.json", "qwen.env"}
+SECURITY = re.compile(rb"(?:-----BEGIN (?:[A-Z0-9 ]+ )?PRIVATE KEY-----|gh[pousr]_[A-Za-z0-9]{24,}|"
+                      rb"github_pat_[A-Za-z0-9_]{35,}|AKIA[A-Z0-9]{16}|sk-[A-Za-z0-9_-]{22,}|"
+                      rb"(?im:^\s*(?:[A-Z_]*(?:api[_-]?key|auth[_-]?token|access[_-]?token|secret[_-]?key))"
+                      rb"\s*[:=]\s*['" + b'"' + rb"][a-zA-Z0-9_./+=-]{16,}['" + b'"' + rb"]))")
+SELF = {WORKFLOW, "environment/release-publisher.py", "environment/ci-gate.py",
+        "tests/test_release_publisher.py", "docs/release-automation.md"}
+
+
+class Hold(Exception):
+    """Human correction or a later poll may resolve this condition."""
+
+
+class FailedCI(Hold):
+    pass
+
+
+def safe_path(name):
+    return bool(name) and not (name.startswith("/") or "\\" in name or ":" in name or
+        any(part in ("", ".", "..") for part in name.split("/")) or any(ord(c) < 32 for c in name))
+
+
+RECORDS_PATH = re.compile(
+    r"records/(?:README\.md|control/(?:[^/]+\.md|acks/[^/]+\.json)|"
+    r"operations/(?:AGENTS\.md|docs/implementation-readiness\.md|submission-env-status\.md|"
+    r"2026-12-10/(?:[^/]+\.(?:md|yaml|json)|acks/[^/]+\.json|adr/[^/]+\.md|monitor\.py|"
+    r"video/(?:creative-references\.md|windows-api-verification\.json)))|"
+    r"windows-audit/(?:audit\.py|test_audit\.py|ADR\.md|README\.md|evidence\.json)|"
+    r"preparation/[^/]+\.(?:md|tsv))"
+)
+
+
+def managed(name):
+    if not safe_path(name) or name == "docs/index.html" or name.startswith("docs/media/"):
+        return False
+    path = PurePosixPath(name)
+    if name in ROOT_FILES or name == WORKFLOW or RECORDS_PATH.fullmatch(name) or name in {
+        "data/manifest.jsonl", "data/web-evidence.json", "data/dev03-sources.json", "data/README-dev03.md", "data/README-web-evidence.md"
+    }:
+        return True
+    if path.parts[0] not in TREES or any(p.lower() in DENIED_NAMES or p.startswith(".env") for p in path.parts):
+        return False
+    if path.parts[0] == "tests" and "fixtures" in path.parts and path.suffix.lower() in {".xml", ".tsv", ".jsonl"}:
+        return True
+    if path.name in {"2026-12-10-Qwen-API-이용-안내.md", "2026-12-10-해커톤-본선-안내.md"}:
+        return False
+    return path.suffix.lower() in SUFFIX or path.name in {".gitkeep", "Dockerfile", "evaluate", "session-status",
+                                                          "qwen-check", "qwen-setup", "start-release-publisher"}
+
+
+def validate_blob(name, data):
+    if not managed(name) or len(data) > MAX_FILE or b"\0" in data or SECURITY.search(data):
+        raise Hold("blocked staged path or content: " + name)
+    try:
+        data.decode("utf-8")
+    except UnicodeDecodeError as error:
+        raise Hold("non-UTF8 data: " + name) from error
+    if name == ".env.example":
+        for line in data.decode().splitlines():
+            if re.match(r"^[A-Z0-9_]*(KEY|TOKEN|PASSWORD)=", line) and line.split("=", 1)[1].strip():
+                raise Hold("credential placeholders must be empty in .env.example")
+
+
+def validate_status(entries):
+    for status, path in entries:
+        if status not in ("A", "M") or not managed(path):
+            raise Hold("refused stage operation " + status + " on " + path)
+
+
+def match_run(runs, sha, event):
+    relevant = [r for r in runs if r.get("head_sha") == sha and r.get("event") == event and
+                r.get("path") == WORKFLOW and (r.get("head_repository") or {}).get("full_name") == REPO]
+    return max(relevant, key=lambda r: r["id"], default=None)
+
+
+def cmd(args, *, env=None, data=None, timeout=90, cwd=ROOT, ok=(0,)):
+    if WATCH_ACTIVE:
+        remaining = (DEADLINE - dt.datetime.now(dt.timezone.utc)).total_seconds()
+        if remaining <= 0 or (OPS / "logs/submission.verified").is_file():
+            raise Hold("submission confirmed or deadline reached")
+        timeout = min(timeout, remaining)
+    try:
+        p = subprocess.run(args, input=data, stdout=subprocess.PIPE, stderr=subprocess.PIPE, cwd=cwd,
+                           env=env, timeout=timeout)
+    except subprocess.TimeoutExpired as error:
+        raise Hold(Path(str(args[0])).name + ": timeout") from error
+    if p.returncode not in ok:
+        text = p.stderr.decode(errors="replace")
+        code = re.search(r"HTTP (?:4|5)\d\d|GH\d{3}|non-fast-forward|not permitted|Authentication failed|"
+                         r"rate limit|workflow scope|refusing to allow|Merge blocked", text, re.I)
+        raise Hold(f"{Path(str(args[0])).name} {str(args[1])[:36]} exit={p.returncode} " +
+                   (code.group(0) if code else "see local credential, permissions, CI or remote branch"))
+    return p.stdout
+
+
+def git(*args, **kwargs):
+    return cmd(["git", *args], **kwargs)
+
+
+def gh():
+    for executable in (os.environ.get("RISKGRAPH_GH"), shutil.which("gh.exe"), shutil.which("gh")):
+        if executable and Path(executable).is_file():
+            return executable
+    raise Hold("authenticated GitHub CLI is unavailable")
+
+
+def api(path, method="GET", fields=None, binary=False):
+    args = [gh(), "api", "--method", method, f"repos/{REPO}/{path}" if path else f"repos/{REPO}"]
+    data = None
+    if fields is not None:
+        args += ["--input", "-"]
+        data = json.dumps(fields).encode()
+    raw = cmd(args, data=data, timeout=120)
+    return raw if binary else json.loads(raw)
+
+
+def log(event, **fields):
+    item = {"at": dt.datetime.now(dt.timezone.utc).isoformat(), "event": event, **fields}
+    line = json.dumps(item, ensure_ascii=False)
+    print(line, flush=True)
+    with (STATE / "events.jsonl").open("a") as f:
+        f.write(line + "\n")
+
+
+def save(path, value):
+    tmp = path.with_suffix(".next")
+    tmp.write_text(json.dumps(value, indent=2) + "\n")
+    os.replace(tmp, path)
+
+
+def sha(value):
+    if not isinstance(value, str) or not re.fullmatch(r"[a-f0-9]{40}", value):
+        raise Hold("unexpected Git SHA")
+    return value
+
+
+def remote_head():
+    remote = git("remote", "get-url", "origin").decode().strip()
+    if remote.lower().rstrip("/").removesuffix(".git") not in {
+        "https://github.com/" + REPO.lower(), "git@github.com:" + REPO.lower()
+    }:
+        raise Hold("origin is not the authorized repository")
+    git("fetch", "--no-tags", "origin", "refs/heads/main")
+    return sha(git("rev-parse", "FETCH_HEAD").decode().strip())
+
+
+def tree(rev):
+    raw = git("ls-tree", "-rz", rev)
+    result = {}
+    for row in raw.rstrip(b"\0").split(b"\0") if raw else []:
+        meta, path = row.split(b"\t", 1)
+        mode, kind, oid = meta.decode().split(" ")
+        result[path.decode()] = (mode, oid)
+    return result
+
+
+def snapshot(base, previous, stable=None):
+    upstream = tree(base)
+    prior = tree(previous)
+    env = {**os.environ, "GIT_INDEX_FILE": str(STATE / "snapshot.index")}
+    git("read-tree", base, env=env)
+    listing = git("ls-files", "--cached", "--others", "--exclude-standard", "-z").decode().split("\0")
+    names = sorted({n for n in listing if managed(n)} | {n for n in upstream if managed(n)})
+    observed = {}
+    for name in names:
+        p = ROOT / name
+        if not p.exists() and name in upstream:
+            raise Hold("tracked path removed or renamed: " + name)
+        if not p.exists():
+            continue
+        if p.is_symlink() or not p.is_file() or not p.resolve().is_relative_to(ROOT):
+            raise Hold("unsupported file type: " + name)
+        if p.stat().st_size > MAX_FILE:
+            raise Hold("large source path: " + name)
+        data = p.read_bytes()
+        mode = "100755" if p.stat().st_mode & stat.S_IXUSR else "100644"
+        oid = git("hash-object", "--stdin", data=data).decode().strip()
+        if upstream.get(name) == (mode, oid):
+            continue
+        if prior.get(name) != upstream.get(name):
+            raise Hold("upstream and source differ; reconcile " + name)
+        validate_blob(name, data)
+        signature = mode + ":" + oid
+        observed[name] = signature
+        if stable is not None and stable.get(name) != signature:
+            continue
+        git("hash-object", "-w", "--stdin", data=data)
+        git("update-index", "--add", "--cacheinfo", mode, oid, name, env=env)
+    diff = git("diff", "--cached", "--no-renames", "--name-status", "-z", base, env=env).decode().split("\0")
+    entries = list(zip(diff[0:-1:2], diff[1:-1:2]))
+    validate_status(entries)
+    total = 0
+    for _, name in entries:
+        current = git("show", ":" + name, env=env)
+        validate_blob(name, current)
+        total += len(current)
+    if total > MAX_BLOB:
+        raise Hold("snapshot size exceeds limit")
+    newtree = sha(git("write-tree", env=env).decode().strip())
+    return newtree, [n for _, n in entries], observed
+
+
+def wait_green(head, event):
+    runs = api("actions/runs?event=" + event + "&head_sha=" + head + "&per_page=30")
+    run = match_run(runs.get("workflow_runs", []), head, event)
+    if not run or run.get("status") != "completed":
+        return None
+    if run.get("conclusion") != "success":
+        raise FailedCI(f"{event} CI is {run.get('conclusion')} for {head}, run {run['id']}")
+    jobs = api(f"actions/runs/{run['id']}/jobs")["jobs"]
+    if not any(j["name"] == "riskgraph-verify" and j["conclusion"] == "success" for j in jobs):
+        raise Hold("required verification job not green")
+    return run["id"]
+
+
+def deliver(head, runid):
+    dest = RELEASES / sha(head)
+    dest.mkdir(parents=True, exist_ok=True)
+    artifacts = api(f"actions/runs/{runid}/artifacts")["artifacts"]
+    hits = [a for a in artifacts if a["name"] == "riskgraph-" + head and not a["expired"]]
+    if len(hits) != 1 or hits[0]["size_in_bytes"] > MAX_BLOB:
+        raise Hold("missing or oversized main artifact")
+    raw = api(f"actions/artifacts/{int(hits[0]['id'])}/zip", binary=True)
+    digest = hits[0].get("digest")
+    if digest and digest != "sha256:" + hashlib.sha256(raw).hexdigest():
+        raise Hold("artifact ZIP digest mismatch")
+    with zipfile.ZipFile(io.BytesIO(raw)) as z:
+        if sorted(z.namelist()) != ["REVISION", "SHA256SUMS", "riskgraph.tar.gz"] or any(
+                i.file_size > MAX_BLOB for i in z.infolist()):
+            raise Hold("invalid outer artifact layout")
+        package = z.read("riskgraph.tar.gz")
+        if z.read("REVISION").decode().strip() != head or z.read("SHA256SUMS").decode().split() != [
+                hashlib.sha256(package).hexdigest(), "riskgraph.tar.gz"]:
+            raise Hold("artifact revision or checksum mismatch")
+    expected = tree(head)
+    with tarfile.open(fileobj=io.BytesIO(package), mode="r:gz") as tar:
+        members = tar.getmembers()
+        if sum(x.size for x in members) > 150 * 1024 * 1024 or any(
+                not safe_path(m.name) or not (m.isfile() or m.isdir()) for m in members):
+            raise Hold("unsafe artifact member")
+        files = {m.name for m in members if m.isfile()}
+        if files != set(expected):
+            raise Hold("archive file manifest does not match merged Git tree")
+        for m in members:
+            if not m.isfile():
+                continue
+            data = tar.extractfile(m).read()
+            if hashlib.sha1(b"blob " + str(len(data)).encode() + b"\0" + data).hexdigest() != expected[m.name][1]:
+                raise Hold("artifact content diverged from merged Git tree")
+        source = dest / "source"
+        source.mkdir(exist_ok=True)
+        tar.extractall(source, filter="data")
+    uv = shutil.which("uv") or str(Path.home() / ".local/bin/uv")
+    env = {**os.environ, "UV_PROJECT_ENVIRONMENT": str(dest / "venv"), "PYTHONDONTWRITEBYTECODE": "1"}
+    install = [uv, "sync", "--frozen", "--group", "dev"]
+    local_python = ROOT / ".venv/bin/python"
+    pin = source / ".python-version"
+    if pin.is_file() and local_python.exists():
+        version = cmd([str(local_python), "--version"]).decode().strip().split()[-1]
+        if version == pin.read_text().strip():
+            install += ["--python", str(local_python.resolve())]
+    cmd(install, cwd=source, env=env, timeout=720)
+    p = cmd([str(dest / "venv/bin/python"), "-B", "db/scripts/smoke.py", "duckdb"], cwd=source, env=env)
+    if b"PASS duckdb" not in p:
+        raise Hold("release smoke did not pass")
+    smoke = "DuckDB PASS"
+    if (source / "src/riskgraph/api.py").is_file():
+        check = ("from fastapi.testclient import TestClient; from riskgraph.api import app; "
+                 "response = TestClient(app).get('/openapi.json'); "
+                 "assert response.status_code == 200 and 'post' in response.json()['paths']['/analyze']")
+        cmd([str(dest / "venv/bin/python"), "-B", "-c", check],
+            cwd=source, env={**env, "PYTHONPATH": str(source / "src")})
+        smoke += ", FastAPI /analyze schema PASS"
+    save(RELEASES / "current.json", {"sha": head, "run": runid, "directory": str(source),
+                                    "checksum": hashlib.sha256(package).hexdigest(), "smoke": smoke})
+    log("delivered", sha=head, run=runid, path=str(source), smoke=smoke)
+
+
+def fix_branch(s, pending, newbase):
+    head = pending["head"]
+    if newbase == pending["base"]:
+        tx, paths, seen = snapshot(head, head, pending.get("fix_seen", {}))
+        pending["fix_seen"] = seen
+        if not paths:
+            return bool(seen)
+    else:
+        tx, paths, _ = snapshot(newbase, s["last_base"])
+    changes = git("diff-tree", "--no-renames", "--name-status", "-r", "-z", head, tx).decode().split("\0")
+    validate_status(list(zip(changes[0:-1:2], changes[1:-1:2])))
+    parents = ["-p", head]
+    if newbase != pending["base"]:
+        parents += ["-p", newbase]
+    revision = sha(git("commit-tree", tx, *parents, "-m", "fix: revalidate updated RiskGraph snapshot").decode().strip())
+    pending.update(head=revision, base=newbase, pushed=False, paths=paths)
+    pending.pop("fix_seen", None)
+    log("pr-updated", head=revision, previous=head, branch=pending["branch"])
+    return True
+
+
+def advance(s):
+    pending = s.get("pending")
+    if not pending:
+        base = remote_head()
+        git("merge-base", "--is-ancestor", s["baseline"], base)
+        tx, paths, seen = snapshot(base, s["last_base"], s.get("seen", {}))
+        s["seen"] = seen
+        if not paths:
+            return "debounce" if seen else "idle"
+        info = api("")
+        if info.get("full_name") != REPO or info.get("visibility") != "private" or info.get("delete_branch_on_merge") is not False:
+            raise Hold("repository privacy or automatic head branch deletion settings do not match")
+        msg = "feat: publish verified RiskGraph updates\n\nFiles: " + ", ".join(paths[:12])
+        head = sha(git("commit-tree", tx, "-p", base, "-F", "-", data=msg.encode()).decode().strip())
+        s["pending"] = {"base": base, "head": head, "branch": "codex/ralph-" + head[:14], "paths": paths}
+        log("snapshot", head=head, count=len(paths))
+        return "snapshot"
+    head, branch = pending["head"], pending["branch"]
+    if not pending.get("pushed"):
+        git("push", "origin", head + ":refs/heads/" + branch)
+        pending["pushed"] = True
+        log("pushed", head=head, branch=branch)
+        return "pushed"
+    if not pending.get("pr"):
+        owner = REPO.split("/")[0]
+        prs = api("pulls?state=all&base=main&head=" + owner + ":" + branch)
+        pr = next((p for p in prs if p["head"]["sha"] == head), None)
+        if not pr:
+            pr = api("pulls", "POST", {"title": "RiskGraph changes " + head[:10], "body":
+                "Automated source snapshot. Merge is gated on the exact riskgraph-verify CI result.",
+                "head": branch, "base": "main", "draft": False})
+        pending["pr"] = int(pr["number"])
+        log("pr", number=pending["pr"], head=head)
+        return "pr"
+    number = int(pending["pr"])
+    pr = api(f"pulls/{number}")
+    if pr["head"]["sha"] != head or pr["base"]["ref"] != "main":
+        raise Hold("PR head/base changed")
+    if not pr.get("merged"):
+        if pr["state"] != "open":
+            raise Hold("PR closed without merge")
+        try:
+            checkid = wait_green(head, "pull_request")
+        except FailedCI:
+            if fix_branch(s, pending, remote_head()):
+                return "revalidating"
+            raise
+        if not checkid:
+            return "waiting-pr-ci"
+        newbase = remote_head()
+        if newbase != pending["base"]:
+            if fix_branch(s, pending, newbase):
+                return "revalidating"
+            raise Hold("base moved; revalidation required")
+        settings = api("")
+        if settings.get("delete_branch_on_merge") is not False or settings.get("visibility") != "private":
+            raise Hold("repository settings changed before merge")
+        result = api(f"pulls/{number}/merge", "PUT", {"sha": head, "merge_method": "merge"})
+        if not result.get("merged"):
+            raise Hold("GitHub did not confirm merge")
+        log("merged", pr=number, head=head, ci=checkid, merge=result.get("sha"))
+        return "merged"
+    merge = sha(pr["merge_commit_sha"])
+    main = remote_head()
+    git("merge-base", "--is-ancestor", merge, main)
+    runid = wait_green(merge, "push")
+    if not runid:
+        return "waiting-main-ci"
+    deliver(merge, runid)
+    s["last_base"] = merge
+    s["pending"] = None
+    s["seen"] = {}
+    return "delivered"
+
+
+def main():
+    global WATCH_ACTIVE
+    WATCH_ACTIVE = True
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--baseline", required=True)
+    p.add_argument("--once", action="store_true")
+    p.add_argument("--interval", type=int, default=12)
+    args = p.parse_args()
+    os.umask(0o077)
+    STATE.mkdir(parents=True, exist_ok=True)
+    lock = (STATE / "publisher.lock").open("a")
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        raise SystemExit("A publisher already holds the lock")
+    base = sha(args.baseline)
+    statefile = STATE / "state.json"
+    s = json.loads(statefile.read_text()) if statefile.exists() else {
+        "baseline": base, "last_base": base, "pending": None}
+    if s["baseline"] != base:
+        raise SystemExit("publisher baseline differs from the saved state")
+    last = None
+    while dt.datetime.now(dt.timezone.utc) < DEADLINE:
+        if (OPS / "logs/submission.verified").is_file():
+            log("stop", reason="verified receipt")
+            break
+        status = OPS / "STATUS.json"
+        if status.is_file():
+            doc = json.loads(status.read_text())
+            if doc.get("stop_reason") == "verified_submission" or doc.get("submission") == "VERIFIED" or doc.get("submission_confirmed") is True or (isinstance(doc.get("submission"), dict)
+                    and doc["submission"].get("confirmed") is True):
+                log("stop", reason="confirmed submission")
+                break
+        try:
+            stage = advance(s)
+            save(statefile, s)
+        except (OSError, ValueError, Hold, KeyError, tarfile.TarError, zipfile.BadZipFile) as error:
+            stage = "hold: " + (str(error) if isinstance(error, Hold) else type(error).__name__)
+        if stage != last:
+            log("state", value=stage)
+            last = stage
+        if args.once:
+            return 2 if stage.startswith("hold") else 0
+        time.sleep(max(4, args.interval) if stage in ("idle", "debounce") or "waiting" in stage or "hold" in stage else 1)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

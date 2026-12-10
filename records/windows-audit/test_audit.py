@@ -43,10 +43,34 @@ class AuditTests(unittest.TestCase):
     def test_escape(self):
         self.mutate("coder","evidence",["src:../ops/secrets.txt","src:C:/outside","src:.git/config"])
         self.assertEqual(len([x for x in self.audit()[0]["roles"]["coder"]["issues"] if "unsafe" in x]),3)
+    def test_private_origin_evidence_checks_only_exact_file_metadata(self):
+        from unittest.mock import patch
+        name = "src:.scratch/control/changelens-original.txt"
+        self.put(name, b"private source body")
+        self.put("src:other/changelens-original.txt", b"other source")
+        self.mutate("orchestrator", "evidence", [name])
+        original = Path.open
+        def guard(path, *args, **kwargs):
+            if path.name == "changelens-original.txt":
+                self.fail("Private source body opened")
+            return original(path, *args, **kwargs)
+        with patch.object(Path, "open", guard):
+            report, hashes = self.audit()
+        self.assertEqual(report["roles"]["orchestrator"]["issues"], [])
+        self.assertNotIn(name, hashes)
+        self.mutate("orchestrator", "evidence", ["src:other/changelens-original.txt"])
+        self.assertIn("unsafe_or_unreadable_evidence:1", self.audit()[0]["roles"]["orchestrator"]["issues"])
+
     def test_duplicate_adr(self):
         self.put("src:docs/adr/1001-second.md",b"Duplicate record in the same number range.\n")
         r,_=self.audit();self.assertIn("duplicate_adr:1001",r["global_issues"])
         self.assertIn("missing_or_ambiguous_adr:1001",r["roles"]["coder"]["issues"])
+    def test_reserved_windows_names_across_runtimes(self):
+        from audit import scoped
+        for ref in ("src:CON", "src:dir/PRN.txt", "src:dir/LPT1"):
+            with self.subTest(ref=ref), self.assertRaises(ValueError):
+                scoped(self.roots, ref)
+
     def test_foreign_adr(self):
         self.mutate("coder","adr_ids",["0001"])
         self.assertIn("owned_adr_not_acknowledged",self.audit()[0]["roles"]["coder"]["issues"])

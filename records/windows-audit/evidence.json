@@ -1,15 +1,15 @@
 {
-  "snapshot_kst": "2026-12-10T15:03:14+09:00",
-  "tests_passed": 11,
+  "tests_passed": 13,
   "old_baseline_preserved": true,
   "old_events_preserved": true,
-  "documents_observed": 65,
+  "documents_observed": 101,
   "acknowledgements": {
     "orchestrator": "INCOMPLETE",
-    "coder": "INCOMPLETE",
-    "coder2": "INCOMPLETE",
-    "submission": "INCOMPLETE"
+    "coder": "ACK_DOCUMENTS_VERIFIED",
+    "coder2": "ACK_DOCUMENTS_VERIFIED",
+    "submission": "ACK_DOCUMENTS_VERIFIED"
   },
   "technical_execution": "NOT_VERIFIED",
-  "submission": "AWAITING_MARKER"
+  "submission": "AWAITING_MARKER",
+  "snapshot_kst": "2026-12-10T15:29:26+09:00"
 }

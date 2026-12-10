@@ -1,0 +1,71 @@
+{
+  "company": "신라젠",
+  "cutoff": "2019-07-10",
+  "execution": {
+    "id": "bfcf5cf8-212e-49c4-9334-28aed44484e5",
+    "started_at": "2026-12-10T06:21:53.696Z",
+    "cpu_embedding": {
+      "status": "not_used",
+      "scope": "analysis_request"
+    }
+  },
+  "coverage": {
+    "autorag": {
+      "status": "ok",
+      "methods": [
+        "minsync-bm25"
+      ],
+      "stale": false,
+      "evidence_ids": [
+        "SL-KIND-20190319002301-20C",
+        "SL-KIND-20190319002301-20C-COUNTER",
+        "SL-KIND-20190319002301-4"
+      ],
+      "retrieved_sources": [
+        {
+          "evidence_id": "SL-KIND-20190319002301-20C",
+          "document_id": "SL-KIND-20190319002301",
+          "title": "신라젠 제30회 전환사채권 발행결정",
+          "published_at": "2019-03-19",
+          "location": "§20 무용성 평가 1)~2)",
+          "source_url": "https://kind.krx.co.kr/external/2019/03/19/000667/20190319002301/11324.htm"
+        },
+        {
+          "evidence_id": "SL-KIND-20190319002301-20C-COUNTER",
+          "document_id": "SL-KIND-20190319002301",
+          "title": "신라젠 제30회 전환사채권 발행결정",
+          "published_at": "2019-03-19",
+          "location": "§20 무용성 평가 2) 긍정 조건",
+          "source_url": "https://kind.krx.co.kr/external/2019/03/19/000667/20190319002301/11324.htm"
+        },
+        {
+          "evidence_id": "SL-KIND-20190319002301-4",
+          "document_id": "SL-KIND-20190319002301",
+          "title": "신라젠 제30회 전환사채권 발행결정",
+          "published_at": "2019-03-19",
+          "location": "§1~4",
+          "source_url": "https://kind.krx.co.kr/external/2019/03/19/000667/20190319002301/11324.htm"
+        }
+      ],
+      "call": {
+        "started_at": "2026-12-10T06:21:53.697Z",
+        "elapsed_ms": 1899
+      }
+    },
+    "qwen": {
+      "status": "verified",
+      "call": {
+        "started_at": "2026-12-10T06:21:56.141Z",
+        "elapsed_ms": 21387,
+        "purpose": "grounded_evidence_generation",
+        "requested_model": "qwen3.7-plus",
+        "response_model": "qwen3.7-plus",
+        "http_status": 200
+      },
+      "verified_excerpt": {
+        "evidence_id": "SL-KIND-20190319002301-20C",
+        "quote": "Pexastimogene devacirepvec(펙사벡)의 무용성 평가(futility analysis)(이하 “무용성 평가”) 결과가 나오는 경우, 발행회사는 그 결과가 나온 날로부터 7영업일 이내에 투자자에게 무용성 평가 결과를 확인할 수 있는 공식적인 서류 기타 공시 자료를 첨부하여 무용성 평가 결과를 통지하여야 한다."
+      }
+    }
+  }
+}

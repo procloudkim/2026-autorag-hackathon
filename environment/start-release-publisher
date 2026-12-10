@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+set -eu
+cd "$(dirname "$0")/.."
+if [[ $# != 1 ]]; then echo 'Usage: bash environment/start-release-publisher REMOTE_BASELINE_SHA'; exit 2; fi
+umask 077
+state_dir="$HOME/.local/state/riskgraph-publisher"
+mkdir -p "$state_dir"
+if ! flock --nonblock "$state_dir/publisher.lock" true; then
+  printf '%s\n' 'Publisher already running.'
+  exit 0
+fi
+unit=riskgraph-release-publisher
+if systemctl --user is-active --quiet "$unit"; then
+  echo 'Publisher service is running.'
+  exit 0
+fi
+args=(--user --collect --unit="$unit" --working-directory="$PWD"
+      --setenv="PATH=$PATH" --property="StandardOutput=append:$state_dir/publisher.log"
+      --property="StandardError=append:$state_dir/publisher.log")
+if [[ -n "${WSL_INTEROP:-}" ]]; then args+=(--setenv="WSL_INTEROP=$WSL_INTEROP"); fi
+if [[ -n "${WSL_DISTRO_NAME:-}" ]]; then args+=(--setenv="WSL_DISTRO_NAME=$WSL_DISTRO_NAME"); fi
+systemd-run "${args[@]}" /usr/bin/python3 -u "$PWD/environment/release-publisher.py" --baseline "$1"
+echo "Service $unit; evidence at $state_dir/events.jsonl"
