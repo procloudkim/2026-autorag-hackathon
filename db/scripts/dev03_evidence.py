@@ -216,7 +216,7 @@ def compare(driver, documents):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=["fetch", "load", "compare", "rebuild"])
+    parser.add_argument("command", choices=["fetch", "load", "compare", "rebuild", "link-selection"])
     parser.add_argument("--namespace", default="dev03-etl-v1")
     parser.add_argument("--work-dir", type=Path, default=ROOT / ".scratch/dev03-etl")
     parser.add_argument("--raw-dir", type=Path, default=CORPUS)
@@ -224,9 +224,18 @@ def main():
     parser.add_argument("--fetch", action="store_true")
     parser.add_argument("--additional-inputs", type=Path)
     parser.add_argument("--additional-document", action="append", default=[])
+    parser.add_argument("--filings", type=Path, help="optional pre-cutoff official filing catalog")
+    parser.add_argument("--selection", type=Path, help="local sanitized OpenDART selection receipt")
     options = parser.parse_args()
     command = options.command
     try:
+        if command == "link-selection":
+            from dev03_dart_selection import link_files
+
+            if not (options.selection and options.filings):
+                raise ValueError("link-selection requires --selection and --filings")
+            print(json.dumps(link_files(options.selection, options.filings), ensure_ascii=False))
+            return 0
         if command == "rebuild":
             from dev03_etl import rebuild
 
@@ -242,7 +251,9 @@ def main():
                 else:
                     compare(driver, documents)
     except Exception as error:
-        detail = f": {error}" if command == "rebuild" and isinstance(error, ValueError) else ""
+        detail = f": {error}" if command in {"rebuild", "link-selection"} and isinstance(error, ValueError) else ""
+        if command in {"rebuild", "link-selection"}:
+            print(json.dumps({"status": "failed", "error": type(error).__name__, "detail": detail.lstrip(": ")}))
         print(f"DEV-03 {command} failed: {type(error).__name__}{detail}", file=sys.stderr)
         return 1
     return 0

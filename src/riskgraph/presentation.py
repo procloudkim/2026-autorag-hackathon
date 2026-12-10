@@ -122,9 +122,12 @@ def traceable_card(card: dict, etl: dict, cutoff: str) -> bool:
             return False
     lineage = path.get("lineage", [])
     ids = path.get("evidence_ids", [])
-    if not ids or len(lineage) != len(ids):
+    names, kinds = path.get("entities", []), path.get("relations", [])
+    if not ids or len(lineage) != len(ids) or len(kinds) != len(ids) or len(names) != len(ids) + 1:
         return False
-    for edge, evidence_id in zip(lineage, ids):
+    for i, (edge, evidence_id) in enumerate(zip(lineage, ids)):
+        if (edge.get("from"), edge.get("kind"), edge.get("to")) != (names[i], kinds[i], names[i + 1]):
+            return False
         source = sources.get(evidence_id)
         if not source or edge.get("evidence_id") != evidence_id or any(edge.get(k) != source[k] for k in fields):
             return False
@@ -172,6 +175,10 @@ def render_citation(source: dict, key: str) -> None:
 def render_card(card: dict, index: int) -> None:
     with st.container(border=True):
         st.subheader(card.get("title") or f"근거 카드 {index}", anchor=False)
+        if card.get("path_kind") == "provenance":
+            st.caption("출처 경로  /  DART 색인 기업 → 문서 → 원문 구간")
+        elif card.get("path_kind") == "risk":
+            st.caption("위험 분석 경로  /  공시에서 추출한 관계")
         if card.get("summary"):
             st.text(card["summary"])
         sources = {s["evidence_id"]: s for s in card.get("citations", []) + card.get("mitigations", [])}

@@ -58,7 +58,7 @@ def main():
             st.warning("원문 ETL 적재 실행을 확인할 수 없어 관계와 인용의 표시를 보류합니다.")
             return
         st.caption(f"ETL 실행 {etl['run_id']}  /  그래프 공간 {etl['namespace']}")
-        st.caption(f"적재한 독립 문서 {etl['document_count']}건  /  원문 파일 {etl['capture_count']}개")
+        st.caption(f"적재한 문서 ID {etl['document_count']}개  /  원문 및 색인 캡처 {etl['capture_count']}개")
         if not all(traceable_card(card, etl, payload["cutoff"]) for card in result["cards"]):
             st.warning("ETL 실행과 관계의 원문 위치가 일치하지 않아 결과 표시를 보류합니다.")
             return

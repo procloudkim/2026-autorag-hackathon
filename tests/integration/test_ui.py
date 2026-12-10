@@ -69,7 +69,10 @@ def test_retrieved_card_shows_text_path_and_safe_original_link(monkeypatch):
             "title": "근거 카드 시험", "graph_path": {"entities": ["검증 대상", "계약 조건", "잠재적 의무"], "relations": ["HAS", "MAY_TRIGGER"], "evidence_ids": ["TEST-ID", "TEST-ID"]},
             "citations": [{"evidence_id": "TEST-ID", "source_url": "https://example.org/source", "location": "제2항", "published_at": "2019-03-19", "source_sha256": "b" * 64, "source_span": [3, 5], "document_id": "doc"}],
         }
-        card["graph_path"].update(namespace="audit", run_id="snapshot-123", lineage=card["citations"] * 2)
+        names = card["graph_path"]["entities"]
+        edges = [{**card["citations"][0], "from": names[i], "to": names[i + 1], "kind": kind}
+                 for i, kind in enumerate(card["graph_path"]["relations"])]
+        card["graph_path"].update(namespace="audit", run_id="snapshot-123", lineage=edges)
         return httpx.Response(200, request=httpx.Request("POST", "http://localhost/analyze"), json={
             "company": json["company"], "cutoff": json["cutoff"], "cards": [card], "coverage": {"etl": READY_ETL, "evidence": {"status": "ok", "eligible": 1}, "autorag": {"status": "ok", "methods": ["minsync-bm25"]}, "graph": {"status": "ok", "paths": [card["graph_path"]]}, "qwen": {"status": "unverified_missing_key"}}, "warnings": []
         })
@@ -148,3 +151,6 @@ def test_result_rejects_cross_snapshot_edges_and_untraceable_citations():
     assert not traceable_card(card, READY_ETL, "2023-06-29")
     assert not traceable_card({**card, "graph_path": {**path, "run_id": "older"}}, READY_ETL, "2023-06-30")
     assert not traceable_card({**card, "citations": [{**source, "source_sha256": "a" * 64}]}, READY_ETL, "2023-06-30")
+
+    mismatched_edge = {**path, "lineage": [dict(path["lineage"][0], kind="OTHER"), path["lineage"][1]]}
+    assert not traceable_card({**card, "graph_path": mismatched_edge}, READY_ETL, "2023-06-30")

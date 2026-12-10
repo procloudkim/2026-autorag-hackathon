@@ -24,6 +24,7 @@ class Evidence:
     original_end: int | None = None
     relations: tuple[tuple[str, str, str], ...] = ()
     source_page: int | None = None
+    segment_id: str | None = None
 
     def citation(self) -> dict:
         citation = {
@@ -115,6 +116,8 @@ class Analysis:
         coverage["evidence"] = {
             "status": "ok" if allowed else ("unavailable" if eligible else "no_evidence"),
             "eligible": len(eligible), "available": len(allowed),
+            "candidate_document_ids": sorted(eligible_documents),
+            "candidate_document_count": len(eligible_documents),
         }
         if len(allowed) < len(eligible):
             warnings.append("일부 적격 원문 발췌를 확인할 수 없어 인용에서 제외했습니다.")
@@ -161,6 +164,8 @@ class Analysis:
             and all(eid in allowed for eid in path["evidence_ids"])
             and any(eid in seeds for eid in path["evidence_ids"])
         ]
+        paths = [{**path, "path_kind": path_kind(path)} for path in paths]
+        paths.sort(key=lambda path: path["path_kind"] == "provenance")
         coverage["graph"] = {"status": "ok" if paths else "no_path", "paths": paths}
         if not paths:
             warnings.append("적격 근거로 연결되는 두 단계 관계가 없어 판단을 유보합니다.")
@@ -168,25 +173,34 @@ class Analysis:
 
         used = {}
         for path in paths:
+            provenance = path["path_kind"] == "provenance"
             evidence = [allowed[eid] for eid in dict.fromkeys(path["evidence_ids"])]
             mitigations = [
                 item for item in allowed.values()
-                if item.stance == "mitigation"
+                if not provenance and item.stance == "mitigation"
                 and set(item.entities.values()).intersection(path["entities"])
             ]
             used.update((item.evidence_id, item) for item in evidence + mitigations)
             result["cards"].append({
                 "title": " → ".join(path["entities"]),
-                "status": "supported_relationship",
-                "summary": "공개 근거로 관계 경로를 확인했습니다.",
+                "path_kind": path["path_kind"],
+                "status": "source_provenance" if provenance else "supported_relationship",
+                "summary": (
+                    "기업, 공시와 원문 구간 연결을 확인했습니다." if provenance
+                    else "공개 근거로 관계 경로를 확인했습니다."
+                ),
                 "graph_path": path,
                 "citations": [item.citation() for item in evidence],
                 "mitigations": [item.citation() for item in mitigations],
-                "uncertainty": "조건의 실제 발생 여부와 최종 재무 영향은 이 관계만으로 확정할 수 없습니다.",
-                **conditional_details(evidence),
+                "uncertainty": (
+                    "이 경로는 원문의 출처이며 위험 발생 여부는 판단하지 않습니다." if provenance
+                    else "조건의 실제 발생 여부와 최종 재무 영향은 이 관계만으로 확정할 수 없습니다."
+                ),
+                **({} if provenance else conditional_details(evidence)),
             })
 
-        offered = {eid: item for eid, item in list(used.items())[:4] if len(item.quote) <= 1500}
+        risk_ids = {eid for path in paths if path["path_kind"] == "risk" for eid in path["evidence_ids"]}
+        offered = offered_segments(list(used.values()), question, risk_ids)
         if not offered:
             coverage["openai"]["status"] = "no_eligible_excerpts"
             coverage["qwen"]["status"] = "not_run_no_verified_selection"
@@ -200,15 +214,13 @@ class Analysis:
         selection_coverage["status"] = (
             ("verified" if selections else "unverified_output") if extraction_status == "responded" else extraction_status
         )
+        selection_coverage["candidate_span_count"] = len(offered)
         for item in selections.values():
-            captured = offered[item.evidence_id]
             location = item.citation()
-            if captured.original_start is not None:
-                start = captured.original_start + captured.quote.index(item.quote)
-                location["source_span"] = [start, start + len(item.quote)]
+            location["segment_id"] = item.segment_id
             selection_coverage["verified_evidence"].append(location)
         coverage["graph"]["verified_claims"] = [
-            {**edge, "verified_quote": selections[edge["evidence_id"]].quote}
+            {**edge, "path_kind": path["path_kind"], "verified_quote": selections[edge["evidence_id"]].quote}
             for path in paths for edge in path.get("lineage", []) if edge["evidence_id"] in selections
         ]
         if not selections:
@@ -219,12 +231,13 @@ class Analysis:
         qwen_status, answer, qwen_call = self.ports.generate(company, cutoff, question, list(selections.values()))
         coverage["qwen"]["call"] = qwen_call
         if qwen_status == "responded":
-            if answer == {"status": "abstain", "claims": []}:
+            if answer in ({"status": "abstain", "claims": []}, {"status": "abstain", "evidence_ids": []}):
                 qwen_status = "abstained"
             else:
                 claims = verified_claims(answer, selections)
                 qwen_status = "verified" if claims else "unverified_output"
                 if claims:
+                    coverage["qwen"]["selection_mode"] = "evidence_ids" if "evidence_ids" in answer else "quotes"
                     coverage["qwen"]["verified_excerpt"] = next(
                         (claim for claim in claims if len(claim["quote"]) <= 320), None
                     )
@@ -237,6 +250,11 @@ class Analysis:
         elif qwen_status != "verified":
             warnings.append("Qwen에서 인용을 검증한 답변을 확보하지 못했습니다. 원문과 관계 경로를 표시합니다.")
         return result
+
+
+def path_kind(path: dict) -> str:
+    provenance_relations = {"FILED_DISCLOSURE", "HAS_SOURCE_SECTION"}
+    return "provenance" if provenance_relations.intersection(path["relations"]) else "risk"
 
 
 def evidence_sentences(quote: str) -> list[str]:
@@ -259,27 +277,100 @@ def conditional_details(evidence: list[Evidence]) -> dict:
     return {}
 
 
+def offered_segments(evidence: list[Evidence], question: str, risk_ids: set[str]) -> dict[str, Evidence]:
+    terms = set(re.findall(r"[가-힣A-Za-z0-9]{2,}", question.casefold()))
+    fragments = {term[i:i + 3] for term in terms if len(term) >= 4 for i in range(len(term) - 2)}
+
+    def rank(text: str) -> tuple[int, int]:
+        text = re.sub(r"\s+", "", text.casefold())
+        return sum(term in text for term in terms), sum(fragment in text for fragment in fragments)
+
+    def span_rank(span: Evidence) -> tuple[int, int]:
+        words, partial = rank(span.quote)
+        aggregate = "합계" in span.quote and any(term in question for term in ("담보", "지분", "합계", "주식 수"))
+        return words + 2 * aggregate, partial
+
+    candidates = []
+    witnessed = set()
+    for item in sorted(evidence, key=lambda source: source.evidence_id not in risk_ids):
+        boundary = r"(?<=[.?!])\s+|\s+(?=(?:합계\s*\((?!비율)|\d{1,2} (?:주식회사|㈜|\(주\))))"
+        boundaries = list(re.finditer(boundary, item.quote))
+        starts = [0, *(match.end() for match in boundaries)]
+        ends = [*(match.start() for match in boundaries), len(item.quote)]
+        spans = []
+        for begin, end in zip(starts, ends, strict=True):
+            quote = item.quote[begin:end]
+            if not 12 <= len(quote) <= 500:
+                continue
+            source_start = item.original_start + begin if item.original_start is not None else None
+            source_end = item.original_start + end if item.original_start is not None else None
+            identity = (item.original_sha256, item.source_page, source_start, source_end)
+            if item.original_sha256 and source_start is not None:
+                if identity in witnessed:
+                    continue
+                witnessed.add(identity)
+            segment_id = f"{item.evidence_id}:{begin}:{end}"
+            spans.append(replace(item, quote=quote, original_start=source_start,
+                                 original_end=source_end, segment_id=segment_id))
+        spans.sort(key=span_rank, reverse=True)
+        if spans:
+            words, partial = rank(item.title + " " + item.location + " " + item.quote)
+            risk = item.evidence_id in risk_ids
+            candidates.append(((words + risk, risk, partial), spans[:3]))
+
+    candidates.sort(key=lambda pair: pair[0], reverse=True)
+    top_sources = [spans for _, spans in candidates[:4]]
+    ordered = [spans[depth] for depth in range(3) for spans in top_sources if len(spans) > depth]
+    offered = {}
+    remaining = 2400
+    for span in ordered[:10]:
+        if len(span.quote) <= remaining:
+            offered[span.segment_id] = span
+            remaining -= len(span.quote)
+    return offered
+
+
 def verified_selections(answer: dict | None, offered: Mapping[str, Evidence]) -> tuple[dict[str, Evidence], int]:
-    if not isinstance(answer, dict) or set(answer) != {"claims"}:
-        return {}, 0
-    claims = answer["claims"]
-    if not isinstance(claims, list):
+    if not isinstance(answer, dict):
         return {}, 0
     selected = {}
-    for claim in claims:
+    if set(answer) == {"span_ids"} and isinstance(answer["span_ids"], list):
+        for segment_id in answer["span_ids"]:
+            span = offered.get(segment_id) if isinstance(segment_id, str) else None
+            if span:
+                selected.setdefault(span.evidence_id, span)
+        return selected, len(answer["span_ids"]) - len(selected)
+
+    if set(answer) != {"claims"} or not isinstance(answer["claims"], list):
+        return {}, 0
+    # Compatibility for ports that return literal citations, bounded to the same offered spans.
+    for claim in answer["claims"]:
         if not isinstance(claim, dict) or set(claim) != {"evidence_id", "quote"}:
             continue
         eid, quote = claim["evidence_id"], claim["quote"]
         if not isinstance(eid, str) or not isinstance(quote, str) or len(quote.strip()) < 12 or eid in selected:
             continue
-        original = offered.get(eid)
-        if original and quote in original.quote:
-            selected[eid] = replace(original, quote=quote)
-    return selected, len(claims) - len(selected)
+        for span in offered.values():
+            if span.evidence_id == eid and quote in span.quote:
+                start = span.original_start + span.quote.index(quote) if span.original_start is not None else None
+                selected[eid] = replace(span, quote=quote, original_start=start,
+                                        original_end=None if start is None else start + len(quote))
+                break
+    return selected, len(answer["claims"]) - len(selected)
 
 
 def verified_claims(answer: dict | None, evidence: Mapping[str, Evidence]) -> list[dict]:
-    if not isinstance(answer, dict) or set(answer) != {"status", "claims"} or answer["status"] != "supported":
+    if not isinstance(answer, dict) or answer.get("status") != "supported":
+        return []
+    if set(answer) == {"status", "evidence_ids"}:
+        ids = answer["evidence_ids"]
+        if (
+            not isinstance(ids, list) or not 1 <= len(ids) <= 4
+            or any(not isinstance(eid, str) or eid not in evidence for eid in ids)
+        ):
+            return []
+        return [{"evidence_id": eid, "quote": evidence[eid].quote} for eid in dict.fromkeys(ids)]
+    if set(answer) != {"status", "claims"}:
         return []
     claims = answer["claims"]
     if not isinstance(claims, list) or not 1 <= len(claims) <= 4:

@@ -9,3 +9,5 @@ Neo4j nodes are `DEV03Entity {entity_id, name}`. Directed edges are `DEV03_RELAT
 The comparison uses `/corpus/dev03-comparison/<cutoff>-<fingerprint>` to keep pre-search inputs eligible by construction. Product retrieval over original excerpts can use `/corpus/dev03` with the manifest's evidence ID and date allowlist. Do not use a comparison directory as a product corpus. The graph query takes `subject`, `cutoff`, `allowed_ids`, `seed_ids` and `budget`. Standalone graph verification can pass the eligible IDs as both allowlist and seeds, while the E1 probe uses real AutoRAG hit IDs as seeds.
 
 The [web evidence package](web-evidence.json) joins the cited date, location and official URL onto timeline markers, graph edges and display claims. See the [web contract and official price sources](README-web-evidence.md).
+
+The raw-to-graph pipeline is now documented in [DEV-03 raw rebuild](README-dev03-etl.md). The earlier keyword/graph probe was based on curated relation metadata and is retained for comparison with the raw rebuild.

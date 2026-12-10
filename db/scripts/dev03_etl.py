@@ -4,14 +4,28 @@ from dataclasses import dataclass
 from datetime import date
 from hashlib import sha256
 import json
+import os
 from pathlib import Path
 import re
+import subprocess
+from tempfile import TemporaryDirectory
 from urllib.parse import parse_qs, urlsplit
 
 ROOT = Path(__file__).resolve().parents[2]
 DB = ROOT / "db"
 REGISTRY = ROOT / "data/dev03-sources.json"
-TABLES = ("source", "document", "span", "entity", "event", "relation")
+COLUMNS = {
+    "source": ("source_id", "url", "raw_sha256", "filename"),
+    "document": ("document_id", "title", "published_at", "date_span_id", "source_url"),
+    "span": (
+        "span_id", "document_id", "source_id", "page", "start_offset", "end_offset", "quote",
+        "location", "normalized_sha256",
+    ),
+    "entity": ("entity_id", "name"),
+    "event": ("event_id", "document_id", "event_type", "subject_id", "span_id", "event_date", "details"),
+    "relation": ("relation_id", "origin_id", "target_id", "kind", "span_id", "stance"),
+}
+TABLES = tuple(COLUMNS)
 
 
 @dataclass(frozen=True)
@@ -20,6 +34,10 @@ class Capture:
     url: str
     sha256: str
     file: str
+
+
+class UnsupportedLayout(ValueError):
+    """Official capture has no matching semantic extraction rule."""
 
 
 def source_registry(path=REGISTRY):
@@ -188,7 +206,7 @@ def parse_dart_holdings(records, cover, contract, index):
     opened = match(r"/(\d{4}\.\d{2}\.\d{2})", records.pages[index.source_id][0])
     decided = records.date_document(document, f"{holder}의 {issuer} 주식등 대량보유상황보고서",
                                     index.source_id, 0, opened, "DART 뷰어 접수일")
-    if date.fromisoformat(decided).strftime("%Y%m%d") != receipt[:8]:
+    if decided.replace("-", "") != receipt[:8]:
         raise ValueError("DART receipt/date mismatch")
     cover_params = parse_qs(urlsplit(cover.url).query)
     contract_params = parse_qs(urlsplit(contract.url).query)
@@ -214,16 +232,23 @@ def parse_dart_holdings(records, cover, contract, index):
         records.relation(holder, f"{issuer} 주식담보계약", "PLEDGES_SHARES", pledge)
 
 
-def parse_issue_result(records, source):
+def dart_decision_heading(records, source, heading_pattern):
     text = records.pages[source.source_id][0]
-    heading = match(r"^([^/]+)/증권 발행결과\(자율공시\)/\((\d{4}\.\d{2}\.\d{2})\)", text)
+    heading = match(rf"^([^/]+)/({heading_pattern})/\((\d{{4}}\.\d{{2}}\.\d{{2}})\)", text)
     company = normalized_name(heading[1])
     receipt = parse_qs(urlsplit(source.url).query)["rcpNo"][0]
+    if re.fullmatch(r"\d{14}", receipt) is None:
+        raise ValueError("invalid DART receipt")
     document = "DART-" + receipt
-    published = records.date_document(document, f"{company} 증권 발행결과", source.source_id, 0,
+    published = records.date_document(document, f"{company} {heading[2]}", source.source_id, 0,
                                       match(r"/\((\d{4}\.\d{2}\.\d{2})\)", text), "DART 본문 표제 접수일")
     if published.replace("-", "") != receipt[:8]:
-        raise ValueError("DART issue-result receipt/date mismatch")
+        raise ValueError("DART receipt/date mismatch")
+    return company, document, published
+
+
+def parse_issue_result(records, source):
+    company, document, _ = dart_decision_heading(records, source, r"증권 발행결과\(자율공시\)")
     span = records.section(document, source.source_id, 0, "SETTLEMENT", "1. 증권의 종류",
                            "4. 상장예정 여부", "본문 §1~3 실제 발행과 납입")
     term = records.quote(span)
@@ -236,7 +261,94 @@ def parse_issue_result(records, source):
         records.relation(company, f"{company} 제{bond_round}회 전환사채", "REPORTED_BOND_SETTLEMENT", span)
 
 
-def extract(captures, pages):
+def financial_table(raw_path, labels):
+    from bs4 import BeautifulSoup
+
+    if raw_path is None:
+        raise UnsupportedLayout("financial decision requires the original HTML table")
+    soup = BeautifulSoup(Path(raw_path).read_bytes(), "html.parser")
+    candidates = []
+    for table in soup.find_all("table"):
+        fields = {}
+        for row in table.find_all("tr"):
+            if row.find_parent("table") is not table:
+                continue
+            cells = [" ".join(cell.get_text(" ", strip=True).split())
+                     for cell in row.find_all(["td", "th"], recursive=False)]
+            for name, value in zip(cells, cells[1:]):
+                if name in labels:
+                    if name in fields:
+                        raise ValueError(f"ambiguous field in financial table: {name}")
+                    fields[name] = value
+        if fields.keys() == set(labels):
+            candidates.append(fields)
+    if len(candidates) != 1:
+        raise UnsupportedLayout("financial decision requires one complete original HTML table")
+    fields = candidates[0]
+    if any(value in {"", "-"} for value in fields.values()):
+        raise ValueError("financial decision has missing field values")
+    return fields
+
+
+def validate_table_span(fields, quote):
+    if any(f"{name} {value}" not in quote for name, value in fields.items()):
+        raise ValueError("normalized citation does not contain each financial table field")
+
+
+def won(value):
+    return int(match(r"^([0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)$", value)[1].replace(",", ""))
+
+
+def parse_guarantee(records, source, raw_path):
+    decision_label = "6. 이사회결의일(결정일)"
+    amount_label = "채무보증금액(원)"
+    fields = financial_table(raw_path, ("1. 채무자", "2. 채권자", amount_label, decision_label))
+    company, document, _ = dart_decision_heading(records, source, r"타인에\s*대한\s*채무보증\s*결정")
+    span = records.section(document, source.source_id, 0, "GUARANTEE", "1. 채무자",
+                           "7. 기타", "본문 §1~6 채무자·채권자·보증금액·결의일")
+    validate_table_span(fields, records.quote(span))
+    debtor = normalized_name(fields["1. 채무자"])
+    creditor = normalized_name(fields["2. 채권자"])
+    amount = won(fields[amount_label])
+    decided = parse_day(fields[decision_label])
+    if amount > 0:
+        records.event(document, "DEBT_GUARANTEE_DECISION", company, span, decided, {
+            "amount": amount, "currency": "KRW", "amount_field": amount_label,
+            "debtor": debtor, "creditor": creditor,
+        })
+        records.relation(company, debtor, "ANNOUNCED_DEBT_GUARANTEE", span)
+        records.relation(debtor, creditor, "NAMED_GUARANTEE_CREDITOR", span)
+
+
+def parse_loan(records, source, raw_path):
+    decision_label = "5. 이사회결의일(결정일)"
+    amount_label = "대여금액(원)"
+    fields = financial_table(raw_path, ("1. 대여 상대", amount_label, decision_label))
+    company, document, _ = dart_decision_heading(records, source, r"금전대여\s*결정")
+    span = records.section(document, source.source_id, 0, "LOAN", "1. 대여 상대",
+                           "6. 기타", "본문 §1~5 대여 상대·대여금액·결의일")
+    validate_table_span(fields, records.quote(span))
+    borrower = normalized_name(fields["1. 대여 상대"])
+    amount = won(fields[amount_label])
+    decided = parse_day(fields[decision_label])
+    if amount <= 0:
+        return
+    loan = f"{company} 금전대여 결정 [{document}]"
+    records.event(document, "LOAN_DECISION", company, span, decided, {
+        "amount": amount, "currency": "KRW", "amount_field": amount_label, "borrower": borrower,
+    })
+    records.relation(company, loan, "ANNOUNCED_LOAN_DECISION", span)
+    records.relation(loan, borrower, "NAMES_LOAN_BORROWER", span)
+    source_text = records.pages[source.source_id][0]
+    mitigation = re.search(r"본 금전대여는 .*?주\([^)]*\)를 담보로 .*?담보권실행에 의한 최대주주변경을 동반하지 않습니다\.", source_text)
+    if mitigation:
+        reference = records.span(document + "-LOAN-MITIGATION", document, source.source_id, 0,
+                                 *mitigation.span(), "본문 §6 해당 대여의 담보권 실행 관련 설명")
+        records.relation(loan, "해당 대여 담보권 행사 시 최대주주 변경 미수반",
+                         "DISCLOSES_NO_CONTROL_CHANGE_FOR_THIS_LOAN", reference, "mitigation")
+
+
+def extract(captures, pages, raw_paths=None):
     records = Records(captures, pages)
     holdings = {}
     for source in captures:
@@ -250,21 +362,60 @@ def extract(captures, pages):
             query = parse_qs(url.query)
             if "실제발행금액" in text and "증권 발행결과" in text:
                 parse_issue_result(records, source)
+            elif "타인에 대한 채무보증 결정" in text and "채무보증금액(원)" in text:
+                parse_guarantee(records, source, (raw_paths or {}).get(source.source_id))
+            elif "금전대여 결정" in text and "대여금액(원)" in text:
+                parse_loan(records, source, (raw_paths or {}).get(source.source_id))
             else:
                 branch = ("index" if url.path.endswith("/main.do") else
                           "cover" if "보고자 :" in text and "발행회사와의 관계" in text else
                           "contract" if text.startswith("2. 보유주식등에 관한 계약") else "")
                 if not branch:
-                    raise ValueError("unsupported DART document section")
+                    raise UnsupportedLayout("unsupported DART document section")
                 document = holdings.setdefault(query["rcpNo"][0], {})
                 if branch in document:
                     raise ValueError("duplicate DART section")
                 document[branch] = source
         else:
-            raise ValueError("unsupported official document layout")
+            raise UnsupportedLayout("unsupported official document layout")
     for parts in holdings.values():
+        if parts.keys() != {"index", "cover", "contract"}:
+            raise UnsupportedLayout("DART holding extraction needs index, cover and contract")
         parse_dart_holdings(records, parts["cover"], parts["contract"], parts["index"])
     return records.rows
+
+
+def extract_additional(records, captures, pages, expected_dates=None, raw_paths=None):
+    outcomes = []
+    document_ids = {row["document_id"] for row in records["document"]}
+    entities = {row["entity_id"] for row in records["entity"]}
+    for capture in captures:
+        outcome = {"source_id": capture.source_id, "source_url": capture.url}
+        try:
+            parsed = extract([capture], pages, raw_paths=raw_paths)
+        except UnsupportedLayout as error:
+            outcomes.append(outcome | {"status": "unsupported", "reason": str(error)})
+            continue
+        except (OSError, KeyError, ValueError, IndexError) as error:
+            outcomes.append(outcome | {"status": "rejected", "reason": type(error).__name__})
+            continue
+        docs = [row["document_id"] for row in parsed["document"]]
+        expected_date = (expected_dates or {}).get(capture.source_id)
+        if expected_date and any(row["published_at"] != expected_date for row in parsed["document"]):
+            outcomes.append(outcome | {"status": "rejected", "reason": "publication date mismatch"})
+            continue
+        if document_ids.intersection(docs):
+            outcomes.append(outcome | {"status": "already_present", "document_ids": docs})
+            continue
+        for table in TABLES:
+            rows = parsed[table]
+            if table == "entity":
+                rows = [row for row in rows if row["entity_id"] not in entities]
+                entities.update(row["entity_id"] for row in rows)
+            records[table].extend(rows)
+        document_ids.update(docs)
+        outcomes.append(outcome | {"status": "parsed", "document_ids": docs})
+    return outcomes
 
 
 def query(engine, name, folder="queries"):
@@ -291,7 +442,9 @@ def stage(path, namespace, snapshot, records):
         try:
             for table, insert in zip(TABLES, commands, strict=True):
                 if records[table]:
-                    connection.executemany(insert, [keys + list(row.values()) for row in records[table]])
+                    connection.executemany(insert, [
+                        keys + [row[column] for column in COLUMNS[table]] for row in records[table]
+                    ])
             after = list_rows(connection.execute(counts_sql, keys))[0]
             if after != {table: len(records[table]) for table in TABLES}:
                 raise ValueError("staging counts do not match parsed records")
@@ -315,17 +468,26 @@ def project(driver, args, records, lineage):
     nodes = []
     for table in TABLES[:-1]:
         for row in records[table]:
-            identifier = next(iter(row.values()))
+            identifier = row[COLUMNS[table][0]]
             props = {key: value.isoformat() if isinstance(value, date) else value for key, value in row.items()}
             nodes.append({
                 "record_id": f"{table}:{identifier}", "label": f"RG_ETL_{table.title()}",
                 "properties": props,
             })
-    edges = [
-        {key: row[key] for key in ("relation_id", "origin_id", "target_id", "kind", "span_id", "stance", "document_id")}
-        | {"published_at": row["published_at"].isoformat(), "relationship_type": "RG_ETL_" + row["kind"]}
-        for row in lineage
-    ]
+    event_by_span = {row["span_id"]: row for row in records["event"]}
+    edges = []
+    for row in lineage:
+        event = event_by_span.get(row["span_id"])
+        details = json.loads(event["details"]) if event else {}
+        edges.append(
+            {key: row[key] for key in ("relation_id", "origin_id", "target_id", "kind", "span_id", "stance", "document_id")}
+            | {
+                "published_at": row["published_at"].isoformat(), "relationship_type": "RG_ETL_" + row["kind"],
+                "decision_event_id": event["event_id"] if event else None,
+                "amount": details.get("amount"), "currency": details.get("currency"),
+                "amount_field": details.get("amount_field"),
+            }
+        )
     driver.execute_query(query("neo4j", "dev03_etl_001_record_constraint.cypher", "migrations"), database_="neo4j")
     counts = query("neo4j", "dev03_etl_counts.cypher")
     before, _, _ = driver.execute_query(counts, args, routing_=RoutingControl.READ, database_="neo4j")
@@ -346,7 +508,7 @@ def project(driver, args, records, lineage):
     return {"before": before[0].data(), "after": after[0].data(), "created": created}
 
 
-def packaged_manifest(records, lineage):
+def packaged_manifest(records, lineage, include_document_spans=False):
     names = {row["entity_id"]: row["name"] for row in records["entity"]}
     docs = {
         row["document_id"]: {
@@ -373,6 +535,24 @@ def packaged_manifest(records, lineage):
             if entity not in item["entities"]:
                 item["entities"].append(entity)
         item["relations"].append({"from": row["origin_id"], "to": row["target_id"], "type": row["kind"]})
+    if include_document_spans:
+        sources = {row["source_id"]: row for row in records["source"]}
+        owners = {}
+        for event in records["event"]:
+            owners.setdefault(event["document_id"], set()).add(event["subject_id"])
+        for span in records["span"]:
+            document = docs[span["document_id"]]
+            if span["span_id"] in evidence or span["span_id"] == document["date_span_id"]:
+                continue
+            source = sources[span["source_id"]]
+            document["evidence"].append({
+                "evidence_id": span["span_id"], "location": span["location"], "capture_url": source["url"],
+                "source_sha256": source["raw_sha256"], "normalized_sha256": span["normalized_sha256"],
+                "page": span["page"], "start_offset": span["start_offset"], "end_offset": span["end_offset"],
+                "anchor": span["quote"][:40], "stance": "context",
+                "entities": [{"id": key, "name": names[key]} for key in sorted(owners.get(span["document_id"], ()))],
+                "relations": [],
+            })
     return list(docs.values())
 
 
@@ -381,13 +561,14 @@ def validate_cutoffs(driver, args, records, lineage):
     from neo4j import RoutingControl
 
     sql = query("neo4j", "dev03_etl_paths.cypher")
-    allowed = sorted({row["span_id"] for row in lineage})
     sources = {row["span_id"]: row for row in lineage}
     subjects = {row["entity_id"]: row["name"] for row in records["entity"]}
     possible_starts = {
         "BOND_ISSUANCE_DECISION": "ANNOUNCED_BOND_ISSUANCE",
         "CREDIT_REVIEW": "PROVIDES_GUARANTEE",
         "HOLDINGS_REPORT_OBLIGATION": "HAS_MAJOR_SHAREHOLDER",
+        "DEBT_GUARANTEE_DECISION": "ANNOUNCED_DEBT_GUARANTEE",
+        "LOAN_DECISION": "ANNOUNCED_LOAN_DECISION",
     }
     checks = []
     for event in records["event"]:
@@ -402,11 +583,12 @@ def validate_cutoffs(driver, args, records, lineage):
             start = entity_key(normalized_name(match(r"발행회사명 (\S+)", cover)[1]))
         published = related[0]["published_at"]
         before = published - timedelta(days=1)
+        allowed = sorted({row["span_id"] for row in related})
         options = args | {"subject": start, "budget": 4, "allowed_ids": allowed, "seed_ids": allowed}
         early, _, _ = driver.execute_query(sql, options | {"cutoff": before.isoformat()}, database_="neo4j", routing_=RoutingControl.READ)
         on_day, _, _ = driver.execute_query(sql, options | {"cutoff": published.isoformat()}, database_="neo4j", routing_=RoutingControl.READ)
         paths = [row.data() for row in on_day if row["lineage"][0]["document_id"] == event["document_id"]]
-        if any(row["lineage"][0]["document_id"] == event["document_id"] for row in early):
+        if any(ref["document_id"] == event["document_id"] for row in early for ref in row["lineage"]):
             raise ValueError("graph returned unpublished evidence")
         for path in paths:
             for evidence_id, ref in zip(path["evidence_ids"], path["lineage"], strict=True):
@@ -429,8 +611,38 @@ def write_json(path, value):
     temporary.replace(path)
 
 
+def refresh_autorag():
+    try:
+        result = subprocess.run(
+            ["docker", "exec", "autorag-hackathon", "autorag", "lite", "refresh", "--json"],
+            capture_output=True, check=True, timeout=180,
+        )
+        status = json.loads(result.stdout)
+    except (OSError, subprocess.SubprocessError, ValueError) as error:
+        raise ValueError("AutoRAG refresh could not be verified; active snapshot was preserved") from error
+    if status.get("ok") is not True or (status.get("minsync") or {}).get("ok") is not True:
+        raise ValueError("AutoRAG refresh did not confirm MinSync; active snapshot was preserved")
+    return {"status": "ok", "minsync": True}
+
+
+def serving_database(output, namespace, snapshot, records):
+    destination = output / "serving.duckdb"
+    if not destination.exists():
+        with TemporaryDirectory(dir=output) as directory:
+            prepared = Path(directory) / destination.name
+            stage(prepared, namespace, snapshot, records)
+            prepared.chmod(0o400)
+            try:
+                os.link(prepared, destination)
+            except FileExistsError:
+                # A concurrent rebuild already published the identical immutable snapshot.
+                pass
+    return destination
+
+
 def rebuild(options):
     from dev03_evidence import bolt, plain_text, retrieve
+    from pypdf.errors import PdfReadError
 
     namespace = options.namespace
     if re.fullmatch(r"[a-z][a-z0-9-]{2,63}", namespace) is None:
@@ -445,27 +657,37 @@ def rebuild(options):
     work.mkdir(mode=0o700, parents=True, exist_ok=True)
     captures = [Capture(**row) for row in source_registry(options.sources)]
     raw_paths = {capture.source_id: options.raw_dir / capture.file for capture in captures}
+    optional = []
+    expected_dates = {}
+    processing = []
     if options.additional_inputs:
         rows = [json.loads(line) for line in options.additional_inputs.read_text().splitlines() if line.strip()]
+        selected = set()
         for row in rows:
             if row["document_id"] not in options.additional_document:
                 continue
-            ident = row["document_id"]
+            selected.add(row["document_id"])
+            ident = row.get("capture_id") or row["document_id"]
+            if (row.get("time_partition") == "after_cutoff" or
+                (row.get("cutoff") and date.fromisoformat(row["published_at"]) > date.fromisoformat(row["cutoff"]))):
+                processing.append({"source_id": ident, "status": "excluded_after_cutoff"})
+                continue
             original = Path(row["raw_path"])
-            captures.append(Capture(ident, row["source_url"], row["sha256"], original.name))
+            optional.append(Capture(ident, row["source_url"], row["sha256"], original.name))
             raw_paths[ident] = original
-        if not set(options.additional_document) or not set(options.additional_document) <= raw_paths.keys():
+            expected_dates[ident] = row.get("published_at")
+        if not set(options.additional_document) or not set(options.additional_document) <= selected:
             raise ValueError("requested additional document was not found")
     elif options.additional_document:
         raise ValueError("additional document requires an input list")
-    if not captures or len(raw_paths) != len(captures):
+    if not captures or len(raw_paths) != len(captures) + len(optional):
         raise ValueError("empty source catalog or duplicate source IDs")
 
     pages = {}
     raw_dir = work / "raw"
     raw_dir.mkdir(exist_ok=True)
     capture_paths = {}
-    for capture in captures:
+    def read_capture(capture):
         url = urlsplit(capture.url)
         if (url.scheme != "https" or url.username is not None or
             url.hostname not in {"kind.krx.co.kr", "dart.fss.or.kr", "m.kisrating.com", "kisrating.com", "www.kisrating.com"}):
@@ -487,7 +709,25 @@ def rebuild(options):
         numbered = (1, 2) if capture.file.lower().endswith(".pdf") else (0,)
         pages[capture.source_id] = {p: plain_text(content, p or None) for p in numbered}
 
-    records = extract(captures, pages)
+    for capture in captures:
+        read_capture(capture)
+    records = extract(captures, pages, raw_paths=capture_paths)
+    ready_optional = []
+    for capture in optional:
+        try:
+            read_capture(capture)
+        except (OSError, ValueError, PdfReadError, IndexError) as error:
+            processing.append({"source_id": capture.source_id, "status": "rejected", "reason": str(error)})
+        else:
+            ready_optional.append(capture)
+    processing.extend(extract_additional(records, ready_optional, pages, expected_dates, capture_paths))
+    base_documents = {row["document_id"] for row in records["document"]}
+    if options.filings:
+        from filing_catalog import import_filing_catalog
+
+        extra_captures, extra_paths = import_filing_catalog(records, pages, options.filings, work)
+        capture_paths.update(extra_paths)
+        processing.extend({"source_id": capture.source_id, "status": "catalogued"} for capture in extra_captures)
     for span in records["span"]:
         text = pages[span["source_id"]][span["page"]]
         if text[span["start_offset"]:span["end_offset"]] != span["quote"]:
@@ -502,30 +742,40 @@ def rebuild(options):
         if graph["after"] != {"nodes": sum(after[table] for table in TABLES[:-1]), "relationships": after["relation"]}:
             raise ValueError("stored Neo4j counts do not match DuckDB")
         cutoffs = validate_cutoffs(driver, projection, records, lineage)
-    if product and (len(cutoffs) != 3 or any(not row["day_paths"] for row in cutoffs)):
+    core_checks = [row for row in cutoffs if row["document_id"] in base_documents]
+    if product and (len(core_checks) != 3 or any(not row["day_paths"] for row in core_checks)):
         raise ValueError("canonical rebuild must supply all three dated paths")
     output = work / snapshot
     output.mkdir(exist_ok=True)
+    serving_path = serving_database(output, namespace, snapshot, records)
     excerpts = ROOT / "corpus/dev03-etl" / snapshot if product else output / "excerpts"
     excerpts.mkdir(parents=True, exist_ok=True)
     manifest_path = output / "manifest.jsonl"
-    generated = packaged_manifest(records, lineage)
+    generated = packaged_manifest(records, lineage, include_document_spans=bool(options.filings))
     manifest_path.write_text("".join(json.dumps(doc, ensure_ascii=False) + "\n" for doc in generated), encoding="utf-8")
-    for row in lineage:
-        (excerpts / f"{row['span_id']}.txt").write_text(row["quote"] + "\n", encoding="utf-8")
+    text_by_id = {row["span_id"]: row["quote"] for row in records["span"]}
+    for doc in generated:
+        for evidence in doc["evidence"]:
+            evidence_id = evidence["evidence_id"]
+            (excerpts / f"{evidence_id}.txt").write_text(text_by_id[evidence_id] + "\n", encoding="utf-8")
+    stored_sources = {row["source_id"]: row["raw_sha256"] for row in records["source"]}
     pointer = projection | {
-        "duckdb_path": str(stage_path), "manifest_path": str(manifest_path),
-        "corpus_path": str(excerpts), "raw_paths": capture_paths,
+        "duckdb_path": str(serving_path), "manifest_path": str(manifest_path),
+        "corpus_path": str(excerpts),
+        "raw_paths": {ident: path for ident, path in capture_paths.items() if ident in stored_sources},
         "autorag_scope": f"/corpus/dev03-etl/{snapshot}" if product else None,
     }
     receipt = pointer | {
-        "status": "ok", "source_hashes": {capture.source_id: capture.sha256 for capture in captures},
+        "status": "ok", "source_hashes": stored_sources, "processing": processing,
+        "staging_duckdb_path": str(stage_path),
         "duckdb": {"before": before, "after": after,
                    "created": {name: after[name] - before[name] for name in after}},
         "neo4j": graph, "cutoffs": cutoffs,
     }
     write_json(output / "lineage.json", lineage)
     receipt["lineage_path"] = str(output / "lineage.json")
+    if product:
+        receipt["autorag_refresh"] = refresh_autorag()
     write_json(work / "receipt.json", receipt)
     if product:
         write_json(work / "active.json", pointer)

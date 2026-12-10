@@ -14,7 +14,9 @@
     "2002",
     "2003",
     "2004",
-    "2005"
+    "2005",
+    "2006",
+    "2007"
   ],
   "evidence": [
     "src:docs/adr/2000-financial-evidence-and-evaluation.md",
@@ -50,8 +52,23 @@
     "src:tests/verification/grounding_contract.py",
     "src:tests/verification/test_release_grounding.py",
     "src:docs/adr/2005-product-grounding-verification.md",
-    "src:.scratch/control/dev-03-openai-grounding.md"
+    "src:.scratch/control/dev-03-openai-grounding.md",
+    "src:docs/adr/2006-raw-filing-etl-and-lineage.md",
+    "src:docs/adr/2007-opendart-selection-join.md",
+    "src:.scratch/control/dev-03-etl.md",
+    "src:.scratch/control/dev-03-dart-selection.md",
+    "src:data/dev03-sources.json",
+    "src:data/README-dev03-etl.md",
+    "src:db/scripts/dev03_etl.py",
+    "src:db/scripts/test_dev03_etl.py",
+    "src:db/scripts/dev03_dart_selection.py",
+    "src:db/scripts/test_dev03_dart_selection.py",
+    "src:db/duckdb/migrations/dev03_etl_001_staging.sql",
+    "src:db/duckdb/queries/dev03_etl_lineage.sql",
+    "src:db/neo4j/queries/dev03_etl_paths.cypher",
+    "src:db/neo4j/queries/dev03_etl_relations_at.cypher",
+    "src:eval/dev03/etl/html-tables-rerun.json"
   ],
-  "understood": "금융 원문의 공식 공개일과 조항을 검증하고 비공개 원문과 평가를 격리했습니다. DB 설치·인증·읽기와 Windows 경유 결과를 READY-03에 연결했습니다. DEV-03의 실제 두 단계 그래프, 기준일 차단, 유보, B0와 AutoRAG 비교 및 TDD 결과를 ADR 2003과 인계에 기록했습니다. 개발 결과 이후 지침 해시와 본인 ACK를 갱신합니다. 기업 사건과 위험 간선은 원문 공개일, 기준일, 위치와 링크를 대조하고 사후 회고를 분석 및 촬영에서 분리합니다. OpenAI 근거의 공식 원문 연속 범위와 Qwen의 선택 근거 내부 인용을 독립 검증합니다. 대역 및 실제 API 제어 결과와 출시본의 두 모델 실측 상태를 구분합니다.",
-  "recorded_at": "2026-12-10T15:23:35+09:00"
+  "understood": "공식 원문, 공개일과 정확한 인용 구간을 분리하고 영상과 분석 입력의 사후 자료를 격리합니다. 원문에서 생성한 DuckDB 행과 Neo4j 타입 관계, 재실행, 원문 반례와 실제 공시 표의 단위·금액·상대방을 검증합니다. 공시 자료 연결 개수와 실제 의미관계 개수를 분리합니다. 모델 인용은 같은 원문·같은 선택 범위와 대조합니다. OpenDART 인증 호출은 운영 단일 소유이며 데이터 쪽은 전달된 세 공시 식별자만 시점 검증된 공개 원장에 연결합니다.",
+  "recorded_at": "2026-12-10T15:41:48+09:00"
 }

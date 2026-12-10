@@ -40,6 +40,8 @@ def test_graph_and_original_citation_survive_missing_qwen_key():
     assert card["graph_path"]["entities"] == ["회사", "계약", "조건"]
     assert result["coverage"]["qwen"]["status"] == "unverified_missing_key"
     assert result["coverage"]["graph"]["status"] == "ok"
+    assert result["coverage"]["evidence"]["candidate_document_ids"] == ["d1"]
+    assert result["coverage"]["evidence"]["candidate_document_count"] == 1
     assert ("graph", "2023-01-01", {"e1"}, ["e1"]) in ports.calls
 
 
@@ -183,3 +185,65 @@ def test_graph_does_not_paper_over_a_mismatched_source_hash():
     path = {"entities": ["회사", "계약", "조건"], "relations": ["HAS", "REQUIRES"],
             "evidence_ids": ["e1", "e1"], "lineage": [metadata, metadata]}
     assert linked_edges(path, {"e1": witness}) is None
+
+
+def test_document_section_paths_are_provenance_not_risk():
+    class DisclosurePorts(Ports):
+        def paths(self, company, cutoff, allowed, seeds):
+            return [{"entities": ["회사", "공시", "본문"], "relations": ["FILED_DISCLOSURE", "HAS_SOURCE_SECTION"],
+                     "evidence_ids": ["e1", "e1"]}]
+
+    card, = Analysis(DisclosurePorts()).analyze("회사", "2023-01-01", "원문은?")["cards"]
+    assert card["path_kind"] == "provenance"
+    assert card["status"] == "source_provenance"
+    assert "risk_trigger" not in card
+
+
+def test_qwen_can_select_a_verified_id_without_retyping_the_quote():
+    class ReferencePorts(ConditionalPorts):
+        def generate(self, company, cutoff, question, evidence):
+            return "responded", {"status": "supported", "evidence_ids": ["e1"]}, None
+
+    result = Analysis(ReferencePorts()).analyze("회사", "2023-01-01", "조건은?")
+    assert result["coverage"]["qwen"]["status"] == "verified"
+    assert result["coverage"]["qwen"]["selection_mode"] == "evidence_ids"
+    assert result["cards"][0]["generated_claims"] == [{"evidence_id": "e1", "quote": ConditionalPorts.quote}]
+
+
+def test_openai_selects_a_bounded_span_id_and_citation_uses_original_offsets():
+    class SpanPorts(ConditionalPorts):
+        def evidence(self):
+            return [replace(super().evidence()[0], original_start=100,
+                            quote="배경 설명입니다. " + self.quote,
+                            original_end=100 + len("배경 설명입니다. " + self.quote))]
+
+        def extract(self, evidence):
+            selected = next(item for item in evidence if item.quote == self.quote)
+            return "responded", {"span_ids": [selected.segment_id, "invented-segment"]}, None
+
+        def generate(self, company, cutoff, question, evidence):
+            assert [(item.evidence_id, item.quote) for item in evidence] == [("e1", self.quote)]
+            return "responded", {"status": "supported", "evidence_ids": ["e1"]}, None
+
+    result = Analysis(SpanPorts()).analyze("회사", "2023-01-01", "평가 수익률은?")
+    selected, = result["coverage"]["openai"]["verified_evidence"]
+    assert selected["source_span"] == [100 + len("배경 설명입니다. "), 100 + len("배경 설명입니다. " + SpanPorts.quote)]
+    assert result["coverage"]["openai"]["rejected_count"] == 1
+    assert result["coverage"]["qwen"]["status"] == "verified"
+
+
+def test_duplicate_source_offsets_keep_risk_id_and_offer_the_table_total():
+    from riskgraph.application.analysis import offered_segments
+
+    text = (
+        "1 주식회사 가 주식담보 900주 조건부 담보계약 "
+        "2 주식회사 가 주식담보 800주 조건부 담보계약 "
+        "3 주식회사 가 주식담보 700주 조건부 담보계약 "
+        "합계(주식등의 수) 2,400주 합계(비율) 28.52"
+    )
+    risk = replace(Ports().evidence()[0], quote=text, original_start=40, original_end=40+len(text),
+                   original_sha256="a" * 64)
+    provenance = replace(risk, evidence_id="same-source-section")
+    offered = offered_segments([provenance, risk], "주식담보계약 내용과 지분 관계는?", {"e1"})
+    assert {s.evidence_id for s in offered.values()} == {"e1"}
+    assert any("합계(주식등의 수)" in s.quote for s in offered.values())
