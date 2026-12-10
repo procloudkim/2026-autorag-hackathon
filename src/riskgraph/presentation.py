@@ -21,6 +21,15 @@ def public_receipt(result: dict) -> dict:
         source = select(row, ("evidence_id", "document_id", "title", "published_at", "location", "source_sha256", "source_span"))
         source["source_url"] = source_url(row.get("source_url"))
         sources.append(source)
+    selections = []
+    if openai.get("status") == "verified":
+        for item in openai.get("verified_evidence", []):
+            entry = select(item, ("evidence_id", "document_id", "segment_id", "quote", "published_at",
+                                  "location", "source_sha256", "source_span"))
+            url = source_url(item.get("source_url"))
+            if url:
+                entry["source_url"] = url
+            selections.append(entry)
     model_call_fields = (*timing, "purpose", "requested_model", "response_model", "http_status")
     excerpt = qwen.get("verified_excerpt")
     return {
@@ -39,8 +48,7 @@ def public_receipt(result: dict) -> dict:
             "openai": {
                 "status": openai.get("status"),
                 "call": select(openai["call"], model_call_fields) if openai.get("call") else None,
-                "verified_evidence": [select(item, ("evidence_id", "segment_id", "quote", "published_at", "location", "source_sha256", "source_span"))
-                                      for item in openai.get("verified_evidence", [])] if openai.get("status") == "verified" else [],
+                "verified_evidence": selections,
             },
             "qwen": {
                 "status": qwen.get("status"),
@@ -58,7 +66,7 @@ def render_execution(result: dict) -> None:
     run = receipt["execution"]
     with st.expander(f"실행 기록 및 다운로드  |  {run['id']}"):
         st.text(f"실행 ID  {run['id']}\n시작 시각 (UTC)  {run['started_at']}\nCPU 임베딩  {run['cpu_embedding'].get('status', 'unknown')}")
-        for stage, name in (("autorag", "AutoRAG"), ("openai", "OpenAI 원문 선택"), ("qwen", "Qwen")):
+        for stage, name in (("autorag", "AutoRAG"), ("openai", "OpenAI 공시 원문 구간 선택"), ("qwen", "Qwen 답변 근거 선택")):
             call = receipt["coverage"][stage]["call"]
             st.markdown(f"**{name} 호출**")
             st.caption(f"상태 {receipt['coverage'][stage].get('status') or '미확인'}")
@@ -67,6 +75,24 @@ def render_execution(result: dict) -> None:
                 if stage in ("openai", "qwen"):
                     st.text(f"용도 {call.get('purpose')}  /  요청 모델 {call.get('requested_model')}  /  응답 모델 {call.get('response_model') or '미확인'}")
                     st.caption(f"HTTP 상태 {call.get('http_status') or '미확인'}")
+                    if call.get("http_status") == 200 and receipt["coverage"][stage]["status"] == "verified":
+                        selections = receipt["coverage"]["openai"]["verified_evidence"]
+                        for number, source in enumerate(selections):
+                            quote = source.get("quote")
+                            if not quote:
+                                continue
+                            if stage == "qwen":
+                                claim = receipt["coverage"]["qwen"]["verified_excerpt"]
+                                if (not claim or claim.get("evidence_id") != source.get("evidence_id")
+                                        or not claim.get("quote") or claim["quote"] not in quote):
+                                    continue
+                                quote = claim["quote"]
+                            st.text(quote)
+                            st.caption("  /  ".join(filter(None, (source.get("published_at"), source.get("location"),
+                                                                  source.get("segment_id") or source.get("evidence_id")))))
+                            if source.get("source_url"):
+                                st.link_button(f"{name}의 공시 원문 ({source['evidence_id']})",
+                                               source["source_url"], key=f"model-source-{stage}-{number}")
                 else:
                     for source in receipt["coverage"]["autorag"]["retrieved_sources"]:
                         st.caption(f"{source['evidence_id']}  /  {source.get('location', '')}")

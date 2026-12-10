@@ -1,6 +1,6 @@
 # RiskGraph 제출 준비 및 증거표
 
-**제출 상태: 준비 중.** 자유 아이디어 Track 2 단일 제출. 공식 마감 **17:40 KST**, 내부 접수 목표 17:30 KST. 원문에서 그래프까지 재현 조건을 충족해 로컬 최종 영상 제작을 재개했다. 파일 QA 뒤 외부 공개는 Windows 담당이며 이메일 기록 동의, 공식 폼 전송과 접수 확인은 사용자 전담이다.
+**제출 상태: 준비 중. 영상 제작 및 공개: HOLD.** 최신 사용자 지시에 따라 기존 175초 파일을 보존하고 촬영, 편집, 렌더, 업로드 및 공개를 보류한다. 현재 작업은 원문에서 그래프까지의 재현 근거를 기록하는 것이다. 공식 마감 **17:40 KST**, 내부 접수 목표 17:30 KST. 이메일 기록 동의, 공식 폼 전송과 접수 확인은 사용자 전담이다.
 
 ## 1. 참가 자격과 시간
 
@@ -20,10 +20,10 @@
 | 이메일 기록 | 최종 접수 시 본인 계정 이메일 기록 동의 확인 | Windows 로그인 폼에서 체크 해제, 사용자 확인 대기 |
 | 팀 또는 개인 선택 | 개인 | Windows 로그인 폼에서 개인 선택 표시 |
 | 프로젝트 한 줄 소개 | 실제 검증된 세 기업의 사례 및 근거 조회 범위를 한 문장으로 표현 | 문안 후보 준비 |
-| GitHub 저장소 링크 (마감 시점 공개 저장소) | [지정 저장소](https://github.com/procloudkim/2026-autorag-hackathon), README의 문제, 사용 모델, 실행 방법, AutoRAG Agent 위치 대조 | 15:42 KST 원격 `47c222e`, PRIVATE 및 무인증 HTTP 404. README 모델과 용도 보완 인계. 제출 SHA 및 공개 여부 재검증 대기 |
+| GitHub 저장소 링크 (마감 시점 공개 저장소) | [지정 저장소](https://github.com/procloudkim/2026-autorag-hackathon), README의 문제, 사용 모델, 실행 방법, AutoRAG Agent 위치 대조 | 15:57 KST 읽기 조회 PRIVATE. 공개 전환 HOLD |
 | 사용 모델과 용도 | 실제 행사 제공 및 자체 사용 모델을 모델별 한 줄. 제품 `qwen3.7-plus`, `gpt-6-luna`, 제작 `qwen3-tts-flash`. Codex 및 환경 점검 모델은 제품 실사용으로 기재하지 않음 | 제품 HTTP 200 및 검증, 제작 음성 합성 증거 확보. 최종 README 및 영상과 대조 |
 | AutoRAG Agent 사용 위치 (가산점 확인용, 사용하지 않았다면 '없음') | `POST /analyze` 근거 검색의 실제 호출 위치, 실행 기록 및 반환된 근거 대조. 미사용 확정 시 `없음` | `minsync-bm25`와 서비스 영상 증거 일부 확보 |
-| 데모 영상 링크 (3분 이하, 바로 재생 가능) | 실제 서비스 화면, 로그인 없이 즉시 재생. Pages 공개 뒤 익명 브라우저에서 같은 175초 확정 파일 검증 | Windows 확정본 SHA-256과 175초 전체 디코딩, 영상 프레임과 두 실행 영수증 확인. [제작 기록](video/PRODUCTION.md). Pages URL 대기 |
+| 데모 영상 링크 (3분 이하, 바로 재생 가능) | 실제 서비스 화면, 로그인 없이 즉시 재생 | 기존 175초 검토본과 당시 QA 기록 보존. 제작, 업로드, 공개 HOLD. [제작 이력](video/PRODUCTION.md) |
 
 발표 슬라이드 및 APK 등 실행 파일은 공식 폼에 첨부하지 않는다. 접수 상태는 사용자가 RiskGraph 접수를 확인한 뒤 갱신한다. 접수 KST 시각을 확인할 수 있으면 함께 기록한다.
 
@@ -59,12 +59,33 @@
 
 제출관리는 개발 실측 JSON의 시간, 활성 스냅샷, 테이블 집계, 재실행 증가량 및 부정 대조를 읽기 전용으로 확인했다. 촬영의 입력과 실행 ID는 영상 인계에서 별도로 대조한다.
 
+### 데이터팀 추가 인계, 빈 체크아웃 재현 15:53:47 KST
+
+비공개 PR `3c97b563197213ed90942006b647dbbbbae2a68e`를 빈 디렉터리에 푼 뒤 기존 WSL 의존성 및 Neo4j를 사용했다. 아래는 데이터 인계에 포함된 실제 명령이며 `python_bin`은 기존 개발 프로젝트의 Python을 가리킨다. 첫 줄은 공식 원문과 지문을 재취득한다. 두 번째 명령이 원문 추출, DuckDB 정규화, Neo4j 적재를 수행하며 동일한 명령을 한 번 더 실행해 증가량을 측정했다. [원문 레시피](../../autorag-hackathon/data/filing-recipe/README.md), [격리 실행 옵션과 산출물](../../autorag-hackathon/data/README-dev03-etl.md), [취득 영수증](../../autorag-hackathon/.scratch/control/graph-etl-audit/private-checkout-3c97b56-hydrate.json), [첫 재구축](../../autorag-hackathon/.scratch/control/graph-etl-audit/private-checkout-3c97b56-rebuild.json), [동일 입력 재실행](../../autorag-hackathon/.scratch/control/graph-etl-audit/private-checkout-3c97b56-repeat.json)
+
+```bash
+"$python_bin" -B data/filing-recipe/hydrate.py --output .scratch/dart-filings
+"$python_bin" -B db/scripts/dev03_evidence.py rebuild \
+  --namespace private-recipe-3c97b56 --work-dir .scratch/isolated-etl \
+  --fetch --filings .scratch/dart-filings/as_of/document-inputs.jsonl
+```
+
+중간의 별도 `--raw-dir .scratch/isolated-etl/raw` 시도는 캐시 파일명과 원천 등록 파일명이 달라 `FileNotFoundError`로 종료됐다. 아래 재실행 집계는 `--fetch`를 사용한 두 정상 실행에 해당한다. [소스팀 시도 및 재검증 기록](../../autorag-hackathon/.scratch/control/dev-01.md)
+
+- **수집 입력.** [DART URL 및 해시 목록](../../autorag-hackathon/data/filing-recipe/source-catalog.jsonl)과 [기본 KIND, KIS, DART 원문 카탈로그](../../autorag-hackathon/data/dev03-sources.json)를 사용했다. 공식 색인 35건, 본문 취득 34건, 본문과 섹션 49개, 고유 본문 SHA-256 47개다. 본문이 없는 색인 1건을 제외했고 재현 적재에 기준일 이후 문서는 0건이었다.
+- **추출, 정규화 및 적재.** 원본 SHA-256, 공개일, 근거 ID, 페이지와 정규화 문자 구간을 연결했다. 격리 재현 SHA `3e82bb99f9cb`는 운영 스냅샷과 일치했다. DuckDB 문서 36행 및 발췌 180행, Neo4j 523노드 및 176관계였다. 같은 입력을 두 번째로 실행했을 때 DuckDB 여섯 테이블 및 Neo4j의 신규 노드와 관계가 모두 0이었다.
+- **기준일 대조.** 정본에서 영풍제지 기준일을 `2023-08-17`로 지정한 실행 `[private session reference omitted]`은 앞서 공개된 문서 8건을 유지하고 `DART-20230818000424`를 제외했다. 기본 세 사례는 자료 공개 전일 경로 0건, 당일 각각 1건을 확인했다. [기준일 검사와 원문 반례](../../autorag-hackathon/docs/graph-etl-results.md#제품-화면과-반례)
+- **원문 역추적.** 신라젠 `2019-07-10`의 KIND 발행결정 §20은 `[6697, 7067)`, 태영건설 `2023-06-30`의 한국신용평가 PDF 2쪽은 `[89, 652)`, 영풍제지 `2023-08-31`의 DART 표지와 계약표는 각각 `[149, 198)` 및 `[0, 708)`로 연결됐다. 원문 URL, SHA-256, 공개일, 근거 ID는 [실측 JSON의 api_ui_runs](../../autorag-hackathon/docs/evidence/graph-etl-verification.json)에서 확인할 수 있다. 표지 문구를 바꾼 격리 대조에서 해당 간선만 제거된 기록도 연결돼 있다.
+- **운영 스냅샷과 화면 원문 연결, 16:00:26 KST.** Windows Chrome에서 기업코드 `00141404`로 영풍제지 `2023-08-31`을 선택해 공시 공개 시간선에서 세 번째 근거 카드로 이동하고 DART 원문을 새 탭에서 열었다. 첫 분석 `[private session reference omitted]`과 같은 기준일 후속 질문 `[private session reference omitted]`에서 모두 `3e82bb99f9cb`, 후보 공시 9개, OpenAI와 Qwen `verified`가 확인됐다. 첫 화면 그래프 4개를 기록했다. 이 결과는 브라우저 기능 검사 증거다. [실측 JSON의 interactive_demo_flow](../../autorag-hackathon/docs/evidence/graph-etl-verification.json), [Windows Chrome 검사 영수증](../../autorag-hackathon/.scratch/control/graph-etl-audit/demo-flow.json)
+
+이 증거는 개발팀의 재현 실행을 제출관리에서 읽기 전용으로 대조한 결과다. 영상 제작과 공개는 최신 보류 지시를 적용한다.
+
 ## 4. 심사 증거와 최종 검증
 
 | 공식 배점 | 증거 | 현재 상태 |
 | --- | --- | --- |
 | 문제 정의와 실용성 40 | PRD와 한 줄 소개, 개인투자자에게 공개 자료의 위험 맥락과 원문 위치를 제공 | 초안 |
-| 완성도와 시연 40 | 실제 요청에서 기업, 기준일, 근거, 관계 탐색, 원문 링크. 최종 영상 및 원문부터 그래프까지의 재현 | 독립 ETL 재현 통과, 실제 영풍제지 API와 DART 원문 촬영 확인. 익명 외부 링크 대기 |
+| 완성도와 시연 40 | 실제 요청에서 기업, 기준일, 근거, 관계 탐색, 원문 링크. 최종 영상 및 원문부터 그래프까지의 재현 | 원문 ETL 재현 근거 기록, 기존 촬영 자료 보존. 새 영상과 공개 HOLD |
 | 기술 설계 설명 20 | 공개 README에서 데이터와 검색, 관계, 공개 시점 검증 및 실행 방법을 설명 | 개발 문서 및 일부 실측 확보. 제출 SHA 대조 대기 |
 | Qwen API +10 | 행사 제공 API 실제 서비스 호출 장면. README 및 폼에 실제 모델과 용도 | 영풍제지 본 촬영에서 `qwen3.7-plus`, HTTP 200, 14,157ms, `verified`. README와 익명 링크 대기. [폼, README 및 영상 연결](FORM_DRAFT.md#readme-및-영상-증거-교차-확인) |
 | AutoRAG Agent +10 | 실제 서비스 런타임 호출 장면과 반환 근거 | 같은 실행에서 `minsync-bm25`, 검색 3,221ms 및 원문 근거 8개, 검증 답변 인용과 일치. README와 익명 링크 대기. [폼, README 및 영상 연결](FORM_DRAFT.md#readme-및-영상-증거-교차-확인) |
