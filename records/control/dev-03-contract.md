@@ -15,3 +15,9 @@ Neo4j에는 `DEV03Entity {entity_id,name}`와 방향성 `DEV03_RELATION {kind,ev
 - B0는 DuckDB 키워드 점수, E1은 실제 AutoRAG Lite 검색 결과 및 Neo4j 2-hop 확장입니다. 같은 적격 발췌, 질문 토큰, 출력 예산 4를 사용했습니다. 세 긍정 사례는 양쪽 모두 목표 경로의 근거를 찾았고, 신라젠 공개일 전 제어 사례는 양쪽 모두 근거가 없었습니다. AutoRAG의 관측 방법은 `minsync-bm25`이며 벡터 검색과 LLM 생성은 미실측입니다. 세 사례에서 성능 우위를 관측하지 못했습니다. [로컬 비교 출력](../../eval/dev03/comparison.jsonl)
 - TDD 최초 수집 red는 미구현 모듈 import 실패였고, 구현 후 기준일 포함·미검증 제외·부분 인용 유보·매니페스트 검증이 통과했습니다. AutoRAG 스코프 경계 테스트 red는 함수 부재였고 구현 후 통과했습니다. 발행결정을 실제 발행으로 읽을 수 있는 관계 경계는 `ISSUED_BOND != ANNOUNCED_BOND_ISSUANCE`로 red를 확인했습니다. 메타데이터 수정 및 LOAD 키에서 바뀔 수 있는 관계 종류를 분리한 뒤 재적재해 중복 없이 통과했습니다. [테스트](../../db/scripts/test_dev03_evidence.py)
 - 발행 담당은 DEV-03의 `data/manifest.jsonl`, `data/README-dev03.md`, `db/`의 `dev03_*` 및 테스트, ADR 2003을 같은 후속 스냅샷에 포함합니다. 원문과 평가 출력은 Git 제외 상태입니다. API와 UI 수정은 각 소유자가 진행합니다.
+
+## 웹 및 촬영 증거 패키지
+
+[표시 패키지](../../data/web-evidence.json)는 각 기업의 KST 기준일과 사건 공개일을 분리하고 마커·간선·사실·조건부 해석·완화에 검증된 근거 ID, 공개일, 원문 인용 위치 및 링크를 연결합니다. 이벤트 타임라인과 그래프에 쓸 키, KRX의 공식 가격 원천, 현 시점의 이용 범위는 [화면 계약](../../data/README-web-evidence.md)에 기록했습니다. 가격 시계열은 연결하지 않았습니다. [회고 자료](../../docs/dev03-retrospective-sources.md)는 분석 대상과 촬영 대상에서 격리합니다.
+
+공식 원본 5개를 기존 해시와 다시 대조했습니다. 최신 데이터 경계 테스트를 포함해 관련 7건이 통과했습니다. 기존 비교의 3건 양성 및 1건 차단 결과를 그대로 사용했습니다. 촬영 담당 인계는 출력 루트 `2026-12-10/video/DEV03_CAPTURE_EVIDENCE.md`입니다. [ADR 2004](../../docs/adr/2004-web-evidence-and-capture-boundary.md)

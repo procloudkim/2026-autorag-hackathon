@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass
 from datetime import date
+import re
 from typing import Mapping, Protocol
 
 
@@ -127,6 +128,7 @@ class Analysis:
                 "citations": [item.citation() for item in evidence],
                 "mitigations": [item.citation() for item in mitigations],
                 "uncertainty": "조건의 실제 발생 여부와 최종 재무 영향은 이 관계만으로 확정할 수 없습니다.",
+                **conditional_details(evidence),
             })
 
         qwen_status, answer = self.ports.generate(company, cutoff, question, list(used.values()))
@@ -148,6 +150,26 @@ class Analysis:
         return result
 
 
+def evidence_sentences(quote: str) -> list[str]:
+    return re.split(r"(?<=[.?!])\s+", quote)
+
+
+def conditional_details(evidence: list[Evidence]) -> dict:
+    for item in evidence:
+        for sentence in evidence_sentences(item.quote):
+            condition = re.fullmatch(
+                r"(.+?경우(?:\([^)]*\))?)[,，]?\s+(.+(?:상향|하향|상환부담|상환 부담|부담이).*)",
+                sentence,
+            )
+            if condition:
+                return {
+                    "risk_trigger": condition[1],
+                    "potential_impact": condition[2],
+                    "conditional_evidence_id": item.evidence_id,
+                }
+    return {}
+
+
 def verified_claims(answer: dict | None, evidence: Mapping[str, Evidence]) -> list[dict]:
     if not isinstance(answer, dict) or set(answer) != {"status", "claims"} or answer["status"] != "supported":
         return []
@@ -160,7 +182,10 @@ def verified_claims(answer: dict | None, evidence: Mapping[str, Evidence]) -> li
         eid, quote = claim["evidence_id"], claim["quote"]
         if not isinstance(eid, str) or not isinstance(quote, str) or len(quote.strip()) < 12:
             return []
-        if eid not in evidence or quote not in evidence[eid].quote:
+        if eid not in evidence:
+            return []
+        excerpt = evidence[eid].quote
+        if quote != excerpt and quote not in evidence_sentences(excerpt):
             return []
     return claims
 
