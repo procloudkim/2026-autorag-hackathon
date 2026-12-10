@@ -49,6 +49,10 @@ jobs:
           mkdir -p ~/.config/riskgraph
           printf '%s\n' 'neo4j/ephemeral-ci-fixture' > ~/.config/riskgraph/neo4j-auth
           uv run --frozen python environment/ci-gate.py
+      - name: Verify public request and citation contracts
+        run: |
+          node deploy/vercel/request.test.mjs
+          PYTHONPATH=src:deploy/wsl uv run --frozen python -m pytest -q deploy/wsl/test_public_result.py
       - name: Package verified main revision
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: |
@@ -75,16 +79,16 @@ jobs:
           movie=docs/media/riskgraph-demo.mp4
           test -f "$page" && test ! -L "$page"
           test -f "$movie" && test ! -L "$movie"
-          test "$(stat -c '%s' "$page")" = 3630
+          test "$(stat -c '%s' "$page")" = 4196
           test "$(stat -c '%s' "$movie")" = 19477268
-          printf '%s  %s\n' 5b2b2a3f1f7031f13222340c7f887a04d1d8941428db6927f4889cd0ee59c546 "$page" | sha256sum --check --strict
+          printf '%s  %s\n' 4312f9d08ddf25d70ebb4cbbc862b31681437d3dcff60ab7a1494ac8cbe4ae45 "$page" | sha256sum --check --strict
           printf '%s  %s\n' a406e17f8f6caadc7a13cedd096f9ae009f7a0bfb2d5881fb3f43baf477d0dc1 "$movie" | sha256sum --check --strict
           stage="$RUNNER_TEMP/riskgraph-demo"
           mkdir "$stage"
           install -Dm644 "$page" "$stage/index.html"
           install -Dm644 "$movie" "$stage/media/riskgraph-demo.mp4"
           cd "$stage"
-          printf '%s  %s\n' 5b2b2a3f1f7031f13222340c7f887a04d1d8941428db6927f4889cd0ee59c546 index.html | sha256sum --check --strict
+          printf '%s  %s\n' 4312f9d08ddf25d70ebb4cbbc862b31681437d3dcff60ab7a1494ac8cbe4ae45 index.html | sha256sum --check --strict
           printf '%s  %s\n' a406e17f8f6caadc7a13cedd096f9ae009f7a0bfb2d5881fb3f43baf477d0dc1 media/riskgraph-demo.mp4 | sha256sum --check --strict
           printf 'verified=true\n' >> "$GITHUB_OUTPUT"
       - name: Store the two reviewed files as a private artifact

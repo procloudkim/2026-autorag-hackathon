@@ -9,17 +9,17 @@
 | 핵심 서비스 정상 실행 | PARTIAL, 정본 ETL 영풍제지 제품 화면 및 원문, 검증된 인용 확인. 공개 제출 SHA 대조 대기 |
 | Qwen API 실제 호출 성공 | PASS, 로컬 제품 런타임 범위. 촬영 실행과 같은 영수증에서 qwen3.7-plus, HTTP 200, 14,157ms, verified |
 | AutoRAG Agent 실제 호출 성공 | PASS, 로컬 제품 런타임 범위. 같은 실행의 minsync-bm25, 3,221ms, 원문 근거 8개와 생성 인용 연결 |
-| 영상에 두 API 실제 호출 증빙 포함 | 175초 공개 파일의 SHA가 로컬 QA 파일과 일치. 01:20~02:00과 동일 실행 영수증을 대조했다. [공개 최종 MP4](https://procloudkim.github.io/2026-autorag-hackathon/media/riskgraph-demo.mp4) |
-| README에 모델과 용도 명시 | 공개 소스 `ea297fc`에서 `gpt-6-luna`, `qwen3.7-plus`, `qwen3-tts-flash` 용도와 실행 방법 및 AutoRAG 흐름 확인. [공개 README](https://github.com/procloudkim/2026-autorag-hackathon/blob/ea297fc567ab8e62b1a9b92020e7d21bf29aa2cd/README.md) |
+| 영상에 두 API 실제 호출 증빙 포함 | 00:47.8~01:02.2에 AutoRAG와 두 모델의 같은 요청 기록이 이어지고 01:02.2~01:12.6에 인용과 원문이 표시됩니다. [공개 영상](https://procloudkim.github.io/2026-autorag-hackathon/?v=a406e17f8f6c) |
+| README에 모델과 용도 명시 | 제품 `qwen3.7-plus`, `gpt-6-luna` 및 AutoRAG 검색 위치를 공개 [README](https://github.com/procloudkim/2026-autorag-hackathon/blob/5a8f3f43ae9cd816cf22a38d111f404aa173b9cb/README.md)와 대조했습니다. |
 | 문제 정의 및 대상 사용자 명시 | PARTIAL, 로컬 PRD 섹션 확인 |
 | 기술 아키텍처 및 실행 방법 명시 | UNKNOWN |
 | 공식 제출 폼 필수 항목 확인 | PARTIAL, 필수 답안 6문항과 이메일 기록 체크 1개 확인. 최종 접수 시 본인 계정 이메일 기록 동의 확인 및 입력값 대기 |
 | Secret 및 API Key 노출 검사 | PARTIAL, 확정본 타임코드별 표본 프레임 및 대본, 자막, 영수증의 키와 개인 경로 패턴 확인. 공개 빌드 자산 별도 확인 대기 |
-| 제출 링크 접근 및 접수 완료 확인 | 16:06 KST 비로그인 GitHub와 Pages HTTP 200, MP4 Range 206 및 전체 파일 SHA 일치. [복사용 답안](FORM_DRAFT.md)에는 실측 URL 반영. 공식 폼 사용자 전담, 접수 영수증 미접수 |
+| 제출 링크 접근 및 접수 완료 확인 | 익명 페이지와 MP4 응답 HTTP 200, 바이트 범위 요청 HTTP 206을 확인했습니다. 공개 MP4는 19,477,268바이트이고 로컬 QA 파일과 SHA-256 `a406e17f8f6caadc7a13cedd096f9ae009f7a0bfb2d5881fb3f43baf477d0dc1`가 일치합니다. 새 Windows Edge 프로필에서 기본 음량에서 가청 오디오 신호와 영상의 마지막 프레임까지 확인했어요. 공식 폼은 사용자가 제출합니다. [복사용 답안](FORM_DRAFT.md) |
 
 1차 심사 시연 영상의 제작 및 제출은 필수다. 영상은 3분 이하이며 비로그인 상태에서 재생돼야 한다. 결선 발표자료는 선택 사항으로 처리한다.
 
-새 영상 작업 및 추가 배포는 보류하며 이미 공개된 자료에서 확인한 실제 결과를 제출 답안에 반영한다. [공개 검증과 제출 답안 결정 3002.15](adr/3002-submission-authorization.md)
+공개된 최종본은 인물 연출, 실제 제품 화면과 DART를 연결한 「하루 차이」입니다. 최종 영상 154.4초, 19,477,268바이트, SHA-256 `a406e17f8f6caadc7a13cedd096f9ae009f7a0bfb2d5881fb3f43baf477d0dc1`입니다. [공개 플레이어](https://procloudkim.github.io/2026-autorag-hackathon/?v=a406e17f8f6c), [GitHub Pages에 공급한 코드](https://github.com/procloudkim/2026-autorag-hackathon/commit/5a8f3f43ae9cd816cf22a38d111f404aa173b9cb)
 
 ## READY-04 구현 환경 게이트
 

@@ -4,52 +4,58 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
-  <meta name="description" content="RiskGraph가 금융 공시 원문에서 위험 조건과 근거를 찾는 과정을 살펴보세요.">
-  <title>RiskGraph | 제품 데모</title>
+  <meta name="description" content="영풍제지 주식담보계약을 질문하고, RiskGraph의 답변을 금융감독원 공시 원문과 대조하는 2분 34초 한국어 데모입니다.">
+  <title>RiskGraph 데모 | 영풍제지 주식담보계약</title>
   <style>
     * { box-sizing: border-box; }
     :root { color-scheme: dark; background: #101718; color: #f1f3e9; }
     body { margin: 0; font: 1rem/1.65 Inter, "Noto Sans KR", "Malgun Gothic", sans-serif; word-break: keep-all; overflow-wrap: break-word; }
-    main, nav { width: min(100% - 48px, 1040px); margin-inline: auto; }
-    nav { display: flex; align-items: center; justify-content: space-between; padding-block: 19px; border-bottom: 1px solid #3d4b49; }
-    .brand { display: inline-flex; gap: 9px; align-items: center; letter-spacing: -.025em; font-weight: 700; }
-    .brand::before { content: ""; width: 11px; aspect-ratio: 1; display: inline-block; background: #adce87; }
-    a { color: #d5eab8; text-underline-offset: .23em; text-decoration-thickness: 1px; }
+    main, nav { width: min(100% - 40px, 1020px); margin-inline: auto; }
+    nav, .links, .meta { display: flex; align-items: baseline; flex-wrap: wrap; gap: .6rem 1.35rem; }
+    nav { justify-content: space-between; padding: 1rem 0; border-bottom: 1px solid #40504c; }
+    .brand { font-size: 1.15rem; font-weight: 750; }
+    a { color: #d5eab8; text-decoration-thickness: 1px; text-underline-offset: .22em; }
     a:focus-visible, video:focus-visible { outline: 3px solid #d3ef9d; outline-offset: 4px; }
-    nav a { font-size: .875rem; }
-    header { display: grid; grid-template-columns: 1fr minmax(17rem, 23rem); align-items: end; gap: clamp(1rem, 6vw, 5rem); padding: clamp(1.7rem, 5vw, 4rem) 0 1.65rem; }
-    h1 { font: 500 clamp(2.1rem, 6vw, 4.7rem)/1.07 "Instrument Serif", Georgia, serif; letter-spacing: -.045em; margin: 0; }
-    header p { margin: 0; color: #bbc8c2; line-height: 1.58; }
-    figure { margin: 0 0 clamp(2rem, 8vw, 5rem); }
-    video { box-sizing: border-box; display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: contain; background: #070b0c; border: 1px solid #455450; }
-    figcaption { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding-top: .8rem; color: #aebcb6; font-size: .875rem; }
-    @media (max-width: 680px) {
-      main, nav { width: calc(100% - 32px); }
-      header { grid-template-columns: 1fr; gap: .8rem; }
-      figcaption { flex-wrap: wrap; gap: .35rem 1rem; }
-    }
+    nav a, .meta { font-size: .9rem; }
+    header { margin: clamp(1.6rem, 5vw, 3.5rem) 0 1.3rem; }
+    h1 { margin: 0; font-size: clamp(1.65rem, 4.2vw, 3rem); line-height: 1.18; letter-spacing: -.045em; }
+    header p { max-width: 48rem; margin: .65rem 0 0; color: #c1cfc8; }
+    figure { margin: 0; }
+    video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #070b0c; border: 1px solid #455450; }
+    .meta { justify-content: space-between; margin-top: .5rem; color: #bfcec7; }
+    section { margin: 1.4rem 0 3rem; }
+    h2 { font-size: 1.1rem; margin: 0 0 .55rem; }
+    ol { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,16rem),1fr)); gap: .25rem 1.3rem; }
+    li a { display: block; padding: .3rem 0; }
+    time { font-variant-numeric: tabular-nums; color: #acbdb6; margin-right: .45rem; }
+    @media (max-width: 530px) { main,nav {width: calc(100% - 32px);} .links {gap: .5rem 1rem;} }
   </style>
 </head>
 <body>
-  <nav aria-label="프로젝트">
-    <span class="brand" lang="en">RiskGraph</span>
-    <a href="https://github.com/procloudkim/2026-autorag-hackathon">GitHub 저장소</a>
+  <nav aria-label="프로젝트"><span class="brand" lang="en">RiskGraph</span>
+    <div class="links"><a href="https://riskgraph-live.vercel.app/">공개 앱에서 질문하기</a><a href="https://github.com/procloudkim/2026-autorag-hackathon">GitHub 저장소</a></div>
   </nav>
   <main>
-    <header>
-      <h1>제품 데모</h1>
-      <p>영풍제지 담보계약을 질문하고 AutoRAG의 검색 근거와 Qwen의 인용을 공시 원문에서 대조합니다. WSL 사례 라이브러리와 스크리너의 실조작 뒤에 60초 시스템 설명이 이어집니다. <a href="https://riskgraph-live.vercel.app/">공개 분석 폼 열기</a></p>
+    <header><h1>영풍제지 주식을 누가 담보로 맡겼을까?</h1>
+      <p>투자자의 질문에서 시작해 2023년 8월 18일 공시의 계약표까지 따라갑니다. 검색한 근거가 답변에 어떻게 쓰였는지 보고, 표의 개별 계약과 다섯 건의 합계를 대조해 보세요.</p>
     </header>
     <figure>
-      <video controls playsinline preload="metadata" aria-label="RiskGraph 제품 시연 영상">
+      <video controls playsinline preload="metadata" aria-label="RiskGraph 영풍제지 공시 분석 시연">
         <source src="media/riskgraph-demo.mp4?v=a406e17f8f6c" type="video/mp4">
-        브라우저에서 아래 동영상 파일을 직접 열 수 있습니다.
+        아래 링크에서 MP4를 직접 열 수 있습니다.
       </video>
-      <figcaption>
-        <span>한국어 음성 | 2분 34초 | 2026 AutoRAG 해커톤</span>
-        <span><a href="media/riskgraph-demo.mp4?v=a406e17f8f6c#t=47.8,52.9">AutoRAG 검색</a> | <a href="media/riskgraph-demo.mp4?v=a406e17f8f6c#t=56.7,65.8">Qwen 인용</a> | <a href="media/riskgraph-demo.mp4?v=a406e17f8f6c#t=79.4,87.4">사례 탐색</a> | <a href="media/riskgraph-demo.mp4?v=a406e17f8f6c#t=94.4">시스템 설명</a> | <a href="media/riskgraph-demo.mp4?v=a406e17f8f6c">MP4 열기</a></span>
-      </figcaption>
+      <figcaption class="meta"><span>한국어 음성 및 자막 | 2분 34초</span><a href="media/riskgraph-demo.mp4?v=a406e17f8f6c">MP4 직접 열기</a></figcaption>
     </figure>
+    <section aria-labelledby="chapters"><h2 id="chapters">장면별로 보기</h2>
+      <ol>
+        <li><a href="media/riskgraph-demo.mp4?v=a406e17f8f6c#t=47.8"><time>0:47.8</time> AutoRAG로 공시 검색</a></li>
+        <li><a href="media/riskgraph-demo.mp4?v=a406e17f8f6c#t=52.9"><time>0:52.9</time> OpenAI로 근거 구간 선택</a></li>
+        <li><a href="media/riskgraph-demo.mp4?v=a406e17f8f6c#t=56.7"><time>0:56.7</time> Qwen 답변과 인용</a></li>
+        <li><a href="media/riskgraph-demo.mp4?v=a406e17f8f6c#t=65.8"><time>1:05.8</time> DART에서 계약표 확인</a></li>
+        <li><a href="media/riskgraph-demo.mp4?v=a406e17f8f6c#t=79.4"><time>1:19.4</time> 로컬 사례 라이브러리와 스크리너</a></li>
+        <li><a href="media/riskgraph-demo.mp4?v=a406e17f8f6c#t=94.4"><time>1:34.4</time> 60초 서비스 해설</a></li>
+      </ol>
+    </section>
   </main>
 </body>
 </html>

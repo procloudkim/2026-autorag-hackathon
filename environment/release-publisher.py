@@ -30,8 +30,18 @@ MAX_BLOB = 40 * 1024 * 1024
 DEMO_HTML = "docs/index.html"
 DEMO_MOVIE = "docs/media/riskgraph-demo.mp4"
 APPROVED_DEMO = {
-    DEMO_HTML: (3630, "5b2b2a3f1f7031f13222340c7f887a04d1d8941428db6927f4889cd0ee59c546"),
+    DEMO_HTML: (4196, "4312f9d08ddf25d70ebb4cbbc862b31681437d3dcff60ab7a1494ac8cbe4ae45"),
     DEMO_MOVIE: (19477268, "a406e17f8f6caadc7a13cedd096f9ae009f7a0bfb2d5881fb3f43baf477d0dc1"),
+}
+# Publish only the reviewed deployment sources. Local project bindings and secrets stay outside Git.
+DEPLOY_FILES = {
+    "deploy/README.md",
+    "deploy/vercel/.vercelignore", "deploy/vercel/vercel.json", "deploy/vercel/package.json",
+    "deploy/vercel/package-lock.json", "deploy/vercel/request.test.mjs", "deploy/vercel/api/analysis.js",
+    "deploy/vercel/lib/mailbox.mjs", "deploy/vercel/lib/request.mjs", "deploy/vercel/public/index.html",
+    "deploy/vercel/public/app.js", "deploy/vercel/public/cases.js", "deploy/vercel/public/style.css",
+    "deploy/wsl/public_result.py", "deploy/wsl/test_public_result.py", "deploy/wsl/worker.mjs",
+    "deploy/wsl/riskgraph-public-api.service", "deploy/wsl/riskgraph-public-worker.service.in",
 }
 FILING_DIR = "data/filing-recipe/"
 FILING_FILES = {FILING_DIR + name for name in ("hydrate.py", "source-catalog.jsonl", "README.md")}
@@ -90,7 +100,7 @@ def managed(name):
     if name == DEMO_HTML or name.startswith("docs/media/"):
         return name in {DEMO_HTML, DEMO_MOVIE} and name in APPROVED_DEMO
     path = PurePosixPath(name)
-    if name in FILING_FILES or name in ROOT_FILES or name == WORKFLOW or RECORDS_PATH.fullmatch(name) or name in {
+    if name in DEPLOY_FILES or name in FILING_FILES or name in ROOT_FILES or name == WORKFLOW or RECORDS_PATH.fullmatch(name) or name in {
         "data/manifest.jsonl", "data/web-evidence.json", "data/dev03-sources.json", "data/README-dev03.md", "data/README-web-evidence.md"
     }:
         return True

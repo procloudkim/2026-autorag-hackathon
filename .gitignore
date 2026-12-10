@@ -26,3 +26,6 @@ docs/2026-12-10-해커톤-본선-안내.md
 
 # Project-local virtual environment link
 /.venv
+
+# Vercel CLI stores local project bindings and environment files here.
+.vercel/

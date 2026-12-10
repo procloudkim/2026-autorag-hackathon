@@ -57,6 +57,15 @@ class ReleasePolicyTests(unittest.TestCase):
             source = f"media/riskgraph-demo.mp4?v={revision}"
             self.assertTrue(all(src in {source, "./" + source} for src in html.sources))
 
+    def test_deployment_publication_uses_reviewed_source_files_only(self):
+        for path in ('deploy/README.md', 'deploy/vercel/public/index.html',
+                     'deploy/vercel/lib/mailbox.mjs', 'deploy/wsl/riskgraph-public-worker.service.in'):
+            self.assertTrue(publisher.managed(path), path)
+        for path in ('deploy/vercel/.env.production', 'deploy/vercel/.vercel/project.json',
+                     'deploy/vercel/node_modules/example/index.js', 'deploy/wsl/credentials.json',
+                     'deploy/vercel/public/unreviewed.js', 'deploy/wsl/.scratch/run.json'):
+            self.assertFalse(publisher.managed(path), path)
+
     def test_filing_recipe_scopes_metadata_and_paths(self):
         for name in ("hydrate.py", "source-catalog.jsonl", "README.md"):
             self.assertTrue(publisher.managed("data/filing-recipe/" + name))
