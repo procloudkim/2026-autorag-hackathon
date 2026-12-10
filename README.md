@@ -2,7 +2,7 @@
 
 RiskGraph는 질문의 분석 기준일까지 공개된 금융 공시와 보고서를 탐색합니다. 기업과 기준일을 선택하면 원문 근거, 위험이 발생하는 조건, 반증과 확인할 수 없는 부분을 한 화면에서 검토할 수 있습니다.
 
-**[공개 앱에서 기업 분석 시작](https://riskgraph-live.vercel.app/)**. 기업과 기준일을 선택하고 질문을 제출하세요. Vercel이 요청을 접수하고 WSL의 실제 분석 API가 원문과 그래프를 조회합니다. 분석 서버가 켜져 있어야 응답합니다. [공개 앱 운영 방법](deploy/README.md)
+**[공개 앱에서 기업 분석 시작](https://riskgraph-live.vercel.app/)**. 기업과 기준일을 선택하고 질문을 제출하세요. Vercel이 요청을 접수하고 WSL의 실제 분석 API가 원문과 그래프를 조회합니다. 분석 서버가 켜져 있어야 응답합니다. 운영 절차는 개발 루트의 `deploy/README.md`에 있습니다.
 
 개발을 시작하려면 [개발자 가이드](docs/development/README.md)에서 [기술 스택과 설치](docs/development/stack-and-setup.md), [DB 설계와 조회 예제](docs/development/database.md), [HTTP API 계약](docs/development/api.md), [용어집](GLOSSARY.md)을 확인하세요.
 
@@ -111,6 +111,17 @@ RISKGRAPH_FILING_CATALOG=.scratch/dev03-etl/public-filings/as_of/document-inputs
 ```
 
 첫 명령은 입력 검증과 화면 동작을 격리해 검사합니다. 두 번째 명령은 기동 중인 API에 세 사례와 첫 공시 하루 전 질의를 보냅니다. 마지막 명령은 원문 이름 및 내용 변형, 공개일 근거, 전체 문서의 기업코드와 이후 문서 격리를 확인합니다. 서비스 주소를 바꿀 때는 UI와 실제 E2E에 같은 `RISKGRAPH_API_URL`을 설정합니다. [제품 명세](PRD.md), [설치 및 환경 실측](docs/implementation-readiness.md)
+
+## 리서치 워크스페이스
+
+기업 탐색, 패턴 스크리너, 사례 라이브러리를 한 화면에서 쓰는 React 화면입니다. 위 API와 같은 활성 스냅숏을 읽고 모든 조회에 분석 기준일을 적용해요. 질문 분석은 같은 `analyze` 경로를 호출하고 AutoRAG, OpenAI, Qwen의 실행 증빙을 결과 위에 표시합니다.
+
+```bash
+RES_OPTIONS="edns0 attempts:1 timeout:2" PYTHONPATH="$PWD/src" \
+  .venv/bin/python -m uvicorn riskgraph.workspace_api:app --host 127.0.0.1 --port 8600
+```
+
+`http://127.0.0.1:8600`을 엽니다. 빌드된 화면이 `frontend/dist`에 들어 있어 Node 없이 열립니다. 화면을 고친 뒤에는 `(cd frontend && npm ci && npm run build)`로 다시 빌드하세요. 스크리너의 일치 수는 공시 제목 기준의 결정론적 분류이며 위험 확률이 아닙니다. 검증된 시세 데이터는 아직 없어 주가 차트는 제공하지 않아요. [화면 구성, API 계약과 한계](docs/workspace.md)
 
 ## 기술 문서
 

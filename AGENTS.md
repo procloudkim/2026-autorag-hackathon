@@ -4,6 +4,8 @@
 
 현재 단계는 DEV-01 제품 개발입니다. 사용자가 개발 시작을 승인했습니다. AX-BASE WSL의 `~/autorag-hackathon`에서 첫 개발 baseline 스냅샷 후 기능별 짧은 TDD로 구현합니다. 환경 최신화는 병행하고 [준비 체크리스트](docs/implementation-readiness.md)를 유지합니다. 키가 필요한 호출만 키에 의존합니다. 현재 최우선은 독립 원문에서 DuckDB와 Neo4j를 재구축하고 같은 실행의 관계와 출처만 제품에서 조회하는 것입니다. 추가 촬영, 최종 영상, 출시, 공개와 제출은 보류합니다.
 
+PUBLIC-01에서 사용자가 Vercel에 실제 분석 앱을 공개하고 WSL을 분석 서버로 사용하도록 승인했습니다. 운영 주소는 https://riskgraph-live.vercel.app/ 이고 배포 범위와 검증은 [ADR 0008](docs/adr/0008-vercel-public-analysis.md)에 기록합니다. 감사 캔버스는 로컬에 둡니다.
+
 공개 보류를 해제할 권한은 사용자에게 있습니다. 승인된 비공개 Git 작업과 CI는 Git 발행 담당자 한 명이 사용자 지정 `procloudkim/2026-autorag-hackathon`의 허용된 baseline, CI, 커밋, 푸시와 병합을 맡습니다. 개발자는 자기 파일만 변경합니다. GitHub 및 파일 삭제 커밋, 강제 조작, 공개 전환, 외부 폼 접수는 금지합니다. 키와 개인정보 보호, 데이터 보존, 체크리스트와 실제 검증을 유지합니다.
 
 **Product=RiskGraph.** 사용자의 최종 결정에 따라 `PRD.md`의 금융 사례, 사례별 분석 기준일, 시연과 평가 지표를 유지합니다. 1억 건은 MVP 필수 제약에서 해제됐습니다. Windows 브라우저에서 확인한 공유 대화는 웹 ChatGPT의 ChangeLens 추천으로 끝났고, 채택 답변과 RiskGraph 언급은 없습니다. 사용자가 별도로 제공한 RiskGraph PRD와 ChangeLens 참고 원문(`.scratch/control/changelens-original.txt`)의 적용 범위는 `.scratch/control/context-applied.md`에 기록합니다.

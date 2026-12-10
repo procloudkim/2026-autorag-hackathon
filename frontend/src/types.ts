@@ -1,0 +1,230 @@
+export interface Pattern {
+  code: string;
+  label: string;
+}
+
+export interface PatternCount extends Pattern {
+  count: number;
+}
+
+export interface CompaniesSnapshot {
+  status: string;
+  namespace: string;
+  run_id: string;
+  document_count: number;
+  capture_count: number;
+}
+
+export interface SnapshotRef {
+  namespace: string;
+  run_id: string;
+}
+
+export interface Company {
+  name: string;
+  dart_corp_code: string;
+  stock_code: string | null;
+  default_as_of: string;
+  default_question: string | null;
+  case_id: string | null;
+}
+
+export interface CompaniesResponse {
+  snapshot: CompaniesSnapshot;
+  companies: Company[];
+}
+
+export interface WorkspaceDocument {
+  document_id: string;
+  title: string;
+  published_at: string;
+  source_url: string;
+  patterns: Pattern[];
+  evidence_ids: string[];
+}
+
+export type PathKind = "risk" | "provenance";
+
+export interface Relation {
+  from: string;
+  kind: string;
+  to: string;
+  path_kind: PathKind;
+  stance: string;
+  evidence_id: string;
+  document_id: string;
+  published_at: string;
+}
+
+export interface Evidence {
+  evidence_id: string;
+  document_id: string;
+  title: string;
+  published_at: string;
+  source_url: string;
+  location: string;
+  quote: string;
+  page?: number | null;
+  source_sha256?: string | null;
+  source_span?: [number, number] | null;
+  stance?: string | null;
+}
+
+export interface Coverage {
+  status: "ok" | "no_evidence" | string;
+  document_count: number;
+  evidence_count: number;
+  relation_count: number;
+  risk_relation_count: number;
+}
+
+export interface WorkspaceResponse {
+  company: string;
+  as_of: string;
+  snapshot: SnapshotRef;
+  coverage: Coverage;
+  documents: WorkspaceDocument[];
+  relations: Relation[];
+  evidence: Record<string, Evidence>;
+  notices: string[];
+}
+
+export interface ScreenerDocument {
+  document_id: string;
+  title: string;
+  published_at: string;
+  source_url: string;
+}
+
+export interface ScreenerMatch extends PatternCount {
+  latest_published_at: string;
+  documents: ScreenerDocument[];
+}
+
+export interface ScreenerRow {
+  company: string;
+  dart_corp_code: string;
+  matched_count: number;
+  latest_matched_at: string | null;
+  document_count: number;
+  matched: ScreenerMatch[];
+}
+
+export interface ScreenerResponse {
+  as_of: string;
+  snapshot: SnapshotRef;
+  universe: {
+    company_count: number;
+    document_count: number;
+    first_published_at: string | null;
+    last_published_at: string | null;
+  };
+  patterns: (Pattern & { description: string })[];
+  selected: string[];
+  min_matches: number;
+  rows: ScreenerRow[];
+  insufficient: { company: string; dart_corp_code: string; reason: string }[];
+  disclaimer: string;
+}
+
+export interface CaseItem {
+  case_id: string;
+  company: string;
+  related_companies: string[];
+  stock_code: string;
+  risk_type: string;
+  summary: string;
+  relation_chain: string[];
+  question: string;
+  benchmark_as_of: string;
+  source_title: string;
+  source_url: string;
+  document_count: number;
+  patterns: PatternCount[];
+}
+
+export interface CasesResponse {
+  cases: CaseItem[];
+  notice: string;
+}
+
+export interface LineageEdge {
+  from: string;
+  kind: string;
+  to: string;
+  evidence_id: string;
+  document_id: string;
+  published_at: string;
+  location?: string;
+  source_url?: string;
+  source_sha256?: string;
+  source_span?: [number, number];
+}
+
+export interface AnalysisCard {
+  title: string;
+  path_kind: PathKind;
+  summary: string;
+  graph_path?: { entities: string[]; relations: string[]; lineage?: LineageEdge[] };
+  citations?: Evidence[];
+  mitigations?: Evidence[];
+  uncertainty?: string | null;
+  risk_trigger?: string | null;
+  potential_impact?: string | null;
+  generated_claims?: { evidence_id: string; quote: string }[];
+}
+
+export interface ModelCall {
+  requested_model?: string | null;
+  response_model?: string | null;
+  http_status?: number | null;
+  elapsed_ms?: number | null;
+}
+
+export interface Receipt {
+  execution?: { id?: string; started_at?: string };
+  coverage?: {
+    autorag?: { status?: string; methods?: string[]; call?: { elapsed_ms?: number | null } | null };
+    openai?: { status?: string; call?: ModelCall | null };
+    qwen?: {
+      status?: string;
+      call?: ModelCall | null;
+      verified_excerpt?: { evidence_id: string; quote: string } | null;
+    };
+  };
+  [key: string]: unknown;
+}
+
+export interface AskRequest {
+  company: string;
+  as_of: string;
+  question: string;
+}
+
+export interface AskResponse {
+  company: string;
+  as_of: string;
+  question: string;
+  display: "cards" | "withheld";
+  withheld_reason: string | null;
+  cards: AnalysisCard[];
+  warnings: string[];
+  summary: {
+    eligible: number;
+    candidate_document_count: number;
+    graph_status: string;
+    graph_path_count: number;
+    autorag_status: string;
+    autorag_methods: string[];
+    openai_status: string;
+    qwen_status: string;
+  };
+  receipt: Receipt;
+}
+
+export type TabKey = "explore" | "screener" | "cases";
+
+export type Selection =
+  | { type: "document"; documentId: string }
+  | { type: "evidence"; evidenceId: string }
+  | null;

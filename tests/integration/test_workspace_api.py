@@ -1,0 +1,198 @@
+from fastapi.testclient import TestClient
+
+from riskgraph.application.analysis import ETLNotReady, Evidence
+from riskgraph.application.workspace import Workspace
+from riskgraph.workspace_api import create_workspace_app
+
+
+QUOTE = "원문 발췌 문장입니다."
+
+
+class Ports:
+    def etl(self):
+        return {"status": "ready", "namespace": "fixture", "run_id": "run-1", "document_count": 2, "capture_count": 3}
+
+    def evidence(self):
+        return [
+            Evidence("a1", "dA1", "주요사항보고서(전환사채권발행결정)", "2023-01-10", "https://example.org/dA1", "p. 1",
+                     QUOTE, {"c": "가나"}, "risk", "a" * 64, 0, len(QUOTE), (("가나", "ISSUED", "제1회 전환사채"),), 1),
+            Evidence("a2", "dA2", "타인에대한채무보증결정", "2023-01-11", "https://example.org/dA2", "p. 1",
+                     QUOTE, {"c": "가나"}, "risk", "a" * 64, 0, len(QUOTE), (("가나", "GUARANTEED", "보증 대상"),), 1),
+        ]
+
+    def issuers(self):
+        return {"가나": ("00000001", "2023-01-10")}
+
+
+class BrokenPorts(Ports):
+    def evidence(self):
+        raise ETLNotReady("private warehouse path /secret/location")
+
+
+def client(ports=Ports, analyzer=lambda *_: {}, **options):
+    app = create_workspace_app(workspace_factory=lambda: Workspace(ports()), analyzer=analyzer,
+                               readiness=lambda: {"status": "ready"}, **options)
+    return TestClient(app, raise_server_exceptions=False)
+
+
+def test_read_routes_return_point_in_time_contract_shapes():
+    api = client()
+    assert [entry["name"] for entry in api.get("/api/v1/companies").json()["companies"]] == ["가나"]
+    on_day = api.get("/api/v1/workspace", params={"company": " 가나 ", "as_of": "2023-01-10"}).json()
+    assert on_day["company"] == "가나" and [doc["document_id"] for doc in on_day["documents"]] == ["dA1"]
+    next_day = api.get("/api/v1/workspace", params={"company": "가나", "as_of": "2023-01-11"}).json()
+    assert [doc["document_id"] for doc in next_day["documents"]] == ["dA1", "dA2"]
+    screen = api.get("/api/v1/screener", params={"as_of": "2023-01-10", "conditions": "cb_issuance, debt_guarantee"}).json()
+    assert screen["selected"] == ["cb_issuance", "debt_guarantee"] and screen["rows"][0]["matched_count"] == 1
+    assert api.get("/api/v1/screener", params={"as_of": "2023-01-11", "conditions": ""}).json()["rows"][0]["matched_count"] == 2
+    cases = api.get("/api/v1/cases").json()
+    assert [case["case_id"] for case in cases["cases"]] == ["RG-CASE-01", "RG-CASE-02", "RG-CASE-03"]
+    assert all(case["document_count"] == 0 and case["patterns"] == [] for case in cases["cases"])
+
+
+def test_invalid_queries_are_rejected_with_422():
+    api = client()
+    for params in ({"company": "가나", "as_of": "2023-02-30"}, {"company": "가나", "as_of": "20230110"},
+                   {"company": "   ", "as_of": "2023-01-10"}, {"company": "가" * 101, "as_of": "2023-01-10"},
+                   {"as_of": "2023-01-10"}, {"company": "가나"}):
+        assert api.get("/api/v1/workspace", params=params).status_code == 422, params
+    for params in ({"as_of": "2023-13-01"}, {"as_of": "2023-01-10", "conditions": "made_up"},
+                   {"as_of": "2023-01-10", "min_matches": "-1"}, {"as_of": "2023-01-10", "min_matches": "21"},
+                   {"as_of": "2023-01-10", "min_matches": "many"}, {}):
+        assert api.get("/api/v1/screener", params=params).status_code == 422, params
+    assert api.get("/api/v1/screener", params={"as_of": "2023-01-10", "min_matches": "0"}).status_code == 200
+    body = {"company": "가나", "as_of": "2023-01-10", "question": "조건은?"}
+    for invalid in ({"as_of": "2023-02-30"}, {"question": "  "}, {"company": ""}, {"question": "가" * 2001}, {"extra": 1}):
+        assert api.post("/api/v1/ask", json=body | invalid).status_code == 422, invalid
+
+
+def test_internal_failures_become_503_without_internal_details():
+    def broken_factory():
+        raise RuntimeError("private factory diagnostic")
+
+    def broken_analyzer(*_):
+        raise RuntimeError("private adapter diagnostic")
+
+    failing_factory = TestClient(create_workspace_app(workspace_factory=broken_factory, readiness=lambda: {}),
+                                 raise_server_exceptions=False)
+    body = {"company": "가나", "as_of": "2023-01-10", "question": "조건은?"}
+    responses = [failing_factory.get("/api/v1/companies"), failing_factory.get("/api/v1/cases"),
+                 client(BrokenPorts).get("/api/v1/companies"), client(BrokenPorts).get("/api/v1/cases"),
+                 client(BrokenPorts).get("/api/v1/workspace", params={"company": "가나", "as_of": "2023-01-10"}),
+                 client(BrokenPorts).get("/api/v1/screener", params={"as_of": "2023-01-10"}),
+                 client(analyzer=broken_analyzer).post("/api/v1/ask", json=body),
+                 client(analyzer=lambda *_: {"cards": []}).post("/api/v1/ask", json=body)]
+    for response in responses:
+        assert response.status_code == 503
+        assert set(response.json()) == {"detail"} and response.json()["detail"]
+        assert "private" not in response.text and "secret" not in response.text and "Traceback" not in response.text
+
+
+SOURCE = {"evidence_id": "e1", "document_id": "d1", "title": "공식 보고서", "published_at": "2023-01-01", "location": "p. 2",
+          "source_url": "https://example.org/report", "source_sha256": "b" * 64, "source_span": [3, 9], "quote": "원문"}
+LINKED = {key: SOURCE[key] for key in ("evidence_id", "document_id", "published_at", "location", "source_url",
+                                       "source_sha256", "source_span")}
+
+
+def analysis_result(run_id="run-1", etl_status="ready"):
+    path = {"entities": ["가나", "계약", "조건"], "relations": ["HAS", "REQUIRES"], "evidence_ids": ["e1", "e1"],
+            "lineage": [{"from": "가나", "kind": "HAS", "to": "계약", **LINKED},
+                        {"from": "계약", "kind": "REQUIRES", "to": "조건", **LINKED}],
+            "namespace": "fixture", "run_id": run_id, "path_kind": "risk"}
+    card = {"title": "가나 → 계약 → 조건", "path_kind": "risk", "summary": "요약", "graph_path": path,
+            "citations": [SOURCE], "mitigations": [], "uncertainty": "유보"}
+    return {"company": "가나", "cutoff": "2023-01-10", "cards": [card], "warnings": ["알림"],
+            "execution": {"id": "exec-1", "started_at": "2026-01-01T00:00:00.000Z",
+                          "cpu_embedding": {"status": "not_used", "scope": "analysis_request"}},
+            "coverage": {"etl": {"status": etl_status, "namespace": "fixture", "run_id": "run-1",
+                                 "document_count": 2, "capture_count": 3},
+                         "evidence": {"status": "ok", "eligible": 5, "available": 5, "candidate_document_count": 2,
+                                      "candidate_document_ids": ["d1", "d2"]},
+                         "autorag": {"status": "ok", "methods": ["minsync-bm25"], "call": None, "retrieved_sources": []},
+                         "graph": {"status": "ok", "paths": [path]},
+                         "openai": {"status": "verified", "call": None, "verified_evidence": []},
+                         "qwen": {"status": "verified", "call": None}}}
+
+
+def ask(result):
+    calls = []
+
+    def analyzer(company, cutoff, question):
+        calls.append((company, cutoff, question))
+        return result
+
+    response = client(analyzer=analyzer).post(
+        "/api/v1/ask", json={"company": " 가나 ", "as_of": "2023-01-10", "question": " 계약의 조건은? "})
+    assert response.status_code == 200 and calls == [("가나", "2023-01-10", "계약의 조건은?")]
+    return response.json()
+
+
+def test_ask_returns_traceable_cards_with_summary_and_receipt():
+    answer = ask(analysis_result())
+    assert answer["display"] == "cards" and answer["withheld_reason"] is None
+    assert [card["title"] for card in answer["cards"]] == ["가나 → 계약 → 조건"]
+    assert answer["summary"] == {"eligible": 5, "candidate_document_count": 2, "graph_status": "ok", "graph_path_count": 1,
+                                 "autorag_status": "ok", "autorag_methods": ["minsync-bm25"],
+                                 "openai_status": "verified", "qwen_status": "verified"}
+    assert answer["receipt"]["execution"]["id"] == "exec-1" and answer["warnings"] == ["알림"]
+    assert (answer["company"], answer["as_of"], answer["question"]) == ("가나", "2023-01-10", "계약의 조건은?")
+    assert set(answer) == {"company", "as_of", "question", "display", "withheld_reason", "cards", "warnings", "summary", "receipt"}
+
+
+def test_ask_withholds_every_card_when_one_is_not_traceable():
+    answer = ask(analysis_result(run_id="another-run"))
+    assert answer["display"] == "withheld" and answer["cards"] == [] and answer["withheld_reason"]
+
+
+def test_ask_withholds_cards_when_etl_coverage_is_not_ready():
+    answer = ask(analysis_result(etl_status="not_ready"))
+    assert answer["display"] == "withheld" and answer["cards"] == [] and answer["withheld_reason"]
+
+
+def quoted_result(**options):
+    result = analysis_result(**options)
+    result["coverage"]["openai"] = {"status": "verified", "call": {"elapsed_ms": 12, "http_status": 200},
+                                    "verified_evidence": [{"evidence_id": "e1", "document_id": "d1", "quote": "모델이 고른 원문"}]}
+    result["coverage"]["qwen"] = {"status": "verified", "call": {"elapsed_ms": 7, "http_status": 200},
+                                  "verified_excerpt": {"evidence_id": "e1", "quote": "모델이 고른 원문"}}
+    return result
+
+
+def test_withheld_answer_carries_no_verbatim_quotes_in_the_receipt():
+    for result in (quoted_result(run_id="another-run"), quoted_result(etl_status="not_ready")):
+        answer = ask(result)
+        coverage = answer["receipt"]["coverage"]
+        assert answer["display"] == "withheld" and "모델이 고른 원문" not in str(answer)
+        assert coverage["openai"]["verified_evidence"] == [] and coverage["qwen"]["verified_excerpt"] is None
+        assert coverage["openai"]["status"] == "verified" and coverage["openai"]["call"] == {"elapsed_ms": 12, "http_status": 200}
+        assert coverage["qwen"]["status"] == "verified" and coverage["qwen"]["call"] == {"elapsed_ms": 7, "http_status": 200}
+
+
+def test_shown_answer_keeps_the_verified_quotes_in_the_receipt():
+    coverage = ask(quoted_result())["receipt"]["coverage"]
+    assert coverage["openai"]["verified_evidence"][0]["quote"] == "모델이 고른 원문"
+    assert coverage["qwen"]["verified_excerpt"] == {"evidence_id": "e1", "quote": "모델이 고른 원문"}
+
+
+def test_ask_rejects_an_impossible_day_without_parser_text():
+    response = client().post("/api/v1/ask", json={"company": "가나", "as_of": "2023-02-30", "question": "조건은?"})
+    assert response.status_code == 422 and "range" not in response.text and "month" not in response.text
+
+
+def test_existing_routes_remain_and_static_mount_depends_on_built_frontend(tmp_path):
+    without = create_workspace_app(workspace_factory=lambda: Workspace(Ports()), readiness=lambda: {"status": "ready"},
+                                   dist=tmp_path / "missing")
+    paths = {route.path for route in without.routes}
+    assert {"/ready", "/analyze", "/api/v1/companies", "/api/v1/workspace", "/api/v1/screener", "/api/v1/cases",
+            "/api/v1/ask"} <= paths
+    assert all(getattr(route, "name", "") != "workspace-frontend" for route in without.routes)
+    api = TestClient(without)
+    assert api.get("/").status_code == 404 and api.get("/ready").json() == {"status": "ready"}
+    assert api.get("/api/v1/companies").status_code == 200
+
+    (tmp_path / "index.html").write_text("<!doctype html><title>RiskGraph</title>", encoding="utf-8")
+    served = TestClient(create_workspace_app(workspace_factory=lambda: Workspace(Ports()),
+                                             readiness=lambda: {"status": "ready"}, dist=tmp_path))
+    assert "RiskGraph" in served.get("/").text
+    assert served.get("/api/v1/companies").json()["companies"][0]["name"] == "가나"
+    assert served.get("/ready").json() == {"status": "ready"}
