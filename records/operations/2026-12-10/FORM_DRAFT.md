@@ -44,12 +44,12 @@ README에는 다음 네 항목을 기록하고 제출할 빌드와 맞춘다.
 **복사할 모델 문안**
 
 ```text
-qwen3.7-plus: 행사 제공 Qwen API로 검색된 원문 근거에 기반한 답변 생성
-gpt-6-luna: 서비스에서 검색된 공개 공시의 인용 후보 선택 및 원문 근거 추출
+qwen3.7-plus: 행사 제공 Qwen API로 검증된 공시 근거에 기반한 답변 생성 및 원문 인용
+gpt-6-luna: 검색된 공개 공시의 근거 구간 선택, 제품에서 원문과 대조해 인용 확정
 qwen3-tts-flash: 한국어 데모 영상 내레이션 합성, Serena 음성(영상 제작용)
 ```
 
-영풍제지 제품 화면의 [촬영 실행 영수증](video/final-main-receipt.json) `[private session reference omitted]`에서 `gpt-6-luna`와 `qwen3.7-plus` 각각의 HTTP 200과 `verified`를 확인했다. TTS 합성은 영상 제작 근거이며 서비스 Qwen 가산점은 행사 제공 생성 API 실호출에 연결한다. 개발용 Codex 및 CPU 임베딩 스모크는 서비스 모델 입력값에서 제외한다.
+15:11 KST의 Qwen 키 미등록 표시는 첫 촬영 기준선이다. 이후 행사 `qwen-check` 인증 성공과 OpenAI 키 등록을 사용자에게 확인받았다. 제품에서의 실제 사용은 [촬영 실행 영수증](video/final-main-receipt.json) `[private session reference omitted]`의 두 모델 HTTP 200 및 인용 검증 `verified`로 확인한다. TTS는 영상 제작 용도로 표기한다. 서비스 가산점 증거는 아래 제품 런타임 호출이다.
 
 ## 5. AutoRAG Agent 사용 위치 (가산점 확인용, 사용하지 않았다면 '없음')
 
@@ -67,11 +67,14 @@ qwen3-tts-flash: 한국어 데모 영상 내레이션 합성, Serena 음성(영�
 
 ## README 및 영상 증거 교차 확인
 
-| 심사 항목 | README 및 폼 | 정본 ETL 영풍제지 촬영의 편집 구간 | 같은 실행의 증거 |
+| 확인 항목 | README 및 폼 | 확정 영상 구간 | 12월 10일 KST 호출 시작, 같은 실행의 결과 |
 | --- | --- | --- | --- |
-| AutoRAG Agent +10 | README의 사용 위치, 폼 5 및 6 | **01:20~01:40**, 서비스 검색과 반환 원문 | `minsync-bm25`, 3,221ms, 반환 원문 근거 8개. 검증 답변의 DART 표지 근거가 같은 검색에서 반환됐음 |
-| Qwen API +10 | README의 실제 사용 모델과 용도, 폼 4 및 6 | **01:40~02:00**, 01:40 원문 선택, 01:45 Qwen 요청, 01:52 검증된 인용 | `gpt-6-luna` 4,701ms와 행사 `qwen3.7-plus` 14,157ms, 양쪽 HTTP 200 및 `verified`. Qwen 인용 `DART-20230818000424-COVER` |
+| AutoRAG Agent 가산점 근거 | README의 사용 위치, 폼 5 및 6 | **01:20~01:40**, 서비스 검색과 반환 원문 | **15:45:32.456**, `minsync-bm25`, 3,221ms, 원문 근거 8개 반환, `ok`. 답변의 DART 표지가 같은 검색에 포함됨 |
+| OpenAI 원문 선택 | README의 모델과 용도, 폼 4 | **01:40~01:45**, 원문 선택 및 검증 | **15:45:35.877**, 요청과 응답 `gpt-6-luna`, HTTP 200, 4,701ms, `verified`. 표지와 담보계약표를 포함한 근거 4건을 원문 대조로 검증 |
+| 행사 Qwen API 가산점 근거 | README의 실제 모델과 용도, 폼 4 및 6 | **01:45~01:52**, 모델 및 응답 상태. **01:52~02:00**, 검증된 인용 | **15:45:40.855**, 요청과 응답 `qwen3.7-plus`, HTTP 200, 14,157ms, `verified`. 인용 `DART-20230818000424-COVER` |
 
-두 가산점의 근거는 [같은 제품 실행 영수증](video/final-main-receipt.json) `[private session reference omitted]`에 연결된다. 02:15~02:35의 원문과 후속 질문은 [별도 실행 영수증](video/final-followup-receipt.json) `[private session reference omitted]`에 연결한다. 배점은 주최 측 기준이며 최종 제출 SHA의 README, 외부 재생 링크와 심사 판정은 대기다.
+**촬영 질문** 영풍제지, 분석 기준일 2023-08-31, “최대주주의 주식담보계약 내용과 확인 가능한 지분 관계를 알려주세요.” 제품이 표시한 검증 인용에는 “발행회사명 영풍제지(주) 발행회사와의 관계 최대주주”가 들어 있다. 공시일은 2023-08-18이다. 정규화한 표지 원문의 문자 구간 `[149, 198)`과 담보계약표의 OpenAI 선택 구간 `[299, 389)`을 영수증에서 대조했다. [DART 표지 원문](https://dart.fss.or.kr/report/viewer.do?rcpNo=20230818000424&dcmNo=9398790&eleId=1&offset=786&length=5286&dtd=dart3.xsd), [DART 담보계약표 원문](https://dart.fss.or.kr/report/viewer.do?rcpNo=20230818000424&dcmNo=9398790&eleId=15&offset=50791&length=14298&dtd=dart3.xsd)
+
+표의 모든 값은 [같은 제품 실행 영수증](video/final-main-receipt.json) `[private session reference omitted]`에서 확인했다. 02:15~02:35의 원문과 후속 질문은 [별도 실행 영수증](video/final-followup-receipt.json) `[private session reference omitted]`에 연결한다. 최종 제출 SHA의 README와 외부 재생 링크는 확인 대기이며 가산점은 주최 측이 판정한다.
 
 공식 제출 폼은 사용자가 직접 제출합니다. 개발자와 기록 동기화 도구는 로컬 초안 및 증거를 준비합니다.

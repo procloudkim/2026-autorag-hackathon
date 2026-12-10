@@ -66,6 +66,30 @@ class ReleasePolicyTests(unittest.TestCase):
         with self.assertRaises(publisher.Hold):
             publisher.validate_blob("data/filing-recipe/README.md", b"local /home/example/data")
 
+    def test_visibility_pin_requires_named_repo_and_safe_merge_settings(self):
+        import json
+        import tempfile
+        from unittest.mock import patch
+
+        private = {"full_name": publisher.REPO, "visibility": "private", "delete_branch_on_merge": False}
+        public = {**private, "visibility": "public"}
+        with tempfile.TemporaryDirectory() as t, patch.object(publisher, "STATE", Path(t)):
+            self.assertEqual(publisher.expected_visibility(), "private")
+            publisher.verify_settings(private)
+            for info in [public, {**private, "full_name": "other/project"}, {**private, "delete_branch_on_merge": True}]:
+                with self.assertRaises(publisher.Hold):
+                    publisher.verify_settings(info)
+            pin = Path(t) / "publication.json"
+            pin.write_text(json.dumps({"repo": publisher.REPO, "visibility": "public",
+                                       "source_main": "a" * 40, "pages_commit": "b" * 40}))
+            pin.chmod(0o600)
+            publisher.verify_settings(public)
+            with self.assertRaises(publisher.Hold):
+                publisher.verify_settings(private)
+            pin.chmod(0o644)
+            with self.assertRaises(publisher.Hold):
+                publisher.verify_settings(public)
+
     def test_candidate_scope(self):
         self.assertTrue(publisher.managed("src/riskgraph/api.py"))
         self.assertTrue(publisher.managed("tests/test_retrieval.py"))

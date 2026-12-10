@@ -51,4 +51,12 @@ Streamlit의 실제 분석 버튼을 AppTest로 누르고 정상 HTTP 진입점 
 - 별도 감사 namespace에서 DART 원천의 Neo4j SHA 값 하나를 바꿨습니다. 정상 분석 라우트가 HTTP 200과 `inconsistent_lineage`, 카드 0개, 모델 미호출을 반환했습니다. 실험 뒤 해당 감사 노드의 원래 값을 복구했습니다. 기존 수기 그래프 11노드와 관계 8개의 지문, PRD와 수기 manifest는 보존 대조를 통과했습니다.
 - 해시 회귀를 포함한 private PR `4d1e1498`의 `riskgraph-verify`와 해당 병합 SHA `47c222e9`의 CI가 성공했습니다. 이 실행 이후의 작업 트리 및 서비스 E2E는 위의 로컬 실측으로 구분합니다. [PR 검사](https://github.com/procloudkim/2026-autorag-hackathon/actions/runs/48487980812), [병합 SHA 검사](https://github.com/procloudkim/2026-autorag-hackathon/actions/runs/48488181533)
 
+## 새 checkout과 CI
+
+비공개 PR 커밋 `3c97b563`의 Git 트리를 빈 폴더에 풀었습니다. 레시피 세 파일의 Git 지문이 WSL의 검토본과 일치했습니다. 기존 Python 환경과 Neo4j 서비스를 사용하되 원문 폴더, DuckDB, 그래프 namespace는 새로 만들었습니다. README의 취득 명령으로 기준일 내 DART 34건을 받았고, `rebuild --fetch --filings`를 두 번 실행했습니다. 첫 실행에서 운영과 같은 `3e82bb99…` 스냅샷 및 523노드와 176관계를 얻었습니다. 두 번째 실행에서는 여섯 테이블, 노드와 관계의 신규 수가 모두 0이었습니다. [취득 및 재실행 수치](evidence/graph-etl-verification.json)
+
+비공개 PR의 처음 세 커밋에서는 레시피 누락을 검사하는 테스트가 실패했습니다. 발행 담당자가 세 파일을 포함한 뒤 `3c97b563`에서 해시 불일치 회귀와 새 checkout 검사가 함께 통과했습니다. [비공개 PR 검사](https://github.com/procloudkim/2026-autorag-hackathon/actions/runs/48490776267) 병합 커밋 `df8fb413`의 비공개 main CI도 성공했습니다. [병합 커밋 검사](https://github.com/procloudkim/2026-autorag-hackathon/actions/runs/48490965193)
+
+로컬에서 모델 검사를 처음 제외한 실행은 100개 통과, 2개 생략이었습니다. 모델까지 켠 첫 전체 실행은 105개 통과, 1개 실패였습니다. 영풍제지 질문에서 검증기가 미리 정한 두 ID 이외의 적격 공시를 거절했습니다. 담당자가 필수 표지 근거를 유지하고 같은 버전의 원천 SHA, 공개일, 문자 구간과 인용문이 일치하는 추가 근거를 검증하도록 수정했습니다. 정상 API와 두 모델의 실호출을 포함한 전체 재실행은 **108개 통과, 하위 검사 15개 통과**였습니다. DuckDB와 Neo4j 바인딩 조회는 각각 42였습니다.
+
 로컬 재현은 [설치 및 실행](../README.md)에서 시작합니다. `.scratch/dev03-etl/receipt.json`의 `lineage_path`는 실제 관계 전체의 원문 위치를, `duckdb_path`는 해당 버전의 영속 DB를 가리킵니다.

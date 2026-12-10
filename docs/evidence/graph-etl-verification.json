@@ -1488,5 +1488,76 @@
     ],
     "card_count": 4,
     "excluded_document": "DART-20230818000424"
+  },
+  "private_checkout_reproduction": {
+    "git_sha": "3c97b563197213ed90942006b647dbbbbae2a68e",
+    "source": "git archive of verified private PR commit, empty extraction and data directories",
+    "recipe_git_blobs": {
+      "hydrate.py": "50fbfe707a0e3d2bac6e23dc10888324c4558f76",
+      "source-catalog.jsonl": "7c038e30fb41f68e7ac4817455dc034fade50aed",
+      "README.md": "c2498d0f407f95f0e69dfbd5034a305cb592f3df"
+    },
+    "hydration": {
+      "filing_indexes": 35,
+      "distinct_filings_with_bodies": 34,
+      "capture_parts": 49,
+      "distinct_body_hashes": 47,
+      "as_of_documents": 34,
+      "after_cutoff_documents": 0
+    },
+    "scope": "isolated database namespace, existing WSL dependencies and Neo4j",
+    "namespace": "private-recipe-3c97b56",
+    "etl_snapshot": "3e82bb99f9cb3b5a57f3591c446d08801bca58638f09e1532559c5180ab0cbac",
+    "duckdb_after": {
+      "source": 88,
+      "document": 36,
+      "span": 180,
+      "entity": 176,
+      "event": 43,
+      "relation": 176
+    },
+    "neo4j_after": {
+      "nodes": 523,
+      "relationships": 176
+    },
+    "repeat_created": {
+      "duckdb": {
+        "source": 0,
+        "document": 0,
+        "span": 0,
+        "entity": 0,
+        "event": 0,
+        "relation": 0
+      },
+      "neo4j": {
+        "nodes": 0,
+        "relationships": 0
+      }
+    },
+    "private_pr_ci": {
+      "run": 48490776267,
+      "conclusion": "success"
+    },
+    "observed_at": "2026-12-10T15:53:47+09:00",
+    "private_main_ci": {
+      "git_sha": "df8fb41307bac773700dda142dabf69c32b4a842",
+      "run": 48490965193,
+      "conclusion": "success",
+      "observed_at": "2026-12-10T15:54:43+09:00"
+    }
+  },
+  "local_gate": {
+    "observed_at": "2026-12-10T15:53:47+09:00",
+    "live_analysis": true,
+    "live_grounding": true,
+    "passed": 108,
+    "subtests_passed": 15,
+    "duckdb_bound_result": 42,
+    "neo4j_bound_result": 42,
+    "prior_run": {
+      "passed": 105,
+      "failed": 1,
+      "failure": "test_live_analyze_openai_to_qwen: previously valid additional filing span rejected by fixed-ID oracle"
+    }
   }
 }

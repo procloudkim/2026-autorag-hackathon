@@ -11,3 +11,10 @@ State: GRAPH_ETL_VERIFIED_PUBLICATION_HELD
 - **TDD**. 구형 카드의 노출, 교차 스냅샷, 관계 종류 및 SHA 불일치, 검증 구간을 버리는 다운로드, 기준일 이후 입력 및 기업코드 불일치를 각각 조사했습니다. 실제 red를 본 테스트에만 red 이력을 붙였습니다. 일괄 적재 후 원문·DB·API 대조는 통합 실측입니다. GitHub private 검사와 로컬 실행을 나눠 판정합니다.
 - **재현 명령**. `RISKGRAPH_FILING_CATALOG=.scratch/dart-filings/as_of/document-inputs.jsonl RISKGRAPH_ETL_RAW=.scratch/dev03-etl/raw RISKGRAPH_LIVE_E2E=1 .venv/bin/python -B environment/ci-gate.py`. 공식 레시피로 기본 원본까지 취득한 뒤 실행합니다. 운영 URI와 기준일 사례는 README에 있습니다.
 - **결정 및 미결**. 총괄 [0007](../../docs/adr/0007-product-integration-and-source-provenance.md), 데이터 [2006](../../docs/adr/2006-raw-filing-etl-and-lineage.md), 응답 계약 [1003](../../docs/adr/1003-etl-lineage-and-provider-grounding.md). 28개 공시는 출처 경로까지 지원합니다. 전체 PRD 정량평가와 현장 제출 판정은 이번 ETL 실측 범위 밖입니다. 공개 가능 레시피는 `data/filing-recipe/hydrate.py`, `source-catalog.jsonl`, `README.md` 세 파일입니다. 추가 영상과 외부 공개는 보류합니다.
+
+## 최종 재현 및 CI
+
+- private PR `3c97b563`에서 레시피 3개의 blob과 WSL 검토본이 일치함을 확인했습니다. Git 트리를 새 경로에 풀어 빈 원문 폴더에서 재취득했습니다. `graph-etl-audit/private-checkout-3c97b56-{hydrate,rebuild,repeat}.json`에 34공시, 활성 스냅샷 일치와 재실행 증가 0을 기록했습니다. 중간에 지문 이름의 캐시를 원본 파일명 입력으로 지정한 별도 명령은 파일을 찾지 못해 실패했습니다. README의 동일한 `--fetch` 명령을 반복한 실측은 통과했습니다.
+- 모델 검사를 제외한 초기 `full-live-gate.log`는 100개 통과, 2개 생략. 모델까지 켠 `all-live-final.log`는 105개 통과와 추가 적격 ID 검증 실패 1개. 검증 계약 수정 후 `RISKGRAPH_GROUNDING_LIVE=1`도 켠 전체 `graph-etl-audit/all-live-oracle-recheck.log`는 108개 및 하위 검사 15개 통과, 두 DB 결과 42. 실패와 시정 실행을 따로 보존했습니다.
+- [비공개 PR CI](https://github.com/procloudkim/2026-autorag-hackathon/actions/runs/48490776267) 성공 후 Git 발행 담당이 `df8fb413`으로 병합했습니다. 공식 원문 재취득과 실제 모델 호출 수치는 WSL에서 실측했습니다.
+- 병합 커밋 `df8fb413`의 비공개 main CI도 성공했습니다. [병합 커밋 검사](https://github.com/procloudkim/2026-autorag-hackathon/actions/runs/48490965193)
