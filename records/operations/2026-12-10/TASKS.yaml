@@ -1,0 +1,11 @@
+source_team: [RAG-오케, RAG-coder, RAG-codeer-2]
+priorities:
+  P0:
+    - {task: READY-04 구현 환경 증거 수락, owner: 해커톤제출관리, depends_on: "READY-02 및 READY-03 증빙", evidence: ../docs/implementation-readiness.md, status: HOLD}
+    - {task: AUD-01 DB 및 HTTP 인증 스모크 증거 수락, owner: 해커톤제출관리, depends_on: READY-03 및 Windows 독립 검증, evidence: ../docs/implementation-readiness.md, status: PASS}
+    - {task: 핵심 E2E 및 실제 Qwen 및 AutoRAG Agent 호출 증빙, owner: 소스팀, status: UNKNOWN}
+    - {task: README와 영상 인계, owner: 소스팀, depends_on: 핵심 E2E, status: UNKNOWN}
+    - {task: "규정, 링크, 영상, Release Gate 확인", owner: 해커톤제출관리, depends_on: 증빙 인계, status: HOLD}
+    - {task: 승인 및 공식 제출과 접수 확인, owner: 사용자 또는 지정 제출 담당자, depends_on: Release Gate, status: HOLD}
+  P1: [검색 성능 평가, GraphRAG 및 Multi-hop 증빙, 데이터 품질, 아키텍처 설명]
+  P2: [UI, Agent Memory 확장, Human Feedback 고도화, GCP, 추가 협업 도구]

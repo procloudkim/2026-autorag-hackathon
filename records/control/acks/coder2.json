@@ -1,0 +1,33 @@
+{
+  "role": "coder2",
+  "protocol_sha256": "1a2fbd7704808c1b052f1a1264732b1a968b5bd6a0d7ff1b13281716adf744aa",
+  "task_ids": [
+    "GOV-01",
+    "ENV-03",
+    "PLAN-03",
+    "READY-03"
+  ],
+  "adr_ids": [
+    "2000",
+    "2001",
+    "2002"
+  ],
+  "evidence": [
+    "src:docs/adr/2000-financial-evidence-and-evaluation.md",
+    "src:docs/adr/2001-database-runtime-and-verification.md",
+    "src:docs/adr/2002-wsl-observer-evidence.md",
+    "src:.scratch/control/plan-03-evidence.md",
+    "src:.scratch/control/ready-03-db.md",
+    "src:.scratch/control/env-observer.md",
+    "src:docs/implementation-readiness.md",
+    "src:environment/session-status",
+    "src:db/duckdb/queries/smoke.sql",
+    "src:db/duckdb/migrations/.gitkeep",
+    "src:db/neo4j/queries/smoke.cypher",
+    "src:db/neo4j/migrations/.gitkeep",
+    "src:db/scripts/smoke.py",
+    "src:db/scripts/test_smoke.py"
+  ],
+  "understood": "금융 근거는 공개 기준일과 공식 원문 대조 상태를 ADR 및 PLAN-03에 연결하고 정답과 사후 자료는 검색에서 격리합니다. DB는 설치 출처, 이미지 다이제스트, 읽기·인증 결과와 실제 TDD 실행을 READY-03에 남깁니다. Windows 감시의 기록 이벤트와 실시간 미확인을 구분합니다. 새 선택은 실행 전에 소유 ADR에 쓰고 작업, 결정 또는 정본이 바뀌면 직접 다시 읽고 증거와 ACK를 갱신합니다. Windows 경유 재검증의 SQL과 인증된 Bolt 결과, 기존 TDD 재실행, 공식 저장소의 사용 중인 다이제스트와 현재 태그 다이제스트를 READY-03과 ADR 2001에 연결했습니다.",
+  "recorded_at": "2026-12-10T14:52:57+09:00"
+}

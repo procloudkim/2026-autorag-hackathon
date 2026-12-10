@@ -1,0 +1,79 @@
+State: DEV_01_IN_PROGRESS
+
+# RiskGraph 작업 인계
+
+## DEV-01 제품 실행
+
+2026-12-10 15:00 KST 개발 시작 지시를 수신했습니다. DEV-01은 FastAPI `POST /analyze`, Streamlit, README, 통합 E2E를 소유합니다. RAG-coder는 `src/riskgraph/application/analysis.py`의 `analyze(company, cutoff, question)`, RAG-codeer-2는 공개 근거와 그래프, 해커톤제출관리는 영상 및 재현 인계를 담당합니다. 기존 세 채팅에 라이브 인계를 보냈습니다. 개발 및 공유 가능한 과정 baseline을 확인한 뒤 소유 파일에 반영합니다. 15:30 통합, 15:45 안정화, 15:55 재현 인계 목표입니다. 설치와 감사는 병행하고 Windows는 실제 결과를 사후 대조합니다.
+
+<a id="windows-smoke"></a>
+
+## READY-01 Windows 독립 환경 스모크 수신
+
+2026-12-10 14:46 KST 전후에 Windows 감사자가 AX-BASE에서 실행했고, 사용자가 결과를 전달했습니다. 아래 값은 그 보고에서 옮겼습니다. [0005.06](../../docs/adr/0005-orchestration-and-readiness.md)에 따라 [준비 체크리스트](../../docs/implementation-readiness.md)에 환경별 판정을 반영했습니다.
+
+| 점검 경계 | 감사자가 관측한 값 | 판정 범위 |
+| --- | --- | --- |
+| FastAPI/Uvicorn 임시 루프백 | `GET /ready` → HTTP 200, JSON `{"ok":true}` | PASS. 임시 백엔드의 HTTP 응답 |
+| Streamlit 임시 루프백 | `GET /_stcore/health` → HTTP 200, 본문 `ok` | PASS. Streamlit 헬스 응답 |
+| Neo4j / DuckDB | 인증된 Bolt 읽기의 매개변수 `RETURN` → `42`. DuckDB 바인딩 SQL → `42` | PASS. 두 엔진의 읽기 및 바인딩. [READY-03의 14:52 재실행](ready-03-db.md)도 두 값과 일치합니다. |
+| Neo4j 이미지 | 공식 Docker 다이제스트 `sha256:4a2fd4f41ce384aa7d6a74b399f22c202e154f3966119c28a18ed9a500904f5e` 확인 | PASS. 기존 이미지의 출처. 다른 인덱스를 가리키는 현재 태그의 배포는 보류입니다. [2001.07](../../docs/adr/2001-database-runtime-and-verification.md) |
+| AutoRAG Lite | 상태 `state=success`, `stale=false`. 경고 `duplicate-scan-failed` | PASS. 해당 시점의 상태 응답. 중복 검사 성공 증거는 미확보입니다. |
+| MinSync 런처 | `/state/work/.autorag/bin/minsync --version` → `0.7.9` | PASS. 실제 실행 경로와 버전. 최신 후보 채택과 전환은 READY-02 소관입니다. |
+
+서비스 E2E는 PENDING입니다. 검색부터 생성과 인용까지의 실제 RiskGraph 요청은 개발 시작 후 검증합니다. Qwen 실호출은 키 등록에 의존합니다. 이 수신 기록은 READY-01의 증거 집계이며 GOV-01 전체에 대한 Windows 감사 종결 여부는 별도입니다.
+
+## GOV-01 총괄 자체 확인 및 Windows 감사 인계
+
+2026-12-10 KST. [공통 지침](../../docs/agents/decision-audit.md)을 먼저 발행하고 [루트 지침](../../AGENTS.md)에서 직접 읽도록 연결했습니다. 작업별 결정 ID, 실행 증거, 미결 항목과 담당은 [전체 체크리스트의 작업별 색인](../../docs/implementation-readiness.md#decision-index)에 있습니다. 총괄 본인의 작업은 ENV-01, PLAN-01, READY-01, GOV-01입니다.
+
+| 작업 | 총괄 결정과 실제 근거 | 남은 조건 |
+| --- | --- | --- |
+| ENV-01 | [0002 제품](../../docs/adr/0002-product-and-sources.md), [0003 권한](../../docs/adr/0003-workspaces-and-authority.md), [0006 로컬 도구](../../docs/adr/0006-local-workflow.md), [원본 바이트 대조](context-applied.md) | RiskGraph 확정. 개발 시작은 사용자 지시 대기입니다. |
+| PLAN-01 | [0005 배정 및 수락](../../docs/adr/0005-orchestration-and-readiness.md), [수신 브리프](riskgraph-cli-plan.md) | 비공개 링크의 본문이 도착하면 0002.06에 따라 실제 변경만 기록합니다. |
+| READY-01 | [0004 기술 및 평가](../../docs/adr/0004-knowledge-and-engineering-principles.md), [스택 실측](ready-02-stack.md), [DB 스모크 및 TDD](ready-03-db.md) | 새 스택의 프로젝트 채택 증거와 Qwen 실호출은 별도 확인합니다. DB 기존 이미지 출처와 14:52 재실행 결과는 수신했습니다. |
+| GOV-01 | [0001 감사](../../docs/adr/0001-decision-audit.md), [총괄 자체 확인](acks/orchestrator.json) | Windows가 독립 감사 결과를 남깁니다. 반려 시 해당 소유자가 결정과 증거를 연결해 시정하고 자기 ACK를 갱신합니다. |
+
+재현은 개발 루트에서 `sha256sum docs/agents/decision-audit.md`와 `python3 -m json.tool .scratch/control/acks/orchestrator.json`으로 시작합니다. 발행 SHA-256은 `1a2fbd7704808c1b052f1a1264732b1a968b5bd6a0d7ff1b13281716adf744aa`입니다. [전체 색인](../../docs/implementation-readiness.md#decision-index)에서 각 작업의 담당 원본과 판정을 확인할 수 있습니다. 운영 인계와 제출 승인 상태는 [출력 루트](../../../autorag-hackathon-output/2026-12-10/HANDOFF.md)에서 확인합니다.
+
+## READY-01 의존성 및 DB TDD 집계
+
+14:50 KST에 사용자 확정 설치 증거, READY-02의 후보 검증 상태, READY-03의 DB TDD 결과를 [구현 준비 정본](../../docs/implementation-readiness.md)에 반영했습니다. 재현은 프로젝트 uv의 `sync --check --locked --offline` 및 `pip check --python .venv/bin/python`, `.venv/bin/python -B -m unittest discover -s db/scripts -v`, `db/scripts/smoke.py`의 두 엔진 점검, `environment/qwen-check --status`입니다. 새 조합은 READY-02 결과와 프로젝트 잠금 및 설치 버전이 일치할 때 채택 완료로 기록합니다.
+
+## PLAN-01 수신 및 네 CLI 배정
+
+2026-12-10 14:36 KST, RAG-오케가 Windows 감시자의 PLAN-01 배정을 수신하고 [RiskGraph CLI 계획 브리프](riskgraph-cli-plan.md)에 시작 시점, 완료 증빙, 부분 의존성과 사용자 승인 조건을 기록했습니다. 현재는 계획, 근거 조사, 환경 점검 단계입니다. 내부 접수 목표는 17:30 KST, 현장 마감은 17:40 KST입니다.
+
+- PLAN-01 RAG-오케가 범위와 수락 조건을 관리합니다.
+- PLAN-02 RAG-coder의 [14:36 환경 점검과 첫 E2E 계획](plan-02-runtime.md)을 수신했습니다. 호스트 실행 경로와 앱 실호출 검증은 후속 항목입니다.
+- PLAN-03 RAG-codeer-2가 공개 원문과 사례별 기준일을 대조하고 골드 평가를 설계합니다.
+- PLAN-04 해커톤제출관리가 출력 폴더에서 마감, 출처, 제출 증빙과 사람 승인을 관리합니다.
+
+새 개인 대화 본문은 미수신입니다. 입수 시 PLAN-01에 수신 시각과 근거를 남기고 실제 변경만 해당 기존 티켓에 반영합니다. 다른 채팅의 수신이나 실행 완료는 담당자가 남긴 결과로 확인합니다.
+
+## ENV-01 환경 구성 인계
+
+**Product=RiskGraph.** 원본 PRD의 금융 사례, 기준일, 시연과 평가 지표를 유지합니다. ChangeLens는 공통 기술과 평가 기준의 참고 출처이며 1억 건은 MVP 필수 제약에서 해제됐습니다. 사용자 결정과 원문 대조 기록은 `.scratch/control/context-applied.md`에 있습니다.
+
+## 네 WSL 역할과 후속 조건
+
+| WSL 채팅 | 담당 범위와 인계 조건 |
+| --- | --- |
+| RAG-오케 | ENV-01의 사용자 결정, 작업 범위와 수락 조건을 기록하고 ENV-02와 ENV-03 결과를 해당 작업 ID로 검토합니다. |
+| RAG-coder | ENV-02에서 개발 환경을 점검합니다. 준비 상태가 달라지면 해당 항목을 재검증해 `.scratch/control/result.md`에 기록합니다. |
+| RAG-codeer-2 | ENV-03에서 Windows의 읽기 경로를 독립 점검하고 관측 가능한 범위를 `.scratch/control/env-observer.md`에 기록합니다. |
+| 해커톤제출관리 | 네 번째 WSL 채팅입니다. `~/autorag-hackathon-output`에서 별도 출력과 제출 준비를 담당합니다. |
+
+Windows Codex는 네 채팅의 진행과 산출물을 읽는 감시자입니다. 현재 권한과 기존 채팅으로 환경 구성만 진행합니다. 환경 점검이 끝나도 제품 개발은 사용자가 시작을 명시할 때까지 보류합니다. 실제 제출과 공개 업로드는 이번 인계 범위 밖입니다.
+
+## ENV-02 환경 점검 | RAG-coder
+
+- 범위는 AX-BASE의 Python 가상환경, Docker Compose, Neo4j, AutoRAG, Qwen과 임베딩 준비 상태입니다.
+- 수락 조건은 구성 요소별로 설정, 실제 동작, 차단 사유를 구분하고 재현 명령을 남기는 것입니다. `.venv/bin/python --version`, `docker compose config -q`, `environment/qwen-check --status` 및 결과 문서의 명령으로 재현합니다.
+- 담당자 결과는 `.scratch/control/result.md`의 `ENV-02`입니다. AutoRAG MCP 검색 1건을 확인했습니다. 점검 당시 Python 모듈 18개가 없었고 Docker 소켓 권한과 Qwen 키 문제로 Neo4j 인증과 Qwen 호출은 미검증입니다.
+
+## ENV-03 감시 경로 점검 | RAG-codeer-2
+
+- 범위는 Windows Codex가 AX-BASE의 네 WSL 채팅과 인계 상태를 기존 권한으로 읽는 경로입니다.
+- 수락 조건은 Windows 경유 실행에서 네 역할의 마지막 턴 이벤트와 인계 상태 줄을 읽고 실행 결과와 관측 한계를 남기는 것입니다. WSL에서 `environment/session-status`, Windows에서 `wsl.exe -d AX-BASE -u k --exec ~/autorag-hackathon/environment/session-status`로 재현합니다.
+- 담당자 결과는 `.scratch/control/env-observer.md`의 `ENV-03 사용자 확정 변경`에 있습니다. Windows 경유 실행은 종료 코드 0이었으며 네 채팅의 로그를 읽었습니다. 실시간 활동 상태는 미확인입니다.

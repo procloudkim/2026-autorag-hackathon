@@ -1,0 +1,15 @@
+{
+  "snapshot_kst": "2026-12-10T15:03:14+09:00",
+  "tests_passed": 11,
+  "old_baseline_preserved": true,
+  "old_events_preserved": true,
+  "documents_observed": 65,
+  "acknowledgements": {
+    "orchestrator": "INCOMPLETE",
+    "coder": "INCOMPLETE",
+    "coder2": "INCOMPLETE",
+    "submission": "INCOMPLETE"
+  },
+  "technical_execution": "NOT_VERIFIED",
+  "submission": "AWAITING_MARKER"
+}

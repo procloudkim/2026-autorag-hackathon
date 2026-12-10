@@ -1,0 +1,89 @@
+#!/usr/bin/env python3
+"""Check Qwen via the private tournament endpoint without printing credentials."""
+import argparse
+import json
+import os
+from pathlib import Path
+import re
+import stat
+import sys
+import urllib.error
+import urllib.parse
+import urllib.request
+
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+def read_private(path):
+    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+    with os.fdopen(fd, "rb") as f:
+        st = os.fstat(f.fileno())
+        if not stat.S_ISREG(st.st_mode) or stat.S_IMODE(st.st_mode) != 0o600 or st.st_uid != os.getuid():
+            raise ValueError("private file")
+        raw = f.read(8193)
+        if len(raw) > 8192:
+            raise ValueError("size")
+        return raw.decode("utf-8")
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--status", action="store_true", help="check local readiness without a network request")
+    args = parser.parse_args()
+    directory = Path.home() / ".config" / "riskgraph"
+    if directory.is_symlink() or not directory.is_dir():
+        print("BLOCKED: missing or unsafe private directory")
+        return 2
+    info = directory.stat()
+    if info.st_uid != os.getuid() or stat.S_IMODE(info.st_mode) != 0o700:
+        print("BLOCKED: unsafe private directory permissions")
+        return 2
+    cfg = json.loads(read_private(directory / "provider.json"))
+    endpoint = urllib.parse.urlsplit(cfg["base_url"])
+    if (endpoint.scheme != "https" or not endpoint.hostname or not endpoint.hostname.endswith(".maas.aliyuncs.com")
+        or endpoint.port not in (None, 443) or endpoint.username is not None or endpoint.password is not None
+        or endpoint.query or endpoint.fragment or endpoint.path.rstrip("/") != "/compatible-mode/v1"
+        or not re.fullmatch(r"qwen[0-9A-Za-z.-]+", cfg["model"])):
+        raise ValueError("provider")
+    try:
+        key = read_private(directory / "qwen.key").strip()
+    except FileNotFoundError:
+        print("NEEDS_KEY: run environment/qwen-setup in either WSL terminal")
+        return 3
+    if not key or not key.isascii() or any(not 33 <= ord(c) <= 126 for c in key):
+        raise ValueError("invalid key")
+    if args.status:
+        print("CONFIGURED: private provider and key ready; authentication not tested")
+        return 0
+    req = urllib.request.Request(
+        cfg["base_url"].rstrip("/") + "/chat/completions",
+        data=json.dumps({"model": cfg["model"], "messages":[{"role":"user","content":"Reply with just OK."}],
+                         "max_tokens":128}).encode("utf-8"),
+        headers={"Authorization":"Bearer " + key, "Content-Type":"application/json"},
+        method="POST",
+    )
+    try:
+        with urllib.request.build_opener(NoRedirect()).open(req, timeout=25) as resp:
+            body = resp.read(65537)
+            if len(body) > 65536:
+                raise ValueError("response too large")
+            data = json.loads(body)
+            msg = data["choices"][0]["message"]
+            if msg.get("role") != "assistant" or not isinstance(msg.get("content"), str) or not msg["content"].strip():
+                print("BLOCKED: provider returned no assistant content")
+                return 4
+    except urllib.error.HTTPError as exc:
+        print(f"BLOCKED: provider HTTP {exc.code}")
+        return 4
+    except (urllib.error.URLError, TimeoutError):
+        print("BLOCKED: provider unreachable or timed out")
+        return 4
+    print("READY: one real authenticated Qwen chat call returned assistant content")
+    return 0
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main())
+    except (KeyError, ValueError, IndexError, TypeError, OSError):
+        print("BLOCKED: invalid private configuration or unsupported response")
+        sys.exit(2)

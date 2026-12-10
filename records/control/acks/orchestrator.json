@@ -1,0 +1,35 @@
+{
+  "role": "orchestrator",
+  "protocol_sha256": "1a2fbd7704808c1b052f1a1264732b1a968b5bd6a0d7ff1b13281716adf744aa",
+  "task_ids": [
+    "ENV-01",
+    "PLAN-01",
+    "READY-01",
+    "GOV-01"
+  ],
+  "adr_ids": [
+    "0001",
+    "0002",
+    "0003",
+    "0004",
+    "0005",
+    "0006"
+  ],
+  "evidence": [
+    "src:docs/agents/decision-audit.md",
+    "src:AGENTS.md",
+    "src:docs/adr/0001-decision-audit.md",
+    "src:docs/adr/0002-product-and-sources.md",
+    "src:docs/adr/0003-workspaces-and-authority.md",
+    "src:docs/adr/0004-knowledge-and-engineering-principles.md",
+    "src:docs/adr/0005-orchestration-and-readiness.md",
+    "src:docs/adr/0006-local-workflow.md",
+    "src:docs/implementation-readiness.md",
+    "src:.scratch/control/task.md",
+    "src:.scratch/control/context-applied.md",
+    "src:.scratch/control/changelens-original.txt",
+    "src:.scratch/control/riskgraph-cli-plan.md"
+  ],
+  "understood": "총괄은 사용자 결정과 담당자의 판단을 구분해 ADR과 실측 근거를 연결한다. 0005.06에 따라 Windows → AX-BASE의 임시 HTTP 응답과 DB 읽기는 환경 스모크로, AutoRAG 상태와 중복 검사 경고는 각각 기록했다. 런처의 관측 버전, 후보 채택, 서비스 E2E를 별도로 판정하고 작업 변경이나 Windows의 시정 요청이 오면 정본과 근거를 다시 대조해 내 ACK를 갱신한다.",
+  "recorded_at": "2026-12-10T14:58:10+09:00"
+}

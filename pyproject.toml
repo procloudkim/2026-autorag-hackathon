@@ -1,0 +1,38 @@
+[project]
+name = "riskgraph"
+version = "0.1.0"
+description = "Local environment for the RiskGraph hackathon"
+requires-python = ">=3.15.3,<3.16"
+dependencies = [
+    "beautifulsoup4",
+    "defusedxml",
+    "duckdb",
+    "fastapi",
+    "httpx",
+    "neo4j",
+    "polars",
+    "pyarrow",
+    "pydantic>=2,<3",
+    "pypdf",
+    "pyvis",
+    "sentence-transformers==6.3.0",
+    "streamlit",
+    "torch>=2.6,<3",
+    "transformers==5.27.0",
+    "uvicorn",
+]
+
+[dependency-groups]
+dev = ["imageio-ffmpeg", "pytest"]
+
+[tool.uv]
+package = false
+environments = ["sys_platform == 'linux' and platform_machine == 'x86_64'"]
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true

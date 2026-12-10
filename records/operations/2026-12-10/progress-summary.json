@@ -1,0 +1,8 @@
+{
+  "snapshot_kst": "2026-12-10T15:03:14+09:00",
+  "operational_milestone": "Core Development",
+  "submission": "HOLD",
+  "operational_observations": 10,
+  "resource_observations": 10,
+  "note": "Historical observations; no raw process IDs, account identifiers, request contents, or credential values."
+}

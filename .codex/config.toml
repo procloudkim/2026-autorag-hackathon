@@ -1,0 +1,3 @@
+[mcp_servers.autorag]
+command = "docker"
+args = ["exec", "-i", "autorag-hackathon", "autorag-mcp"]

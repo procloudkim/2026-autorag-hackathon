@@ -1,0 +1,9 @@
+source: 사용자 첨부 현장 자료 요약
+target_points: 120
+allowed_status: [PASS, PARTIAL, FAIL, UNKNOWN]
+criteria:
+  - {name: 문제 정의와 실용성, max_points: 40, status: PARTIAL, evidence: "로컬 PRD.md §2, §3에서 문제 정의와 대상 사용자 섹션 확인. 제출용 설명 및 실용성 증빙 대기"}
+  - {name: 완성도와 시연, max_points: 40, status: UNKNOWN, evidence_needed: "핵심 E2E, 영상, 검색, 모델 구성"}
+  - {name: 기술 설계, max_points: 20, status: UNKNOWN, evidence_needed: "README 설계 설명 및 문제와 결과를 보여주는 영상"}
+  - {name: Qwen API, max_points: 10, status: UNKNOWN, evidence: "Qwen 키 미등록, 실제 호출과 영상 미검증", evidence_needed: "제공 API 실호출 영상 및 README, 제출 폼 모델과 용도"}
+  - {name: AutoRAG Agent, max_points: 10, status: UNKNOWN, evidence: "Neo4j와 AutoRAG 환경 점검 성공 인계, 서비스 실제 호출과 영상 미검증", evidence_needed: "서비스 런타임 실제 호출 성공과 영상. 설치, 코딩 도구 사용, AutoRAG 1.x 단독 사용은 인정 제외"}

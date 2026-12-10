@@ -14,3 +14,15 @@ node_modules/
 .scratch/
 docs/2026-12-10-Qwen-API-이용-안내.md
 docs/2026-12-10-해커톤-본선-안내.md
+
+# Local data, build caches and private environment
+/corpus/
+/eval/
+/research/
+/environment/*.deb
+/environment/*.tar.gz
+.pytest_cache/
+.ruff_cache/
+
+# Project-local virtual environment link
+/.venv
