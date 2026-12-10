@@ -4,7 +4,7 @@ from datetime import date
 import httpx
 import streamlit as st
 
-from riskgraph.presentation import cited_items, display_case, render_card, render_coverage, render_execution, render_timeline
+from riskgraph.presentation import render_card, render_coverage, render_execution, traceable_card
 
 
 CASES = {
@@ -51,19 +51,23 @@ def main():
         st.header(f"{company} 분석 결과")
         st.caption(f"분석 기준일 {payload['cutoff']}")
         st.text(payload["question"])
-        render_coverage(result["coverage"])
-        render_execution(result)
         for warning in result["warnings"]:
             st.warning(warning)
+        etl = result["coverage"].get("etl", {})
+        if etl.get("status") != "ready" or not etl.get("run_id") or not etl.get("namespace"):
+            st.warning("원문 ETL 적재 실행을 확인할 수 없어 관계와 인용의 표시를 보류합니다.")
+            return
+        st.caption(f"ETL 실행 {etl['run_id']}  /  그래프 공간 {etl['namespace']}")
+        st.caption(f"적재한 독립 문서 {etl['document_count']}건  /  원문 파일 {etl['capture_count']}개")
+        if not all(traceable_card(card, etl, payload["cutoff"]) for card in result["cards"]):
+            st.warning("ETL 실행과 관계의 원문 위치가 일치하지 않아 결과 표시를 보류합니다.")
+            return
+        render_coverage(result["coverage"])
+        render_execution(result)
         if not result["cards"]:
             st.info("판단 유보. 선택한 기준일과 질문에 대해 제시할 수 있는 근거 카드가 없습니다.")
-        case = display_case(company)
-        retrieved = set()
         for index, card in enumerate(result["cards"], start=1):
-            refs = {s["evidence_id"] for s in card.get("citations", []) + card.get("mitigations", [])}
-            retrieved.update(refs)
-            render_card(card, index, cited_items(case.get("claims", []), payload["cutoff"], refs))
-        render_timeline(cited_items(case.get("timeline", []), payload["cutoff"], retrieved))
+            render_card(card, index)
 
 
 if __name__ == "__main__":

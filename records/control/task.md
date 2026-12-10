@@ -1,8 +1,19 @@
-State: DEV_01_IN_PROGRESS
+State: GRAPH_ETL_IN_PROGRESS_PUBLICATION_HELD
 
 # RiskGraph 작업 인계
 
-## DEV-01 제품 실행
+## GRAPH-ETL 현재 작업
+
+사용자의 15:24 KST 전후 정정으로 추가 촬영, 최종 영상, 출시 및 공개를 보류합니다. WSL 단일 발행 서비스의 수동 중지 후 상태는 inactive/dead였습니다. 기존 영상, 정본, 그래프와 원문은 보존합니다. Windows의 원문 변형 실험에서 기존 3문서 7발췌의 11노드와 8관계는 DART 문구를 바꾼 뒤에도 8관계가 모두 같았고 DuckDB의 SHOW TABLES는 0개였습니다. 이를 과거 수기 경로로 분류합니다. 실제 판정은 독립 문서 수, 빈 DB 재구축, 관계별 출처, 같은 입력 재실행, 변형 사본과 제품 화면으로 합니다. 목표는 독립 원문 30~60건입니다.
+
+| 담당 | 소유 작업 |
+| --- | --- |
+| RAG-codeer-2 | 원천 카탈로그, 원본 지문, 구조 파서, DuckDB staging과 격리 Neo4j 적재, CLI |
+| RAG-coder | 생성 모델과 독립적인 ETL 전용 조회 포트와 분석 응답, 실패 시 판단 유보 |
+| RAG-오케 | 원문만으로 CLI 독립 재현, 변형과 실패 대조, 실제 화면 및 인계 |
+| 해커톤제출관리 | 기존 자료 보존, 영상과 출시 보류. Windows가 독립 감사 |
+
+## DEV-01 제품 실행 당시 기록
 
 2026-12-10 15:00 KST 개발 시작 지시를 수신했습니다. DEV-01은 FastAPI `POST /analyze`, Streamlit, README, 통합 E2E를 소유합니다. RAG-coder는 `src/riskgraph/application/analysis.py`의 `analyze(company, cutoff, question)`, RAG-codeer-2는 공개 근거와 그래프, 해커톤제출관리는 영상 및 재현 인계를 담당합니다. 기존 세 채팅에 라이브 인계를 보냈습니다. 개발 및 공유 가능한 과정 baseline을 확인한 뒤 소유 파일에 반영합니다. 15:30 통합, 15:45 안정화, 15:55 재현 인계 목표입니다. 설치와 감사는 병행하고 Windows는 실제 결과를 사후 대조합니다.
 

@@ -2,14 +2,14 @@
   "tests_passed": 13,
   "old_baseline_preserved": true,
   "old_events_preserved": true,
-  "documents_observed": 88,
+  "documents_observed": 100,
   "acknowledgements": {
     "orchestrator": "INCOMPLETE",
     "coder": "ACK_DOCUMENTS_VERIFIED",
     "coder2": "ACK_DOCUMENTS_VERIFIED",
-    "submission": "INCOMPLETE"
+    "submission": "ACK_DOCUMENTS_VERIFIED"
   },
   "technical_execution": "NOT_VERIFIED",
   "submission": "AWAITING_MARKER",
-  "snapshot_kst": "2026-12-10T15:23:44+09:00"
+  "snapshot_kst": "2026-12-10T15:28:18+09:00"
 }

@@ -72,11 +72,13 @@ def managed(name):
         return False
     path = PurePosixPath(name)
     if name in ROOT_FILES or name == WORKFLOW or RECORDS_PATH.fullmatch(name) or name in {
-        "data/manifest.jsonl", "data/web-evidence.json", "data/README-dev03.md", "data/README-web-evidence.md"
+        "data/manifest.jsonl", "data/web-evidence.json", "data/dev03-sources.json", "data/README-dev03.md", "data/README-web-evidence.md"
     }:
         return True
     if path.parts[0] not in TREES or any(p.lower() in DENIED_NAMES or p.startswith(".env") for p in path.parts):
         return False
+    if path.parts[0] == "tests" and "fixtures" in path.parts and path.suffix.lower() in {".xml", ".tsv", ".jsonl"}:
+        return True
     if path.name in {"2026-12-10-Qwen-API-이용-안내.md", "2026-12-10-해커톤-본선-안내.md"}:
         return False
     return path.suffix.lower() in SUFFIX or path.name in {".gitkeep", "Dockerfile", "evaluate", "session-status",

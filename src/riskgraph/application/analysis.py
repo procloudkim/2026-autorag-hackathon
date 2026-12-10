@@ -1,6 +1,6 @@
 """Coordinate point-in-time retrieval, graph evidence and extractive generation."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date, datetime, timezone
 import re
 from time import monotonic
@@ -19,23 +19,38 @@ class Evidence:
     quote: str
     entities: Mapping[str, str]
     stance: str
+    original_sha256: str | None = None
+    original_start: int | None = None
+    original_end: int | None = None
+    relations: tuple[tuple[str, str, str], ...] = ()
 
     def citation(self) -> dict:
-        return {
+        citation = {
             "evidence_id": self.evidence_id, "document_id": self.document_id,
             "title": self.title, "published_at": self.published_at,
             "source_url": self.source_url, "location": self.location, "quote": self.quote,
         }
+        if self.original_sha256:
+            citation["source_sha256"] = self.original_sha256
+        if self.original_start is not None and self.original_end is not None:
+            citation["source_span"] = [self.original_start, self.original_end]
+        return citation
 
 
 class AnalysisUnavailable(Exception):
     """An external boundary could not supply usable data."""
 
 
+class ETLNotReady(AnalysisUnavailable):
+    """No consistent active acquisition, warehouse and graph snapshot."""
+
+
 class AnalysisPorts(Protocol):
     def evidence(self) -> list[Evidence]: ...
+    def etl(self) -> dict: ...
     def search(self, company: str, question: str, allowed: Mapping[str, Evidence]) -> tuple[list[str], list[str], bool]: ...
     def paths(self, company: str, cutoff: str, allowed: Mapping[str, Evidence], seeds: list[str]) -> list[dict]: ...
+    def extract(self, evidence: list[Evidence]) -> tuple[str, dict | None, dict | None]: ...
     def generate(self, company: str, cutoff: str, question: str, evidence: list[Evidence]) -> tuple[str, dict | None, dict | None]: ...
 
 
@@ -58,8 +73,9 @@ class Analysis:
         company = company.strip()
         question = question.strip()
         warnings = []
-        coverage = {name: {"status": "not_run"} for name in ("evidence", "autorag", "graph", "qwen")}
+        coverage = {name: {"status": "not_run"} for name in ("etl", "evidence", "autorag", "graph", "openai", "qwen")}
         coverage["autorag"].update({"call": None, "retrieved_sources": []})
+        coverage["openai"].update({"call": None, "verified_evidence": []})
         coverage["qwen"]["call"] = None
         result = {
             "company": company, "cutoff": cutoff, "cards": [], "coverage": coverage, "warnings": warnings,
@@ -70,6 +86,11 @@ class Analysis:
         }
         try:
             library = self.ports.evidence()
+            coverage["etl"] = self.ports.etl()
+        except ETLNotReady:
+            coverage["etl"]["status"] = "not_ready"
+            warnings.append("활성 ETL 스냅샷이 준비되지 않았습니다. 공시 적재 후 다시 확인하세요.")
+            return result
         except AnalysisUnavailable:
             coverage["evidence"]["status"] = "unavailable"
             warnings.append("검증된 원문 발췌를 읽을 수 없어 판단을 유보합니다.")
@@ -154,13 +175,43 @@ class Analysis:
                 **conditional_details(evidence),
             })
 
-        qwen_status, answer, qwen_call = self.ports.generate(company, cutoff, question, list(used.values()))
+        offered = {eid: item for eid, item in list(used.items())[:4] if len(item.quote) <= 1500}
+        if not offered:
+            coverage["openai"]["status"] = "no_eligible_excerpts"
+            coverage["qwen"]["status"] = "not_run_no_verified_selection"
+            warnings.append("검증된 원문 카드만 표시합니다. 추출할 수 있는 발췌가 없습니다.")
+            return result
+        extraction_status, selection, extraction_call = self.ports.extract(list(offered.values()))
+        selection_coverage = coverage["openai"]
+        selection_coverage["call"] = extraction_call
+        selections, rejected = verified_selections(selection, offered) if extraction_status == "responded" else ({}, 0)
+        selection_coverage["rejected_count"] = rejected
+        selection_coverage["status"] = (
+            ("verified" if selections else "unverified_output") if extraction_status == "responded" else extraction_status
+        )
+        for item in selections.values():
+            captured = offered[item.evidence_id]
+            location = item.citation()
+            if captured.original_start is not None:
+                start = captured.original_start + captured.quote.index(item.quote)
+                location["source_span"] = [start, start + len(item.quote)]
+            selection_coverage["verified_evidence"].append(location)
+        coverage["graph"]["verified_claims"] = [
+            {**edge, "verified_quote": selections[edge["evidence_id"]].quote}
+            for path in paths for edge in path.get("lineage", []) if edge["evidence_id"] in selections
+        ]
+        if not selections:
+            coverage["qwen"]["status"] = "not_run_no_verified_selection"
+            warnings.append("OpenAI 선택 인용을 확인하지 못해 Qwen 생성을 유보합니다. 원문과 관계 경로를 표시합니다.")
+            return result
+
+        qwen_status, answer, qwen_call = self.ports.generate(company, cutoff, question, list(selections.values()))
         coverage["qwen"]["call"] = qwen_call
         if qwen_status == "responded":
             if answer == {"status": "abstain", "claims": []}:
                 qwen_status = "abstained"
             else:
-                claims = verified_claims(answer, used)
+                claims = verified_claims(answer, selections)
                 qwen_status = "verified" if claims else "unverified_output"
                 if claims:
                     coverage["qwen"]["verified_excerpt"] = next(
@@ -195,6 +246,25 @@ def conditional_details(evidence: list[Evidence]) -> dict:
                     "conditional_evidence_id": item.evidence_id,
                 }
     return {}
+
+
+def verified_selections(answer: dict | None, offered: Mapping[str, Evidence]) -> tuple[dict[str, Evidence], int]:
+    if not isinstance(answer, dict) or set(answer) != {"claims"}:
+        return {}, 0
+    claims = answer["claims"]
+    if not isinstance(claims, list):
+        return {}, 0
+    selected = {}
+    for claim in claims:
+        if not isinstance(claim, dict) or set(claim) != {"evidence_id", "quote"}:
+            continue
+        eid, quote = claim["evidence_id"], claim["quote"]
+        if not isinstance(eid, str) or not isinstance(quote, str) or len(quote.strip()) < 12 or eid in selected:
+            continue
+        original = offered.get(eid)
+        if original and quote in original.quote:
+            selected[eid] = replace(original, quote=quote)
+    return selected, len(claims) - len(selected)
 
 
 def verified_claims(answer: dict | None, evidence: Mapping[str, Evidence]) -> list[dict]:

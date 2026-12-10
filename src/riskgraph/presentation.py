@@ -1,5 +1,5 @@
 import json
-from pathlib import Path
+import re
 from urllib.parse import urlsplit
 
 import streamlit as st
@@ -9,6 +9,7 @@ def public_receipt(result: dict) -> dict:
     coverage = result["coverage"]
     execution = result["execution"]
     search = coverage.get("autorag", {})
+    openai = coverage.get("openai", {})
     qwen = coverage.get("qwen", {})
 
     def select(row, keys):
@@ -17,10 +18,10 @@ def public_receipt(result: dict) -> dict:
     timing = ("started_at", "elapsed_ms")
     sources = []
     for row in search.get("retrieved_sources", []):
-        source = select(row, ("evidence_id", "document_id", "title", "published_at", "location"))
+        source = select(row, ("evidence_id", "document_id", "title", "published_at", "location", "source_sha256", "source_span"))
         source["source_url"] = source_url(row.get("source_url"))
         sources.append(source)
-    qwen_call_fields = (*timing, "purpose", "requested_model", "response_model", "http_status")
+    model_call_fields = (*timing, "purpose", "requested_model", "response_model", "http_status")
     excerpt = qwen.get("verified_excerpt")
     return {
         "company": result["company"], "cutoff": result["cutoff"],
@@ -29,13 +30,20 @@ def public_receipt(result: dict) -> dict:
             "cpu_embedding": select(execution.get("cpu_embedding", {}), ("status", "scope")),
         },
         "coverage": {
+            "etl": select(coverage.get("etl", {}), ("status", "namespace", "run_id", "document_count", "capture_count")),
             "autorag": {
                 **select(search, ("status", "methods", "stale", "evidence_ids")), "retrieved_sources": sources,
                 "call": select(search["call"], timing) if search.get("call") else None,
             },
+            "openai": {
+                "status": openai.get("status"),
+                "call": select(openai["call"], model_call_fields) if openai.get("call") else None,
+                "verified_evidence": [select(item, ("evidence_id", "quote", "published_at", "location", "source_sha256"))
+                                      for item in openai.get("verified_evidence", [])] if openai.get("status") == "verified" else [],
+            },
             "qwen": {
                 "status": qwen.get("status"),
-                "call": select(qwen["call"], qwen_call_fields) if qwen.get("call") else None,
+                "call": select(qwen["call"], model_call_fields) if qwen.get("call") else None,
                 "verified_excerpt": select(excerpt, ("evidence_id", "quote")) if qwen.get("status") == "verified" and excerpt else None,
             },
         },
@@ -49,12 +57,13 @@ def render_execution(result: dict) -> None:
     run = receipt["execution"]
     with st.expander(f"실행 기록 및 다운로드  |  {run['id']}"):
         st.text(f"실행 ID  {run['id']}\n시작 시각 (UTC)  {run['started_at']}\nCPU 임베딩  {run['cpu_embedding'].get('status', 'unknown')}")
-        for stage, name in (("autorag", "AutoRAG"), ("qwen", "Qwen")):
+        for stage, name in (("autorag", "AutoRAG"), ("openai", "OpenAI 원문 선택"), ("qwen", "Qwen")):
             call = receipt["coverage"][stage]["call"]
             st.markdown(f"**{name} 호출**")
+            st.caption(f"상태 {receipt['coverage'][stage].get('status') or '미확인'}")
             if call:
                 st.text(f"{call['started_at']}  /  {call['elapsed_ms']} ms")
-                if stage == "qwen":
+                if stage in ("openai", "qwen"):
                     st.text(f"용도 {call.get('purpose')}  /  요청 모델 {call.get('requested_model')}  /  응답 모델 {call.get('response_model') or '미확인'}")
                     st.caption(f"HTTP 상태 {call.get('http_status') or '미확인'}")
                 else:
@@ -64,36 +73,6 @@ def render_execution(result: dict) -> None:
                 st.text("호출 기록 없음")
         st.download_button("실행 증빙 JSON 저장", json.dumps(receipt, ensure_ascii=False, indent=2),
                            file_name=f"riskgraph-{run['id']}.json", mime="application/json", on_click="ignore")
-
-
-def display_case(company: str) -> dict:
-    path = Path(__file__).resolve().parents[2] / "data/web-evidence.json"
-    if not path.is_file():
-        return {}
-    data = json.loads(path.read_text(encoding="utf-8"))
-    return next((case for case in data["cases"] if case["company"] == company), {})
-
-
-def cited_items(items: list, cutoff: str, retrieved: set[str]) -> list:
-    eligible = []
-    for item in items:
-        refs = item.get("citations", [])
-        if item.get("event_date", cutoff) <= cutoff and refs and all(
-            ref["evidence_id"] in retrieved and ref.get("published_at") and ref["published_at"] <= cutoff
-            for ref in refs
-        ):
-            eligible.append(item)
-    return eligible
-
-
-def render_timeline(events: list[dict]) -> None:
-    if not events:
-        return
-    st.subheader("공시 사건 타임라인", anchor=False)
-    for i, event in enumerate(events):
-        with st.expander(f"{event['event_date']}  |  {event['label']}"):
-            for j, source in enumerate(event["citations"]):
-                render_citation(source, f"event-{i}-{j}")
 
 
 def render_coverage(coverage: dict) -> None:
@@ -107,7 +86,7 @@ def render_coverage(coverage: dict) -> None:
         "unverified_output": "응답 검증 실패",
         "unverified_configuration": "설정 미확인", "unverified_transport": "통신 실패",
         "unverified_provider_rejection": "요청 거절",
-        "unverified_worker_timeout": "생성 시간 초과",
+        "unverified_worker_timeout": "생성 시간 초과", "not_run_no_verified_selection": "원문 선택 보류 / 미호출",
     }
     columns = st.columns(3)
     columns[0].metric("기준일 이내 근거", str(evidence.get("eligible", "미확인")))
@@ -129,6 +108,27 @@ def source_url(value: str | None) -> str | None:
     except ValueError:
         pass
     return None
+
+
+def traceable_card(card: dict, etl: dict, cutoff: str) -> bool:
+    path = card.get("graph_path", {})
+    if any(path.get(key) != etl[key] for key in ("namespace", "run_id")):
+        return False
+    fields = ("document_id", "published_at", "location", "source_url", "source_sha256", "source_span")
+    sources = {s["evidence_id"]: s for s in card.get("citations", []) + card.get("mitigations", [])}
+    for source in sources.values():
+        if (not all(source.get(key) for key in fields) or source["published_at"] > cutoff
+                or not source_url(source["source_url"]) or not re.fullmatch(r"[0-9a-f]{64}", source["source_sha256"])):
+            return False
+    lineage = path.get("lineage", [])
+    ids = path.get("evidence_ids", [])
+    if not ids or len(lineage) != len(ids):
+        return False
+    for edge, evidence_id in zip(lineage, ids):
+        source = sources.get(evidence_id)
+        if not source or edge.get("evidence_id") != evidence_id or any(edge.get(k) != source[k] for k in fields):
+            return False
+    return True
 
 
 def render_path(path: dict, sources: dict, card_number: int) -> None:
@@ -156,6 +156,11 @@ def render_citation(source: dict, key: str) -> None:
     ref = source["evidence_id"]
     st.text(source.get("title") or ref)
     st.caption("  /  ".join(filter(None, (source.get("published_at"), source.get("location"), ref))))
+    if source.get("source_span"):
+        start, end = source["source_span"]
+        st.caption(f"정규화한 원문의 문자 구간 [{start}, {end})")
+    if source.get("source_sha256"):
+        st.caption(f"원문 SHA-256  {source['source_sha256']}")
     if source.get("quote"):
         with st.expander(f"원문 발췌 보기 ({ref})"):
             st.text(source["quote"])
@@ -164,17 +169,12 @@ def render_citation(source: dict, key: str) -> None:
         st.link_button(f"원문 열기 ({ref})", url, key=key)
 
 
-def render_card(card: dict, index: int, notes: list[dict]) -> None:
+def render_card(card: dict, index: int) -> None:
     with st.container(border=True):
         st.subheader(card.get("title") or f"근거 카드 {index}", anchor=False)
         if card.get("summary"):
             st.text(card["summary"])
         sources = {s["evidence_id"]: s for s in card.get("citations", []) + card.get("mitigations", [])}
-        labels = {"fact": "확인된 사실", "conditional": "조건부 영향", "mitigation": "완화 근거", "uncertainty": "미확인 사항"}
-        for note in notes:
-            st.markdown(f"**{labels[note['kind']]}**")
-            st.text(note["text"])
-            st.caption(", ".join(ref["evidence_id"] for ref in note["citations"]))
         condition_id = card.get("conditional_evidence_id")
         if condition_id in sources:
             with st.expander(f"위험 발생 조건과 잠재적 영향의 원문 ({condition_id})"):

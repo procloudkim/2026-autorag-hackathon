@@ -35,7 +35,7 @@ def main():
     for name in tracked:
         path = ROOT / name
         if path.suffix == ".py" and path.is_file() and path.relative_to(ROOT).parts[0] in {
-            "src", "app", "riskgraph", "backend", "frontend", "db"
+            "src", "app", "riskgraph", "backend", "frontend", "db", "etl", "ingestion", "pipeline", "pipelines"
         }:
             findings.extend(violations(path))
     if findings:
