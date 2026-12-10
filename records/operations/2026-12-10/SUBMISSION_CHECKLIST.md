@@ -20,8 +20,8 @@
 | 이메일 기록 | 최종 접수 시 본인 계정 이메일 기록 동의 확인 | Windows 로그인 폼에서 체크 해제, 사용자 확인 대기 |
 | 팀 또는 개인 선택 | 개인 | Windows 로그인 폼에서 개인 선택 표시 |
 | 프로젝트 한 줄 소개 | 실제 검증된 세 기업의 사례 및 근거 조회 범위를 한 문장으로 표현 | 문안 후보 준비 |
-| GitHub 저장소 링크 (마감 시점 공개 저장소) | [지정 저장소](https://github.com/procloudkim/2026-autorag-hackathon), README의 문제, 사용 모델, 실행 방법, AutoRAG Agent 위치 대조 | 15:27 KST PRIVATE, 무인증 HTTP 404. 마감 시 공개 여부 재검증 |
-| 사용 모델과 용도 | 실제 행사 제공 및 자체 사용 모델을 모델별 한 줄. 제품 `qwen3.7-plus`, 제작용 `qwen3-tts-flash` 분리. Codex 및 환경 점검 모델은 제품 실사용으로 기재하지 않음 | 실제 모델 증거 확보, 최종 빌드 및 영상과 대조 대기 |
+| GitHub 저장소 링크 (마감 시점 공개 저장소) | [지정 저장소](https://github.com/procloudkim/2026-autorag-hackathon), README의 문제, 사용 모델, 실행 방법, AutoRAG Agent 위치 대조 | 15:42 KST 원격 `47c222e`, PRIVATE 및 무인증 HTTP 404. README 모델과 용도 보완 인계. 제출 SHA 및 공개 여부 재검증 대기 |
+| 사용 모델과 용도 | 실제 행사 제공 및 자체 사용 모델을 모델별 한 줄. 제품 `qwen3.7-plus`, `gpt-6-luna`, 제작 `qwen3-tts-flash`. Codex 및 환경 점검 모델은 제품 실사용으로 기재하지 않음 | 제품 HTTP 200 및 검증, 제작 음성 합성 증거 확보. 최종 README 및 영상과 대조 |
 | AutoRAG Agent 사용 위치 (가산점 확인용, 사용하지 않았다면 '없음') | `POST /analyze` 근거 검색의 실제 호출 위치, 실행 기록 및 반환된 근거 대조. 미사용 확정 시 `없음` | `minsync-bm25`와 서비스 영상 증거 일부 확보 |
 | 데모 영상 링크 (3분 이하, 바로 재생 가능) | 실제 서비스 화면, 로그인 없이 즉시 재생. PPTX와 폼 양쪽에 맞는 일부 공개 YouTube는 후보 | 로컬 175초 검토본 보존, 새 영상 및 링크 HOLD |
 
@@ -29,7 +29,7 @@
 
 ## 3. 데이터 및 ETL 제출 증거표
 
-현재 자료는 [DEV-03 기존 실행 인계](../../autorag-hackathon/.scratch/control/dev-03-contract.md), [재현 명령](../../autorag-hackathon/data/README-dev03.md), [정규화 매니페스트](../../autorag-hackathon/data/manifest.jsonl)에서 대조했다. [Windows 독립 ETL 감사 및 DEV-05 시정 인계](../../autorag-hackathon/.scratch/control/dev-05-etl-audit.md)에서 기존 관계가 원문 대신 매니페스트에 의존한다는 반례를 확인했다. **기존 매니페스트 기반 경로의 원문 재현은 FAIL이었다. 시정본 실측은 아래에 분리했다.**다. 새 재구축의 실행자, 시각, 설치 및 서비스 위치, 코드 SHA, 실제 명령, 상태와 결과물 경로를 데이터 담당으로부터 받는다. 공식 폼에는 이 표를 별도 제출물로 추가하지 않는다.
+현재 자료는 [DEV-03 기존 실행 인계](../../autorag-hackathon/.scratch/control/dev-03-contract.md), [재현 명령](../../autorag-hackathon/data/README-dev03.md), [정규화 매니페스트](../../autorag-hackathon/data/manifest.jsonl)에서 대조했다. [Windows 독립 ETL 감사 및 DEV-05 시정 인계](../../autorag-hackathon/.scratch/control/dev-05-etl-audit.md)에서 기존 관계가 원문 대신 매니페스트에 의존한다는 반례를 확인했다. **기존 매니페스트 기반 경로의 원문 재현은 FAIL이었다.** 시정본 실측의 명령, 증거와 경로는 아래 표를 참조한다. 공식 폼에는 이 표를 별도 제출물로 추가하지 않는다.
 
 | 단계 | 정확한 명령 또는 입력 | 현재 확인 | 재현 수락에 필요한 증거 |
 | --- | --- | --- | --- |
@@ -46,6 +46,17 @@
 - 개발팀의 격리 재구축 결과에서 원본 5개와 독립 문서 3건, DuckDB span 11개, 엔티티 11개, 이벤트 4개, 관계 8개를 확인했다. Neo4j는 빈 상태에서 **34노드 및 8관계**가 생성됐고 같은 입력으로 재실행한 증가량은 0이었다.
 - 원문 변경 사본에서 **33노드 및 7관계**를 확인했다. 공개일 전일의 경로는 사례별 0, 당일은 사례별 1이었다. 원문 해시와 인용 위치는 별도 영수증에 남아 있다.
 - 제품 루프백에서 신라젠 2019-03-18 요청의 HTTP 200, 활성 ETL ready, 카드 0개 및 판단 유보를 별도로 확인했다. 최종 촬영 증빙은 같은 UI의 ETL 표시와 실행 영수증을 대조한다. 이 세 사례 수치를 더 넓은 데이터 범위 또는 검색 우위로 일반화하지 않는다.
+
+### 최종 규모 스냅샷, 15:41 KST 개발 실측과 정본 대조
+
+| 단계 | 실행 및 근거 | 관측 결과 |
+| --- | --- | --- |
+| 원문 수집 | 개발 루트에서 `.venv/bin/python -B data/filing-recipe/hydrate.py --output .scratch/dart-filings` 실행. [공개 원문 URL 및 지문 레시피](../../autorag-hackathon/data/filing-recipe/README.md) | DART 독립 원문 34건과 KIND 및 한국신용평가를 결합해 저장 문서 ID 36개, 동일 공시 중복 제거 시 독립 발행물 35건. 기준일 이후 대조 9건은 운영 검색 파티션과 교집합 0 |
+| 추출 및 정규화 | `.venv/bin/python -B db/scripts/dev03_evidence.py rebuild --fetch --filings .scratch/dart-filings/as_of/document-inputs.jsonl`. [서식, 정규화 및 파일 명세](../../autorag-hackathon/data/README-dev03-etl.md) | 영속 DuckDB 6테이블에서 원천 88행, 문서 36행, 발췌 180행, 개체 176행, 사건 43행, 관계 176행 |
+| 실제 적재 및 재실행 | 동일 입력으로 같은 `rebuild` 재실행. 제품 스냅샷 `3e82bb99f9cb3b5a57f3591c446d08801bca58638f09e1532559c5180ab0cbac`. [개발 실측 JSON](../../autorag-hackathon/docs/evidence/graph-etl-verification.json) | Neo4j 523노드, 176관계. 의미 관계 18개, 출처 관계 158개. 재실행 신규 DuckDB 행, Neo4j 노드 및 관계 모두 0 |
+| 기준일과 원문 역추적 | 실제 Neo4j 간선을 DuckDB와 결합해 양 끝, 관계 타입, 공개일, 원본 SHA-256 및 문자 구간 대조. [공개일과 부정 대조 결과](../../autorag-hackathon/docs/graph-etl-results.md) | 176관계와 공개일 근거 36개를 대조. 별도 감사 namespace의 원천 해시 불일치 실험에서 HTTP 200, `inconsistent_lineage`, 카드 0, Qwen 미호출 확인. 시정 반례의 기본 세 사례와 전체 실측은 별개 |
+
+제출관리는 개발 실측 JSON의 시간, 활성 스냅샷, 테이블 집계, 재실행 증가량 및 부정 대조를 읽기 전용으로 확인했다. 촬영의 입력과 실행 ID는 영상 인계에서 별도로 대조한다.
 
 ## 4. 심사 증거와 최종 검증
 

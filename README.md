@@ -48,6 +48,8 @@ curl --fail-with-body -sS http://127.0.0.1:8000/analyze \
 
 **실행 증빙.** 화면의 **실행 기록 및 다운로드**에서 요청 ID, 적재 버전, UTC 시작 시각, AutoRAG 검색 방식과 지연, OpenAI 원문 선택 및 Qwen 상태를 확인하고 같은 요청의 JSON을 저장할 수 있습니다. 다른 실행은 새 ID를 받습니다. AutoRAG Lite에서 확인한 검색 방식은 `minsync-bm25`입니다. 현재 분석 요청의 CPU 임베딩 사용 상태는 `not_used`입니다. [증빙 필드 계약](docs/dev02-execution-evidence.md)
 
+OpenAI `gpt-6-luna`는 공개 공시 구간을 선택합니다. 앱은 선택된 ID와 원문의 문자 범위를 검증하고, 행사 모델 `qwen3.7-plus`가 선택한 근거를 재확인해 표시합니다. 검증된 구간이 없으면 생성을 유보합니다. 제출관리의 내레이션 도구 `qwen3-tts-flash`와 음성 `Serena`는 별도 영상 작업에 속합니다.
+
 Qwen 인증은 팀원이 본인 WSL 터미널에서 `environment/qwen-setup`으로 등록합니다. `coverage.qwen.call`이 비어 있으면 호출 기록이 없습니다. 호출 시각과 지연, HTTP 상태, 요청 및 응답 모델을 확인할 수 있고 원문과 대조한 생성 인용만 결과에 표시합니다. 이 경로의 용도는 행사 Qwen 텍스트 생성입니다.
 
 ## 원문 범위와 기준일

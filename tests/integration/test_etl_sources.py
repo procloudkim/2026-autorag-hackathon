@@ -24,11 +24,12 @@ def originals(monkeypatch):
     from dev03_etl import Capture
 
     entries = json.loads((ROOT / "data/dev03-sources.json").read_text())
-    captures = [Capture(**entry) for entry in entries if (Path(raw) / entry["file"]).exists()]
-    assert len(captures) >= 5
+    captures = [Capture(**entry) for entry in entries]
     pages = {}
     for item in captures:
         path = Path(raw) / item.file
+        if not path.is_file():
+            path = Path(raw) / (item.sha256 + path.suffix)
         assert sha256(path.read_bytes()).hexdigest() == item.sha256
         if path.suffix == ".pdf":
             texts = {i: page.extract_text() for i, page in enumerate(PdfReader(path).pages, 1)}

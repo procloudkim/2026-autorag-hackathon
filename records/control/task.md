@@ -1,8 +1,12 @@
-State: GRAPH_ETL_IN_PROGRESS_PUBLICATION_HELD
+State: GRAPH_ETL_VERIFIED_PUBLICATION_HELD
 
 # RiskGraph 작업 인계
 
-## GRAPH-ETL 현재 작업
+## GRAPH-ETL 현재 인계
+
+운영 스냅샷은 `3e82bb99f9cb3b5a57f3591c446d08801bca58638f09e1532559c5180ab0cbac`입니다. 실제 정상 API와 Streamlit은 이 실행의 그래프와 원문을 반환합니다. DART 34건 중 영풍제지의 9건은 `00141404`로 모두 조회 후보가 됐습니다. 36개 문서 ID, 523노드와 176관계, 기준일 이후 검사용 9건과 교집합 0, 동일 입력 증가 0을 확인했습니다. 출력 폴더를 비워 시작한 공식 레시피도 통과했습니다. [총괄 재현 인계](dev-01.md), [문서별 및 API 결과](../../docs/graph-etl-results.md), [결정 0007](../../docs/adr/0007-product-integration-and-source-provenance.md). Git 조작은 발행 담당 소유입니다. 공개 및 제출 보류는 사용자가 관리합니다.
+
+## GRAPH-ETL 착수 당시 배정
 
 사용자의 15:24 KST 전후 정정으로 추가 촬영, 최종 영상, 출시 및 공개를 보류합니다. WSL 단일 발행 서비스의 수동 중지 후 상태는 inactive/dead였습니다. 기존 영상, 정본, 그래프와 원문은 보존합니다. Windows의 원문 변형 실험에서 기존 3문서 7발췌의 11노드와 8관계는 DART 문구를 바꾼 뒤에도 8관계가 모두 같았고 DuckDB의 SHOW TABLES는 0개였습니다. 이를 과거 수기 경로로 분류합니다. 실제 판정은 독립 문서 수, 빈 DB 재구축, 관계별 출처, 같은 입력 재실행, 변형 사본과 제품 화면으로 합니다. 목표는 독립 원문 30~60건입니다.
 
