@@ -2,6 +2,8 @@
 
 RiskGraph는 질문의 분석 기준일까지 공개된 금융 공시와 보고서를 탐색합니다. 기업과 기준일을 선택하면 원문 근거, 위험이 발생하는 조건, 반증과 확인할 수 없는 부분을 한 화면에서 검토할 수 있습니다.
 
+**[공개 앱에서 기업 분석 시작](https://riskgraph-live.vercel.app/)**. 세 기업 중 하나와 기준일을 선택하고 질문을 제출하세요. Vercel이 요청을 접수하고 WSL의 실제 분석 API가 원문과 그래프를 조회합니다. 분석 서버가 켜져 있어야 응답합니다. [공개 앱 운영 방법](deploy/README.md)
+
 개발을 시작하려면 [개발자 가이드](docs/development/README.md)에서 [기술 스택과 설치](docs/development/stack-and-setup.md), [DB 설계와 조회 예제](docs/development/database.md), [HTTP API 계약](docs/development/api.md), [용어집](GLOSSARY.md)을 확인하세요.
 
 | 사례 | 기본 분석 기준일 | 확인할 질문 |
