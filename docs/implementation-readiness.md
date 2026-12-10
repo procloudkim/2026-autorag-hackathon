@@ -83,7 +83,7 @@ PY
 
 | 항목과 공식 출처 | 최신 안정 / 고정 / 실설치 | 최소 명령과 기대 | 판정, 관측과 남은 조치 |
 | --- | --- | --- | --- |
-| [Qwen API](https://help.aliyun.com/en/model-studio/compatibility-of-openai-with-dashscope), [로컬 점검기](../environment/qwen-check) | 원격 서비스라 설치 및 패키지 버전 해당없음 / 대회 지급 모델 설정 / 로컬 점검기 있음 (공식 문서 14:46 조회) | `environment/qwen-check --status`로 설정 확인. 키 등록 후 `environment/qwen-check`에서 인증 응답 본문 유무만 검증 | 14:53 키 미등록. 15:16 설정 확인. 15:17 DEV-02가 신라젠 실제 요청에서 HTTP 200, 요청 및 응답 모델 `qwen3.7-plus`, 원문 인용 검증 성공을 확인했습니다. 요청별 실패와 유보, 다른 실행의 측정값은 해당 ID별로 판정합니다. [실행 증거 계약](dev02-execution-evidence.md), [DEV-02 인계](../.scratch/control/dev-02.md) |
+| [Qwen API](https://help.aliyun.com/en/model-studio/compatibility-of-openai-with-dashscope), [로컬 점검기](../environment/qwen-check) | 원격 서비스라 설치 및 패키지 버전 해당없음 / 대회 지급 모델 설정 / 로컬 점검기 있음 (공식 문서 14:46 조회) | `environment/qwen-check --status`로 설정 확인. 키 등록 후 `environment/qwen-check`에서 인증 응답 본문 유무만 검증 | 16:05 KST 신라젠 정상 UI 요청에서 OpenAI `gpt-6-luna`와 행사 `qwen3.7-plus`가 모두 HTTP 200을 반환했습니다. 선택된 공시 인용과 원문 구간을 재검증했습니다. 14:53 및 15:11의 Qwen 키 미등록은 등록 전 관측입니다. [모델별 실측](evidence/shillajen-model-citations.json). [실행 증거 계약](dev02-execution-evidence.md), [DEV-02 인계](../.scratch/control/dev-02.md) |
 
 ## 6. 구현 및 DB 레이아웃 | READY-01 RAG-오케
 

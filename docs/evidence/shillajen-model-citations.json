@@ -1,0 +1,97 @@
+{
+  "ui": "Windows Chrome, Streamlit 8501",
+  "api": "POST /analyze",
+  "company": "신라젠",
+  "cutoff": "2019-03-21",
+  "question": "2019년 3월 21일 증권 발행결과 공시의 제30회 전환사채 실제발행금액과 납입일은 무엇인가요?",
+  "id": "b81cee35-daae-4e7f-9999-f1a9e81af311",
+  "openai": {
+    "started_at": "2026-12-10T07:05:03.015Z",
+    "elapsed_ms": 6230,
+    "purpose": "public_disclosure_evidence_extraction",
+    "requested_model": "gpt-6-luna",
+    "response_model": "gpt-6-luna",
+    "http_status": 200
+  },
+  "qwen": {
+    "started_at": "2026-12-10T07:05:09.385Z",
+    "elapsed_ms": 8334,
+    "purpose": "grounded_evidence_generation",
+    "requested_model": "qwen3.7-plus",
+    "response_model": "qwen3.7-plus",
+    "http_status": 200
+  },
+  "source": {
+    "evidence_id": "DART-20190321901014-SETTLEMENT",
+    "document_id": "DART-20190321901014",
+    "segment_id": "DART-20190321901014-SETTLEMENT:56:179",
+    "quote": "발행내역 발행예정주식수(주) - 발행예정금액(원) 110,000,000,000 발행결정 최초 이사회결의일 2019-03-19 실제발행주식수(주) - 실제발행금액(원) 110,000,000,000 납입일 2019-03-21",
+    "published_at": "2019-03-21",
+    "location": "본문 §1~3 실제 발행과 납입",
+    "source_sha256": "3df06e5265965fda451f0dcca7463f4c8de8dd776be62aa8aeadfa929ff5e45d",
+    "source_span": [
+      124,
+      247
+    ],
+    "source_url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20190321901014&dcmNo=6561425&eleId=0&offset=0&length=0&dtd=HTML"
+  },
+  "claim": {
+    "evidence_id": "DART-20190321901014-SETTLEMENT",
+    "quote": "발행내역 발행예정주식수(주) - 발행예정금액(원) 110,000,000,000 발행결정 최초 이사회결의일 2019-03-19 실제발행주식수(주) - 실제발행금액(원) 110,000,000,000 납입일 2019-03-21"
+  },
+  "source_http_status": 200,
+  "downloaded_sha256": "3df06e5265965fda451f0dcca7463f4c8de8dd776be62aa8aeadfa929ff5e45d",
+  "displayed_id_matches_receipt": true,
+  "models_and_citations_on_screen": true,
+  "official_link_opened": true,
+  "snapshot": "3e82bb99f9cb3b5a57f3591c446d08801bca58638f09e1532559c5180ab0cbac",
+  "autorag": [
+    "minsync-bm25"
+  ],
+  "openai_original_spans_checked": [
+    {
+      "evidence_id": "DART-20190321901014-SETTLEMENT",
+      "source_span": [
+        124,
+        247
+      ],
+      "source_sha256": "3df06e5265965fda451f0dcca7463f4c8de8dd776be62aa8aeadfa929ff5e45d",
+      "source_url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20190321901014&dcmNo=6561425&eleId=0&offset=0&length=0&dtd=HTML",
+      "published_at": "2019-03-21"
+    },
+    {
+      "evidence_id": "DART-20190321901014-e0-3df06e526596-0",
+      "source_span": [
+        266,
+        344
+      ],
+      "source_sha256": "3df06e5265965fda451f0dcca7463f4c8de8dd776be62aa8aeadfa929ff5e45d",
+      "source_url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20190321901014&dcmNo=6561425&eleId=0&offset=0&length=0&dtd=HTML",
+      "published_at": "2019-03-21"
+    },
+    {
+      "evidence_id": "KIND-20190319002301-4",
+      "source_span": [
+        374,
+        450
+      ],
+      "source_sha256": "f596cdd9e547a009345ab4d74367f678aa75e783f42e28843e5c5ede865c376c",
+      "source_url": "https://kind.krx.co.kr/external/2019/03/19/000667/20190319002301/11324.htm",
+      "published_at": "2019-03-19"
+    },
+    {
+      "evidence_id": "KIND-20190319002301-20C",
+      "source_span": [
+        6880,
+        7067
+      ],
+      "source_sha256": "f596cdd9e547a009345ab4d74367f678aa75e783f42e28843e5c5ede865c376c",
+      "source_url": "https://kind.krx.co.kr/external/2019/03/19/000667/20190319002301/11324.htm",
+      "published_at": "2019-03-19"
+    }
+  ],
+  "observed_at": "2026-12-10T16:06:17+09:00",
+  "openai_status": "verified",
+  "qwen_status": "verified",
+  "execution_started_at": "2026-12-10T07:05:00.174Z"
+}

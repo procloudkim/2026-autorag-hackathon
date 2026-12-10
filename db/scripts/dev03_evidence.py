@@ -214,6 +214,21 @@ def compare(driver, documents):
             }, ensure_ascii=False))
 
 
+def hydrate_public_filings(work_dir):
+    directory = work_dir.resolve() / "public-filings"
+    try:
+        subprocess.run(
+            [sys.executable, "-B", str(ROOT / "data/filing-recipe/hydrate.py"), "--output", str(directory)],
+            capture_output=True, check=True, timeout=600,
+        )
+    except (OSError, subprocess.SubprocessError) as error:
+        raise ValueError(f"public filing hydration failed ({type(error).__name__})") from error
+    catalog = directory / "as_of/document-inputs.jsonl"
+    if not catalog.is_file() or catalog.stat().st_size == 0:
+        raise ValueError("public filing hydration did not produce an as-of catalog")
+    return catalog
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", choices=["fetch", "load", "compare", "rebuild", "link-selection"])
@@ -225,10 +240,23 @@ def main():
     parser.add_argument("--additional-inputs", type=Path)
     parser.add_argument("--additional-document", action="append", default=[])
     parser.add_argument("--filings", type=Path, help="optional pre-cutoff official filing catalog")
+    parser.add_argument("--public-filings", action="store_true", help="hydrate the bundled public filing recipe for rebuild")
+    parser.add_argument("--as-of", action="append", default=[], metavar="COMPANY=YYYY-MM-DD",
+                        help="include a company cutoff graph lookup in the rebuild receipt (repeatable)")
     parser.add_argument("--selection", type=Path, help="local sanitized OpenDART selection receipt")
     options = parser.parse_args()
     command = options.command
     try:
+        if options.as_of:
+            if command != "rebuild":
+                raise ValueError("--as-of requires rebuild")
+            from dev03_etl import parse_as_of
+
+            options.as_of = parse_as_of(options.as_of)
+        if options.public_filings:
+            if command != "rebuild" or options.filings is not None:
+                raise ValueError("--public-filings requires rebuild and cannot be combined with --filings")
+            options.filings = hydrate_public_filings(options.work_dir)
         if command == "link-selection":
             from dev03_dart_selection import link_files
 

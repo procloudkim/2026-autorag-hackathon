@@ -4,7 +4,7 @@
 - **원본 소스** `~/autorag-hackathon`, RAG-오케, RAG-coder, RAG-codeer-2 담당, 읽기 전용 점검
 - **채팅 경로** 소스팀 → 사용자 지정 **해커톤제출관리** → 이 문서와 [제출 체크리스트](SUBMISSION_CHECKLIST.md)
 - **보존 자료** [175초 파일과 종전 Windows 인계](#dev-04-175초-확정-영상-및-windows-인계), [사용자 제출 답안](FORM_DRAFT.md)
-- **현재 우선순위** [영상과 공개 보류, 원문 ETL 증거 인계](#영상과-공개-보류-원문-etl-증거-인계)
+- **현재 상태** [실제 공개 확인과 제출 답안 인계](#실제-공개-확인과-제출-답안-인계), [원문 ETL 증거 인계](#영상과-공개-보류-원문-etl-증거-인계)
 
 ## 운영 상태
 
@@ -148,11 +148,7 @@ DEV-05 당시 대조에서 기존 ETL은 원문 발췌에 성공했으나 관계
 
 15:55 KST 사용자가 최종 점검을 마친 GitHub 저장소와 데모 Pages의 비로그인 공개를 승인했다. 배포 실행은 **Windows 공개 담당**, 공식 폼 이메일 동의와 전송은 **사용자 전담**이다. [공개 권한 결정 3002.13](adr/3002-submission-authorization.md)
 
-배포할 파일은 [확정 175초 MP4](video/RiskGraph-IF-I-HAD-KNOWN-175s.mp4)다. 파일 크기 5,299,595 bytes, 1920×1080, 30fps, SHA-256 f696df74bba20bb46934671b8c26a7f809f305db87378bffbb1208b5c3978b01. Windows에서 사용하는 공유 경로는 아래와 같다.
-
-~~~text
-\\wsl.localhost\AX-BASE\home\k\autorag-hackathon-output\2026-12-10\video\RiskGraph-IF-I-HAD-KNOWN-175s.mp4
-~~~
+당시 Windows에 인계한 [175초 MP4](video/RiskGraph-IF-I-HAD-KNOWN-175s.mp4)는 5,299,595 bytes, 1920×1080, 30fps, SHA-256 f696df74bba20bb46934671b8c26a7f809f305db87378bffbb1208b5c3978b01다.
 
 확정본의 01:40~02:00에 같은 제품 요청의 OpenAI `gpt-6-luna`와 행사 Qwen `qwen3.7-plus` 실제 화면이 있으며, 두 호출 모두 HTTP 200 및 `verified`였다. [본 촬영 영수증](video/final-main-receipt.json), [후속 질문 영수증](video/final-followup-receipt.json), [QA 및 장면별 증거](video/PRODUCTION.md)
 
@@ -165,3 +161,11 @@ DEV-05 당시 대조에서 기존 ETL은 원문 발췌에 성공했으나 관계
 이 단계의 결과물은 [원문 ETL 제출 증거표](SUBMISSION_CHECKLIST.md#3-데이터-및-etl-제출-증거표)다. 개발팀의 빈 체크아웃 기준 `3c97b563`에서 DART 원문 34건, 정본 `3e82bb99f9cb`, Neo4j 523노드 및 176관계, 동일 입력 재실행 증가 0을 대조했다. 공식 입력, 수집 및 적재 명령, DuckDB 발췌, 격리 실행 영수증, 기준일 대조 및 원문 역추적을 연결했다. 공개와 새 영상은 최신 보류 상태를 유지한다. 제출은 준비 중이며 이메일 동의, 공식 폼과 접수 확인은 사용자 전담이다. **17:40 KST** 마감과 기존 5분 감시를 유지한다.
 
 16:00:26 KST Windows Chrome 기능 검사에서 영풍제지의 첫 분석과 같은 기준일 후속 질문이 모두 정본 `3e82bb99f9cb`를 사용했다. 공시 시간선, 근거 카드와 DART 원문 열람의 연결을 제출 증거표에 추가했다. 이 검사는 결정 3007.17에 연결한다.
+
+## 실제 공개 확인과 제출 답안 인계
+
+16:06 KST 비로그인 GitHub 저장소와 Pages가 HTTP 200이었다. Pages MP4가 범위 요청에 `206`, `Content-Range: bytes 0-15/5299595`, `Content-Type: video/mp4`를 반환했다. 전체 파일 HTTP 200 응답을 받아 기존 QA 파일과 바이트 단위로 비교했고, SHA-256 `f696df74bba20bb46934671b8c26a7f809f305db87378bffbb1208b5c3978b01`이 일치했다. 영상 및 AAC를 전체 디코딩하고 175.000초, 1920×1080, 30fps를 확인했다. 16:10 KST 새 비로그인 Edge 세션에서 Pages가 제공한 같은 MP4가 175초에 정상 종료했다. [공개 저장소](https://github.com/procloudkim/2026-autorag-hackathon), [데모 Pages](https://procloudkim.github.io/2026-autorag-hackathon/), [공개 최종 MP4](https://procloudkim.github.io/2026-autorag-hackathon/media/riskgraph-demo.mp4)
+
+공개 모드의 소스 기준 커밋은 `ea297fc567ab8e62b1a9b92020e7d21bf29aa2cd`, Pages 배포 커밋은 `2d39d2051a47f25f75544e69b8ac1dbf3814cb4c`다. 기존 기록 동기화는 16:09 KST에 공개용 `records/operations/2026-12-10/FORM_DRAFT.md` 로컬 사본을 갱신했다. 단일 발행기는 16:08:13 KST에 총괄이 중지했고 공개 `main`의 최신 사본은 미반영 상태다. 지정 Git 발행 담당과 Windows에 인계한다. 신규 영상 및 추가 배포 보류를 유지한다. [복사용 최종 답안](FORM_DRAFT.md), [공개 실측 결정 3002.15](adr/3002-submission-authorization.md)
+
+공식 접수 영수증은 **미접수**다. 사용자 본인이 이메일 기록에 동의하고 **17:40 KST**까지 폼을 전송한다.

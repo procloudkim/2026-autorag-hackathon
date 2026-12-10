@@ -2,6 +2,10 @@ State: GRAPH_ETL_VERIFIED_PUBLICATION_HELD
 
 # RiskGraph 작업 인계
 
+## DEV-01 모델 인용 실측
+
+16:05 KST 신라젠 화면 요청 `[private session reference omitted]`. 실제 OpenAI `gpt-6-luna` 200/verified, 행사 Qwen `qwen3.7-plus` 200/verified. 15:11 키 미등록은 등록 전 기준선이며 현재 결과는 정상 UI에서 두 서비스를 사용한 실행입니다. [질문 및 재현](../../README.md), [공식 원문과 호출 대조](../../docs/evidence/shillajen-model-citations.json).
+
 ## DEV-01 화면 통합
 
 15:58 KST, 기업의 당시 이름 또는 DART 코드 선택, 분석 기준일, 공시 공개 시간선, 두 단계 그래프와 원문, 이전 질문을 포함하는 후속 질의를 운영 로컬 UI에 연결했습니다. 8501의 상태 응답과 8000의 `GET /ready`에서 준비 상태 및 3e82 스냅샷을 확인하고 DEV-04에 명령과 주소를 전달했습니다. 시장 가격은 미적재입니다. 영상 및 공개 보류는 별도 운영 경계입니다. [실행 지침](../../README.md)

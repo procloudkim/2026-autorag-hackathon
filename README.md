@@ -15,12 +15,26 @@ RiskGraph는 질문의 분석 기준일까지 공개된 금융 공시와 보고�
 1. 기준일 이내 DART 원문을 빈 출력 폴더에 재취득하고 제품 그래프를 다시 만듭니다. 준비된 로컬 Neo4j와 AutoRAG Lite가 필요합니다. Neo4j 인증 경로는 [Compose 구성](docker-compose.yml)에 있습니다. 실행 중인 `autorag-hackathon` 컨테이너는 이 checkout의 `corpus/`를 `/corpus`에 마운트해야 합니다. 원문 획득과 그래프 적재는 모델 키 없이 실행할 수 있습니다.
 
    ```bash
-   .venv/bin/python -B data/filing-recipe/hydrate.py --output .scratch/dart-filings
-   .venv/bin/python -B db/scripts/dev03_evidence.py rebuild --fetch \
-     --filings .scratch/dart-filings/as_of/document-inputs.jsonl
+   .venv/bin/python -B db/scripts/dev03_evidence.py rebuild --fetch --public-filings \
+     --as-of '신라젠=2019-07-10' --as-of '태영건설=2023-06-30' --as-of '영풍제지=2023-08-31'
    ```
 
-   첫 명령은 공식 접수 색인, 원문 바이트, 추출 텍스트의 지문을 대조합니다. 두 번째는 기본 KIND, 한국신용평가, DART 캡처를 취득하고 카탈로그의 원문을 파싱합니다. DuckDB 영속 테이블, Neo4j 스냅샷, 검색용 발췌 파일과 AutoRAG 인덱스를 만든 뒤 검증된 스냅샷을 서비스에 연결합니다. 성공 영수증은 `.scratch/dev03-etl/receipt.json`, 활성 버전과 읽기 전용 DuckDB 경로는 `.scratch/dev03-etl/active.json`입니다. 같은 인자로 다시 실행하면 같은 버전의 신규 노드와 관계가 0인지 영수증에서 확인할 수 있습니다. [공개 URL 및 SHA-256 재취득 레시피](data/filing-recipe/README.md)
+   한 명령에서 공식 DART 카탈로그의 기준일 이내 공시와 기본 KIND, 한국신용평가, DART 원문을 취득합니다. 원문 SHA-256을 대조하고 서식의 표, 문단과 날짜를 파싱해 DuckDB의 원천, 문서, 발췌, 개체, 사건, 관계 테이블에 넣습니다. 같은 버전을 Neo4j에 적재하고 요청한 기업별 기준일로 두 단계 경로와 원문 위치를 조회합니다. 제품 namespace는 검색용 발췌와 AutoRAG 인덱스 검증까지 마친 뒤 활성화됩니다. 성공 영수증은 `.scratch/dev03-etl/receipt.json`, 활성 포인터는 `.scratch/dev03-etl/active.json`입니다. 영수증의 `as_of`는 질의별 경로 수와 인용, `lineage_path`는 전체 관계의 원문 위치를 제공합니다.
+
+   **원본 보존을 위한 독립 재현**은 아래 명령으로 실행할 수 있습니다. 처음에는 새로운 namespace와 비어 있는 작업 폴더를 선택하고, 두 번째에는 같은 명령을 반복하세요.
+
+   ```bash
+   .venv/bin/python -B db/scripts/dev03_evidence.py rebuild --fetch --public-filings \
+     --namespace riskgraph-local-audit --work-dir .scratch/riskgraph-local-audit \
+     --as-of '신라젠=2019-07-10' --as-of '태영건설=2023-06-30' \
+     --as-of '영풍제지=2023-08-31' --as-of '신라젠=2019-03-18'
+   RISKGRAPH_REBUILD_RECEIPT=.scratch/riskgraph-local-audit/receipt.json \
+     .venv/bin/python -B -m pytest -q tests/integration/test_rebuild_receipt.py
+   ```
+
+   첫 명령의 `duckdb.created`, `neo4j.created`가 같은 입력으로 재실행했을 때 모두 0인지 확인합니다. 두 번째 명령은 영속 staging, 실제 Neo4j, 보존한 원문 바이트를 독립 대조합니다. 원천 지문 불일치는 종료 코드 1과 JSON 실패 보고로 확인합니다. 수기 `data/manifest.jsonl`을 사용하는 과거 `load` 명령은 이 재구축 경로에 포함되지 않습니다. [실측 및 반례](docs/graph-etl-results.md)
+
+   기존 수집·적재 분리 절차도 지원합니다. `.venv/bin/python -B data/filing-recipe/hydrate.py --output .scratch/dart-filings`를 실행한 뒤 `--public-filings` 자리에 `--filings .scratch/dart-filings/as_of/document-inputs.jsonl`을 전달합니다. [공개 취득 레시피](data/filing-recipe/README.md)
 
 2. API를 기동합니다. 대화형 API 명세는 로컬 `http://127.0.0.1:8000/docs`에서 열 수 있습니다.
 
@@ -56,7 +70,18 @@ curl --fail-with-body -sS http://127.0.0.1:8000/analyze \
 
 **실행 증빙.** 화면의 **실행 기록 및 다운로드**에서 요청 ID, 적재 버전, UTC 시작 시각, AutoRAG 검색 방식과 지연, OpenAI 원문 선택 및 Qwen 상태를 확인하고 같은 요청의 JSON을 저장할 수 있습니다. 다른 실행은 새 ID를 받습니다. AutoRAG Lite에서 확인한 검색 방식은 `minsync-bm25`입니다. 현재 분석 요청의 CPU 임베딩 사용 상태는 `not_used`입니다. [증빙 필드 계약](docs/dev02-execution-evidence.md)
 
-OpenAI `gpt-6-luna`는 공개 공시 구간을 선택합니다. 앱은 선택된 ID와 원문의 문자 범위를 검증하고, 행사 모델 `qwen3.7-plus`가 선택한 근거를 재확인해 표시합니다. 검증된 구간이 없으면 생성을 유보합니다. 제출관리의 내레이션 도구 `qwen3-tts-flash`와 음성 `Serena`는 별도 영상 작업에 속합니다.
+## 두 모델의 실제 공시 인용
+
+**2026-12-10 16:05 KST 실측.** Windows Chrome에서 신라젠을 선택하고 기준일을 **2019-03-21**로 설정한 뒤 “2019년 3월 21일 증권 발행결과 공시의 제30회 전환사채 실제발행금액과 납입일은 무엇인가요?”라고 질문했습니다. **실행 기록 및 다운로드**를 열면 같은 요청의 모델 ID, 용도, 인용문과 공시 원문 링크를 볼 수 있습니다.
+
+| 실제 응답 모델 | 이 요청에서 수행한 작업 | 서비스 호출 |
+| --- | --- | --- |
+| OpenAI `gpt-6-luna` | AutoRAG 검색과 그래프 조회로 찾은 공시에서 구간 4개를 선택. 앱이 선택한 구간을 원천 문자 위치에 대조 | HTTP 200, 6.230초 |
+| 행사 Qwen `qwen3.7-plus` | OpenAI가 선택해 검증된 구간 중 발행결과 공시의 근거를 답변 인용으로 선택 | HTTP 200, 8.334초 |
+
+두 모델이 같은 공시에서 가리킨 구절은 **“실제발행금액(원) 110,000,000,000 납입일 2019-03-21”**입니다. 독립 검증에서 공식 원문 2개를 다시 받아 파일 SHA-256과 선택된 네 구간의 문자열을 확인했습니다. 화면의 링크로 공시 본문이 열렸고, 정규화된 원문의 문자 구간 `[124, 247)`이 화면과 영수증의 인용문 전체에 일치했습니다. 실행 ID는 `b81cee35-daae-4e7f-9999-f1a9e81af311`입니다. [DART 증권 발행결과 원문](https://dart.fss.or.kr/report/viewer.do?rcpNo=20190321901014&dcmNo=6561425&eleId=0&offset=0&length=0&dtd=HTML), [같은 요청의 화면 및 서비스 검증 기록](docs/evidence/shillajen-model-citations.json)
+
+15:11 KST의 키 미등록은 등록 전 관측입니다. 위 상태는 실제 분석 요청의 호출 및 인용 검증 결과입니다. 행사 모델의 인증 사전점검과 제품 요청별 결과는 구분합니다. 영상 내레이션용 `qwen3-tts-flash`와 음성 `Serena`는 별도 제출관리 작업에 속합니다.
 
 Qwen 인증은 팀원이 본인 WSL 터미널에서 `environment/qwen-setup`으로 등록합니다. `coverage.qwen.call`이 비어 있으면 호출 기록이 없습니다. 호출 시각과 지연, HTTP 상태, 요청 및 응답 모델을 확인할 수 있고 원문과 대조한 생성 인용만 결과에 표시합니다. 이 경로의 용도는 행사 Qwen 텍스트 생성입니다.
 
@@ -77,7 +102,7 @@ DART 기준일 이내 34개 접수번호에서 본문 및 섹션 49개를 취득
 .venv/bin/python -B -m pytest -q tests/integration/test_api.py tests/integration/test_ui.py
 RISKGRAPH_LIVE_E2E=1 .venv/bin/python -B -m pytest -q tests/integration/test_live_analysis.py
 RISKGRAPH_ETL_RAW=.scratch/dev03-etl/raw \
-RISKGRAPH_FILING_CATALOG=.scratch/dart-filings/as_of/document-inputs.jsonl \
+RISKGRAPH_FILING_CATALOG=.scratch/dev03-etl/public-filings/as_of/document-inputs.jsonl \
   .venv/bin/python -B -m pytest -q tests/integration/test_etl_sources.py tests/integration/test_serving_etl.py
 ```
 

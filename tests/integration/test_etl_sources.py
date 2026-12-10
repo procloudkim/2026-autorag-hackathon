@@ -98,3 +98,36 @@ def test_renaming_issuer_in_a_filing_changes_the_derived_entities(originals):
     actual = edges(extract(captures, changed))
     assert actual[("발행사검증용", "HAS_MAJOR_SHAREHOLDER", "대양금속")] == 1
     assert not any("영풍제지" in name for a, _, b in actual for name in (a, b))
+
+
+def test_credit_amount_and_negated_risk_follow_the_source_language(originals):
+    """Change extracted PDF text only in this parser control, outside the serving corpus."""
+    from dev03_etl import extract
+
+    captures, pages = originals
+    report = next(c for c in captures if c.file.endswith(".pdf"))
+    original = pages[report.source_id][2]
+    changed = original.replace("2.4조원까지 확대", "9.7조원까지 확대").replace(
+        "상환부담이 동사로 전이될 가능성이 상존하고 있다", "상환부담이 동사로 전이될 가능성이 없다"
+    )
+    assert "9.7조원까지 확대" in changed and "전이될 가능성이 없다" in changed
+    rows = extract(captures, {**pages, report.source_id: {**pages[report.source_id], 2: changed}})
+    event = next(row for row in rows["event"] if row["event_type"] == "CREDIT_REVIEW")
+    assert json.loads(event["details"])["guarantee_trillion_krw"] == "9.7"
+    assert not any(row["kind"] == "MAY_TRANSFER_REPAYMENT_BURDEN" for row in rows["relation"])
+
+
+def test_bond_round_and_principal_are_read_from_the_original_filing(originals):
+    from dev03_etl import extract
+
+    captures, pages = originals
+    bond = next(c for c in captures if "kind.krx.co.kr" in c.url)
+    original = pages[bond.source_id][0]
+    changed = original.replace("사채의 종류 회차 30", "사채의 종류 회차 77").replace(
+        "권면총액 (원) 110,000,000,000", "권면총액 (원) 700,000,000"
+    )
+    assert "회차 77" in changed and "권면총액 (원) 700,000,000" in changed
+    rows = extract(captures, {**pages, bond.source_id: {0: changed}})
+    event = next(row for row in rows["event"] if row["event_type"] == "BOND_ISSUANCE_DECISION")
+    assert json.loads(event["details"]) == {"round": 77, "principal_krw": 700000000}
+    assert any("제77회" in target for _, _, target in edges(rows))
