@@ -13,7 +13,8 @@
     "2001",
     "2002",
     "2003",
-    "2004"
+    "2004",
+    "2005"
   ],
   "evidence": [
     "src:docs/adr/2000-financial-evidence-and-evaluation.md",
@@ -45,8 +46,12 @@
     "src:data/README-web-evidence.md",
     "src:docs/dev03-retrospective-sources.md",
     "src:docs/adr/2004-web-evidence-and-capture-boundary.md",
-    "ops:2026-12-10/video/DEV03_CAPTURE_EVIDENCE.md"
+    "ops:2026-12-10/video/DEV03_CAPTURE_EVIDENCE.md",
+    "src:tests/verification/grounding_contract.py",
+    "src:tests/verification/test_release_grounding.py",
+    "src:docs/adr/2005-product-grounding-verification.md",
+    "src:.scratch/control/dev-03-openai-grounding.md"
   ],
-  "understood": "금융 원문의 공식 공개일과 조항을 검증하고 비공개 원문과 평가를 격리했습니다. DB 설치·인증·읽기와 Windows 경유 결과를 READY-03에 연결했습니다. DEV-03의 실제 두 단계 그래프, 기준일 차단, 유보, B0와 AutoRAG 비교 및 TDD 결과를 ADR 2003과 인계에 기록했습니다. 개발 결과 이후 지침 해시와 본인 ACK를 갱신합니다. 기업 사건과 위험 간선은 원문 공개일, 기준일, 위치와 링크를 대조하고 사후 회고를 분석 및 촬영에서 분리합니다.",
-  "recorded_at": "2026-12-10T15:11:20+09:00"
+  "understood": "금융 원문의 공식 공개일과 조항을 검증하고 비공개 원문과 평가를 격리했습니다. DB 설치·인증·읽기와 Windows 경유 결과를 READY-03에 연결했습니다. DEV-03의 실제 두 단계 그래프, 기준일 차단, 유보, B0와 AutoRAG 비교 및 TDD 결과를 ADR 2003과 인계에 기록했습니다. 개발 결과 이후 지침 해시와 본인 ACK를 갱신합니다. 기업 사건과 위험 간선은 원문 공개일, 기준일, 위치와 링크를 대조하고 사후 회고를 분석 및 촬영에서 분리합니다. OpenAI 근거의 공식 원문 연속 범위와 Qwen의 선택 근거 내부 인용을 독립 검증합니다. 대역 및 실제 API 제어 결과와 출시본의 두 모델 실측 상태를 구분합니다.",
+  "recorded_at": "2026-12-10T15:23:35+09:00"
 }

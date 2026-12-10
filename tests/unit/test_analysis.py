@@ -106,3 +106,38 @@ def test_execution_links_actual_search_evidence_but_missing_key_has_no_qwen_call
     }]
     assert result["coverage"]["qwen"]["call"] is None
     assert result["execution"]["cpu_embedding"]["status"] == "not_used"
+
+
+def test_only_openai_quotes_matching_their_original_id_reach_qwen():
+    class SelectionPorts(ConditionalPorts):
+        def extract(self, evidence):
+            return "responded", {"claims": [
+                {"evidence_id": "e1", "quote": self.quote},
+                {"evidence_id": "unknown", "quote": self.quote},
+                {"evidence_id": "e1", "quote": "발췌에 없는 긍정 결론은 받아들이지 않습니다."},
+            ]}, {"response_model": "gpt-4.1-mini-test"}
+
+        def generate(self, company, cutoff, question, evidence):
+            assert [(item.evidence_id, item.quote) for item in evidence] == [("e1", self.quote)]
+            return "responded", {
+                "status": "supported", "claims": [{"evidence_id": "e1", "quote": self.quote}],
+            }, None
+
+    result = Analysis(SelectionPorts()).analyze("회사", "2023-01-01", "조건은?")
+    assert result["coverage"]["openai"]["status"] == "verified"
+    assert result["coverage"]["openai"]["rejected_count"] == 2
+    assert result["coverage"]["qwen"]["status"] == "verified"
+
+
+def test_openai_with_no_valid_quotes_keeps_sources_but_skips_qwen():
+    class UnusablePorts(ConditionalPorts):
+        def extract(self, evidence):
+            return "responded", {"claims": [{"evidence_id": "wrong", "quote": self.quote}]}, None
+
+        def generate(self, *args):
+            raise AssertionError("Qwen must not receive unverified extracts")
+
+    result = Analysis(UnusablePorts()).analyze("회사", "2023-01-01", "조건은?")
+    assert result["cards"][0]["citations"][0]["evidence_id"] == "e1"
+    assert result["coverage"]["openai"]["status"] == "unverified_output"
+    assert result["coverage"]["qwen"]["status"] == "not_run_no_verified_selection"

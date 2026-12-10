@@ -30,7 +30,8 @@ ROOT_FILES = {"AGENTS.md", "PRD.md", "README.md", "GLOSSARY.md", "ARCHITECTURE.m
               "EVALUATION.md", "DATA_MANIFEST.md", "SECURITY.md", "pyproject.toml", "uv.lock",
               "docker-compose.yml", ".gitignore", ".python-version", ".env.example", "app.py",
               "streamlit_app.py", "Makefile", "LICENSE", "pytest.ini", "conftest.py"}
-TREES = {"src", "app", "backend", "frontend", "riskgraph", "db", "tests", "docs", "scripts", "environment"}
+TREES = {"src", "app", "backend", "frontend", "riskgraph", "db", "tests", "docs", "scripts", "environment",
+         "etl", "pipeline", "pipelines", "ingestion"}
 SUFFIX = {".py", ".md", ".toml", ".sql", ".cypher", ".yml", ".yaml", ".json", ".txt", ".sh",
           ".ts", ".tsx", ".js", ".jsx", ".html", ".css", ".csv", ".gitkeep"}
 DENIED_NAMES = {".aws", ".ssh", ".codex", ".agents", ".scratch", ".git", ".venv", "node_modules",
@@ -67,10 +68,12 @@ RECORDS_PATH = re.compile(
 
 
 def managed(name):
-    if not safe_path(name):
+    if not safe_path(name) or name == "docs/index.html" or name.startswith("docs/media/"):
         return False
     path = PurePosixPath(name)
-    if name in ROOT_FILES or name == WORKFLOW or RECORDS_PATH.fullmatch(name):
+    if name in ROOT_FILES or name == WORKFLOW or RECORDS_PATH.fullmatch(name) or name in {
+        "data/manifest.jsonl", "data/web-evidence.json", "data/README-dev03.md", "data/README-web-evidence.md"
+    }:
         return True
     if path.parts[0] not in TREES or any(p.lower() in DENIED_NAMES or p.startswith(".env") for p in path.parts):
         return False
@@ -295,9 +298,17 @@ def deliver(head, runid):
     p = cmd([str(dest / "venv/bin/python"), "-B", "db/scripts/smoke.py", "duckdb"], cwd=source, env=env)
     if b"PASS duckdb" not in p:
         raise Hold("release smoke did not pass")
+    smoke = "DuckDB PASS"
+    if (source / "src/riskgraph/api.py").is_file():
+        check = ("from fastapi.testclient import TestClient; from riskgraph.api import app; "
+                 "response = TestClient(app).get('/openapi.json'); "
+                 "assert response.status_code == 200 and 'post' in response.json()['paths']['/analyze']")
+        cmd([str(dest / "venv/bin/python"), "-B", "-c", check],
+            cwd=source, env={**env, "PYTHONPATH": str(source / "src")})
+        smoke += ", FastAPI /analyze schema PASS"
     save(RELEASES / "current.json", {"sha": head, "run": runid, "directory": str(source),
-                                    "checksum": hashlib.sha256(package).hexdigest()})
-    log("delivered", sha=head, run=runid, path=str(source), smoke="DuckDB PASS")
+                                    "checksum": hashlib.sha256(package).hexdigest(), "smoke": smoke})
+    log("delivered", sha=head, run=runid, path=str(source), smoke=smoke)
 
 
 def fix_branch(s, pending, newbase):

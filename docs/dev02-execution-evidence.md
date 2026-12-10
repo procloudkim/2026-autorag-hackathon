@@ -9,8 +9,10 @@
 | 행사 Qwen | `coverage.qwen.status`, `call.started_at`, `elapsed_ms`, `purpose`, `requested_model`, `response_model`, `http_status`, `verified_excerpt` | `call=null`이면 HTTP 호출 기록이 없습니다. 응답 모델 값이 없으면 요청에 사용한 모델 ID와 실제 응답 모델을 구분합니다. 확인된 인용문만 짧은 응답 예시로 사용합니다. 전송 및 검증 실패는 생성 성공으로 표시하지 않습니다. |
 | CPU 임베딩 | `execution.cpu_embedding.status` | 현재 분석 요청의 상태는 `not_used`입니다. READY-02의 한국어 CPU 검증은 별도 실행이며 행사 Qwen HTTP 호출과 구분합니다. |
 
-2026-12-10 15:14 KST 첫 실행 증빙에서 신라젠의 검색 방식은 `minsync-bm25`였으며 AutoRAG 출처 3건과 호출 지연 2,134ms를 관측했습니다. 같은 실행의 Qwen 상태는 `unverified_missing_key`이며 `call=null`이었습니다. 촬영 시에는 해당 화면에서 새로 실행한 ID로 증빙을 연결합니다. Qwen의 모델 및 공개 메타데이터 검증은 현재 HTTP 대역 테스트 결과입니다.
+2026-12-10 15:21 KST, Streamlit AppTest가 실제 분석 API에 제출한 신라젠 실행에서 화면의 실행 ID와 공개 JSON의 ID가 `bfcf5cf8-212e-49c4-9334-28aed44484e5`로 일치했습니다. 같은 실행의 AutoRAG는 `minsync-bm25`, 출처 3건, UTC `06:21:53.697Z`, 1,899ms였습니다. Qwen 요청 모델과 응답 모델은 모두 `qwen3.7-plus`였고 HTTP 200, UTC `06:21:56.141Z`, 21,387ms였습니다. 검증된 응답 인용의 근거 ID는 `SL-KIND-20190319002301-20C`입니다. 촬영에서 새 요청을 제출한 경우 그 화면의 새 ID와 해당 JSON으로 증빙을 연결합니다.
 
-음성 자기소개는 텍스트 생성과 다른 모델 및 용도입니다. 공식 Model Studio 문서에는 `qwen3-tts-flash`와 `client.audio.tts.http`가 안내됩니다. 행사 접근 권한과 실제 음성 생성은 미확인입니다. 확인되고 실제 오디오가 제작된 경우에만 제출 담당이 음성 모델 ID와 사용 위치를 별도로 표시합니다. [공식 Qwen-TTS HTTP API](https://www.alibabacloud.com/help/en/model-studio/qwen-tts-api)
+키 등록 전 Qwen은 `unverified_missing_key`였고, 등록 이후에도 HTTP 200 뒤 인용 검증이 실패한 요청은 `unverified_output`으로 기록했습니다. Qwen 하위 프로세스의 35초 전체 제한에 도달하면 `unverified_worker_timeout`을 반환합니다. HTTP 메타데이터를 수집하지 못한 경우 `call=null`이며, 검색 근거와 경로는 표시됩니다.
+
+음성 자기소개는 별도 모델과 용도입니다. 제출 담당은 행사 계정에서 `qwen3-tts-flash`와 Serena 음성으로 한국어 WAV 생성 및 디코딩을 확인했다고 보고했습니다. 최종 영상의 사용 여부와 타임코드는 제출 담당의 제작 기록에서 확인합니다. [공식 Qwen-TTS HTTP API](https://www.alibabacloud.com/help/en/model-studio/qwen-tts-api)
 
 공개 증빙에는 키, 인증 헤더, 제공자 응답 ID, 팀 내부 엔드포인트와 계정 식별자를 넣지 않습니다. 폼 제출은 사용자가 직접 합니다.

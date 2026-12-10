@@ -1,0 +1,436 @@
+{
+  "schema_version": 1,
+  "purpose": "evidence_display_only",
+  "time_zone": "Asia/Seoul",
+  "cases": [
+    {
+      "case_id": "sillajen",
+      "company": "신라젠",
+      "ticker": "215600",
+      "market": "KOSDAQ",
+      "cutoff": "2019-07-10",
+      "price_series_status": "not_loaded",
+      "other_tickers": [],
+      "timeline": [
+        {
+          "event_date": "2019-03-19",
+          "label": "제30회 전환사채 발행결정 공개",
+          "citations": [
+            {
+              "evidence_id": "SL-KIND-20190319002301-4",
+              "document_id": "SL-KIND-20190319002301",
+              "published_at": "2019-03-19",
+              "location": "§1~4",
+              "source_url": "https://kind.krx.co.kr/external/2019/03/19/000667/20190319002301/11324.htm"
+            }
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "kind": "fact",
+          "text": "제30회 사모 전환사채 발행결정 공시에 권면총액 1,100억 원, 표면이율 1%, 기본 만기이율 3%가 기재됐습니다.",
+          "citations": [
+            {
+              "evidence_id": "SL-KIND-20190319002301-4",
+              "document_id": "SL-KIND-20190319002301",
+              "published_at": "2019-03-19",
+              "location": "§1~4",
+              "source_url": "https://kind.krx.co.kr/external/2019/03/19/000667/20190319002301/11324.htm"
+            }
+          ]
+        },
+        {
+          "kind": "conditional",
+          "text": "무용성 평가가 부정적이거나 발행일부터 1년까지 결과를 통지받지 못하는 경우, 발행 1년 시점부터 만기보장수익률이 연복리 6%로 올라가는 계약 조건이 있습니다.",
+          "citations": [
+            {
+              "evidence_id": "SL-KIND-20190319002301-20C",
+              "document_id": "SL-KIND-20190319002301",
+              "published_at": "2019-03-19",
+              "location": "§20 무용성 평가 1)~2)",
+              "source_url": "https://kind.krx.co.kr/external/2019/03/19/000667/20190319002301/11324.htm"
+            }
+          ]
+        },
+        {
+          "kind": "mitigation",
+          "text": "무용성 평가가 긍정적이면 만기보장수익률은 조정되지 않습니다.",
+          "citations": [
+            {
+              "evidence_id": "SL-KIND-20190319002301-20C-COUNTER",
+              "document_id": "SL-KIND-20190319002301",
+              "published_at": "2019-03-19",
+              "location": "§20 무용성 평가 2) 긍정 조건",
+              "source_url": "https://kind.krx.co.kr/external/2019/03/19/000667/20190319002301/11324.htm"
+            }
+          ]
+        },
+        {
+          "kind": "uncertainty",
+          "text": "이 공시만으로 실제 납입, 평가 결과 및 실현 상환 부담을 확정할 수 없습니다.",
+          "citations": [
+            {
+              "evidence_id": "SL-KIND-20190319002301-4",
+              "document_id": "SL-KIND-20190319002301",
+              "published_at": "2019-03-19",
+              "location": "§1~4",
+              "source_url": "https://kind.krx.co.kr/external/2019/03/19/000667/20190319002301/11324.htm"
+            },
+            {
+              "evidence_id": "SL-KIND-20190319002301-20C",
+              "document_id": "SL-KIND-20190319002301",
+              "published_at": "2019-03-19",
+              "location": "§20 무용성 평가 1)~2)",
+              "source_url": "https://kind.krx.co.kr/external/2019/03/19/000667/20190319002301/11324.htm"
+            }
+          ]
+        }
+      ],
+      "graph_edges": [
+        {
+          "from": {
+            "id": "sillajen",
+            "name": "신라젠"
+          },
+          "to": {
+            "id": "cb30",
+            "name": "신라젠 제30회 전환사채"
+          },
+          "relation": "ANNOUNCED_BOND_ISSUANCE",
+          "stance": "risk",
+          "citations": [
+            {
+              "evidence_id": "SL-KIND-20190319002301-4",
+              "document_id": "SL-KIND-20190319002301",
+              "published_at": "2019-03-19",
+              "location": "§1~4",
+              "source_url": "https://kind.krx.co.kr/external/2019/03/19/000667/20190319002301/11324.htm"
+            }
+          ]
+        },
+        {
+          "from": {
+            "id": "cb30",
+            "name": "신라젠 제30회 전환사채"
+          },
+          "to": {
+            "id": "futility",
+            "name": "펙사벡 임상 무용성 평가"
+          },
+          "relation": "YIELD_CONDITIONED_ON",
+          "stance": "risk",
+          "citations": [
+            {
+              "evidence_id": "SL-KIND-20190319002301-20C",
+              "document_id": "SL-KIND-20190319002301",
+              "published_at": "2019-03-19",
+              "location": "§20 무용성 평가 1)~2)",
+              "source_url": "https://kind.krx.co.kr/external/2019/03/19/000667/20190319002301/11324.htm"
+            }
+          ]
+        },
+        {
+          "from": {
+            "id": "futility",
+            "name": "펙사벡 임상 무용성 평가"
+          },
+          "to": {
+            "id": "unchanged_yield",
+            "name": "긍정적 평가 시 수익률 유지"
+          },
+          "relation": "POSITIVE_RESULT_PRESERVES_YIELD",
+          "stance": "mitigation",
+          "citations": [
+            {
+              "evidence_id": "SL-KIND-20190319002301-20C-COUNTER",
+              "document_id": "SL-KIND-20190319002301",
+              "published_at": "2019-03-19",
+              "location": "§20 무용성 평가 2) 긍정 조건",
+              "source_url": "https://kind.krx.co.kr/external/2019/03/19/000667/20190319002301/11324.htm"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "taeyoung",
+      "company": "태영건설",
+      "ticker": "009410",
+      "market": "KOSPI",
+      "cutoff": "2023-06-30",
+      "price_series_status": "not_loaded",
+      "other_tickers": [],
+      "timeline": [
+        {
+          "event_date": "2023-06-16",
+          "label": "한국신용평가 정기평가 공개",
+          "citations": [
+            {
+              "evidence_id": "TY-KIS-rs20230616-39-p2",
+              "document_id": "TY-KIS-rs20230616-39",
+              "published_at": "2023-06-16",
+              "location": "PDF 2쪽 주요 등급논리",
+              "source_url": "https://m.kisrating.com/fileDown.do?fileName=rs20230616-39.pdf&gubun=2&menuCd=R8"
+            }
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "kind": "fact",
+          "text": "한국신용평가는 2023년 3월 말 연결 PF 보증이 약 2.4조 원이고 미착공 사업 비중이 절반에 가깝다고 평가했습니다.",
+          "citations": [
+            {
+              "evidence_id": "TY-KIS-rs20230616-39-p2",
+              "document_id": "TY-KIS-rs20230616-39",
+              "published_at": "2023-06-16",
+              "location": "PDF 2쪽 주요 등급논리",
+              "source_url": "https://m.kisrating.com/fileDown.do?fileName=rs20230616-39.pdf&gubun=2&menuCd=R8"
+            }
+          ]
+        },
+        {
+          "kind": "conditional",
+          "text": "사업장의 착공이나 분양이 지연되거나 분양 실적이 부족하면 PF 차입금 상환 부담이 태영건설로 전이될 수 있다고 평가했습니다.",
+          "citations": [
+            {
+              "evidence_id": "TY-KIS-rs20230616-39-p2",
+              "document_id": "TY-KIS-rs20230616-39",
+              "published_at": "2023-06-16",
+              "location": "PDF 2쪽 주요 등급논리",
+              "source_url": "https://m.kisrating.com/fileDown.do?fileName=rs20230616-39.pdf&gubun=2&menuCd=R8"
+            }
+          ]
+        },
+        {
+          "kind": "mitigation",
+          "text": "한국신용평가는 분양 실적과 계열 지원을 고려해 유동성 대응 여력과 안정적 등급전망을 제시했습니다. 지원의 실제 집행 여부는 별도로 확인해야 합니다.",
+          "citations": [
+            {
+              "evidence_id": "TY-KIS-rs20230616-39-p1",
+              "document_id": "TY-KIS-rs20230616-39",
+              "published_at": "2023-06-16",
+              "location": "PDF 1쪽 등급전망",
+              "source_url": "https://m.kisrating.com/fileDown.do?fileName=rs20230616-39.pdf&gubun=2&menuCd=R8"
+            }
+          ]
+        },
+        {
+          "kind": "uncertainty",
+          "text": "보증 규모 전체를 이미 발생한 채무나 확정 손실로 해석할 수 없습니다.",
+          "citations": [
+            {
+              "evidence_id": "TY-KIS-rs20230616-39-p2",
+              "document_id": "TY-KIS-rs20230616-39",
+              "published_at": "2023-06-16",
+              "location": "PDF 2쪽 주요 등급논리",
+              "source_url": "https://m.kisrating.com/fileDown.do?fileName=rs20230616-39.pdf&gubun=2&menuCd=R8"
+            }
+          ]
+        }
+      ],
+      "graph_edges": [
+        {
+          "from": {
+            "id": "taeyoung",
+            "name": "태영건설"
+          },
+          "to": {
+            "id": "pf_guarantee",
+            "name": "태영건설 PF 보증"
+          },
+          "relation": "PROVIDES_GUARANTEE",
+          "stance": "risk",
+          "citations": [
+            {
+              "evidence_id": "TY-KIS-rs20230616-39-p2",
+              "document_id": "TY-KIS-rs20230616-39",
+              "published_at": "2023-06-16",
+              "location": "PDF 2쪽 주요 등급논리",
+              "source_url": "https://m.kisrating.com/fileDown.do?fileName=rs20230616-39.pdf&gubun=2&menuCd=R8"
+            }
+          ]
+        },
+        {
+          "from": {
+            "id": "pf_guarantee",
+            "name": "태영건설 PF 보증"
+          },
+          "to": {
+            "id": "pf_transfer",
+            "name": "착공·분양 지연 시 PF 상환 부담 전이 가능성"
+          },
+          "relation": "MAY_TRANSFER_REPAYMENT_BURDEN",
+          "stance": "risk",
+          "citations": [
+            {
+              "evidence_id": "TY-KIS-rs20230616-39-p2",
+              "document_id": "TY-KIS-rs20230616-39",
+              "published_at": "2023-06-16",
+              "location": "PDF 2쪽 주요 등급논리",
+              "source_url": "https://m.kisrating.com/fileDown.do?fileName=rs20230616-39.pdf&gubun=2&menuCd=R8"
+            }
+          ]
+        },
+        {
+          "from": {
+            "id": "taeyoung",
+            "name": "태영건설"
+          },
+          "to": {
+            "id": "group_support",
+            "name": "계열 지원 및 분양 실적에 따른 유동성 대응"
+          },
+          "relation": "HAS_LIQUIDITY_MITIGATION",
+          "stance": "mitigation",
+          "citations": [
+            {
+              "evidence_id": "TY-KIS-rs20230616-39-p1",
+              "document_id": "TY-KIS-rs20230616-39",
+              "published_at": "2023-06-16",
+              "location": "PDF 1쪽 등급전망",
+              "source_url": "https://m.kisrating.com/fileDown.do?fileName=rs20230616-39.pdf&gubun=2&menuCd=R8"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "youngpoong",
+      "company": "영풍제지",
+      "ticker": "006740",
+      "market": "KOSPI",
+      "cutoff": "2023-08-31",
+      "price_series_status": "not_loaded",
+      "other_tickers": [
+        {
+          "company": "대양금속",
+          "ticker": "009190",
+          "market": "KOSPI"
+        }
+      ],
+      "timeline": [
+        {
+          "event_date": "2023-08-18",
+          "label": "대양금속 대량보유상황보고서 접수",
+          "citations": [
+            {
+              "evidence_id": "YP-DART-20230818000424-COVER",
+              "document_id": "YP-DART-20230818000424",
+              "published_at": "2023-08-18",
+              "location": "표지 요약정보 (dcmNo 9398790, eleId 1)",
+              "source_url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20230818000424&dcmNo=9398790&eleId=1&offset=786&length=5286&dtd=dart3.xsd"
+            }
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "kind": "fact",
+          "text": "대양금속은 영풍제지의 최대주주로 기재됐고 보고서의 계약표에는 주식담보가 표시됩니다.",
+          "citations": [
+            {
+              "evidence_id": "YP-DART-20230818000424-COVER",
+              "document_id": "YP-DART-20230818000424",
+              "published_at": "2023-08-18",
+              "location": "표지 요약정보 (dcmNo 9398790, eleId 1)",
+              "source_url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20230818000424&dcmNo=9398790&eleId=1&offset=786&length=5286&dtd=dart3.xsd"
+            },
+            {
+              "evidence_id": "YP-DART-20230818000424-PLEDGE",
+              "document_id": "YP-DART-20230818000424",
+              "published_at": "2023-08-18",
+              "location": "제2부 2. 보유주식등에 관한 계약 (dcmNo 9398790, eleId 15)",
+              "source_url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20230818000424&dcmNo=9398790&eleId=15&offset=50791&length=14298&dtd=dart3.xsd"
+            }
+          ]
+        },
+        {
+          "kind": "conditional",
+          "text": "담보권이 실행되면 최대주주 보유 지분과 의결권에 영향을 줄 수 있습니다. 계약표에서 파생한 조건부 해석입니다.",
+          "citations": [
+            {
+              "evidence_id": "YP-DART-20230818000424-COVER",
+              "document_id": "YP-DART-20230818000424",
+              "published_at": "2023-08-18",
+              "location": "표지 요약정보 (dcmNo 9398790, eleId 1)",
+              "source_url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20230818000424&dcmNo=9398790&eleId=1&offset=786&length=5286&dtd=dart3.xsd"
+            },
+            {
+              "evidence_id": "YP-DART-20230818000424-PLEDGE",
+              "document_id": "YP-DART-20230818000424",
+              "published_at": "2023-08-18",
+              "location": "제2부 2. 보유주식등에 관한 계약 (dcmNo 9398790, eleId 15)",
+              "source_url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20230818000424&dcmNo=9398790&eleId=15&offset=50791&length=14298&dtd=dart3.xsd"
+            }
+          ]
+        },
+        {
+          "kind": "uncertainty",
+          "text": "이 보고서에서 위험을 상쇄할 별도 완화 조치, 담보권의 실제 실행, 경영권 변경을 확인하지 못했습니다.",
+          "citations": [
+            {
+              "evidence_id": "YP-DART-20230818000424-COVER",
+              "document_id": "YP-DART-20230818000424",
+              "published_at": "2023-08-18",
+              "location": "표지 요약정보 (dcmNo 9398790, eleId 1)",
+              "source_url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20230818000424&dcmNo=9398790&eleId=1&offset=786&length=5286&dtd=dart3.xsd"
+            },
+            {
+              "evidence_id": "YP-DART-20230818000424-PLEDGE",
+              "document_id": "YP-DART-20230818000424",
+              "published_at": "2023-08-18",
+              "location": "제2부 2. 보유주식등에 관한 계약 (dcmNo 9398790, eleId 15)",
+              "source_url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20230818000424&dcmNo=9398790&eleId=15&offset=50791&length=14298&dtd=dart3.xsd"
+            }
+          ]
+        }
+      ],
+      "graph_edges": [
+        {
+          "from": {
+            "id": "youngpoong",
+            "name": "영풍제지"
+          },
+          "to": {
+            "id": "daiyang",
+            "name": "대양금속"
+          },
+          "relation": "HAS_MAJOR_SHAREHOLDER",
+          "stance": "risk",
+          "citations": [
+            {
+              "evidence_id": "YP-DART-20230818000424-COVER",
+              "document_id": "YP-DART-20230818000424",
+              "published_at": "2023-08-18",
+              "location": "표지 요약정보 (dcmNo 9398790, eleId 1)",
+              "source_url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20230818000424&dcmNo=9398790&eleId=1&offset=786&length=5286&dtd=dart3.xsd"
+            }
+          ]
+        },
+        {
+          "from": {
+            "id": "daiyang",
+            "name": "대양금속"
+          },
+          "to": {
+            "id": "pledge",
+            "name": "영풍제지 주식담보계약"
+          },
+          "relation": "PLEDGES_SHARES",
+          "stance": "risk",
+          "citations": [
+            {
+              "evidence_id": "YP-DART-20230818000424-PLEDGE",
+              "document_id": "YP-DART-20230818000424",
+              "published_at": "2023-08-18",
+              "location": "제2부 2. 보유주식등에 관한 계약 (dcmNo 9398790, eleId 15)",
+              "source_url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20230818000424&dcmNo=9398790&eleId=15&offset=50791&length=14298&dtd=dart3.xsd"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
