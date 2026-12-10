@@ -108,20 +108,41 @@ export interface ScreenerRow {
   latest_matched_at: string | null;
   document_count: number;
   matched: ScreenerMatch[];
+  workspace?: boolean;
+  market?: string | null;
+  stock_code?: string | null;
+}
+
+export type ScreenerScope = "verified" | "market";
+
+export interface ScreenerIndex {
+  source: string;
+  period_start: string;
+  period_end: string;
+  markets: string[];
+  disclosure_types: string[];
+  row_count: number;
+  fetched_at: string;
+  complete: boolean;
 }
 
 export interface ScreenerResponse {
   as_of: string;
+  scope?: ScreenerScope;
   snapshot: SnapshotRef;
   universe: {
     company_count: number;
     document_count: number;
     first_published_at: string | null;
     last_published_at: string | null;
+    index?: ScreenerIndex | null;
   };
   patterns: (Pattern & { description: string })[];
   selected: string[];
   min_matches: number;
+  total_rows?: number;
+  row_limit?: number;
+  notices?: string[];
   rows: ScreenerRow[];
   insufficient: { company: string; dart_corp_code: string; reason: string }[];
   disclaimer: string;

@@ -196,3 +196,34 @@ def test_existing_routes_remain_and_static_mount_depends_on_built_frontend(tmp_p
     assert "RiskGraph" in served.get("/").text
     assert served.get("/api/v1/companies").json()["companies"][0]["name"] == "가나"
     assert served.get("/ready").json() == {"status": "ready"}
+
+
+class MarketPorts(Ports):
+    def disclosure_index(self):
+        return {
+            "source": "시험 목록", "period_start": "2023-01-01", "period_end": "2023-01-31", "markets": {"K": "코스닥"},
+            "disclosure_types": {"B": "주요사항보고"}, "fetched_at": "2026-12-10T08:00:00+00:00",
+            "queries": [{"complete": True}], "row_count": 2,
+            "rows": [["00000009", "사아", "000009", "K", "금전대여결정", "20230110000001", "2023-01-10"],
+                     ["00000009", "사아", "000009", "K", "타인에대한채무보증결정", "20230111000002", "2023-01-11"]],
+        }
+
+
+def test_screener_market_scope_applies_the_same_day_rule_over_http():
+    api = client(MarketPorts)
+    on_day = api.get("/api/v1/screener", params={"as_of": "2023-01-10", "scope": "market"}).json()
+    assert on_day["scope"] == "market" and [(row["company"], row["matched_count"]) for row in on_day["rows"]] == [("사아", 1)]
+    next_day = api.get("/api/v1/screener", params={"as_of": "2023-01-11", "scope": "market"}).json()
+    assert next_day["rows"][0]["matched_count"] == 2 and next_day["rows"][0]["workspace"] is False
+
+
+def test_screener_rejects_an_unknown_scope_and_an_out_of_range_limit():
+    api = client(MarketPorts)
+    assert api.get("/api/v1/screener", params={"as_of": "2023-01-10", "scope": "everything"}).status_code == 422
+    assert api.get("/api/v1/screener", params={"as_of": "2023-01-10", "limit": "0"}).status_code == 422
+    assert api.get("/api/v1/screener", params={"as_of": "2023-01-10", "limit": "501"}).status_code == 422
+
+
+def test_market_scope_without_a_collected_index_is_a_generic_503():
+    response = client().get("/api/v1/screener", params={"as_of": "2023-01-10", "scope": "market"})
+    assert response.status_code == 503 and "disclosure_index" not in response.text

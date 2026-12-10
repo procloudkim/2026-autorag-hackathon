@@ -1,6 +1,7 @@
 """Serve workspace reads from the active ETL snapshot, verified once per snapshot."""
 
 import json
+from pathlib import Path
 from threading import Lock
 
 from riskgraph.adapters import analysis_runtime
@@ -10,6 +11,7 @@ from riskgraph.application.analysis import AnalysisUnavailable, ETLNotReady, Evi
 class LocalWorkspacePorts:
     _lock = Lock()
     _verified: tuple[tuple[str, str], list[Evidence], dict] | None = None
+    _index: tuple[tuple[int, int], dict] | None = None
 
     def __init__(self):
         self.metadata = {"status": "not_ready"}
@@ -34,6 +36,20 @@ class LocalWorkspacePorts:
                 owner._verified = verified
         self.metadata = dict(verified[2])
         return list(verified[1])
+
+    def disclosure_index(self) -> dict:
+        """Market-wide filing list metadata collected by db/scripts/disclosure_index.py."""
+        path = Path(__file__).resolve().parents[3] / "db/seed/opendart-disclosure-index.json"
+        owner = type(self)
+        try:
+            status = path.stat()
+            signature = (status.st_mtime_ns, status.st_size)
+            with owner._lock:
+                if owner._index is None or owner._index[0] != signature:
+                    owner._index = (signature, json.loads(path.read_text(encoding="utf-8")))
+                return owner._index[1]
+        except (OSError, ValueError) as exc:
+            raise AnalysisUnavailable from exc
 
     def issuers(self) -> dict[str, tuple[str, str]]:
         try:
