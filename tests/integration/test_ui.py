@@ -202,3 +202,32 @@ def test_company_picker_searches_all_indexed_issuers_by_historic_name_and_identi
     assert not any("블루산업개발" in v for v in options)
     ui.selectbox[0].select("대양금속").run()
     assert ui.date_input[0].value.isoformat() == "2023-08-31"
+
+
+def test_model_calls_show_the_verified_passage_and_link_from_the_same_request():
+    source = {
+        "evidence_id": "EXAMPLE", "document_id": "report", "segment_id": "EXAMPLE:0:5",
+        "published_at": "2019-03-21", "location": "발행결과 표", "source_span": [20, 25],
+        "source_url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20190321901014", "quote": "납입 완료",
+    }
+    def provider_call(model):
+        return {"response_model": model, "requested_model": model, "http_status": 200,
+                "started_at": "2026-12-10T06:00:00Z", "elapsed_ms": 300}
+    result = {"company": "사례", "cutoff": "2019-03-21", "execution": {"id": "test-only", "started_at": "today"},
+              "coverage": {"openai": {"status": "verified", "call": provider_call("selection-model"),
+                                      "verified_evidence": [source]},
+                           "qwen": {"status": "verified", "call": provider_call("answer-model"),
+                                    "verified_excerpt": {"evidence_id": "EXAMPLE", "quote": "납입 완료"}}}}
+    def screen():
+        return AppTest.from_string("from riskgraph.presentation import render_execution\n"
+                                   f"render_execution({result!r})").run()
+    ui = screen()
+    assert not ui.exception
+    assert len([item for item in ui.text if item.value == "납입 완료"]) == 2
+    assert any("selection-model" in item.value for item in ui.text)
+    assert any("answer-model" in item.value for item in ui.text)
+    assert [b.url for b in ui.get("link_button")] == [source["source_url"]] * 2
+    result["coverage"]["qwen"]["verified_excerpt"]["quote"] = "다른 공시"
+    assert not any(t.value == "다른 공시" for t in screen().text)
+    result["coverage"]["openai"]["status"] = "unverified_output"
+    assert not screen().get("link_button")

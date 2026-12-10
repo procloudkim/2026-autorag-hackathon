@@ -1585,6 +1585,21 @@
     "timeline": true,
     "followup": "그 담보계약의 담보주식 합계와 원문에서 확인되는 조건은 무엇인가요?",
     "client": "Windows Chrome, Streamlit 8501, FastAPI 8000",
-    "observed_at": "2026-12-10T16:00:26+09:00"
+    "observed_at": "2026-12-10T16:00:26+09:00",
+    "local_gate": {
+      "observed_at": "2026-12-10T16:02:46+09:00",
+      "passed": 114,
+      "subtests_passed": 15,
+      "duckdb": 42,
+      "neo4j": 42
+    },
+    "calendar_before_first_publication": {
+      "id": "00df0c1a-a651-4d33-8ecd-3e47acdc6586",
+      "company": "신라젠",
+      "cutoff": "2019-03-18",
+      "candidates": 0,
+      "graph_count": 0,
+      "snapshot": "3e82bb99f9cb3b5a57f3591c446d08801bca58638f09e1532559c5180ab0cbac"
+    }
   }
 }
