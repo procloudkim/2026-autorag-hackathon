@@ -9,17 +9,17 @@
 | 핵심 서비스 정상 실행 | PARTIAL, 정본 ETL 영풍제지 제품 화면 및 원문, 검증된 인용 확인. 공개 제출 SHA 대조 대기 |
 | Qwen API 실제 호출 성공 | PASS, 로컬 제품 런타임 범위. 촬영 실행과 같은 영수증에서 qwen3.7-plus, HTTP 200, 14,157ms, verified |
 | AutoRAG Agent 실제 호출 성공 | PASS, 로컬 제품 런타임 범위. 같은 실행의 minsync-bm25, 3,221ms, 원문 근거 8개와 생성 인용 연결 |
-| 영상에 두 API 실제 호출 증빙 포함 | PARTIAL, 175초 로컬 영상의 01:20~02:00과 [동일 실행 영수증](video/final-main-receipt.json)을 대조. 외부 익명 재생 HOLD |
-| README에 모델과 용도 명시 | 15:55 KST 비공개 원격 `df8fb413`에서 `gpt-6-luna`, `qwen3.7-plus`, `qwen3-tts-flash`의 용도, 실행 방법과 AutoRAG 설명을 확인. 공개 후 같은 내용 확인 대기 |
+| 영상에 두 API 실제 호출 증빙 포함 | 175초 공개 파일의 SHA가 로컬 QA 파일과 일치. 01:20~02:00과 동일 실행 영수증을 대조했다. [공개 최종 MP4](https://procloudkim.github.io/2026-autorag-hackathon/media/riskgraph-demo.mp4) |
+| README에 모델과 용도 명시 | 공개 소스 `ea297fc`에서 `gpt-6-luna`, `qwen3.7-plus`, `qwen3-tts-flash` 용도와 실행 방법 및 AutoRAG 흐름 확인. [공개 README](https://github.com/procloudkim/2026-autorag-hackathon/blob/ea297fc567ab8e62b1a9b92020e7d21bf29aa2cd/README.md) |
 | 문제 정의 및 대상 사용자 명시 | PARTIAL, 로컬 PRD 섹션 확인 |
 | 기술 아키텍처 및 실행 방법 명시 | UNKNOWN |
 | 공식 제출 폼 필수 항목 확인 | PARTIAL, 필수 답안 6문항과 이메일 기록 체크 1개 확인. 최종 접수 시 본인 계정 이메일 기록 동의 확인 및 입력값 대기 |
 | Secret 및 API Key 노출 검사 | PARTIAL, 확정본 타임코드별 표본 프레임 및 대본, 자막, 영수증의 키와 개인 경로 패턴 확인. 공개 빌드 자산 별도 확인 대기 |
-| 제출 링크 접근 및 접수 완료 확인 | 준비 중. 15:57 KST 최신 사용자 지시로 영상과 공개 HOLD. 저장소 PRIVATE, Pages 메타데이터 404. 공식 폼 접수는 사용자 전담 |
+| 제출 링크 접근 및 접수 완료 확인 | 16:06 KST 비로그인 GitHub와 Pages HTTP 200, MP4 Range 206 및 전체 파일 SHA 일치. [복사용 답안](FORM_DRAFT.md)에는 실측 URL 반영. 공식 폼 사용자 전담, 접수 영수증 미접수 |
 
 1차 심사 시연 영상의 제작 및 제출은 필수다. 영상은 3분 이하이며 비로그인 상태에서 재생돼야 한다. 결선 발표자료는 선택 사항으로 처리한다.
 
-각 행에 검증 시각과 증빙을 붙인다. 최종 사용자 지시에 따라 새 영상 작업 및 외부 공개는 보류하고 원문 ETL 재현 증거를 기록한다. [공개 보류 결정 3002.14](adr/3002-submission-authorization.md)
+새 영상 작업 및 추가 배포는 보류하며 이미 공개된 자료에서 확인한 실제 결과를 제출 답안에 반영한다. [공개 검증과 제출 답안 결정 3002.15](adr/3002-submission-authorization.md)
 
 ## READY-04 구현 환경 게이트
 
@@ -27,7 +27,7 @@
 
 AUD-01에서 DB 환경 스모크를 **PASS**로 수락했다. DuckDB와 인증 Bolt 결과는 각각 42이며, Windows 독립 테스트가 정상 인증 HTTP 202와 미인증 401을 보고했다. 전체 환경은 개발 정본의 **PARTIAL** 판정을 참조한다. [개발 구현 준비 정본](../../autorag-hackathon/docs/implementation-readiness.md), [READY-03 DB 실측](../../autorag-hackathon/.scratch/control/ready-03-db.md)
 
-정본 ETL을 사용하는 제품의 이전 런타임 및 촬영 증거는 보존한다. 새 제작, 배포와 비로그인 공개 검증은 보류한다. 심사 점수는 주최 측이 판정한다.
+정본 ETL을 사용하는 제품의 런타임 및 공개 영상 증거를 연결했다. 신규 제작과 추가 배포는 보류를 유지한다. 심사 점수는 주최 측이 판정한다.
 
 ## GOV-01 외부 실행 사전 감사
 
@@ -42,4 +42,4 @@ DEV-04 지시에 따라 제품 개발의 착수와 진행은 감사, ADR 및 ACK
 
 ## ETL 선행 조건 충족과 로컬 제작
 
-기존 175초 파일 세 개와 당시 QA 기록을 보존했다. 수동 매니페스트의 독립 재현 실패와 정본 `3e82bb99f9cb`의 시정 실측, 빈 체크아웃 격리 재구축의 실제 명령과 영수증을 [제출 증거표](SUBMISSION_CHECKLIST.md#3-데이터-및-etl-제출-증거표)에 연결했다. Pages 업로드 및 공개는 HOLD다. 공식 폼의 이메일 동의, 전송, 접수는 사용자 전담이다.
+기존 영상 및 QA 기록을 보존했다. 수동 매니페스트의 독립 재현 실패와 정본 `3e82bb99f9cb`의 시정 실측, 빈 체크아웃 격리 재구축 명령 및 영수증을 [제출 증거표](SUBMISSION_CHECKLIST.md#3-데이터-및-etl-제출-증거표)에 연결했다. 이미 공개된 175초 영상의 인증 없는 접근과 실제 파일을 대조했다. 공식 폼의 이메일 동의, 전송, 접수는 사용자 전담이다.

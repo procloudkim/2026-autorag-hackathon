@@ -24,3 +24,7 @@ State: GRAPH_ETL_VERIFIED_PUBLICATION_HELD
 2026-12-10 16:00 KST. 영풍제지 `00141404`로 Windows Chrome 검색 및 선택 → 공시 공개일/기준일 → 카드 3 → DART 원문 → 후속 질문과 같은 기준일의 새 영수증을 실측했습니다. 별도 영상 촬영이나 가격 데이터는 사용하지 않았습니다. [화면 동작 및 실행 ID](../../docs/graph-etl-results.md). DEV-04에 로컬 UI, 상태 및 준비 URL, 재현 명령과 조작 순서를 전달했습니다. 개발 파일은 `src/riskgraph/{api,ui,presentation}.py`, UI 및 API 통합 테스트, README, ADR 0007.14입니다. 실행 증거는 `graph-etl-audit/demo-flow.json`입니다.
 
 화면 통합 뒤 공개일이 다른 중복 인용 ID도 거부하도록 검사를 추가했습니다. 전체 테스트 중 테스트 함수 소스를 불러오는 화면 대역이 한 차례 실패해 독립 실행 문자열로 수정했습니다. 실서비스와 모델을 포함한 재실행 로그 `graph-etl-audit/demo-flow-recheck.log`는 114개 및 하위 검사 15개 통과, 두 DB는 각각 42입니다. 병합 커밋 `ea297fc5`의 비공개 CI도 통과했습니다. [해당 병합 CI](https://github.com/procloudkim/2026-autorag-hackathon/actions/runs/48491846203)
+
+16:05 KST 신라젠 질문을 Windows Chrome에서 정상 8501→8000 경로로 실행했습니다. 요청 `[private session reference omitted]`의 화면 ID와 다운로드 영수증, 응답 모델, 문자열, 원문 링크, 공개일과 SHA를 대조했습니다. 공식 URL 2개의 원본과 OpenAI 선택 구간 4개 일치, Qwen의 실제 발행금액 및 납입일 인용 일치. [질문, 역할별 모델과 실측](../../docs/evidence/shillajen-model-citations.json). 결정 0007.15.
+
+모델 인용 화면 회귀 포함 기본 검사는 109개와 하위 검사 15개 통과, 선택형 실서비스 테스트 6개 생략, DuckDB와 Neo4j 결과는 42였습니다. 신라젠 모델 실호출은 정상 브라우저와 공식 URL 재조회로 따로 실측했습니다.

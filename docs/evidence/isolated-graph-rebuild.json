@@ -1,0 +1,608 @@
+{
+  "observed_at": "2026-12-10T16:13:17+09:00",
+  "cli": "db/scripts/dev03_evidence.py rebuild --fetch --public-filings",
+  "input": "Isolated source tree with the ETL code, SQL/Cypher and two source registries; no corpus, prebuilt database, data/manifest.jsonl or data/web-evidence.json.",
+  "namespace": "rebuild-graph-etl-confirm-n5lnix-dated",
+  "snapshot": "3e82bb99f9cb3b5a57f3591c446d08801bca58638f09e1532559c5180ab0cbac",
+  "final_code_sha256": {
+    "db/scripts/dev03_evidence.py": "f9e78460f35d761f0b885f6c4d5b839b8596f15d82c48001191e4e4b0cfb7000",
+    "db/scripts/dev03_etl.py": "ab834f7a70f561d64197e8a5def6f533624c4e7bddd79a4ce3912c20cda7819c",
+    "db/scripts/filing_catalog.py": "3201ecb2bdf79f77aebb4a87160db0b685783c055f03ad4719342a4e551140c7",
+    "data/filing-recipe/hydrate.py": "65e0eb60b705193f1a2785ac5571ab5e1838ca85590e584d0f903e2d4e4840db"
+  },
+  "warehouse": {
+    "before": {
+      "source": 0,
+      "document": 0,
+      "span": 0,
+      "entity": 0,
+      "event": 0,
+      "relation": 0
+    },
+    "after": {
+      "source": 88,
+      "document": 36,
+      "span": 180,
+      "entity": 176,
+      "event": 43,
+      "relation": 176
+    },
+    "created": {
+      "source": 88,
+      "document": 36,
+      "span": 180,
+      "entity": 176,
+      "event": 43,
+      "relation": 176
+    }
+  },
+  "neo4j": {
+    "before": {
+      "nodes": 0,
+      "relationships": 0
+    },
+    "after": {
+      "nodes": 523,
+      "relationships": 176
+    },
+    "created": {
+      "nodes": 523,
+      "relationships": 176
+    }
+  },
+  "repeat_created": {
+    "warehouse": {
+      "source": 0,
+      "document": 0,
+      "span": 0,
+      "entity": 0,
+      "event": 0,
+      "relation": 0
+    },
+    "neo4j": {
+      "nodes": 0,
+      "relationships": 0
+    }
+  },
+  "source_and_edge_audit": {
+    "raw_capture_hashes": 88,
+    "normalized_spans": 180,
+    "dated_document_witnesses": 36,
+    "edges_matched_to_neo4j_and_originals": 176,
+    "semantic_edges": 18,
+    "provenance_edges": 158,
+    "semantic_documents": 8,
+    "holdout_ids_excluded": 9
+  },
+  "cutoff_queries": [
+    {
+      "company": "신라젠",
+      "cutoff": "2019-07-10",
+      "path_count": 4,
+      "paths": [
+        {
+          "entities": [
+            "신라젠",
+            "신라젠 제30회 전환사채",
+            "펙사벡 임상 무용성 평가"
+          ],
+          "relations": [
+            "REPORTED_BOND_SETTLEMENT",
+            "YIELD_CONDITIONED_ON"
+          ],
+          "evidence_ids": [
+            "DART-20190321901014-SETTLEMENT",
+            "KIND-20190319002301-20C"
+          ],
+          "lineage": [
+            {
+              "document_id": "DART-20190321901014",
+              "published_at": "2019-03-21",
+              "source_url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20190321901014&dcmNo=6561425&eleId=0&offset=0&length=0&dtd=HTML",
+              "source_sha256": "3df06e5265965fda451f0dcca7463f4c8de8dd776be62aa8aeadfa929ff5e45d",
+              "page": 0,
+              "location": "본문 §1~3 실제 발행과 납입",
+              "start_offset": 68,
+              "end_offset": 247
+            },
+            {
+              "document_id": "KIND-20190319002301",
+              "published_at": "2019-03-19",
+              "source_url": "https://kind.krx.co.kr/external/2019/03/19/000667/20190319002301/11324.htm",
+              "source_sha256": "f596cdd9e547a009345ab4d74367f678aa75e783f42e28843e5c5ede865c376c",
+              "page": 0,
+              "location": "§20 무용성 평가 1)~2)",
+              "start_offset": 6697,
+              "end_offset": 7067
+            }
+          ]
+        },
+        {
+          "entities": [
+            "신라젠",
+            "신라젠 제30회 전환사채",
+            "펙사벡 임상 무용성 평가"
+          ],
+          "relations": [
+            "ANNOUNCED_BOND_ISSUANCE",
+            "YIELD_CONDITIONED_ON"
+          ],
+          "evidence_ids": [
+            "KIND-20190319002301-4",
+            "KIND-20190319002301-20C"
+          ],
+          "lineage": [
+            {
+              "document_id": "KIND-20190319002301",
+              "published_at": "2019-03-19",
+              "source_url": "https://kind.krx.co.kr/external/2019/03/19/000667/20190319002301/11324.htm",
+              "source_sha256": "f596cdd9e547a009345ab4d74367f678aa75e783f42e28843e5c5ede865c376c",
+              "page": 0,
+              "location": "§1~4",
+              "start_offset": 246,
+              "end_offset": 485
+            },
+            {
+              "document_id": "KIND-20190319002301",
+              "published_at": "2019-03-19",
+              "source_url": "https://kind.krx.co.kr/external/2019/03/19/000667/20190319002301/11324.htm",
+              "source_sha256": "f596cdd9e547a009345ab4d74367f678aa75e783f42e28843e5c5ede865c376c",
+              "page": 0,
+              "location": "§20 무용성 평가 1)~2)",
+              "start_offset": 6697,
+              "end_offset": 7067
+            }
+          ]
+        },
+        {
+          "entities": [
+            "신라젠",
+            "주요사항보고서(전환사채권발행결정) [DART-20190319000619]",
+            "전환사채권 발행결정 [DART-20190319000619-e2-86764b68d17a, 0:900]"
+          ],
+          "relations": [
+            "FILED_DISCLOSURE",
+            "HAS_SOURCE_SECTION"
+          ],
+          "evidence_ids": [
+            "DART-20190319000619-INDEX-TITLE",
+            "DART-20190319000619-e2-86764b68d17a-0"
+          ],
+          "lineage": [
+            {
+              "document_id": "DART-20190319000619",
+              "published_at": "2019-03-19",
+              "source_url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20190319000619",
+              "source_sha256": "da80ccf7478bf004e76f4c072e6a9eff4d25581cb868ddbe45a304f0e3935868",
+              "page": 0,
+              "location": "DART 접수 색인 표제",
+              "start_offset": 0,
+              "end_offset": 33
+            },
+            {
+              "document_id": "DART-20190319000619",
+              "published_at": "2019-03-19",
+              "source_url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20190319000619&dcmNo=6555386&eleId=2&offset=3085&length=26847&dtd=dart3.xsd",
+              "source_sha256": "86764b68d17aa491b88d0ac7901817fc62291ce6c8a3a591235f9c944e27d68f",
+              "page": 0,
+              "location": "DART 전환사채권 발행결정 (dcmNo 6555386, eleId 2)",
+              "start_offset": 0,
+              "end_offset": 899
+            }
+          ]
+        },
+        {
+          "entities": [
+            "신라젠",
+            "주요사항보고서(전환사채권발행결정) [DART-20190319000619]",
+            "전환사채권 발행결정 [DART-20190319000619-e2-86764b68d17a, 1800:2700]"
+          ],
+          "relations": [
+            "FILED_DISCLOSURE",
+            "HAS_SOURCE_SECTION"
+          ],
+          "evidence_ids": [
+            "DART-20190319000619-INDEX-TITLE",
+            "DART-20190319000619-e2-86764b68d17a-1800"
+          ],
+          "lineage": [
+            {
+              "document_id": "DART-20190319000619",
+              "published_at": "2019-03-19",
+              "source_url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20190319000619",
+              "source_sha256": "da80ccf7478bf004e76f4c072e6a9eff4d25581cb868ddbe45a304f0e3935868",
+              "page": 0,
+              "location": "DART 접수 색인 표제",
+              "start_offset": 0,
+              "end_offset": 33
+            },
+            {
+              "document_id": "DART-20190319000619",
+              "published_at": "2019-03-19",
+              "source_url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20190319000619&dcmNo=6555386&eleId=2&offset=3085&length=26847&dtd=dart3.xsd",
+              "source_sha256": "86764b68d17aa491b88d0ac7901817fc62291ce6c8a3a591235f9c944e27d68f",
+              "page": 0,
+              "location": "DART 전환사채권 발행결정 (dcmNo 6555386, eleId 2)",
+              "start_offset": 1800,
+              "end_offset": 2700
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "company": "태영건설",
+      "cutoff": "2023-06-30",
+      "path_count": 4,
+      "paths": [
+        {
+          "entities": [
+            "태영건설",
+            "태영건설 금전대여 결정 [DART-20230530800485]",
+            "삼계개발"
+          ],
+          "relations": [
+            "ANNOUNCED_LOAN_DECISION",
+            "NAMES_LOAN_BORROWER"
+          ],
+          "evidence_ids": [
+            "DART-20230530800485-LOAN",
+            "DART-20230530800485-LOAN"
+          ],
+          "lineage": [
+            {
+              "document_id": "DART-20230530800485",
+              "published_at": "2023-05-30",
+              "source_url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20230530800485&dcmNo=9293804&eleId=0&offset=0&length=0&dtd=HTML",
+              "source_sha256": "bd275965ff61a5b6ac52c7fe1f5ed4f1649f7181b963f00c7c134f878ed3a8eb",
+              "page": 0,
+              "location": "본문 §1~5 대여 상대·대여금액·결의일",
+              "start_offset": 41,
+              "end_offset": 378
+            },
+            {
+              "document_id": "DART-20230530800485",
+              "published_at": "2023-05-30",
+              "source_url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20230530800485&dcmNo=9293804&eleId=0&offset=0&length=0&dtd=HTML",
+              "source_sha256": "bd275965ff61a5b6ac52c7fe1f5ed4f1649f7181b963f00c7c134f878ed3a8eb",
+              "page": 0,
+              "location": "본문 §1~5 대여 상대·대여금액·결의일",
+              "start_offset": 41,
+              "end_offset": 378
+            }
+          ]
+        },
+        {
+          "entities": [
+            "태영건설",
+            "삼계개발",
+            "김해스톤제삼차"
+          ],
+          "relations": [
+            "ANNOUNCED_DEBT_GUARANTEE",
+            "NAMED_GUARANTEE_CREDITOR"
+          ],
+          "evidence_ids": [
+            "DART-20230530800498-GUARANTEE",
+            "DART-20230530800498-GUARANTEE"
+          ],
+          "lineage": [
+            {
+              "document_id": "DART-20230530800498",
+              "published_at": "2023-05-30",
+              "source_url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20230530800498&dcmNo=9293809&eleId=0&offset=0&length=0&dtd=HTML",
+              "source_sha256": "40f0329c753561bb5adf57bddf7821f90fa72be3a9a3b0c83a1b2175d58306b4",
+              "page": 0,
+              "location": "본문 §1~6 채무자·채권자·보증금액·결의일",
+              "start_offset": 56,
+              "end_offset": 371
+            },
+            {
+              "document_id": "DART-20230530800498",
+              "published_at": "2023-05-30",
+              "source_url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20230530800498&dcmNo=9293809&eleId=0&offset=0&length=0&dtd=HTML",
+              "source_sha256": "40f0329c753561bb5adf57bddf7821f90fa72be3a9a3b0c83a1b2175d58306b4",
+              "page": 0,
+              "location": "본문 §1~6 채무자·채권자·보증금액·결의일",
+              "start_offset": 56,
+              "end_offset": 371
+            }
+          ]
+        },
+        {
+          "entities": [
+            "태영건설",
+            "진현홀딩스",
+            "대구은행"
+          ],
+          "relations": [
+            "ANNOUNCED_DEBT_GUARANTEE",
+            "NAMED_GUARANTEE_CREDITOR"
+          ],
+          "evidence_ids": [
+            "DART-20230627800287-GUARANTEE",
+            "DART-20230627800287-GUARANTEE"
+          ],
+          "lineage": [
+            {
+              "document_id": "DART-20230627800287",
+              "published_at": "2023-06-27",
+              "source_url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20230627800287&dcmNo=9328070&eleId=0&offset=0&length=0&dtd=HTML",
+              "source_sha256": "2708e2b9209ea3cd67ecf8105cf7add13d1b88079dcd8b9274e1a1642293dde2",
+              "page": 0,
+              "location": "본문 §1~6 채무자·채권자·보증금액·결의일",
+              "start_offset": 56,
+              "end_offset": 366
+            },
+            {
+              "document_id": "DART-20230627800287",
+              "published_at": "2023-06-27",
+              "source_url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20230627800287&dcmNo=9328070&eleId=0&offset=0&length=0&dtd=HTML",
+              "source_sha256": "2708e2b9209ea3cd67ecf8105cf7add13d1b88079dcd8b9274e1a1642293dde2",
+              "page": 0,
+              "location": "본문 §1~6 채무자·채권자·보증금액·결의일",
+              "start_offset": 56,
+              "end_offset": 366
+            }
+          ]
+        },
+        {
+          "entities": [
+            "태영건설",
+            "태영건설 PF 보증",
+            "착공·분양 지연 시 PF 상환 부담 전이 가능성"
+          ],
+          "relations": [
+            "PROVIDES_GUARANTEE",
+            "MAY_TRANSFER_REPAYMENT_BURDEN"
+          ],
+          "evidence_ids": [
+            "KIS-rs20230616-39-p2",
+            "KIS-rs20230616-39-p2"
+          ],
+          "lineage": [
+            {
+              "document_id": "KIS-rs20230616-39",
+              "published_at": "2023-06-16",
+              "source_url": "https://m.kisrating.com/fileDown.do?fileName=rs20230616-39.pdf&gubun=2&menuCd=R8",
+              "source_sha256": "c6b7caab3eee6d842488c6d7dbf018786eeb7970b076b8e62470de580f234e1e",
+              "page": 2,
+              "location": "PDF 2쪽 주요 등급논리",
+              "start_offset": 89,
+              "end_offset": 652
+            },
+            {
+              "document_id": "KIS-rs20230616-39",
+              "published_at": "2023-06-16",
+              "source_url": "https://m.kisrating.com/fileDown.do?fileName=rs20230616-39.pdf&gubun=2&menuCd=R8",
+              "source_sha256": "c6b7caab3eee6d842488c6d7dbf018786eeb7970b076b8e62470de580f234e1e",
+              "page": 2,
+              "location": "PDF 2쪽 주요 등급논리",
+              "start_offset": 89,
+              "end_offset": 652
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "company": "영풍제지",
+      "cutoff": "2023-08-31",
+      "path_count": 4,
+      "paths": [
+        {
+          "entities": [
+            "영풍제지",
+            "영풍제지 금전대여 결정 [DART-20230810800824]",
+            "대양금속"
+          ],
+          "relations": [
+            "ANNOUNCED_LOAN_DECISION",
+            "NAMES_LOAN_BORROWER"
+          ],
+          "evidence_ids": [
+            "DART-20230810800824-LOAN",
+            "DART-20230810800824-LOAN"
+          ],
+          "lineage": [
+            {
+              "document_id": "DART-20230810800824",
+              "published_at": "2023-08-10",
+              "source_url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20230810800824&dcmNo=9380214&eleId=0&offset=0&length=0&dtd=HTML",
+              "source_sha256": "8061ecf681f33e239b2f4f1c20fbbda7bea1990a99a8cbcc0b6a25cac44451f1",
+              "page": 0,
+              "location": "본문 §1~5 대여 상대·대여금액·결의일",
+              "start_offset": 41,
+              "end_offset": 375
+            },
+            {
+              "document_id": "DART-20230810800824",
+              "published_at": "2023-08-10",
+              "source_url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20230810800824&dcmNo=9380214&eleId=0&offset=0&length=0&dtd=HTML",
+              "source_sha256": "8061ecf681f33e239b2f4f1c20fbbda7bea1990a99a8cbcc0b6a25cac44451f1",
+              "page": 0,
+              "location": "본문 §1~5 대여 상대·대여금액·결의일",
+              "start_offset": 41,
+              "end_offset": 375
+            }
+          ]
+        },
+        {
+          "entities": [
+            "영풍제지",
+            "대양금속",
+            "영풍제지 주식담보계약"
+          ],
+          "relations": [
+            "HAS_MAJOR_SHAREHOLDER",
+            "PLEDGES_SHARES"
+          ],
+          "evidence_ids": [
+            "DART-20230818000424-COVER",
+            "DART-20230818000424-PLEDGE"
+          ],
+          "lineage": [
+            {
+              "document_id": "DART-20230818000424",
+              "published_at": "2023-08-18",
+              "source_url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20230818000424&dcmNo=9398790&eleId=1&offset=786&length=5286&dtd=dart3.xsd",
+              "source_sha256": "93ea34aad5af4e8d1d3139002426c48125c1acc1ff0531b7aa45acbe0bcf87f8",
+              "page": 0,
+              "location": "표지 요약정보 (dcmNo 9398790, eleId 1)",
+              "start_offset": 149,
+              "end_offset": 198
+            },
+            {
+              "document_id": "DART-20230818000424",
+              "published_at": "2023-08-18",
+              "source_url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20230818000424&dcmNo=9398790&eleId=15&offset=50791&length=14298&dtd=dart3.xsd",
+              "source_sha256": "f8b33a17d3d2be1160cd9cd1de3ecf111c8461e7f260480ecb8c1ca7537f7ab5",
+              "page": 0,
+              "location": "제2부 2. 보유주식등에 관한 계약 (dcmNo 9398790, eleId 15)",
+              "start_offset": 0,
+              "end_offset": 708
+            }
+          ]
+        },
+        {
+          "entities": [
+            "영풍제지",
+            "임원ㆍ주요주주특정증권등소유상황보고서 [DART-20230511000692]",
+            "3. 특정증권등의 소유상황 [DART-20230511000692-e4-19ab7e9f8f1d, 0:900]"
+          ],
+          "relations": [
+            "FILED_DISCLOSURE",
+            "HAS_SOURCE_SECTION"
+          ],
+          "evidence_ids": [
+            "DART-20230511000692-INDEX-TITLE",
+            "DART-20230511000692-e4-19ab7e9f8f1d-0"
+          ],
+          "lineage": [
+            {
+              "document_id": "DART-20230511000692",
+              "published_at": "2023-05-11",
+              "source_url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20230511000692",
+              "source_sha256": "49a090e984993378566a68eb7c1cb48bcbe23124bf7116baa6516671d964b529",
+              "page": 0,
+              "location": "DART 접수 색인 표제",
+              "start_offset": 0,
+              "end_offset": 37
+            },
+            {
+              "document_id": "DART-20230511000692",
+              "published_at": "2023-05-11",
+              "source_url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20230511000692&dcmNo=9268144&eleId=4&offset=9172&length=13289&dtd=dart3.xsd",
+              "source_sha256": "19ab7e9f8f1d668caf89e4866a58d57ad964ffd728a6ea629a01c16ad8fb794e",
+              "page": 0,
+              "location": "DART 3. 특정증권등의 소유상황 (dcmNo 9268144, eleId 4)",
+              "start_offset": 0,
+              "end_offset": 900
+            }
+          ]
+        },
+        {
+          "entities": [
+            "영풍제지",
+            "임원ㆍ주요주주특정증권등소유상황보고서 [DART-20230511000692]",
+            "3. 특정증권등의 소유상황 [DART-20230511000692-e4-19ab7e9f8f1d, 900:1009]"
+          ],
+          "relations": [
+            "FILED_DISCLOSURE",
+            "HAS_SOURCE_SECTION"
+          ],
+          "evidence_ids": [
+            "DART-20230511000692-INDEX-TITLE",
+            "DART-20230511000692-e4-19ab7e9f8f1d-900"
+          ],
+          "lineage": [
+            {
+              "document_id": "DART-20230511000692",
+              "published_at": "2023-05-11",
+              "source_url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20230511000692",
+              "source_sha256": "49a090e984993378566a68eb7c1cb48bcbe23124bf7116baa6516671d964b529",
+              "page": 0,
+              "location": "DART 접수 색인 표제",
+              "start_offset": 0,
+              "end_offset": 37
+            },
+            {
+              "document_id": "DART-20230511000692",
+              "published_at": "2023-05-11",
+              "source_url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20230511000692&dcmNo=9268144&eleId=4&offset=9172&length=13289&dtd=dart3.xsd",
+              "source_sha256": "19ab7e9f8f1d668caf89e4866a58d57ad964ffd728a6ea629a01c16ad8fb794e",
+              "page": 0,
+              "location": "DART 3. 특정증권등의 소유상황 (dcmNo 9268144, eleId 4)",
+              "start_offset": 900,
+              "end_offset": 1009
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "company": "신라젠",
+      "cutoff": "2019-03-18",
+      "path_count": 0,
+      "paths": []
+    }
+  ],
+  "original_hash_rejection": {
+    "exit_code": 1,
+    "output": {
+      "status": "failed",
+      "error": "ValueError",
+      "detail": "yp-cover: official capture SHA-256 mismatch"
+    },
+    "staging_created": false
+  },
+  "audit_only_amendment": {
+    "new_snapshot": "d429ee19fd88fe211e66d6d774e2b33dd270cb1979fd6f6f3ff3765fe75addb8",
+    "before": {
+      "nodes": 523,
+      "relationships": 176
+    },
+    "after": {
+      "nodes": 523,
+      "relationships": 175
+    },
+    "unchanged_edge_endpoints_kind_and_witness": 175,
+    "removed": {
+      "kind": "HAS_MAJOR_SHAREHOLDER",
+      "origin_id": "dartcorp-00141404",
+      "target_id": "dartcorp-00111111",
+      "document_id": "DART-20230818000424",
+      "span_id": "DART-20230818000424-COVER",
+      "published_at": "2023-08-18",
+      "location": "표지 요약정보 (dcmNo 9398790, eleId 1)",
+      "raw_sha256": "93ea34aad5af4e8d1d3139002426c48125c1acc1ff0531b7aa45acbe0bcf87f8"
+    }
+  },
+  "parser_controls": {
+    "source_ids_renamed": "topology preserved",
+    "issuer_renamed": "derived entity name changed",
+    "bond_round_and_principal_changed": {
+      "round": 77,
+      "principal_krw": 700000000
+    },
+    "credit_report_text_variant": {
+      "observed_false_positive_before_fix": true,
+      "guarantee_trillion_krw": "9.7",
+      "negated_transfer_edge_after_fix": false
+    },
+    "variant_scope": "KIS and bond controls changed normalized parser inputs only; DART amendment rebuilt from an altered raw byte copy in a distinct namespace."
+  },
+  "preserved_sha256": {
+    "PRD.md": "320cbe7a73fee95d044f825eaa6e7794284140589f69de9cbd3c16f8f2c26a94",
+    "data/manifest.jsonl": "dcf5679119c2b37795be2e2f854f9c2b2850b7bdcb116513bf6b9c2ff28e3f17",
+    "data/web-evidence.json": "d3ffa3920169889d4295bef6e716a1c7a82f0735038437753298b46e6bafdb37",
+    ".scratch/dev03-etl/active.json": "ea6120ffccc84db5deec8b3094acd92a4b5a84c6b13697f1ab0931557b9137ec"
+  },
+  "tests": {
+    "passed": 123,
+    "skipped": 6,
+    "subtests_passed": 15,
+    "duckdb_smoke": 42,
+    "neo4j_smoke": 42
+  }
+}
