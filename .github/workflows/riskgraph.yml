@@ -32,8 +32,17 @@ jobs:
         with:
           version: '0.13.13'
           enable-cache: false
+      - name: Install WSL-verified CPython distribution
+        run: |
+          archive="$RUNNER_TEMP/cpython-3.15.3.tar.gz"
+          curl --proto '=https' --fail --location --retry 2 --output "$archive" \
+            'https://github.com/astral-sh/python-build-standalone/releases/download/20261208/cpython-3.15.3%2B20261208-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz'
+          printf '%s  %s\n' c2c2993b2596ecab4aeee241a61d3aa52b0420782604b3dfac499c0aa8942323 "$archive" | sha256sum --check
+          mkdir -p "$RUNNER_TEMP/riskgraph-python"
+          tar --extract --gzip --file="$archive" --strip-components=1 --directory="$RUNNER_TEMP/riskgraph-python"
+          "$RUNNER_TEMP/riskgraph-python/bin/python3" --version
       - name: Install locked environment
-        run: uv sync --locked --group dev
+        run: uv sync --locked --group dev --python "$RUNNER_TEMP/riskgraph-python/bin/python3"
       - name: Verify architecture, tests and both database queries
         run: |
           umask 077

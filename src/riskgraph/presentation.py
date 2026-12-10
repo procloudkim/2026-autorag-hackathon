@@ -9,7 +9,6 @@ def public_receipt(result: dict) -> dict:
     coverage = result["coverage"]
     execution = result["execution"]
     search = coverage.get("autorag", {})
-    graph = coverage.get("graph", {})
     qwen = coverage.get("qwen", {})
 
     def select(row, keys):
@@ -21,17 +20,25 @@ def public_receipt(result: dict) -> dict:
         source = select(row, ("evidence_id", "document_id", "title", "published_at", "location"))
         source["source_url"] = source_url(row.get("source_url"))
         sources.append(source)
+    qwen_call_fields = (*timing, "purpose", "requested_model", "response_model", "http_status")
+    excerpt = qwen.get("verified_excerpt")
     return {
         "company": result["company"], "cutoff": result["cutoff"],
-        "execution": {**select(execution, ("id", "started_at")), "cpu_embedding": select(execution.get("cpu_embedding", {}), ("status",))},
-        "evidence": select(coverage.get("evidence", {}), ("status", "eligible")),
-        "autorag": {**select(search, ("status", "methods", "stale", "evidence_ids")), "retrieved_sources": sources,
-                    "call": select(search["call"], timing) if search.get("call") else None},
-        "graph": {"status": graph.get("status"), "paths": [
-            select(path, ("entities", "relations", "evidence_ids")) for path in graph.get("paths", [])
-        ]},
-        "qwen": {"status": qwen.get("status"), "call": select(qwen["call"], (*timing, "purpose", "requested_model", "response_model"))
-                 if qwen.get("call") else None, "verified_evidence_id": (qwen.get("verified_excerpt") or {}).get("evidence_id")},
+        "execution": {
+            **select(execution, ("id", "started_at")),
+            "cpu_embedding": select(execution.get("cpu_embedding", {}), ("status", "scope")),
+        },
+        "coverage": {
+            "autorag": {
+                **select(search, ("status", "methods", "stale", "evidence_ids")), "retrieved_sources": sources,
+                "call": select(search["call"], timing) if search.get("call") else None,
+            },
+            "qwen": {
+                "status": qwen.get("status"),
+                "call": select(qwen["call"], qwen_call_fields) if qwen.get("call") else None,
+                "verified_excerpt": select(excerpt, ("evidence_id", "quote")) if qwen.get("status") == "verified" and excerpt else None,
+            },
+        },
     }
 
 
@@ -43,12 +50,16 @@ def render_execution(result: dict) -> None:
     with st.expander(f"실행 기록 및 다운로드  |  {run['id']}"):
         st.text(f"실행 ID  {run['id']}\n시작 시각 (UTC)  {run['started_at']}\nCPU 임베딩  {run['cpu_embedding'].get('status', 'unknown')}")
         for stage, name in (("autorag", "AutoRAG"), ("qwen", "Qwen")):
-            call = receipt[stage]["call"]
+            call = receipt["coverage"][stage]["call"]
             st.markdown(f"**{name} 호출**")
             if call:
                 st.text(f"{call['started_at']}  /  {call['elapsed_ms']} ms")
                 if stage == "qwen":
                     st.text(f"용도 {call.get('purpose')}  /  요청 모델 {call.get('requested_model')}  /  응답 모델 {call.get('response_model') or '미확인'}")
+                    st.caption(f"HTTP 상태 {call.get('http_status') or '미확인'}")
+                else:
+                    for source in receipt["coverage"]["autorag"]["retrieved_sources"]:
+                        st.caption(f"{source['evidence_id']}  /  {source.get('location', '')}")
             else:
                 st.text("호출 기록 없음")
         st.download_button("실행 증빙 JSON 저장", json.dumps(receipt, ensure_ascii=False, indent=2),

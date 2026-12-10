@@ -112,7 +112,7 @@ def test_download_uses_the_same_execution_and_omits_raw_text_and_private_fields(
     }
     data = public_receipt(result)
     assert data["execution"]["id"] == "run-1"
-    assert data["autorag"]["call"]["elapsed_ms"] == 21
-    assert data["qwen"]["call"] is None
-    assert data["autorag"]["retrieved_sources"][0]["evidence_id"] == "e1"
+    assert data["coverage"]["autorag"]["call"]["elapsed_ms"] == 21
+    assert data["coverage"]["qwen"]["call"] is None
+    assert data["coverage"]["autorag"]["retrieved_sources"][0]["evidence_id"] == "e1"
     assert "private" not in json.dumps(data)

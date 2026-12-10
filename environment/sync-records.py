@@ -107,6 +107,26 @@ def synchronize(project,ops,win):
         copy(ops,f"{DAY}/{n}",f"operations/{DAY}/{n}",code=n=="monitor.py")
     for n in group_files(ops,f"{DAY}/adr",r"3\d{3}-[\w.-]+\.md"):
         copy(ops,n,"operations/"+n)
+    copy(ops,DAY+"/video/creative-references.md","operations/"+DAY+"/video/creative-references.md")
+    verification=DAY+"/video/windows-api-verification.json"
+    try:
+        src=checked(ops,verification)
+        if src.is_file():
+            raw=json.loads(read_text(src)); rows=[]
+            for item in raw["results"]:
+                row={key:item[key] for key in ("company","cutoff","http","cards","paths","autorag","graph","qwen","latency_seconds") if key in item}
+                if not isinstance(row.get("company"),str) or row["company"] not in {"신라젠","태영건설","영풍제지","대양금속","영풍제지·대양금속"}: raise ValueError("company")
+                for key in ("http","cards","paths","latency_seconds"):
+                    if key in row and (isinstance(row[key],bool) or not isinstance(row[key],(float,int))): raise ValueError("numeric field")
+                for key in ("cutoff","autorag","graph","qwen"):
+                    if key in row and row[key] is not None:
+                        if not isinstance(row[key],str) or len(row[key])>100 or clean(row[key])!=row[key]: raise ValueError("invalid status")
+                rows.append(row)
+            date=raw.get("observed_date_kst"); minute=raw.get("observed_minute_kst")
+            if not isinstance(date,str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}",date) or not isinstance(minute,str) or not re.fullmatch(r"\d{2}:\d{2}(?::\d{2})?",minute): raise ValueError("timestamp")
+            safe={"observed_date_kst":date,"observed_minute_kst":minute,"caller":"Windows observer","results":rows}
+            publish("operations/"+verification,json.dumps(safe,ensure_ascii=False,indent=2)+"\n")
+    except (KeyError,TypeError,OSError,ValueError): blocked.append("operations/"+verification)
     for n in PREP: copy(win,"docs/"+n,"preparation/"+n)
     copy(project,"research/public-sources-20261210/sources.tsv","preparation/public-candidate-sources.tsv")
     for n in ("audit.py","test_audit.py","README.md","ADR.md"):

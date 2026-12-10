@@ -36,3 +36,7 @@
 5. Stonks, This Is Fine, Record Scratch/Freeze Frame, We'll Be Right Back, But Wait! There's More!는 밈 참고 목록이에요. 칸 광고의 연출 참조와 출처는 별도 영상 자료에 기록하고 자체 그림, 대사와 소리를 사용합니다. 수상 이력과 공식 후원은 각각 근거가 있을 때만 표시해요.
 
 [공식 제출 폼](https://docs.google.com/forms/d/e/1FAIpQLSehP178Yo3qHjB9XoOqYaJsB3oKiu1i9kqMlCs_xWRnc4-htA/viewform)
+
+## 15:16 KST 모델 연동 변경
+
+사용자가 행사 Qwen 인증 검사의 실제 응답 성공을 확인했고 개인 OpenAI 키를 등록했습니다. RAG-coder는 공개 공시에서 OpenAI가 뽑은 문장과 근거 ID를 원문의 연속 문자열로 대조한 뒤, 검증된 문장만 Qwen 답변에 연결해요. 오케스트레이터는 화면의 인용과 모델별 용도를 확인합니다. 제출 담당자는 이 실행을 영상과 폼에 연결한 뒤에 실제 모델명을 기록해요. 키, 인증 헤더, 내부 서비스 주소는 증빙에 저장하지 않습니다.
