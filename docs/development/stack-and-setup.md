@@ -82,6 +82,8 @@ SUMS
 )
 ```
 
+2026년 12월 10일 WSL에서 위 자산을 새로 받았을 때 HTTP 200, 33,663,549바이트와 지정한 SHA-256이 일치했습니다. 빈 임시 디렉터리에 푼 인터프리터는 `3.15.3 x86_64`를 반환했고, uv가 이 바이너리로 만든 새 가상환경도 `Python 3.15.3`으로 실행됐어요.
+
 ## 2. Neo4j와 AutoRAG 서비스
 
 `docker version`에 Server 정보가 있는지, `docker compose version`이 성공하는지 확인하세요. 이미 운영 중인 호스트라면 `docker compose ps`, `docker ps --filter name=autorag-hackathon`부터 봅니다. 기존 환경에서는 아래 **신규 초기화** 단계를 건너뛰고 각 서비스의 확인 명령을 사용해요.
@@ -171,6 +173,8 @@ docker exec autorag-hackathon autorag --version
 docker exec autorag-hackathon /state/work/.autorag/bin/minsync --version
 docker exec autorag-hackathon autorag lite status --json
 ```
+
+2026년 12월 10일 WSL에서 두 URL에 직접 GET을 보냈습니다. MinSync 공식 릴리스는 HTTP 200, 139,608,276바이트였고 Debian 패키지는 HTTP 200, 1,870,044바이트였어요. 두 응답 전체의 SHA-256이 위 값과 일치했습니다.
 
 기대 버전은 Librarian `2.17.2`, MinSync `0.7.10`입니다. 새 상태는 아직 공시를 인덱싱하지 않았어요. 위 BM25 설정과 런처를 독립 컨테이너에 적용한 시험에서는 네트워크 없이 샘플 1건을 refresh하고 `method=minsync-bm25`로 검색했습니다. 기본 `lite init` 설정만 사용한 대조군은 sparse 모델을 받으려다 refresh가 실패했어요. `dupey`나 `lightfind`가 없는 이 독립 시험에서는 부가 기능 경고가 있어도 `minsync.ok=true`와 실제 검색 결과를 확인했습니다. [런타임 결정](../adr/1001-retrieval-runtime-and-evidence.md) / [Debian 배포 디렉터리](https://deb.debian.org/debian/pool/main/g/glibc/)
 
