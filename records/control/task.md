@@ -2,6 +2,14 @@ State: GRAPH_ETL_VERIFIED_PUBLICATION_HELD
 
 # RiskGraph 작업 인계
 
+## GRAPH-ETL 단일 명령 재검증
+
+원문 파이프라인을 우선합니다. 16:07:49 KST 저장소 공개 상태 `PUBLIC`을 관측했고 추가 공개 및 영상 중지 지시에 따라 Windows 및 제출 담당에 인계했습니다. 16:08:13 KST 로컬 `riskgraph-release-publisher.service` 정지 후 `inactive/dead`를 확인했습니다. 기존 영상, 저장소 공개 설정, 운영 DB와 활성 포인터는 보존했습니다. 발행 재개는 이 작업의 후속 동작이 아닙니다.
+
+발행기가 16:11:23 KST에 재시작된 것을 확인했습니다. 발행 로그에 16:13:34 PR 브랜치 `2a859b00` 푸시가 있습니다. 16:14:00 로컬 서비스를 재차 중지해 `inactive/dead` 확인, Windows에 인계했습니다. 원격 변경 취소나 비공개 전환은 실행하지 않았습니다.
+
+데이터 담당은 단일 `rebuild --public-filings --fetch --as-of` 경로와 KIS 부정문 시정을 맡았고 총괄은 수기 manifest 없는 새 공간에서 3개 사례를 검증했습니다. 기준일 조회 4/4/4, 신라젠 공개 전일 0, 523노드/176관계, 재실행 증가 0. 확장 데이터에서 DART 원천 변형 시 최대주주 관계 1개만 소멸. 공식 원천 핀 불일치는 실패 JSON과 종료 1. [README](../../README.md), [새 실측](../../docs/evidence/isolated-graph-rebuild.json), [총괄 인계](dev-01.md).
+
 ## DEV-01 모델 인용 실측
 
 16:05 KST 신라젠 화면 요청 `[private session reference omitted]`. 실제 OpenAI `gpt-6-luna` 200/verified, 행사 Qwen `qwen3.7-plus` 200/verified. 15:11 키 미등록은 등록 전 기준선이며 현재 결과는 정상 UI에서 두 서비스를 사용한 실행입니다. [질문 및 재현](../../README.md), [공식 원문과 호출 대조](../../docs/evidence/shillajen-model-citations.json).

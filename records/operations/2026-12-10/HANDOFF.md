@@ -166,6 +166,8 @@ DEV-05 당시 대조에서 기존 ETL은 원문 발췌에 성공했으나 관계
 
 16:06 KST 비로그인 GitHub 저장소와 Pages가 HTTP 200이었다. Pages MP4가 범위 요청에 `206`, `Content-Range: bytes 0-15/5299595`, `Content-Type: video/mp4`를 반환했다. 전체 파일 HTTP 200 응답을 받아 기존 QA 파일과 바이트 단위로 비교했고, SHA-256 `f696df74bba20bb46934671b8c26a7f809f305db87378bffbb1208b5c3978b01`이 일치했다. 영상 및 AAC를 전체 디코딩하고 175.000초, 1920×1080, 30fps를 확인했다. 16:10 KST 새 비로그인 Edge 세션에서 Pages가 제공한 같은 MP4가 175초에 정상 종료했다. [공개 저장소](https://github.com/procloudkim/2026-autorag-hackathon), [데모 Pages](https://procloudkim.github.io/2026-autorag-hackathon/), [공개 최종 MP4](https://procloudkim.github.io/2026-autorag-hackathon/media/riskgraph-demo.mp4)
 
-공개 모드의 소스 기준 커밋은 `ea297fc567ab8e62b1a9b92020e7d21bf29aa2cd`, Pages 배포 커밋은 `2d39d2051a47f25f75544e69b8ac1dbf3814cb4c`다. 기존 기록 동기화는 16:09 KST에 공개용 `records/operations/2026-12-10/FORM_DRAFT.md` 로컬 사본을 갱신했다. 단일 발행기는 16:08:13 KST에 총괄이 중지했고 공개 `main`의 최신 사본은 미반영 상태다. 지정 Git 발행 담당과 Windows에 인계한다. 신규 영상 및 추가 배포 보류를 유지한다. [복사용 최종 답안](FORM_DRAFT.md), [공개 실측 결정 3002.15](adr/3002-submission-authorization.md)
+공개 모드의 소스 기준 커밋은 `ea297fc567ab8e62b1a9b92020e7d21bf29aa2cd`, Pages 배포 커밋은 `2d39d2051a47f25f75544e69b8ac1dbf3814cb4c`다. 16:13:34 KST에 정제된 폼 답안을 담은 Git PR 브랜치 푸시를 확인했다. 16:14 KST 총괄이 발행기를 중지했다. 16:14 KST에 읽기 확인한 PR #7은 열려 있고 공개 `main`에는 이전 답안이 남아 있다. 신규 영상 및 추가 배포의 보류를 유지한다. [복사용 최종 답안](FORM_DRAFT.md), [Git 기록 PR](https://github.com/procloudkim/2026-autorag-hackathon/pull/7), [공개 실측 결정 3002.15](adr/3002-submission-authorization.md)
+
+16:13 KST 데이터팀 단일 CLI 재구축의 원문 지문, 523노드 및 176관계, 재실행 증가 0, 세 기업의 기준일별 경로 및 사본 변경 반례를 [데이터 증거표](SUBMISSION_CHECKLIST.md#단일-cli-격리-재구축-161317-kst)에 연결했다. 기존 3007.17 범위의 추가 검증이다.
 
 공식 접수 영수증은 **미접수**다. 사용자 본인이 이메일 기록에 동의하고 **17:40 KST**까지 폼을 전송한다.

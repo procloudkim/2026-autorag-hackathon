@@ -55,8 +55,10 @@
     "src:docs/evidence/verified-qwen-run.json",
     "src:docs/evidence/graph-etl-verification.json",
     "src:.scratch/control/dev-01.md",
-    "src:docs/evidence/shillajen-model-citations.json"
+    "src:docs/evidence/shillajen-model-citations.json",
+    "src:tests/integration/test_rebuild_receipt.py",
+    "src:docs/evidence/isolated-graph-rebuild.json"
   ],
   "understood": "총괄은 사용자의 착수와 공개 보류를 구분하고 원천 바이트에서 재구축한 DB, 실제 활성 스냅샷과 HTTP 및 화면 영수증을 대조한다. DART 당시 기업명과 코드를 사용하며 현재 표시명, 문서 분모와 발췌 수, 위험 및 출처 관계를 따로 기록한다. 해시 불일치와 원문 변형은 격리 DB에서 확인하고, remote CI는 정확한 SHA에서 판정하며 타 역할의 ACK와 Git을 대신 처리하지 않는다.",
-  "recorded_at": "2026-12-10T16:06:57+09:00"
+  "recorded_at": "2026-12-10T16:14:17+09:00"
 }

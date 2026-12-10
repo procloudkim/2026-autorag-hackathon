@@ -28,3 +28,7 @@ State: GRAPH_ETL_VERIFIED_PUBLICATION_HELD
 16:05 KST 신라젠 질문을 Windows Chrome에서 정상 8501→8000 경로로 실행했습니다. 요청 `[private session reference omitted]`의 화면 ID와 다운로드 영수증, 응답 모델, 문자열, 원문 링크, 공개일과 SHA를 대조했습니다. 공식 URL 2개의 원본과 OpenAI 선택 구간 4개 일치, Qwen의 실제 발행금액 및 납입일 인용 일치. [질문, 역할별 모델과 실측](../../docs/evidence/shillajen-model-citations.json). 결정 0007.15.
 
 모델 인용 화면 회귀 포함 기본 검사는 109개와 하위 검사 15개 통과, 선택형 실서비스 테스트 6개 생략, DuckDB와 Neo4j 결과는 42였습니다. 신라젠 모델 실호출은 정상 브라우저와 공식 URL 재조회로 따로 실측했습니다.
+
+## GRAPH-ETL 재확인
+
+원본과 수기 manifest가 없는 격리 프로젝트에서 원천 지문부터 기준일 Neo4j 조회까지 한 명령으로 확인했습니다. 내부 원시 영수증은 `.scratch/graph-etl-confirm-n5LNIX/receipts/`의 `dated-first.json`, `dated-repeat.json`, `dated-final.json`, `variant.json`, `reject.json`, `reject.exit`, `kis-red.log`, `final-tests.log`입니다. 123개 통과, 하위 검사 15개 통과, 선택형 UI 및 모델 실호출 6개 생략. 두 DB 바인딩 42. [공유 가능한 결과](../../docs/evidence/isolated-graph-rebuild.json). 결정은 0007.16/17, 데이터 담당 2006입니다.
