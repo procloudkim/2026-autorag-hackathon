@@ -41,7 +41,7 @@ uv lock --check --offline
 .venv/bin/python -B -m pytest -q -p no:cacheprovider tests/integration/test_api.py tests/integration/test_ui.py
 ```
 
-기존 작업 폴더가 있으면 `cd`부터 시작하세요. 확인한 파일시스템과 아키텍처는 `ext4`, `x86_64`입니다. `/mnt/d`는 WSL이 접근하는 Windows 드라이브이며 이 프로젝트의 개발 홈은 `~`에 있어요. uv가 없으면 [공식 설치 안내](https://docs.astral.sh/uv/getting-started/installation/)를 사용합니다. 이 실측은 [uv 0.13.13](https://github.com/astral-sh/uv/releases/tag/0.13.13) 기준이에요. 당시 uv 내장 목록에 Python 3.15.3이 없었던 환경에서는 공식 Astral 배포물과 체크섬을 검증해 설치한 기록이 있습니다. 동일한 Python이 이미 있으면 `uv sync --locked --python /정확한/경로/python3.15`로 지정할 수 있어요. [공급망 기록 1000.09](../adr/1000-python-runtime-and-supply-chain.md)
+기존 작업 폴더가 있으면 `cd`부터 시작하세요. 확인한 파일시스템과 아키텍처는 `ext4`, `x86_64`입니다. `/mnt/d`는 WSL이 접근하는 Windows 드라이브이며 이 프로젝트의 개발 홈은 `~`에 있어요. uv가 없으면 [공식 설치 안내](https://docs.astral.sh/uv/getting-started/installation/)를 사용합니다. 이 실측은 [uv 0.13.13](https://github.com/astral-sh/uv/releases/tag/0.13.13) 기준이에요. 당시 uv 내장 목록에 Python 3.15.3이 없었던 환경에서는 공식 Astral 배포물과 체크섬을 검증해 설치한 기록이 있습니다. 동일한 Python이 이미 있으면 `uv sync --locked --python /정확한/경로/python3.15`로 지정할 수 있어요. [공급망 기록 1000.07](../adr/1000-python-runtime-and-supply-chain.md)
 
 첫 스모크의 기대값은 `PASS duckdb: engine=DuckDB version=v2.0.1 result=42`입니다. API와 UI 격리 테스트는 점검 시 `16 passed`였어요. 두 테스트 파일은 테스트용 의존성을 주입하므로 유료 모델이나 실행 중인 Neo4j가 필요하지 않습니다. 설치와 잠금을 직접 대조하려면 다음 명령을 사용하세요.
 
@@ -59,9 +59,34 @@ for name in ("fastapi", "uvicorn", "streamlit", "duckdb", "neo4j", "pydantic",
 PY
 ```
 
+### uv가 Python 3.15.3을 찾지 못할 때
+
+이 프로젝트에서 확인한 대체 경로는 Astral이 배포한 Linux x86_64 GNU용 CPython입니다. 새 체크아웃에서 다음 블록을 실행하면 고정한 SHA-256을 내려받은 파일 전체와 대조하고, 전용 폴더의 인터프리터를 uv에 전달합니다. 릴리스와 자산에 게시된 체크섬은 [Astral 배포 목록](https://github.com/astral-sh/python-build-standalone/releases/tag/20261208)에서 확인할 수 있어요.
+
+```bash
+(
+  set -eu
+  python_home="$PWD/.scratch/onboarding-cpython-3.15.3"
+  test ! -e "$python_home"
+  install -d -m 700 "$python_home"
+  curl --fail --location --proto '=https' --proto-redir '=https' \
+    -o "$python_home/cpython.tgz" \
+    https://github.com/astral-sh/python-build-standalone/releases/download/20261208/cpython-3.15.3%2B20261208-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz
+  (cd "$python_home" && sha256sum --check - <<'SUMS'
+c2c2993b2596ecab4aeee241a61d3aa52b0420782604b3dfac499c0aa8942323  cpython.tgz
+SUMS
+  )
+  tar -xzf "$python_home/cpython.tgz" -C "$python_home"
+  "$python_home/python/bin/python3.15" -V
+  uv sync --locked --python "$python_home/python/bin/python3.15"
+)
+```
+
 ## 2. Neo4j와 AutoRAG 서비스
 
 `docker version`에 Server 정보가 있는지, `docker compose version`이 성공하는지 확인하세요. 이미 운영 중인 호스트라면 `docker compose ps`, `docker ps --filter name=autorag-hackathon`부터 봅니다. 기존 환경에서는 아래 **신규 초기화** 단계를 건너뛰고 각 서비스의 확인 명령을 사용해요.
+
+Compose의 `neo4j:2026.10.2`와 Dockerfile의 `node:24-bookworm-slim`은 태그로 지정돼 있어요. 두 파일은 이미지 manifest digest를 고정하지 않아 같은 태그를 나중에 다시 pull한 이미지의 바이트가 달라질 수 있습니다. 아래 MinSync 및 glibc 실행 파일 묶음에는 별도의 SHA-256 검증을 적용합니다.
 
 **Neo4j 신규 초기화.** 새 볼륨은 첫 기동 때 `~/.config/riskgraph/neo4j-auth`의 `neo4j/비밀번호` 형식을 읽습니다. 아래 예는 새 비밀번호를 터미널에 출력하지 않고 만들어요. 이미 존재하는 파일에는 쓰지 않습니다. 기존 볼륨을 연결하는 경우에는 그 볼륨에 등록된 인증 파일이 필요해요.
 
