@@ -1,9 +1,14 @@
 {
-  "title": "RiskGraph | 하루 차이",
-  "duration": 94.4,
-  "frames": 2832,
-  "video_sha256": "e0801578967813bbba23ad643115fb1fa95fe967c3e077191b286fc4990e1d27",
-  "bytes": 13134227,
+  "title": "RiskGraph | 하루 차이와 60초 서비스 해설",
+  "duration": 154.4,
+  "frames": 4632,
+  "video_sha256": "a406e17f8f6caadc7a13cedd096f9ae009f7a0bfb2d5881fb3f43baf477d0dc1",
+  "bytes": 19477268,
+  "voice": "qwen3-tts-flash / Serena / Korean",
+  "voice_cues": {
+    "campaign": 16,
+    "explainer": 8
+  },
   "sections": [
     {
       "scene": "opening",
@@ -74,24 +79,15 @@
       "scene": "closing",
       "start": 87.4,
       "duration": 7.0
+    },
+    {
+      "scene": "explainer",
+      "start": 94.4,
+      "duration": 60
     }
   ],
-  "voice": "Windows Microsoft Heami Desktop, local",
+  "appended_source_sha256": "cd70bbe164a4c262b86a66efef44a85b16b93eef3624e2228d093c2de39100e7",
   "primary_execution": "a5c6ead7-03fc-48fa-bcc7-aa384f89a639",
   "followup_execution": "6fb7c131-7643-4cab-98ec-d0773110c7c5",
-  "footage": "ChatGPT Images staged human shots, recordings of the working Streamlit analysis and DART viewer, and WSL React research workspace navigation",
-  "cue_starts": {
-    "01": 0.39,
-    "02": 6.04,
-    "03": 16.12,
-    "04-date": 22.46,
-    "04b": 29.57,
-    "aside": 37.99,
-    "pipe": 42.13,
-    "05": 48.02,
-    "06": 62.58,
-    "follow": 72.95,
-    "workspace-filings": 79.7,
-    "07": 87.76
-  }
+  "footage": "ChatGPT Images staged human shots, recordings of the working Streamlit analysis and DART viewer, and WSL React research workspace navigation; supplied 60-second explainer animation"
 }

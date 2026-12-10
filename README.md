@@ -1,6 +1,6 @@
 # RiskGraph
 
-[한국어 제품 데모 (1분 34초)](https://procloudkim.github.io/2026-autorag-hackathon/?v=e08015789678)에서 공시의 담보 조건, AutoRAG 검색, Qwen 인용과 WSL 사례 라이브러리 및 스크리너를 실제 화면으로 확인할 수 있습니다. [편집 기록과 근거](docs/evidence/campaign/edit.md)
+[한국어 제품 데모 (2분 34초)](https://procloudkim.github.io/2026-autorag-hackathon/?v=a406e17f8f6c)에서 공시의 담보 조건, AutoRAG 검색, Qwen 인용과 WSL 사례 라이브러리 및 스크리너를 실제 화면으로 확인할 수 있습니다. [편집 기록과 근거](docs/evidence/campaign/edit.md)
 
 RiskGraph는 질문의 분석 기준일까지 공개된 금융 공시와 보고서를 탐색합니다. 기업과 기준일을 선택하면 원문 근거, 위험이 발생하는 조건, 반증과 확인할 수 없는 부분을 한 화면에서 검토할 수 있습니다.
 
@@ -87,7 +87,7 @@ curl --fail-with-body -sS http://127.0.0.1:8000/analyze \
 
 두 모델이 같은 공시에서 가리킨 구절은 **“실제발행금액(원) 110,000,000,000 납입일 2019-03-21”**입니다. 독립 검증에서 공식 원문 2개를 다시 받아 파일 SHA-256과 선택된 네 구간의 문자열을 확인했습니다. 화면의 링크로 공시 본문이 열렸고, 정규화된 원문의 문자 구간 `[124, 247)`이 화면과 영수증의 인용문 전체에 일치했습니다. 실행 ID는 `b81cee35-daae-4e7f-9999-f1a9e81af311`입니다. [DART 증권 발행결과 원문](https://dart.fss.or.kr/report/viewer.do?rcpNo=20190321901014&dcmNo=6561425&eleId=0&offset=0&length=0&dtd=HTML), [같은 요청의 화면 및 서비스 검증 기록](docs/evidence/shillajen-model-citations.json)
 
-15:11 KST의 키 미등록은 등록 전 관측입니다. 위 상태는 실제 분석 요청의 호출 및 인용 검증 결과입니다. 행사 모델의 인증 사전점검과 제품 요청별 결과는 구분합니다. 최종 데모의 한국어 내레이션은 Windows의 로컬 한국어 음성으로 제작했습니다. 광고 도입 장면은 생성 이미지로 연출했으며 공시 원문과 제품 장면은 실제 촬영분입니다.
+15:11 KST의 키 미등록은 등록 전 관측입니다. 위 상태는 실제 분석 요청의 호출 및 인용 검증 결과입니다. 행사 모델의 인증 사전점검과 제품 요청별 결과는 구분합니다. 광고형 제출 영상의 한국어 내레이션은 행사 Qwen 음성 API `qwen3-tts-flash`의 여성 음성 `Serena`로 합성했습니다. 제품 분석에 사용한 모델은 `qwen3.7-plus`와 `gpt-6-luna`입니다. 광고 도입 장면은 생성 이미지로 연출했으며 공시 원문과 제품 장면은 실제 촬영분입니다.
 
 Qwen 인증은 팀원이 본인 WSL 터미널에서 `environment/qwen-setup`으로 등록합니다. `coverage.qwen.call`이 비어 있으면 호출 기록이 없습니다. 호출 시각과 지연, HTTP 상태, 요청 및 응답 모델을 확인할 수 있고 원문과 대조한 생성 인용만 결과에 표시합니다. 이 경로의 용도는 행사 Qwen 텍스트 생성입니다.
 
@@ -123,7 +123,7 @@ RES_OPTIONS="edns0 attempts:1 timeout:2" PYTHONPATH="$PWD/src" \
   .venv/bin/python -m uvicorn riskgraph.workspace_api:app --host 127.0.0.1 --port 8600
 ```
 
-`http://127.0.0.1:8600`을 엽니다. 빌드된 화면이 `frontend/dist`에 들어 있어 Node 없이 열립니다. 화면을 고친 뒤에는 `(cd frontend && npm ci && npm run build)`로 다시 빌드하세요. 스크리너의 일치 수는 공시 제목 기준의 결정론적 분류이며 위험 확률이 아닙니다. 검증된 시세 데이터는 아직 없어 주가 차트는 제공하지 않아요. [화면 구성, API 계약과 한계](docs/workspace.md)
+`http://127.0.0.1:8600`을 엽니다. 빌드된 화면이 `frontend/dist`에 들어 있어 Node 없이 열립니다. 화면을 고친 뒤에는 `(cd frontend && npm ci && npm run build)`로 다시 빌드하세요. 스크리너는 검증 기업 네 곳과 시장 전체 범위를 지원합니다. 시장 전체 범위는 2023-08-18부터 2023-08-31까지 유가증권과 코스닥 858개사의 OpenDART 공시 목록 1,972건을 제목과 접수일로 분류해요. 일치 수는 공시 제목 기준의 결정론적 분류이며 위험 확률이 아닙니다. 검증된 시세 데이터는 아직 없어 주가 차트는 제공하지 않아요. [화면 구성, API 계약과 한계](docs/workspace.md)
 
 ## 기술 문서
 
