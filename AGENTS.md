@@ -13,7 +13,7 @@ Git 발행 담당자 한 명이 사용자 지정 `procloudkim/2026-autorag-hacka
 - RAG-오케는 요청과 우선순위, 수락 조건, 검증을 담당해요. `.scratch/control/task.md`에 작업 ID, 변경 범위, 성공 조건, 재현 명령을 기록합니다.
 - ENV-01에서 RAG-coder는 환경을 점검하고 RAG-codeer-2는 감시 경로를 독립적으로 점검합니다. 각 담당자는 `.scratch/control/task.md`에 지정된 작업 ID와 결과 경로에 실행한 명령, 관측 결과와 막힌 항목을 남겨요.
 - 네 번째 WSL 채팅 `해커톤제출관리`는 `~/autorag-hackathon-output`에서 별도 출력과 제출 준비를 맡습니다.
-- 인계 문서 첫 상태 줄은 `State: ...`로 씁니다. 같은 ID의 검증 결과를 받은 뒤 다음 작업으로 넘어가요. 세션이 유휴 상태이면 파일 갱신만으로 모델이 새 턴을 시작하지 않습니다.
+- 인계 문서 첫 상태 줄은 `State: ...`로 씁니다. 선행 결과가 필요한 작업은 그 ID의 증거를 대조하고, 독립 작업은 바로 진행합니다. 세션이 유휴 상태이면 파일 갱신만으로 모델이 새 턴을 시작하지 않습니다.
 - 세션 ID는 Git에서 제외한 `.scratch/control/sessions.json`에 있습니다. `environment/session-status`는 세션의 턴 이벤트와 인계 상태만 읽습니다.
 
 ## 개발 기준

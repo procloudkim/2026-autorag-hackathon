@@ -1,8 +1,8 @@
 # RiskGraph 구현 준비 체크리스트
 
-**READY-01 | 환경 및 구현 준비 | 14:57 KST 전체 상태 PARTIAL.** 2026-12-10 AX-BASE WSL에서 확인했습니다. Windows Codex는 감시자입니다. 프로젝트 설치 범위는 저장소의 가상환경, 지정 모델과 로컬 서비스입니다. 제품 개발은 사용자 시작 지시까지 보류합니다. [PRD 12장과 13장](../PRD.md), [공통 작업 지침](../AGENTS.md)
+**환경 준비 PARTIAL. DEV-01 제품 개발 진행 중.** 2026-12-10 15:00 KST 사용자가 개발 시작을 지시했습니다. 환경 최신화와 Windows의 사후 감사는 개발과 병행합니다. 초기 READY 관측은 당시 시각으로 보존합니다. [DEV-01 인계](../.scratch/control/task.md), [로컬 기동 및 재현](../README.md)
 
-14:46 KST 전후의 Windows → AX-BASE 결과는 사용자가 전달한 독립 감사 실측입니다. 아래 PASS는 각 행에 적힌 동작 범위에 적용합니다. 임시 루프백과 DB 읽기는 환경 스모크이며, RiskGraph의 실제 검색, 생성, 인용을 연결한 서비스 E2E는 PENDING입니다. [감사 수신 기록](../.scratch/control/task.md#windows-smoke), [판정 결정 0005.06](adr/0005-orchestration-and-readiness.md)
+14:46 KST 전후의 Windows → AX-BASE 결과는 사용자가 전달한 독립 감사 실측입니다. 아래 PASS는 각 행에 적힌 동작 범위에 적용합니다. 임시 루프백과 DB 읽기는 환경 스모크이며, RiskGraph의 실제 검색, 생성, 인용을 연결한 서비스 E2E는 14:46 당시 미실행이었습니다. 후속 DEV 결과는 별도 실행 ID로 판정합니다. [감사 수신 기록](../.scratch/control/task.md#windows-smoke), [판정 결정 0005.06](adr/0005-orchestration-and-readiness.md)
 
 **읽는 법.** 각 행의 최신 값은 공식 배포처의 당시 안정판, 고정 값은 저장소 선언 또는 잠금, 실설치는 해당 환경에서 읽은 값입니다. 모든 시각은 KST입니다. 별도 표기가 없는 공식 조회는 2026-12-10 14:39~14:43, WSL 샌드박스 관측은 14:39~14:42입니다. 버전 개념이 없는 정책과 프로토콜에는 해당없음을 표시합니다. 명령은 저장소 루트에서 실행합니다.
 
@@ -13,7 +13,7 @@
 | BLOCKED | 키, 소켓 접근 등 확인된 선행 조건이 실행을 막습니다. |
 | PENDING | 해당 경계의 실측이나 버전 근거가 아직 없습니다. |
 
-**15:00 KST 의존성 판정.** READY-02는 별도 환경에서 검증한 Python 3.15.3, Torch 2.15.0+cpu, Transformers 5.27.0, Sentence Transformers 6.3.0을 프로젝트 기본으로 전환했습니다. 프로젝트 전용 uv 0.13.13으로 잠금과 설치 105개를 다시 대조했습니다. 기존 Python 3.12.3 환경, 선언 및 잠금은 `.scratch/runtime/rollback-py312/`에 보존했습니다. Qwen 생성 API는 키 등록이 필요한 상태입니다. [READY-02 근거](../.scratch/control/ready-02-stack.md)
+**15:00 KST 의존성 판정.** READY-02는 별도 환경에서 검증한 Python 3.15.3, Torch 2.15.0+cpu, Transformers 5.27.0, Sentence Transformers 6.3.0을 프로젝트 기본으로 전환했습니다. 프로젝트 전용 uv 0.13.13으로 잠금과 설치 105개를 다시 대조했습니다. 기존 Python 3.12.3 환경, 선언 및 잠금은 `.scratch/runtime/rollback-py312/`에 보존했습니다. 당시 Qwen 생성 API에는 키 등록이 필요했습니다. 이후 상태는 5장에 있습니다. [READY-02 근거](../.scratch/control/ready-02-stack.md)
 
 ## 1. 실행 환경과 도구 | READY-02 RAG-coder
 
@@ -81,7 +81,7 @@ PY
 
 | 항목과 공식 출처 | 최신 안정 / 고정 / 실설치 | 최소 명령과 기대 | 판정, 관측과 남은 조치 |
 | --- | --- | --- | --- |
-| [Qwen API](https://help.aliyun.com/en/model-studio/compatibility-of-openai-with-dashscope), [로컬 점검기](../environment/qwen-check) | 원격 서비스라 설치 및 패키지 버전 해당없음 / 대회 지급 모델 설정 / 로컬 점검기 있음 (공식 문서 14:46 조회) | `environment/qwen-check --status`로 설정 확인. 키 등록 후 `environment/qwen-check`에서 인증 응답 본문 유무만 검증 | BLOCKED `NEEDS_KEY`. 사용자가 WSL 터미널에서 `environment/qwen-setup`으로 등록하면 담당자가 호출합니다. 로컬 임베딩, DB 검증, 테스트 러너에는 이 키가 필요하지 않습니다. |
+| [Qwen API](https://help.aliyun.com/en/model-studio/compatibility-of-openai-with-dashscope), [로컬 점검기](../environment/qwen-check) | 원격 서비스라 설치 및 패키지 버전 해당없음 / 대회 지급 모델 설정 / 로컬 점검기 있음 (공식 문서 14:46 조회) | `environment/qwen-check --status`로 설정 확인. 키 등록 후 `environment/qwen-check`에서 인증 응답 본문 유무만 검증 | 14:53 키 미등록. 15:16 설정 확인. 15:17 DEV-02가 신라젠 실제 요청에서 HTTP 200, 요청 및 응답 모델 `qwen3.7-plus`, 원문 인용 검증 성공을 확인했습니다. 요청별 실패와 유보, 다른 실행의 측정값은 해당 ID별로 판정합니다. [실행 증거 계약](dev02-execution-evidence.md), [DEV-02 인계](../.scratch/control/dev-02.md) |
 
 ## 6. 구현 및 DB 레이아웃 | READY-01 RAG-오케
 
@@ -113,14 +113,14 @@ GOV-01 집계에서 14:53 KST 개발 루트의 잠금 SHA-256, Python 3.12.3, To
 
 | 작업과 담당 | 관련 결정 | 확인한 실행 근거 | 미결 항목과 후속 |
 | --- | --- | --- | --- |
-| ENV-01 총괄 | 0002.01~05, 0003.01~05, 0004.01~04, 0005.01, 0006 | [원본 대조와 해시](../.scratch/control/context-applied.md), [로컬 그래프](../graphify-out/GRAPH_REPORT.md) | 제품 선택은 확정됐습니다. 사용자 시작 지시까지 제품 개발을 보류합니다. |
-| ENV-02 / PLAN-02 RAG-coder | 0003.02, 0005.02~03, [1000 초기 스택 및 검증](adr/1000-python-runtime-and-supply-chain.md), [1001 첫 E2E 근거](adr/1001-retrieval-runtime-and-evidence.md) | [초기 환경 실행](../.scratch/control/result.md), [첫 E2E 계획](../.scratch/control/plan-02-runtime.md) | 앱에서 생성과 검색을 함께 호출하는 첫 E2E는 미실행입니다. 로컬 연결과 원문 준비는 계속할 수 있습니다. |
+| ENV-01 총괄 | 0002.01~05, 0003.01~05, 0004.01~04, 0005.01, 0006 | [원본 대조와 해시](../.scratch/control/context-applied.md), [로컬 그래프](../graphify-out/GRAPH_REPORT.md) | 제품 선택은 확정됐습니다. DEV-01에서 사용자의 시작 지시를 수신했습니다. |
+| ENV-02 / PLAN-02 RAG-coder | 0003.02, 0005.02~03, [1000 초기 스택 및 검증](adr/1000-python-runtime-and-supply-chain.md), [1001 첫 E2E 근거](adr/1001-retrieval-runtime-and-evidence.md) | [초기 환경 실행](../.scratch/control/result.md), [첫 E2E 계획](../.scratch/control/plan-02-runtime.md) | 초기 계획의 서비스 연결은 DEV-01과 DEV-02에서 실제 요청으로 검증했습니다. |
 | ENV-03 RAG-codeer-2 | [2002 감시 경로](adr/2002-wsl-observer-evidence.md) | [Windows 경유 점검](../.scratch/control/env-observer.md) | 마지막 턴과 인계는 조회됐습니다. 실시간 활동 및 완료는 해당 역할의 결과로 확인합니다. |
 | ENV-04 해커톤제출관리 | [3003 운영 감시](../../autorag-hackathon-output/2026-12-10/adr/3003-monitor-lifecycle.md), [3006 출력 범위](../../autorag-hackathon-output/2026-12-10/adr/3006-product-and-ops-boundary.md) | [출력 인계](../../autorag-hackathon-output/2026-12-10/HANDOFF.md) | 제출관리자가 운영 상태와 실제 접수를 구분해 갱신합니다. |
 | PLAN-01 총괄 | 0002.06, 0003.02, 0005.01~03 | [네 CLI 배정과 14:36 수신](../.scratch/control/riskgraph-cli-plan.md) | 개인 대화 본문 미수신. 도착 시 실제 차이만 해당 기존 티켓에 반영합니다. |
-| PLAN-03 RAG-codeer-2 | [2000 공개일과 평가](adr/2000-financial-evidence-and-evaluation.md) | [세 사례의 원문 근거와 채점 설계](../.scratch/control/plan-03-evidence.md) | 신라젠 정정본, 태영건설 게시 및 개정 이력, 영풍제지 DART 본문은 담당자가 후속 확인합니다. |
+| PLAN-03 RAG-codeer-2 | [2000 공개일과 평가](adr/2000-financial-evidence-and-evaluation.md) | [세 사례의 원문 근거와 채점 설계](../.scratch/control/plan-03-evidence.md) | 신라젠 정정본과 태영건설 개정 이력은 후속 항목입니다. 영풍제지 DART 공식 본문은 [2003.02](adr/2003-product-evidence-graph-and-comparison.md)에서 확인했습니다. |
 | PLAN-04 해커톤제출관리 | [3001 마감](../../autorag-hackathon-output/2026-12-10/adr/3001-event-schedule.md), [3002 승인](../../autorag-hackathon-output/2026-12-10/adr/3002-submission-authorization.md) | [제출 상태표](../../autorag-hackathon-output/.scratch/submission/status.md), [폼 첫 화면 확인](../../autorag-hackathon-output/2026-12-10/HANDOFF.md) | 폼 선택 후 필드, 공개 저장소, 설명, 로그인 없이 재생되는 3분 이하 영상, 최종 승인과 접수 증빙은 제출관리자가 확인합니다. |
-| READY-01 총괄 | 0003.06, 0004.05~09, 0005.04~06 | 이 문서 1~7장, [Windows 스모크 수신 기록](../.scratch/control/task.md#windows-smoke), [공통 개발 규칙](../AGENTS.md) | 각 담당의 새 결과가 오면 같은 행의 버전, 실행 위치, 상태를 갱신합니다. 제품 TDD와 정량평가는 미실행입니다. |
+| READY-01 총괄 | 0003.06, 0004.05~09, 0005.04~06 | 이 문서 1~7장, [Windows 스모크 수신 기록](../.scratch/control/task.md#windows-smoke), [공통 개발 규칙](../AGENTS.md) | 각 담당의 새 결과가 오면 같은 행의 버전, 실행 위치, 상태를 갱신합니다. 제품 TDD는 DEV-01에서 수행했고 PRD 전체 정량평가는 후속 항목입니다. |
 | READY-02 RAG-coder | [1000 Python 런타임과 공급망](adr/1000-python-runtime-and-supply-chain.md), [1001 검색 런타임](adr/1001-retrieval-runtime-and-evidence.md) | [스택, 잠금과 임베딩 실측](../.scratch/control/ready-02-stack.md) | Python, 임베딩 및 MinSync 0.7.10을 적용했습니다. Qwen 생성과 AutoRAG 인덱스 freshness는 후속 확인 항목입니다. |
 | READY-03 RAG-codeer-2 | [2001.01~07 DB 구동과 TDD](adr/2001-database-runtime-and-verification.md) | [두 DB의 42, 테스트 1건과 이미지 출처](../.scratch/control/ready-03-db.md) | 구동 중인 다이제스트와 현재 태그가 다릅니다. 새 이미지 구동은 2001.03의 보류 사항입니다. |
 | READY-04 해커톤제출관리 | [3004 점수 근거](../../autorag-hackathon-output/2026-12-10/adr/3004-score-evidence.md), [3005 자원 검증](../../autorag-hackathon-output/2026-12-10/adr/3005-runtime-resource-readiness.md) | [출력 인계](../../autorag-hackathon-output/2026-12-10/HANDOFF.md) | 설치 결과와 실제 심사 증빙을 따로 검수합니다. Qwen과 AutoRAG 제품 호출 증빙은 제출관리자가 수신 후 판정합니다. |

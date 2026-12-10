@@ -8,7 +8,7 @@ import subprocess
 from urllib.parse import urlsplit
 
 from riskgraph.application.analysis import AnalysisUnavailable, Evidence
-from riskgraph.adapters.qwen import generate
+from riskgraph.adapters.qwen import generate_in_worker
 
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -88,7 +88,7 @@ class LocalAnalysisPorts:
             raise AnalysisUnavailable from exc
 
     def generate(self, company, cutoff, question, evidence):
-        return generate(PRIVATE, company, cutoff, question, evidence)
+        return generate_in_worker(company, cutoff, question, evidence)
 
 
 def local_excerpt(doc, item, published):

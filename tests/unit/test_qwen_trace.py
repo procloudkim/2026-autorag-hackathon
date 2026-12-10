@@ -43,3 +43,17 @@ def test_provider_call_trace_keeps_public_metadata_only(tmp_path, monkeypatch):
     assert files["qwen.key"] not in trace
     assert provider_response["id"] not in trace
     assert "maas.aliyuncs.com" not in trace
+
+
+def test_worker_deadline_returns_a_distinct_status_without_exposing_input(monkeypatch):
+    import subprocess
+
+    def timeout(*args, **options):
+        assert options["timeout"] == 35
+        raise subprocess.TimeoutExpired("worker", 35, output=b"private incomplete response")
+
+    monkeypatch.setattr(subprocess, "run", timeout)
+    status, answer, call = qwen.generate_in_worker("회사", "2023-01-01", "조건은?", [])
+    assert status == "unverified_worker_timeout"
+    assert answer is None
+    assert call is None

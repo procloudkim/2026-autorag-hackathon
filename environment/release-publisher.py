@@ -22,12 +22,14 @@ STATE = Path.home() / ".local/state/riskgraph-publisher"
 RELEASES = Path.home() / ".local/share/riskgraph/releases"
 OPS = Path.home() / "autorag-hackathon-output/2026-12-10"
 WORKFLOW = ".github/workflows/riskgraph.yml"
+DEADLINE = dt.datetime.fromisoformat("2026-12-10T17:40:00+09:00")
+WATCH_ACTIVE = False
 MAX_FILE = 4 * 1024 * 1024
 MAX_BLOB = 40 * 1024 * 1024
 ROOT_FILES = {"AGENTS.md", "PRD.md", "README.md", "GLOSSARY.md", "ARCHITECTURE.md", "ONTOLOGY.md",
               "EVALUATION.md", "DATA_MANIFEST.md", "SECURITY.md", "pyproject.toml", "uv.lock",
               "docker-compose.yml", ".gitignore", ".python-version", ".env.example", "app.py",
-              "streamlit_app.py", "Makefile", "LICENSE"}
+              "streamlit_app.py", "Makefile", "LICENSE", "pytest.ini", "conftest.py"}
 TREES = {"src", "app", "backend", "frontend", "riskgraph", "db", "tests", "docs", "scripts", "environment"}
 SUFFIX = {".py", ".md", ".toml", ".sql", ".cypher", ".yml", ".yaml", ".json", ".txt", ".sh",
           ".ts", ".tsx", ".js", ".jsx", ".html", ".css", ".csv", ".gitkeep"}
@@ -104,6 +106,11 @@ def match_run(runs, sha, event):
 
 
 def cmd(args, *, env=None, data=None, timeout=90, cwd=ROOT, ok=(0,)):
+    if WATCH_ACTIVE:
+        remaining = (DEADLINE - dt.datetime.now(dt.timezone.utc)).total_seconds()
+        if remaining <= 0 or (OPS / "logs/submission.verified").is_file():
+            raise Hold("submission confirmed or deadline reached")
+        timeout = min(timeout, remaining)
     try:
         p = subprocess.run(args, input=data, stdout=subprocess.PIPE, stderr=subprocess.PIPE, cwd=cwd,
                            env=env, timeout=timeout)
@@ -390,6 +397,8 @@ def advance(s):
 
 
 def main():
+    global WATCH_ACTIVE
+    WATCH_ACTIVE = True
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--baseline", required=True)
     p.add_argument("--once", action="store_true")
@@ -408,9 +417,11 @@ def main():
         "baseline": base, "last_base": base, "pending": None}
     if s["baseline"] != base:
         raise SystemExit("publisher baseline differs from the saved state")
-    deadline = dt.datetime.fromisoformat("2026-12-10T17:40:00+09:00")
     last = None
-    while dt.datetime.now(dt.timezone.utc) < deadline:
+    while dt.datetime.now(dt.timezone.utc) < DEADLINE:
+        if (OPS / "logs/submission.verified").is_file():
+            log("stop", reason="verified receipt")
+            break
         status = OPS / "STATUS.json"
         if status.is_file():
             doc = json.loads(status.read_text())
