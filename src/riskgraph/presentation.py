@@ -30,6 +30,7 @@ def public_receipt(result: dict) -> dict:
             "cpu_embedding": select(execution.get("cpu_embedding", {}), ("status", "scope")),
         },
         "coverage": {
+            "evidence": select(coverage.get("evidence", {}), ("status", "candidate_document_count", "candidate_document_ids")),
             "etl": select(coverage.get("etl", {}), ("status", "namespace", "run_id", "document_count", "capture_count")),
             "autorag": {
                 **select(search, ("status", "methods", "stale", "evidence_ids")), "retrieved_sources": sources,
@@ -38,7 +39,7 @@ def public_receipt(result: dict) -> dict:
             "openai": {
                 "status": openai.get("status"),
                 "call": select(openai["call"], model_call_fields) if openai.get("call") else None,
-                "verified_evidence": [select(item, ("evidence_id", "quote", "published_at", "location", "source_sha256"))
+                "verified_evidence": [select(item, ("evidence_id", "segment_id", "quote", "published_at", "location", "source_sha256", "source_span"))
                                       for item in openai.get("verified_evidence", [])] if openai.get("status") == "verified" else [],
             },
             "qwen": {
@@ -88,6 +89,8 @@ def render_coverage(coverage: dict) -> None:
         "unverified_provider_rejection": "요청 거절",
         "unverified_worker_timeout": "생성 시간 초과", "not_run_no_verified_selection": "원문 선택 보류 / 미호출",
     }
+    if "candidate_document_count" in evidence:
+        st.caption(f"질문의 기업과 기준일에 해당하는 후보 공시 {evidence['candidate_document_count']}건")
     columns = st.columns(3)
     columns[0].metric("기준일 이내 근거", str(evidence.get("eligible", "미확인")))
     columns[1].metric("Neo4j 관계 경로", str(len(graph["paths"])) if "paths" in graph else "미확인")

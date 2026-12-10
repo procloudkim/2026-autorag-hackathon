@@ -1196,5 +1196,297 @@
         }
       ]
     }
-  ]
+  ],
+  "wide_raw_mutation": {
+    "original_snapshot": "3e82bb99f9cb3b5a57f3591c446d08801bca58638f09e1532559c5180ab0cbac",
+    "modified_snapshot": "d429ee19fd88fe211e66d6d774e2b33dd270cb1979fd6f6f3ff3765fe75addb8",
+    "original_relationships": 176,
+    "modified_relationships": 175,
+    "surviving_unchanged": 175,
+    "removed": [
+      {
+        "from": "dartcorp-00141404",
+        "kind": "HAS_MAJOR_SHAREHOLDER",
+        "to": "dartcorp-00111111",
+        "evidence_id": "DART-20230818000424-COVER"
+      }
+    ],
+    "added": 0
+  },
+  "windows_serving_ui": {
+    "ui": "Streamlit on 8501",
+    "endpoint": "POST /analyze on 8000",
+    "execution": "2100b7a3-0649-43b9-8ab7-942628a7f942",
+    "etl": {
+      "status": "ready",
+      "namespace": "dev03-etl-v1",
+      "run_id": "3e82bb99f9cb3b5a57f3591c446d08801bca58638f09e1532559c5180ab0cbac",
+      "document_count": 36,
+      "capture_count": 88
+    },
+    "charts": 4,
+    "source_hosts": [
+      "dart.fss.or.kr"
+    ],
+    "openai": "verified",
+    "qwen": "verified",
+    "matches_download": true
+  },
+  "verified_model_receipt": {
+    "company": "영풍제지",
+    "cutoff": "2023-08-31",
+    "execution": {
+      "id": "55b02f29-f969-4ece-8f18-06c620bc2bb2",
+      "started_at": "2026-12-10T06:42:46.812Z",
+      "cpu_embedding": {
+        "status": "not_used",
+        "scope": "analysis_request"
+      }
+    },
+    "coverage": {
+      "evidence": {
+        "status": "ok",
+        "candidate_document_count": 9,
+        "candidate_document_ids": [
+          "DART-20230511000692",
+          "DART-20230511800711",
+          "DART-20230515002891",
+          "DART-20230706000443",
+          "DART-20230710000401",
+          "DART-20230712000492",
+          "DART-20230809000695",
+          "DART-20230810800824",
+          "DART-20230818000424"
+        ]
+      },
+      "etl": {
+        "status": "ready",
+        "namespace": "dev03-etl-v1",
+        "run_id": "3e82bb99f9cb3b5a57f3591c446d08801bca58638f09e1532559c5180ab0cbac",
+        "document_count": 36,
+        "capture_count": 88
+      },
+      "autorag": {
+        "status": "ok",
+        "methods": [
+          "minsync-bm25"
+        ],
+        "stale": false,
+        "evidence_ids": [
+          "DART-20230818000424-PLEDGE",
+          "DART-20230818000424-e15-f8b33a17d3d2-0",
+          "DART-20230810800824-LOAN-MITIGATION",
+          "DART-20230810800824-e0-8061ecf681f3-0",
+          "DART-20230706000443-e15-b0ae95796567-0",
+          "DART-20230511800711-e0-113f65bf3648-0",
+          "DART-20230818000424-COVER",
+          "DART-20230809000695-e44-35ab7c704fd6-0"
+        ],
+        "retrieved_sources": [
+          {
+            "evidence_id": "DART-20230818000424-PLEDGE",
+            "document_id": "DART-20230818000424",
+            "title": "대양금속의 영풍제지 주식등 대량보유상황보고서",
+            "published_at": "2023-08-18",
+            "location": "제2부 2. 보유주식등에 관한 계약 (dcmNo 9398790, eleId 15)",
+            "source_sha256": "f8b33a17d3d2be1160cd9cd1de3ecf111c8461e7f260480ecb8c1ca7537f7ab5",
+            "source_span": [
+              0,
+              708
+            ],
+            "source_url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20230818000424&dcmNo=9398790&eleId=15&offset=50791&length=14298&dtd=dart3.xsd"
+          },
+          {
+            "evidence_id": "DART-20230818000424-e15-f8b33a17d3d2-0",
+            "document_id": "DART-20230818000424",
+            "title": "대양금속의 영풍제지 주식등 대량보유상황보고서",
+            "published_at": "2023-08-18",
+            "location": "DART 2. 보유주식등에 관한 계약 (dcmNo 9398790, eleId 15)",
+            "source_sha256": "f8b33a17d3d2be1160cd9cd1de3ecf111c8461e7f260480ecb8c1ca7537f7ab5",
+            "source_span": [
+              0,
+              899
+            ],
+            "source_url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20230818000424&dcmNo=9398790&eleId=15&offset=50791&length=14298&dtd=dart3.xsd"
+          },
+          {
+            "evidence_id": "DART-20230810800824-LOAN-MITIGATION",
+            "document_id": "DART-20230810800824",
+            "title": "영풍제지 금전대여 결정",
+            "published_at": "2023-08-10",
+            "location": "본문 §6 해당 대여의 담보권 실행 관련 설명",
+            "source_sha256": "8061ecf681f33e239b2f4f1c20fbbda7bea1990a99a8cbcc0b6a25cac44451f1",
+            "source_span": [
+              545,
+              674
+            ],
+            "source_url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20230810800824&dcmNo=9380214&eleId=0&offset=0&length=0&dtd=HTML"
+          },
+          {
+            "evidence_id": "DART-20230810800824-e0-8061ecf681f3-0",
+            "document_id": "DART-20230810800824",
+            "title": "영풍제지 금전대여 결정",
+            "published_at": "2023-08-10",
+            "location": "DART 금전대여결정 (dcmNo 9380214, eleId 0)",
+            "source_sha256": "8061ecf681f33e239b2f4f1c20fbbda7bea1990a99a8cbcc0b6a25cac44451f1",
+            "source_span": [
+              0,
+              900
+            ],
+            "source_url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20230810800824&dcmNo=9380214&eleId=0&offset=0&length=0&dtd=HTML"
+          },
+          {
+            "evidence_id": "DART-20230706000443-e15-b0ae95796567-0",
+            "document_id": "DART-20230706000443",
+            "title": "주식등의대량보유상황보고서(일반)",
+            "published_at": "2023-07-06",
+            "location": "DART 2. 보유주식등에 관한 계약 (dcmNo 9341309, eleId 15)",
+            "source_sha256": "b0ae957965673f78191058babb84e3cfa637bd2a504f9a6fdac4e200ae6c5432",
+            "source_span": [
+              0,
+              858
+            ],
+            "source_url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20230706000443&dcmNo=9341309&eleId=15&offset=50778&length=12508&dtd=dart3.xsd"
+          },
+          {
+            "evidence_id": "DART-20230511800711-e0-113f65bf3648-0",
+            "document_id": "DART-20230511800711",
+            "title": "최대주주등소유주식변동신고서",
+            "published_at": "2023-05-11",
+            "location": "DART 최대주주등소유주식변동신고서 (dcmNo 9268511, eleId 0)",
+            "source_sha256": "113f65bf364873e47dadfa34c58a448e69c6f3a88b53eadbbccb97c974e9c93d",
+            "source_span": [
+              0,
+              899
+            ],
+            "source_url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20230511800711&dcmNo=9268511&eleId=0&offset=0&length=0&dtd=HTML"
+          },
+          {
+            "evidence_id": "DART-20230818000424-COVER",
+            "document_id": "DART-20230818000424",
+            "title": "대양금속의 영풍제지 주식등 대량보유상황보고서",
+            "published_at": "2023-08-18",
+            "location": "표지 요약정보 (dcmNo 9398790, eleId 1)",
+            "source_sha256": "93ea34aad5af4e8d1d3139002426c48125c1acc1ff0531b7aa45acbe0bcf87f8",
+            "source_span": [
+              149,
+              198
+            ],
+            "source_url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20230818000424&dcmNo=9398790&eleId=1&offset=786&length=5286&dtd=dart3.xsd"
+          },
+          {
+            "evidence_id": "DART-20230809000695-e44-35ab7c704fd6-0",
+            "document_id": "DART-20230809000695",
+            "title": "반기보고서 (2023.06)",
+            "published_at": "2023-08-09",
+            "location": "DART 2. 우발부채 등에 관한 사항 (dcmNo 9378007, eleId 44)",
+            "source_sha256": "35ab7c704fd6d18a3b11d0faaeda60c1dbe83385042959b112abedec85b53497",
+            "source_span": [
+              0,
+              719
+            ],
+            "source_url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20230809000695&dcmNo=9378007&eleId=44&offset=1069647&length=6392&dtd=dart3.xsd"
+          }
+        ],
+        "call": {
+          "started_at": "2026-12-10T06:42:47.887Z",
+          "elapsed_ms": 2571
+        }
+      },
+      "openai": {
+        "status": "verified",
+        "call": {
+          "started_at": "2026-12-10T06:42:51.182Z",
+          "elapsed_ms": 6399,
+          "purpose": "public_disclosure_evidence_extraction",
+          "requested_model": "gpt-6-luna",
+          "response_model": "gpt-6-luna",
+          "http_status": 200
+        },
+        "verified_evidence": [
+          {
+            "evidence_id": "DART-20230818000424-COVER",
+            "segment_id": "DART-20230818000424-COVER:0:49",
+            "quote": "보고자 : 주식회사 대양금속 요약정보 발행회사명 영풍제지(주) 발행회사와의 관계 최대주주",
+            "published_at": "2023-08-18",
+            "location": "표지 요약정보 (dcmNo 9398790, eleId 1)",
+            "source_sha256": "93ea34aad5af4e8d1d3139002426c48125c1acc1ff0531b7aa45acbe0bcf87f8",
+            "source_span": [
+              149,
+              198
+            ]
+          },
+          {
+            "evidence_id": "DART-20230818000424-PLEDGE",
+            "segment_id": "DART-20230818000424-PLEDGE:672:708",
+            "quote": "합계(주식등의 수) 13,256,667 합계(비율) 28.52 -",
+            "published_at": "2023-08-18",
+            "location": "제2부 2. 보유주식등에 관한 계약 (dcmNo 9398790, eleId 15)",
+            "source_sha256": "f8b33a17d3d2be1160cd9cd1de3ecf111c8461e7f260480ecb8c1ca7537f7ab5",
+            "source_span": [
+              672,
+              708
+            ]
+          },
+          {
+            "evidence_id": "DART-20230810800824-e0-8061ecf681f3-0",
+            "segment_id": "DART-20230810800824-e0-8061ecf681f3-0:543:674",
+            "quote": "- 본 금전대여는 당사의 최대주주인 (주)대양금속이 보유한 당사의 보통주식 20,916,825주(지분율 45%) 중 465,000주(지분율 2.2%)를 담보로 금전을 차입하는 건이며, 담보권실행에 의한 최대주주변경을 동반하지 않습니다.",
+            "published_at": "2023-08-10",
+            "location": "DART 금전대여결정 (dcmNo 9380214, eleId 0)",
+            "source_sha256": "8061ecf681f33e239b2f4f1c20fbbda7bea1990a99a8cbcc0b6a25cac44451f1",
+            "source_span": [
+              543,
+              674
+            ]
+          },
+          {
+            "evidence_id": "DART-20230818000424-e15-f8b33a17d3d2-0",
+            "segment_id": "DART-20230818000424-e15-f8b33a17d3d2-0:712:899",
+            "quote": "주요계약이 담보계약인 경우 추가 기재사항 연번 주식등의 수 대출금액 채무자 이자율 담보 유지비율 기타 1 800,000 5,000,000,000 주식회사 대양금속 6.00 - - 2 8,325,000 20,000,000,000 주식회사 대양금속 5.70 - - 3 1,666,667 10,000,000,000 주식회사 대양금속 5.72",
+            "published_at": "2023-08-18",
+            "location": "DART 2. 보유주식등에 관한 계약 (dcmNo 9398790, eleId 15)",
+            "source_sha256": "f8b33a17d3d2be1160cd9cd1de3ecf111c8461e7f260480ecb8c1ca7537f7ab5",
+            "source_span": [
+              712,
+              899
+            ]
+          }
+        ]
+      },
+      "qwen": {
+        "status": "verified",
+        "call": {
+          "started_at": "2026-12-10T06:42:57.780Z",
+          "elapsed_ms": 12715,
+          "purpose": "grounded_evidence_generation",
+          "requested_model": "qwen3.7-plus",
+          "response_model": "qwen3.7-plus",
+          "http_status": 200
+        },
+        "verified_excerpt": {
+          "evidence_id": "DART-20230818000424-COVER",
+          "quote": "보고자 : 주식회사 대양금속 요약정보 발행회사명 영풍제지(주) 발행회사와의 관계 최대주주"
+        }
+      }
+    }
+  },
+  "cutoff_control": {
+    "company": "영풍제지",
+    "cutoff": "2023-08-17",
+    "execution": "12024d36-d0d4-4c34-b086-16db1657c2d3",
+    "snapshot": "3e82bb99f9cb3b5a57f3591c446d08801bca58638f09e1532559c5180ab0cbac",
+    "eligible": [
+      "DART-20230511000692",
+      "DART-20230511800711",
+      "DART-20230515002891",
+      "DART-20230706000443",
+      "DART-20230710000401",
+      "DART-20230712000492",
+      "DART-20230809000695",
+      "DART-20230810800824"
+    ],
+    "card_count": 4,
+    "excluded_document": "DART-20230818000424"
+  }
 }

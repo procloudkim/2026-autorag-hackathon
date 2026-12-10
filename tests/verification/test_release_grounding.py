@@ -2,12 +2,16 @@
 
 from copy import deepcopy
 import os
+from types import SimpleNamespace
 
 import httpx
 import pytest
 from fastapi.testclient import TestClient
 
-from grounding_contract import CUTOFF, SOURCE_RULES, assert_grounded, assert_prepublication, source_ranges
+from grounding_contract import (
+    CUTOFF, SOURCE_RULES, assert_document_prepublication, assert_etl_span, assert_grounded,
+    assert_prepublication, source_ranges,
+)
 from riskgraph.api import create_app
 from riskgraph.application.analysis import Analysis, Evidence
 
@@ -146,7 +150,40 @@ def test_live_analyze_before_publication():
     ) as client:
         response = client.post("/analyze", json=CASE_REQUEST | {"cutoff": "2023-08-17"})
     assert response.status_code == 200
-    assert_prepublication(response.json())
+    assert_document_prepublication(response.json())
+
+
+def test_expanded_cutoff_control_allows_older_documents_only():
+    earlier = {
+        "company": "영풍제지", "cutoff": "2023-08-17",
+        "cards": [{"citations": [{"document_id": "DART-20230810800824"}]}],
+        "coverage": {"evidence": {"candidate_document_ids": ["DART-20230810800824"]}},
+    }
+    assert_document_prepublication(earlier)
+    with pytest.raises(AssertionError):
+        assert_prepublication(earlier)
+    earlier["coverage"]["evidence"]["candidate_document_ids"].append("DART-20230818000424")
+    with pytest.raises(AssertionError):
+        assert_document_prepublication(earlier)
+
+
+def test_etl_span_requires_exact_offsets_and_cutoff():
+    original = "공시 원문에서 확인된 주식담보 내용"
+    source = SimpleNamespace(
+        published_at=CUTOFF, original_sha256="a" * 64,
+        original_start=40, original_end=40 + len(original), quote=original,
+    )
+    quote = source.quote[4:18]
+    selection = {"source_sha256": source.original_sha256, "source_span": [44, 58], "quote": quote}
+    assert_etl_span(selection, source)
+    for mutation in (
+        {"source_span": [43, 57]}, {"source_sha256": "b" * 64}, {"quote": quote[:-1]},
+    ):
+        with pytest.raises(AssertionError):
+            assert_etl_span(selection | mutation, source)
+    source.published_at = "2023-08-19"
+    with pytest.raises(AssertionError):
+        assert_etl_span(selection, source)
 
 
 @pytest.mark.skipif(os.getenv("RISKGRAPH_GROUNDING_LIVE") != "1", reason="opt-in product API call")
@@ -158,4 +195,15 @@ def test_live_analyze_openai_to_qwen():
     ) as client:
         response = client.post("/analyze", json=CASE_REQUEST)
     assert response.status_code == 200
-    assert_grounded(response.json(), originals)
+    from riskgraph.adapters.analysis_runtime import LocalAnalysisPorts
+
+    result = response.json()
+    ports = LocalAnalysisPorts()
+    evidence = {source.evidence_id: source for source in ports.evidence()}
+    for key in ("namespace", "run_id"):
+        assert result["coverage"]["etl"][key] == ports.etl()[key]
+    assert_grounded(result, originals, evidence)
+    assert any(
+        item["evidence_id"] == COVER.removeprefix("YP-") and ROLE in item["quote"]
+        for item in result["coverage"]["openai"]["verified_evidence"]
+    ), "the official DART cover must be selected and establish the shareholder relationship"

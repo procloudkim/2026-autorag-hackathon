@@ -36,3 +36,16 @@ def test_active_warehouse_matches_the_dart_partitions():
         assert sha256(Path(snapshot["raw_paths"][row["capture_id"]]).read_bytes()).hexdigest() == row["sha256"]
     corpus = Path(snapshot["corpus_path"])
     assert not any(doc in source.name for source in corpus.glob("*.txt") for doc in excluded)
+
+
+def test_checkout_contains_the_public_rehydration_recipe():
+    import subprocess
+    import sys
+
+    recipe = ROOT / "data/filing-recipe"
+    assert (recipe / "README.md").is_file()
+    subprocess.run([sys.executable, "-B", str(recipe / "hydrate.py"), "--help"], check=True, capture_output=True)
+    records = [json.loads(line) for line in (recipe / "source-catalog.jsonl").read_text().splitlines()]
+    served = {r["document_id"] for r in records if r["time_partition"] == "as_of" and r["parts"]}
+    held = {r["document_id"] for r in records if r["time_partition"] == "after_cutoff" and r["parts"]}
+    assert len(served) == 34 and len(held) == 9 and served.isdisjoint(held)

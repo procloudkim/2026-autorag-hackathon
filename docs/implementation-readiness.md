@@ -2,6 +2,8 @@
 
 **환경 준비 PARTIAL. DEV-01 제품 개발 진행 중.** 2026-12-10 15:00 KST 사용자가 개발 시작을 지시했습니다. 환경 최신화와 Windows의 사후 감사는 개발과 병행합니다. 초기 READY 관측은 당시 시각으로 보존합니다. [DEV-01 인계](../.scratch/control/task.md), [로컬 기동 및 재현](../README.md)
 
+**제품 후속 실측.** 원문에서 활성 DuckDB, Neo4j 및 AutoRAG까지 재구축했습니다. 당시의 READY 스모크와 제품 데이터 검증은 각각 해당 실행 범위를 따릅니다. [현재 스냅샷의 원문 및 서비스 실측](graph-etl-results.md), [재취득과 로컬 기동](../README.md), [총괄 결정](adr/0007-product-integration-and-source-provenance.md)
+
 14:46 KST 전후의 Windows → AX-BASE 결과는 사용자가 전달한 독립 감사 실측입니다. 아래 PASS는 각 행에 적힌 동작 범위에 적용합니다. 임시 루프백과 DB 읽기는 환경 스모크이며, RiskGraph의 실제 검색, 생성, 인용을 연결한 서비스 E2E는 14:46 당시 미실행이었습니다. 후속 DEV 결과는 별도 실행 ID로 판정합니다. [감사 수신 기록](../.scratch/control/task.md#windows-smoke), [판정 결정 0005.06](adr/0005-orchestration-and-readiness.md)
 
 **읽는 법.** 각 행의 최신 값은 공식 배포처의 당시 안정판, 고정 값은 저장소 선언 또는 잠금, 실설치는 해당 환경에서 읽은 값입니다. 모든 시각은 KST입니다. 별도 표기가 없는 공식 조회는 2026-12-10 14:39~14:43, WSL 샌드박스 관측은 14:39~14:42입니다. 버전 개념이 없는 정책과 프로토콜에는 해당없음을 표시합니다. 명령은 저장소 루트에서 실행합니다.

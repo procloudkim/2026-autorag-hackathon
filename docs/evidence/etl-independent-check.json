@@ -68,5 +68,41 @@
     "recovered_graph_nodes": 34,
     "recovered_graph_relationships": 8,
     "duplicate_additions": 0
+  },
+  "ui_validation": {
+    "companies": [
+      "신라젠",
+      "태영건설",
+      "영풍제지"
+    ],
+    "displayed_citations_checked": 21,
+    "graph_steps_checked": 24,
+    "negative_control": "신라젠 2019-03-18, zero records and provider calls",
+    "model_scope": "Model outcome is recorded per request."
+  },
+  "wide_product_verified_example": {
+    "source": "live-product",
+    "company": "영풍제지",
+    "cutoff": "2023-08-31",
+    "run_id": "3e82bb99f9cb3b5a57f3591c446d08801bca58638f09e1532559c5180ab0cbac",
+    "graph": "ok",
+    "autorag": "ok",
+    "models": {
+      "openai": {
+        "status": "verified",
+        "model": "gpt-6-luna",
+        "http": 200
+      },
+      "qwen": {
+        "status": "verified",
+        "model": "qwen3.7-plus",
+        "http": 200
+      }
+    },
+    "cited_evidence": [
+      "DART-20230818000424-COVER",
+      "DART-20230818000424-PLEDGE"
+    ],
+    "cards": 4
   }
 }

@@ -1,11 +1,13 @@
 {
   "role": "orchestrator",
-  "protocol_sha256": "1a2fbd7704808c1b052f1a1264732b1a968b5bd6a0d7ff1b13281716adf744aa",
+  "protocol_sha256": "1ecb9813e6decf742778f44024684b0c58a960c0acc89f6b43dfa1ce24c04beb",
   "task_ids": [
     "ENV-01",
     "PLAN-01",
     "READY-01",
-    "GOV-01"
+    "GOV-01",
+    "DEV-01",
+    "GRAPH-ETL"
   ],
   "adr_ids": [
     "0001",
@@ -13,7 +15,8 @@
     "0003",
     "0004",
     "0005",
-    "0006"
+    "0006",
+    "0007"
   ],
   "evidence": [
     "src:docs/agents/decision-audit.md",
@@ -28,8 +31,31 @@
     "src:.scratch/control/task.md",
     "src:.scratch/control/context-applied.md",
     "src:.scratch/control/changelens-original.txt",
-    "src:.scratch/control/riskgraph-cli-plan.md"
+    "src:.scratch/control/riskgraph-cli-plan.md",
+    "src:docs/adr/0007-product-integration-and-source-provenance.md",
+    "src:README.md",
+    "src:docs/graph-etl-results.md",
+    "src:src/riskgraph/api.py",
+    "src:src/riskgraph/ui.py",
+    "src:src/riskgraph/presentation.py",
+    "src:.streamlit/config.toml",
+    "src:pytest.ini",
+    "src:tests/integration/test_ui.py",
+    "src:tests/integration/test_api.py",
+    "src:tests/integration/test_live_analysis.py",
+    "src:tests/integration/test_etl_sources.py",
+    "src:tests/integration/test_serving_etl.py",
+    "src:db/scripts/filing_catalog.py",
+    "src:db/scripts/test_filing_catalog.py",
+    "src:db/duckdb/queries/filing_coverage.sql",
+    "src:data/filing-recipe/hydrate.py",
+    "src:data/filing-recipe/source-catalog.jsonl",
+    "src:data/filing-recipe/README.md",
+    "src:docs/evidence/dev-01-runs.json",
+    "src:docs/evidence/verified-qwen-run.json",
+    "src:docs/evidence/graph-etl-verification.json",
+    "src:.scratch/control/dev-01.md"
   ],
-  "understood": "총괄은 사용자 결정과 담당자의 판단을 구분해 ADR과 실측 근거를 연결한다. 0005.06에 따라 Windows → AX-BASE의 임시 HTTP 응답과 DB 읽기는 환경 스모크로, AutoRAG 상태와 중복 검사 경고는 각각 기록했다. 런처의 관측 버전, 후보 채택, 서비스 E2E를 별도로 판정하고 작업 변경이나 Windows의 시정 요청이 오면 정본과 근거를 다시 대조해 내 ACK를 갱신한다.",
-  "recorded_at": "2026-12-10T14:58:10+09:00"
+  "understood": "총괄은 사용자의 착수와 공개 보류를 구분하고 원천 바이트에서 재구축한 DB, 실제 활성 스냅샷과 HTTP 및 화면 영수증을 대조한다. DART 당시 기업명과 코드를 사용하며 현재 표시명, 문서 분모와 발췌 수, 위험 및 출처 관계를 따로 기록한다. 해시 불일치와 원문 변형은 격리 DB에서 확인하고, remote CI는 정확한 SHA에서 판정하며 타 역할의 ACK와 Git을 대신 처리하지 않는다.",
+  "recorded_at": "2026-12-10T15:46:09+09:00"
 }

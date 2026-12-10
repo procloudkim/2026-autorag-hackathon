@@ -102,7 +102,7 @@ def test_download_uses_the_same_execution_and_omits_raw_text_and_private_fields(
             "autorag": {"status": "ok", "call": {"started_at": "2026-12-10T06:00:00Z", "elapsed_ms": 21},
                         "retrieved_sources": [{"evidence_id": "e1", "source_url": "https://example.org/doc", "quote": "private quote"}]},
             "graph": {"status": "ok", "paths": []},
-            "openai": {"status": "verified", "verified_evidence": [{"evidence_id": "e1", "quote": "원문", "internal": "private trace"}],
+            "openai": {"status": "verified", "verified_evidence": [{"evidence_id": "e1", "segment_id": "span-1", "source_span": [6, 8], "quote": "원문", "internal": "private trace"}],
                        "call": {"purpose": "public_disclosure_evidence_extraction", "http_status": 200, "headers": "private headers"}},
             "qwen": {"status": "unverified_missing_key", "call": None, "header": "private credential"},
         }, "cards": [], "warnings": [],
@@ -110,7 +110,7 @@ def test_download_uses_the_same_execution_and_omits_raw_text_and_private_fields(
     data = public_receipt(result)
     assert data["execution"]["id"] == "run-1"
     assert data["coverage"]["etl"] == READY_ETL
-    assert data["coverage"]["openai"]["verified_evidence"] == [{"evidence_id": "e1", "quote": "원문"}]
+    assert data["coverage"]["openai"]["verified_evidence"] == [{"evidence_id": "e1", "segment_id": "span-1", "source_span": [6, 8], "quote": "원문"}]
     assert data["coverage"]["openai"]["call"]["http_status"] == 200
     assert data["coverage"]["autorag"]["call"]["elapsed_ms"] == 21
     assert data["coverage"]["qwen"]["call"] is None

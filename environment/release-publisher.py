@@ -15,6 +15,7 @@ import sys
 import tarfile
 import time
 import zipfile
+from urllib.parse import parse_qs, urlsplit
 
 REPO = "procloudkim/2026-autorag-hackathon"
 ROOT = Path(__file__).resolve().parents[1]
@@ -26,6 +27,22 @@ DEADLINE = dt.datetime.fromisoformat("2026-12-10T17:40:00+09:00")
 WATCH_ACTIVE = False
 MAX_FILE = 4 * 1024 * 1024
 MAX_BLOB = 40 * 1024 * 1024
+DEMO_HTML = "docs/index.html"
+DEMO_MOVIE = "docs/media/riskgraph-demo.mp4"
+APPROVED_DEMO = {
+    DEMO_HTML: (3082, "a75019fbfd06d041f00801f52537893aecef835d25fa9da195447a5636884ed1"),
+    DEMO_MOVIE: (5299595, "f696df74bba20bb46934671b8c26a7f809f305db87378bffbb1208b5c3978b01"),
+}
+FILING_DIR = "data/filing-recipe/"
+FILING_FILES = {FILING_DIR + name for name in ("hydrate.py", "source-catalog.jsonl", "README.md")}
+CATALOG_FIELDS = set("cutoff dart_corp_code document_id filing_company index_company_label index_html_sha256 "
+                     "index_title official_list_url parts published_at receipt_no source_url time_partition title title_screen".split())
+SECTION_FIELDS = set("capture_id document_number element_id raw_bytes section_title sha256 source_kind source_url text_sha256".split())
+FILING_URLS = {
+    "/dsaf001/main.do": {"rcpNo"},
+    "/dsab007/detailSearch.ax": {"currentPage", "endDate", "maxResults", "series", "sort", "startDate", "textCrpNm"},
+    "/report/viewer.do": {"dcmNo", "dtd", "eleId", "length", "offset", "rcpNo"},
+}
 ROOT_FILES = {"AGENTS.md", "PRD.md", "README.md", "GLOSSARY.md", "ARCHITECTURE.md", "ONTOLOGY.md",
               "EVALUATION.md", "DATA_MANIFEST.md", "SECURITY.md", "pyproject.toml", "uv.lock",
               "docker-compose.yml", ".gitignore", ".python-version", ".env.example", "app.py",
@@ -68,10 +85,12 @@ RECORDS_PATH = re.compile(
 
 
 def managed(name):
-    if not safe_path(name) or name == "docs/index.html" or name.startswith("docs/media/"):
+    if not safe_path(name):
         return False
+    if name == DEMO_HTML or name.startswith("docs/media/"):
+        return name in {DEMO_HTML, DEMO_MOVIE} and name in APPROVED_DEMO
     path = PurePosixPath(name)
-    if name in ROOT_FILES or name == WORKFLOW or RECORDS_PATH.fullmatch(name) or name in {
+    if name in FILING_FILES or name in ROOT_FILES or name == WORKFLOW or RECORDS_PATH.fullmatch(name) or name in {
         "data/manifest.jsonl", "data/web-evidence.json", "data/dev03-sources.json", "data/README-dev03.md", "data/README-web-evidence.md"
     }:
         return True
@@ -85,8 +104,46 @@ def managed(name):
                                                           "qwen-check", "qwen-setup", "start-release-publisher"}
 
 
+def validate_filing_catalog(data):
+    try:
+        entries = [json.loads(line) for line in data.splitlines() if line.strip()]
+        if not entries:
+            raise ValueError()
+        for row in entries:
+            if set(row) != CATALOG_FIELDS or not isinstance(row["parts"], list):
+                raise ValueError()
+            for item, fields in [(row, CATALOG_FIELDS), *((part, SECTION_FIELDS) for part in row["parts"])]:
+                if set(item) != fields:
+                    raise ValueError()
+                for key, value in item.items():
+                    if key == "parts":
+                        continue
+                    if key in {"source_url", "official_list_url"}:
+                        url = urlsplit(value)
+                        if (url.scheme != "https" or url.netloc != "dart.fss.or.kr" or url.fragment or
+                                set(parse_qs(url.query, keep_blank_values=True)) != FILING_URLS.get(url.path)):
+                            raise ValueError()
+                    elif not isinstance(value, (str, int)) or len(str(value)) > 256:
+                        raise ValueError()
+    except (ValueError, TypeError, KeyError, AttributeError) as error:
+        raise Hold("filing catalog must contain only bounded official DART metadata") from error
+
+
 def validate_blob(name, data):
-    if not managed(name) or len(data) > MAX_FILE or b"\0" in data or SECURITY.search(data):
+    if not managed(name):
+        raise Hold("blocked staged path: " + name)
+    if name in FILING_FILES and re.search(rb"/home/[^/\s]+/|/mnt/[A-Za-z]/|(?<![A-Za-z])[A-Za-z]:[\\/]|\\\\wsl", data):
+        raise Hold("local path in filing recipe: " + name)
+    if name == FILING_DIR + "source-catalog.jsonl":
+        validate_filing_catalog(data)
+    if name in APPROVED_DEMO:
+        if (len(data), hashlib.sha256(data).hexdigest()) != APPROVED_DEMO[name]:
+            raise Hold("reviewed demo checksum or size changed: " + name)
+        if name == DEMO_MOVIE:
+            if data[4:8] != b"ftyp" or SECURITY.search(data):
+                raise Hold("invalid approved MP4: " + name)
+            return
+    if len(data) > MAX_FILE or b"\0" in data or SECURITY.search(data):
         raise Hold("blocked staged path or content: " + name)
     try:
         data.decode("utf-8")
@@ -197,7 +254,7 @@ def snapshot(base, previous, stable=None):
     env = {**os.environ, "GIT_INDEX_FILE": str(STATE / "snapshot.index")}
     git("read-tree", base, env=env)
     listing = git("ls-files", "--cached", "--others", "--exclude-standard", "-z").decode().split("\0")
-    names = sorted({n for n in listing if managed(n)} | {n for n in upstream if managed(n)})
+    names = sorted({n for n in listing if managed(n)} | {n for n in upstream if managed(n)} | set(APPROVED_DEMO))
     observed = {}
     for name in names:
         p = ROOT / name
@@ -207,7 +264,8 @@ def snapshot(base, previous, stable=None):
             continue
         if p.is_symlink() or not p.is_file() or not p.resolve().is_relative_to(ROOT):
             raise Hold("unsupported file type: " + name)
-        if p.stat().st_size > MAX_FILE:
+        size_limit = APPROVED_DEMO[name][0] if name == DEMO_MOVIE and name in APPROVED_DEMO else MAX_FILE
+        if p.stat().st_size > size_limit:
             raise Hold("large source path: " + name)
         data = p.read_bytes()
         mode = "100755" if p.stat().st_mode & stat.S_IXUSR else "100644"

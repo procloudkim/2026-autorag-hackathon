@@ -1,0 +1,13 @@
+State: GRAPH_ETL_VERIFIED_PUBLICATION_HELD
+
+# DEV-01 및 GRAPH-ETL 총괄 인계
+
+2026-12-10 KST. 우선순위는 RiskGraph의 원문 데이터 파이프라인입니다. 제품의 Streamlit, FastAPI, 공시 카탈로그 통합, 재현 레시피, 독립 서비스 검증과 공통 인계는 총괄 소유입니다. RAG-codeer-2는 구조 추출 및 DB 적재, RAG-coder는 실행에 고정된 조회와 생성 모델을 소유합니다. Windows는 결과를 독립 감사합니다. 해커톤제출관리는 별도 운영 공간을 소유합니다. 이 인계는 영상 제작 재개, 공개나 제출 승인이 아닙니다.
+
+- **재현**. [README](../../README.md)의 hydrate → rebuild 한 번으로 원문, 6개 영속 테이블, 그래프, 검색 범위와 활성 포인터를 구성합니다. 원천 파일은 `corpus/` 또는 무시된 작업 공간에만 둡니다. 모델 키는 ETL에 필요하지 않습니다. 옛 `fetch/load` 수기 경로를 제품에 연결하지 않습니다.
+- **결과**. [실측 보고서](../../docs/graph-etl-results.md)와 [문서별 수치 및 각 카드의 출처](../../docs/evidence/graph-etl-verification.json). `graph-etl-audit/recipe-product.json`, `recipe-audit.json`, `recipe-repeat.json`은 공식 재취득, 양쪽 독립 적재, 증분 0의 로컬 영수증입니다. 운영 `.scratch/dev03-etl/active.json`은 읽기 전용 `serving.duckdb`를 가리킵니다.
+- **제품**. WSL 루프백 8000 FastAPI 및 8501 Streamlit. 네 개 Streamlit 제출은 정상 HTTP, 실제 AutoRAG 및 Neo4j를 거쳤습니다. 영풍제지 9/9 후보, 신규 신라젠 실제 납입 공시, 초기 3개 사례를 각 요청에서 검사했습니다. 구형 서버 프로세스를 교체해 정상 포트의 실행 ID가 활성 스냅샷과 일치하도록 시정했습니다. 검사용 변형 API는 실험 후 종료했습니다.
+- **반례와 정본**. 기본 대조군은 원문 한 곳을 변경하면 8→7관계, 확대 자료는 176→175관계였습니다. 실제 Neo4j SHA를 바꾼 별도 namespace에서 그래프 불일치와 카드 0을 확인하고 원래 해시로 복구했습니다. 수기 정본, PRD와 기존 그래프의 지문은 보존됐습니다.
+- **TDD**. 구형 카드의 노출, 교차 스냅샷, 관계 종류 및 SHA 불일치, 검증 구간을 버리는 다운로드, 기준일 이후 입력 및 기업코드 불일치를 각각 조사했습니다. 실제 red를 본 테스트에만 red 이력을 붙였습니다. 일괄 적재 후 원문·DB·API 대조는 통합 실측입니다. GitHub private 검사와 로컬 실행을 나눠 판정합니다.
+- **재현 명령**. `RISKGRAPH_FILING_CATALOG=.scratch/dart-filings/as_of/document-inputs.jsonl RISKGRAPH_ETL_RAW=.scratch/dev03-etl/raw RISKGRAPH_LIVE_E2E=1 .venv/bin/python -B environment/ci-gate.py`. 공식 레시피로 기본 원본까지 취득한 뒤 실행합니다. 운영 URI와 기준일 사례는 README에 있습니다.
+- **결정 및 미결**. 총괄 [0007](../../docs/adr/0007-product-integration-and-source-provenance.md), 데이터 [2006](../../docs/adr/2006-raw-filing-etl-and-lineage.md), 응답 계약 [1003](../../docs/adr/1003-etl-lineage-and-provider-grounding.md). 28개 공시는 출처 경로까지 지원합니다. 전체 PRD 정량평가와 현장 제출 판정은 이번 ETL 실측 범위 밖입니다. 공개 가능 레시피는 `data/filing-recipe/hydrate.py`, `source-catalog.jsonl`, `README.md` 세 파일입니다. 추가 영상과 외부 공개는 보류합니다.

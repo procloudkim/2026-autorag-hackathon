@@ -9,6 +9,63 @@ spec.loader.exec_module(publisher)
 
 
 class ReleasePolicyTests(unittest.TestCase):
+    def test_demo_requires_exact_approved_bytes_and_path(self):
+        import hashlib
+        from unittest.mock import patch
+
+        movie = b"\x00\x00\x00\x18ftypisom" + b"fixture"
+        page = b'<video><source src="media/riskgraph-demo.mp4"></video>'
+        html_name, movie_name = "docs/index.html", "docs/media/riskgraph-demo.mp4"
+        pins = {name: (len(blob), hashlib.sha256(blob).hexdigest())
+                for name, blob in [(html_name, page), (movie_name, movie)]}
+        with patch.object(publisher, "APPROVED_DEMO", {}):
+            self.assertFalse(publisher.managed(html_name))
+            self.assertFalse(publisher.managed(movie_name))
+        with patch.object(publisher, "APPROVED_DEMO", pins):
+            self.assertTrue(publisher.managed(movie_name))
+            self.assertFalse(publisher.managed("docs/media/review.mp4"))
+            publisher.validate_blob(movie_name, movie)
+            publisher.validate_blob(html_name, page)
+            for name, blob in [(movie_name, movie[:-1]), (html_name, page + b" "),
+                               ("docs/media/review.mp4", movie), ("src/other.mp4", movie)]:
+                with self.assertRaises(publisher.Hold):
+                    publisher.validate_blob(name, blob)
+
+    def test_demo_release_matches_reviewed_pair_and_local_video_source(self):
+        from html.parser import HTMLParser
+
+        class VideoSources(HTMLParser):
+            def __init__(self):
+                super().__init__()
+                self.sources = []
+
+            def handle_starttag(self, tag, attrs):
+                if tag in {"source", "video"} and "src" in dict(attrs):
+                    self.sources.append(dict(attrs)["src"])
+
+        files = {publisher.DEMO_HTML, publisher.DEMO_MOVIE}
+        if not publisher.APPROVED_DEMO:
+            self.assertFalse(any((publisher.ROOT / path).exists() for path in files))
+        else:
+            self.assertEqual(set(publisher.APPROVED_DEMO), files)
+            for path in publisher.APPROVED_DEMO:
+                publisher.validate_blob(path, (publisher.ROOT / path).read_bytes())
+            html = VideoSources()
+            html.feed((publisher.ROOT / publisher.DEMO_HTML).read_text(encoding="utf-8"))
+            self.assertTrue(html.sources)
+            self.assertTrue(all(src in {"media/riskgraph-demo.mp4", "./media/riskgraph-demo.mp4"}
+                                for src in html.sources))
+
+    def test_filing_recipe_scopes_metadata_and_paths(self):
+        for name in ("hydrate.py", "source-catalog.jsonl", "README.md"):
+            self.assertTrue(publisher.managed("data/filing-recipe/" + name))
+        for name in ("raw.html", "source.txt", "other.py", "secrets.json", "private/document.jsonl"):
+            self.assertFalse(publisher.managed("data/filing-recipe/" + name))
+        with self.assertRaises(publisher.Hold):
+            publisher.validate_blob("data/filing-recipe/source-catalog.jsonl", b'{"body":"private raw filing"}\n')
+        with self.assertRaises(publisher.Hold):
+            publisher.validate_blob("data/filing-recipe/README.md", b"local /home/example/data")
+
     def test_candidate_scope(self):
         self.assertTrue(publisher.managed("src/riskgraph/api.py"))
         self.assertTrue(publisher.managed("tests/test_retrieval.py"))
