@@ -4,7 +4,7 @@ State: GRAPH_ETL_VERIFIED_PUBLICATION_HELD
 
 ## GRAPH-ETL 현재 인계
 
-운영 스냅샷은 `3e82bb99f9cb3b5a57f3591c446d08801bca58638f09e1532559c5180ab0cbac`입니다. 실제 정상 API와 Streamlit은 이 실행의 그래프와 원문을 반환합니다. DART 34건 중 영풍제지의 9건은 `00141404`로 모두 조회 후보가 됐습니다. 36개 문서 ID, 523노드와 176관계, 기준일 이후 검사용 9건과 교집합 0, 동일 입력 증가 0을 확인했습니다. 출력 폴더를 비워 시작한 공식 레시피도 통과했습니다. [총괄 재현 인계](dev-01.md), [문서별 및 API 결과](../../docs/graph-etl-results.md), [결정 0007](../../docs/adr/0007-product-integration-and-source-provenance.md). Git 조작은 발행 담당 소유입니다. 공개 및 제출 보류는 사용자가 관리합니다.
+운영 스냅샷은 `3e82bb99f9cb3b5a57f3591c446d08801bca58638f09e1532559c5180ab0cbac`입니다. 실제 정상 API와 Streamlit은 이 실행의 그래프와 원문을 반환합니다. DART 34건 중 영풍제지의 9건은 `00141404`로 모두 조회 후보가 됐습니다. 36개 문서 ID, 523노드와 176관계, 기준일 이후 검사용 9건과 교집합 0, 동일 입력 증가 0을 확인했습니다. 출력 폴더를 비워 시작한 공식 레시피도 통과했습니다. [총괄 재현 인계](dev-01.md), [문서별 및 API 결과](../../docs/graph-etl-results.md), [결정 0007](../../docs/adr/0007-product-integration-and-source-provenance.md). Git 조작은 발행 담당 소유입니다. 공개 및 제출 보류는 사용자가 관리합니다. Windows 담당이 다시 시작한 비공개 발행기에서 PR 검사와 병합 후 검사를 구분해 관측합니다. 15:48 private PR의 Git 트리에는 재취득 레시피 세 파일이 누락돼 checkout 회귀가 실패했습니다. 데이터 파일은 WSL에서 준비됐고 단일 발행 담당에게 정확한 허용 경로를 인계했습니다.
 
 ## GRAPH-ETL 착수 당시 배정
 

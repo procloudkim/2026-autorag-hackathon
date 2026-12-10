@@ -23,7 +23,7 @@
 | GitHub 저장소 링크 (마감 시점 공개 저장소) | [지정 저장소](https://github.com/procloudkim/2026-autorag-hackathon), README의 문제, 사용 모델, 실행 방법, AutoRAG Agent 위치 대조 | 15:42 KST 원격 `47c222e`, PRIVATE 및 무인증 HTTP 404. README 모델과 용도 보완 인계. 제출 SHA 및 공개 여부 재검증 대기 |
 | 사용 모델과 용도 | 실제 행사 제공 및 자체 사용 모델을 모델별 한 줄. 제품 `qwen3.7-plus`, `gpt-6-luna`, 제작 `qwen3-tts-flash`. Codex 및 환경 점검 모델은 제품 실사용으로 기재하지 않음 | 제품 HTTP 200 및 검증, 제작 음성 합성 증거 확보. 최종 README 및 영상과 대조 |
 | AutoRAG Agent 사용 위치 (가산점 확인용, 사용하지 않았다면 '없음') | `POST /analyze` 근거 검색의 실제 호출 위치, 실행 기록 및 반환된 근거 대조. 미사용 확정 시 `없음` | `minsync-bm25`와 서비스 영상 증거 일부 확보 |
-| 데모 영상 링크 (3분 이하, 바로 재생 가능) | 실제 서비스 화면, 로그인 없이 즉시 재생. PPTX와 폼 양쪽에 맞는 일부 공개 YouTube는 후보 | 영풍제지 정본 ETL로 새로 촬영. 최종 로컬 파일 및 익명 검증 절차는 [제작 기록](video/PRODUCTION.md). 외부 링크 대기 |
+| 데모 영상 링크 (3분 이하, 바로 재생 가능) | 실제 서비스 화면, 로그인 없이 즉시 재생. Pages 공개 뒤 익명 브라우저에서 같은 175초 확정 파일 검증 | Windows 확정본 SHA-256과 175초 전체 디코딩, 영상 프레임과 두 실행 영수증 확인. [제작 기록](video/PRODUCTION.md). Pages URL 대기 |
 
 발표 슬라이드 및 APK 등 실행 파일은 공식 폼에 첨부하지 않는다. 접수 상태는 사용자가 RiskGraph 접수를 확인한 뒤 갱신한다. 접수 KST 시각을 확인할 수 있으면 함께 기록한다.
 
@@ -54,7 +54,8 @@
 | 원문 수집 | 개발 루트에서 `.venv/bin/python -B data/filing-recipe/hydrate.py --output .scratch/dart-filings` 실행. [공개 원문 URL 및 지문 레시피](../../autorag-hackathon/data/filing-recipe/README.md) | DART 독립 원문 34건과 KIND 및 한국신용평가를 결합해 저장 문서 ID 36개, 동일 공시 중복 제거 시 독립 발행물 35건. 기준일 이후 대조 9건은 운영 검색 파티션과 교집합 0 |
 | 추출 및 정규화 | `.venv/bin/python -B db/scripts/dev03_evidence.py rebuild --fetch --filings .scratch/dart-filings/as_of/document-inputs.jsonl`. [서식, 정규화 및 파일 명세](../../autorag-hackathon/data/README-dev03-etl.md) | 영속 DuckDB 6테이블에서 원천 88행, 문서 36행, 발췌 180행, 개체 176행, 사건 43행, 관계 176행 |
 | 실제 적재 및 재실행 | 동일 입력으로 같은 `rebuild` 재실행. 제품 스냅샷 `3e82bb99f9cb3b5a57f3591c446d08801bca58638f09e1532559c5180ab0cbac`. [개발 실측 JSON](../../autorag-hackathon/docs/evidence/graph-etl-verification.json) | Neo4j 523노드, 176관계. 의미 관계 18개, 출처 관계 158개. 재실행 신규 DuckDB 행, Neo4j 노드 및 관계 모두 0 |
-| 기준일과 원문 역추적 | 실제 Neo4j 간선을 DuckDB와 결합해 양 끝, 관계 타입, 공개일, 원본 SHA-256 및 문자 구간 대조. [공개일과 부정 대조 결과](../../autorag-hackathon/docs/graph-etl-results.md) | 176관계와 공개일 근거 36개를 대조. 별도 감사 namespace의 원천 해시 불일치 실험에서 HTTP 200, `inconsistent_lineage`, 카드 0, Qwen 미호출 확인. 시정 반례의 기본 세 사례와 전체 실측은 별개 |
+| 기준일과 원문 역추적 | 실제 Neo4j 간선을 DuckDB와 결합해 양 끝, 관계 타입, 공개일, 원본 SHA-256 및 문자 구간 대조. [공개일과 부정 대조 결과](../../autorag-hackathon/docs/graph-etl-results.md) | 176관계와 공개일 근거 36개를 대조. 세 시연의 카드 인용 21/21 대조는 사용자 인계 기준이다. 별도 감사 namespace의 원천 해시 불일치 실험에서 HTTP 200, `inconsistent_lineage`, 카드 0, Qwen 미호출 확인 |
+| 금융 공시 본문 반례 | 격리 사본의 DART `20230818000424` 표지에서 `최대주주`를 `해당 없음`으로 바꿨다. 공식 SHA로는 검증 실패하며 사본만 별도 SHA로 고정하고 재구축했다. [실측 JSON의 raw_mutation 및 wide_raw_mutation](../../autorag-hackathon/docs/evidence/graph-etl-verification.json) | 기본 재구축은 34노드와 8관계에서 33노드와 7관계로 바뀌었다. 전체 규모에서는 노드 523개 유지, 관계 176개에서 175개. `DART-20230818000424-COVER`의 `HAS_MAJOR_SHAREHOLDER` 한 간선만 제거됐고 기존 175개가 일치했으며 추가 간선은 0 |
 
 제출관리는 개발 실측 JSON의 시간, 활성 스냅샷, 테이블 집계, 재실행 증가량 및 부정 대조를 읽기 전용으로 확인했다. 촬영의 입력과 실행 ID는 영상 인계에서 별도로 대조한다.
 

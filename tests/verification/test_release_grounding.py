@@ -2,13 +2,15 @@
 
 from copy import deepcopy
 import os
+from types import SimpleNamespace
 
 import httpx
 import pytest
 from fastapi.testclient import TestClient
 
 from grounding_contract import (
-    CUTOFF, SOURCE_RULES, assert_document_prepublication, assert_grounded, assert_prepublication, source_ranges,
+    CUTOFF, SOURCE_RULES, assert_document_prepublication, assert_etl_span, assert_grounded,
+    assert_prepublication, source_ranges,
 )
 from riskgraph.api import create_app
 from riskgraph.application.analysis import Analysis, Evidence
@@ -166,12 +168,10 @@ def test_expanded_cutoff_control_allows_older_documents_only():
 
 
 def test_etl_span_requires_exact_offsets_and_cutoff():
-    from types import SimpleNamespace
-    from grounding_contract import assert_etl_span
-
+    original = "공시 원문에서 확인된 주식담보 내용"
     source = SimpleNamespace(
         published_at=CUTOFF, original_sha256="a" * 64,
-        original_start=40, original_end=58, quote="공시 원문에서 확인된 주식담보 내용",
+        original_start=40, original_end=40 + len(original), quote=original,
     )
     quote = source.quote[4:18]
     selection = {"source_sha256": source.original_sha256, "source_span": [44, 58], "quote": quote}
@@ -195,4 +195,15 @@ def test_live_analyze_openai_to_qwen():
     ) as client:
         response = client.post("/analyze", json=CASE_REQUEST)
     assert response.status_code == 200
-    assert_grounded(response.json(), originals)
+    from riskgraph.adapters.analysis_runtime import LocalAnalysisPorts
+
+    result = response.json()
+    ports = LocalAnalysisPorts()
+    evidence = {source.evidence_id: source for source in ports.evidence()}
+    for key in ("namespace", "run_id"):
+        assert result["coverage"]["etl"][key] == ports.etl()[key]
+    assert_grounded(result, originals, evidence)
+    assert any(
+        item["evidence_id"] == COVER.removeprefix("YP-") and ROLE in item["quote"]
+        for item in result["coverage"]["openai"]["verified_evidence"]
+    ), "the official DART cover must be selected and establish the shareholder relationship"

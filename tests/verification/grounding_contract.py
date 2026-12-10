@@ -65,7 +65,19 @@ def assert_document_prepublication(result):
     check("20230818000424" not in output, "a post-cutoff DART document or its lineage leaked")
 
 
-def accepted_openai_spans(result, originals):
+def assert_etl_span(selection, source):
+    check(source.published_at <= CUTOFF, "ETL source was published after cutoff")
+    check(selection.get("source_sha256") == source.original_sha256, "ETL source SHA mismatch")
+    span = selection.get("source_span")
+    check(isinstance(span, list) and len(span) == 2 and all(type(n) is int for n in span),
+          "ETL source offsets are missing or invalid")
+    start, end = span
+    check(source.original_start <= start < end <= source.original_end, "ETL source offsets exceed the original span")
+    check(selection["quote"] == source.quote[start-source.original_start:end-source.original_start],
+          "ETL source offsets do not reproduce the selected quote")
+
+
+def accepted_openai_spans(result, originals, etl_sources=None):
     check(result.get("company") == "영풍제지" and result.get("cutoff") == CUTOFF, "unexpected DART case or cutoff")
     coverage = result.get("coverage", {})
     openai = coverage.get("openai", {})
@@ -78,15 +90,21 @@ def accepted_openai_spans(result, originals):
         original_id = evidence_id
         if isinstance(evidence_id, str) and evidence_id.startswith("DART-20230818000424-"):
             original_id = "YP-" + evidence_id
-        check(original_id in originals and isinstance(quote, str) and len(quote.strip()) >= 12,
+        check(isinstance(evidence_id, str) and isinstance(quote, str) and len(quote.strip()) >= 12,
               "OpenAI evidence ID or quote is invalid")
-        check(quote in originals[original_id], "OpenAI quote is not contiguous under its original source ID")
+        if etl_sources is not None:
+            check(evidence_id in etl_sources, "OpenAI selection is missing from the active ETL")
+            assert_etl_span(item, etl_sources[evidence_id])
+        if original_id in originals:
+            check(quote in originals[original_id], "OpenAI quote is not contiguous under its original source ID")
+        else:
+            check(etl_sources is not None, "OpenAI evidence ID is outside the fixed DART sources")
         accepted.setdefault(evidence_id, []).append(quote)
     return accepted
 
 
-def assert_grounded(result, originals):
-    accepted = accepted_openai_spans(result, originals)
+def assert_grounded(result, originals, etl_sources=None):
+    accepted = accepted_openai_spans(result, originals, etl_sources)
     qwen = result.get("coverage", {}).get("qwen", {})
     check(qwen.get("status") == "verified", "Qwen verified stage is missing")
     claims = [claim for card in result.get("cards", []) for claim in card.get("generated_claims", [])]

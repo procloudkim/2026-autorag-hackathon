@@ -21,7 +21,7 @@ criteria:
   - name: 완성도와 시연
     max_points: 40
     status: PARTIAL
-    evidence: "세 기업 제품 경로와 175초 로컬 시연 검토본 확보. 원문 기반 ETL 독립 재현 및 최종 영상 HOLD"
+    evidence: "정본 ETL 독립 재현 및 영풍제지 실제 서비스 시연. 175초 로컬 영상과 실제 DART 원문. 외부 영상 재생 대기"
     form_fields: [6]
   - name: 기술 설계
     max_points: 20
@@ -31,16 +31,18 @@ criteria:
   - name: Qwen API
     max_points: 10
     status: PARTIAL
-    evidence: "녹화 ID 1f40442f-64e1-4d27-9c9c-b704da733b13에서 qwen3.7-plus 및 HTTP 200, 인용 검증 실패를 있는 그대로 확인. 별도 실행 bfcf5cf8-212e-49c4-9334-28aed44484e5는 verified"
+    evidence: "영풍제지 실제 녹화 실행 [private session reference omitted]. qwen3.7-plus, 14157ms, HTTP 200, verified, DART-20230818000424-COVER"
+    receipt: video/final-main-receipt.json
     evidence_needed: "행사 Qwen 서비스 호출, README와 폼에 모델 및 용도 기재, 최종 영상 장면 대조. 제작용 TTS와 별개"
     form_fields: [4, 6]
     review_timecodes: ["02:06", "02:10", "02:16"]
-    next_edit_timecode_planned: "01:40~02:00"
+    local_video_timecode: "01:40~02:00"
   - name: AutoRAG Agent
     max_points: 10
     status: PARTIAL
-    evidence: "녹화 ID 1f40442f-64e1-4d27-9c9c-b704da733b13에서 실제 서비스 검색 minsync-bm25와 반환 근거 3개"
+    evidence: "같은 영풍제지 실제 녹화 실행. minsync-bm25 3221ms, 원문 근거 8개, Qwen에 사용된 근거 ID가 검색 반환 목록에 포함"
+    receipt: video/final-main-receipt.json
     evidence_needed: "README와 폼에 호출 위치 기재, 최종 영상에서 서비스 런타임 호출과 결과 대조. 설치, 코딩 도구 사용, AutoRAG 1.x 단독 사용은 인정 제외"
     form_fields: [5, 6]
     review_timecodes: ["01:55", "02:00"]
-    next_edit_timecode_planned: "01:20~01:40"
+    local_video_timecode: "01:20~01:40"

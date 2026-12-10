@@ -29,7 +29,10 @@ MAX_FILE = 4 * 1024 * 1024
 MAX_BLOB = 40 * 1024 * 1024
 DEMO_HTML = "docs/index.html"
 DEMO_MOVIE = "docs/media/riskgraph-demo.mp4"
-APPROVED_DEMO = {}  # Review-approved byte counts and SHA-256 digests for the complete pair.
+APPROVED_DEMO = {
+    DEMO_HTML: (3082, "a75019fbfd06d041f00801f52537893aecef835d25fa9da195447a5636884ed1"),
+    DEMO_MOVIE: (5299595, "f696df74bba20bb46934671b8c26a7f809f305db87378bffbb1208b5c3978b01"),
+}
 FILING_DIR = "data/filing-recipe/"
 FILING_FILES = {FILING_DIR + name for name in ("hydrate.py", "source-catalog.jsonl", "README.md")}
 CATALOG_FIELDS = set("cutoff dart_corp_code document_id filing_company index_company_label index_html_sha256 "

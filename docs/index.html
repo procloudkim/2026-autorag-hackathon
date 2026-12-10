@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="RiskGraph가 금융 공시 원문에서 위험 조건과 근거를 찾는 과정을 살펴보세요.">
+  <title>RiskGraph | 제품 데모</title>
+  <style>
+    * { box-sizing: border-box; }
+    :root { color-scheme: dark; background: #101718; color: #f1f3e9; }
+    body { margin: 0; font: 1rem/1.65 Inter, "Noto Sans KR", "Malgun Gothic", sans-serif; word-break: keep-all; overflow-wrap: break-word; }
+    main, nav { width: min(100% - 48px, 1040px); margin-inline: auto; }
+    nav { display: flex; align-items: center; justify-content: space-between; padding-block: 19px; border-bottom: 1px solid #3d4b49; }
+    .brand { display: inline-flex; gap: 9px; align-items: center; letter-spacing: -.025em; font-weight: 700; }
+    .brand::before { content: ""; width: 11px; aspect-ratio: 1; display: inline-block; background: #adce87; }
+    a { color: #d5eab8; text-underline-offset: .23em; text-decoration-thickness: 1px; }
+    a:focus-visible, video:focus-visible { outline: 3px solid #d3ef9d; outline-offset: 4px; }
+    nav a { font-size: .875rem; }
+    header { display: grid; grid-template-columns: 1fr minmax(17rem, 23rem); align-items: end; gap: clamp(1rem, 6vw, 5rem); padding: clamp(1.7rem, 5vw, 4rem) 0 1.65rem; }
+    h1 { font: 500 clamp(2.1rem, 6vw, 4.7rem)/1.07 "Instrument Serif", Georgia, serif; letter-spacing: -.045em; margin: 0; }
+    header p { margin: 0; color: #bbc8c2; line-height: 1.58; }
+    figure { margin: 0 0 clamp(2rem, 8vw, 5rem); }
+    video { box-sizing: border-box; display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: contain; background: #070b0c; border: 1px solid #455450; }
+    figcaption { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding-top: .8rem; color: #aebcb6; font-size: .875rem; }
+    @media (max-width: 680px) {
+      main, nav { width: calc(100% - 32px); }
+      header { grid-template-columns: 1fr; gap: .8rem; }
+      figcaption { flex-wrap: wrap; gap: .35rem 1rem; }
+    }
+  </style>
+</head>
+<body>
+  <nav aria-label="프로젝트">
+    <span class="brand" lang="en">RiskGraph</span>
+    <a href="https://github.com/procloudkim/2026-autorag-hackathon">GitHub 저장소</a>
+  </nav>
+  <main>
+    <header>
+      <h1>제품 데모</h1>
+      <p>RiskGraph가 분석 기준일까지 공개된 금융 공시를 찾아 위험 조건과 원문 근거를 연결하는 과정을 보여줍니다.</p>
+    </header>
+    <figure>
+      <video controls playsinline preload="metadata" aria-label="RiskGraph 제품 시연 영상">
+        <source src="media/riskgraph-demo.mp4" type="video/mp4">
+        브라우저에서 아래 동영상 파일을 직접 열 수 있습니다.
+      </video>
+      <figcaption>
+        <span>2026 AutoRAG 해커톤</span>
+        <a href="media/riskgraph-demo.mp4">동영상 파일 열기</a>
+      </figcaption>
+    </figure>
+  </main>
+</body>
+</html>
