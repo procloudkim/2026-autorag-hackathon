@@ -1,0 +1,16 @@
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+credentials.json
+secrets.json
+.secrets/
+.venv/
+__pycache__/
+node_modules/
+.scratch/
+docs/2026-12-10-Qwen-API-이용-안내.md
+docs/2026-12-10-해커톤-본선-안내.md
