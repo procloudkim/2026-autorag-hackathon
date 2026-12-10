@@ -35,6 +35,7 @@ criteria:
     evidence_needed: "행사 Qwen 서비스 호출, README와 폼에 모델 및 용도 기재, 최종 영상 장면 대조. 제작용 TTS와 별개"
     form_fields: [4, 6]
     review_timecodes: ["02:06", "02:10", "02:16"]
+    next_edit_timecode_planned: "01:40~02:00"
   - name: AutoRAG Agent
     max_points: 10
     status: PARTIAL
@@ -42,3 +43,4 @@ criteria:
     evidence_needed: "README와 폼에 호출 위치 기재, 최종 영상에서 서비스 런타임 호출과 결과 대조. 설치, 코딩 도구 사용, AutoRAG 1.x 단독 사용은 인정 제외"
     form_fields: [5, 6]
     review_timecodes: ["01:55", "02:00"]
+    next_edit_timecode_planned: "01:20~01:40"

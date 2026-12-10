@@ -288,7 +288,32 @@ def deliver(head, runid):
         source.mkdir(exist_ok=True)
         tar.extractall(source, filter="data")
     uv = shutil.which("uv") or str(Path.home() / ".local/bin/uv")
-    env = {**os.environ, "UV_PROJECT_ENVIRONMENT": str(dest / "venv"), "PYTHONDONTWRITEBYTECODE": "1"}
+    target = dest / "venv"
+    env = {**os.environ, "PYTHONDONTWRITEBYTECODE": "1"}
+    cache = Path.home() / ".cache/riskgraph-readiness/cp3153-uv01313"
+    cache_uv, wheel_dir = cache / "bin/uv", cache / "wheels"
+    if cache_uv.is_file() and wheel_dir.is_dir():
+        import tomllib
+        packages = [p for p in tomllib.loads((source / "uv.lock").read_text())["package"]
+                    if "registry" in p.get("source", {})]
+        by_hash = {w["hash"]: (p["name"], p["version"]) for p in packages for w in p.get("wheels", [])}
+        verified = {}
+        for wheel in wheel_dir.glob("*.whl"):
+            with wheel.open("rb") as f:
+                digest = "sha256:" + hashlib.file_digest(f, "sha256").hexdigest()
+            if digest in by_hash:
+                verified[by_hash[digest]] = digest
+        if verified and set(verified) == {(p["name"], p["version"]) for p in packages}:
+            uv, target = str(cache_uv), dest / "offline-verified"
+            env.update(UV_CACHE_DIR=str(cache / "uv-cache"), UV_OFFLINE="true")
+            if not (target / "bin/python").is_file():
+                cmd([uv, "venv", "--python", str((ROOT / ".venv/bin/python").resolve()), str(target)],
+                    env=env, cwd=source)
+            requirements = dest / "verified-requirements.txt"
+            requirements.write_text("".join(f"{n}=={v} --hash={h}\n" for (n, v), h in sorted(verified.items())))
+            cmd([uv, "pip", "sync", "--python", str(target / "bin/python"), "--no-index",
+                 "--find-links", str(wheel_dir), "--require-hashes", str(requirements)], env=env, cwd=source)
+    env["UV_PROJECT_ENVIRONMENT"] = str(target)
     install = [uv, "sync", "--frozen", "--group", "dev"]
     local_python = ROOT / ".venv/bin/python"
     pin = source / ".python-version"
@@ -297,7 +322,7 @@ def deliver(head, runid):
         if version == pin.read_text().strip():
             install += ["--python", str(local_python.resolve())]
     cmd(install, cwd=source, env=env, timeout=720)
-    p = cmd([str(dest / "venv/bin/python"), "-B", "db/scripts/smoke.py", "duckdb"], cwd=source, env=env)
+    p = cmd([str(target / "bin/python"), "-B", "db/scripts/smoke.py", "duckdb"], cwd=source, env=env)
     if b"PASS duckdb" not in p:
         raise Hold("release smoke did not pass")
     smoke = "DuckDB PASS"
@@ -305,11 +330,11 @@ def deliver(head, runid):
         check = ("from fastapi.testclient import TestClient; from riskgraph.api import app; "
                  "response = TestClient(app).get('/openapi.json'); "
                  "assert response.status_code == 200 and 'post' in response.json()['paths']['/analyze']")
-        cmd([str(dest / "venv/bin/python"), "-B", "-c", check],
+        cmd([str(target / "bin/python"), "-B", "-c", check],
             cwd=source, env={**env, "PYTHONPATH": str(source / "src")})
         smoke += ", FastAPI /analyze schema PASS"
     save(RELEASES / "current.json", {"sha": head, "run": runid, "directory": str(source),
-                                    "checksum": hashlib.sha256(package).hexdigest(), "smoke": smoke})
+                                    "checksum": hashlib.sha256(package).hexdigest(), "python": str(target / "bin/python"), "smoke": smoke})
     log("delivered", sha=head, run=runid, path=str(source), smoke=smoke)
 
 

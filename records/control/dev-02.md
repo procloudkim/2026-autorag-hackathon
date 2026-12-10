@@ -38,3 +38,19 @@ TDD는 실행 ID 키 부재와 HTTP 상태 키 부재의 실패를 각각 확인
 키 등록 전과 검증 실패 예시는 별도 실행입니다. DNS 대기가 길어진 요청을 확인한 뒤 Qwen만 별도 프로세스의 35초 전체 제한을 적용했습니다. timeout 대역 및 완전한 JSON 코드 울타리 red/green을 확인했습니다. 이후 화면/API 검증은 실제 24.37초에 통과했습니다. 제공자 주소와 TLS를 변경하지 않았습니다.
 
 TTS는 제출 담당이 승인된 행사 환경에서 `qwen3-tts-flash` / Serena의 한국어 WAV 생성 및 디코딩을 확인했다고 보고했습니다. 최종 영상에 넣은 시각은 아직 받지 않았습니다. 제작 근거는 출력 루트 `2026-12-10/video/PRODUCTION.md`에서 담당자가 관리합니다. 이 WSL 역할은 폼과 영상 게시를 실행하지 않았습니다.
+
+## GRAPH-ETL, OpenAI 추출과 독립 CI 시정
+
+[ADR 1003](../../docs/adr/1003-etl-lineage-and-provider-grounding.md). 사용자가 추가 공개, 영상 및 출시를 보류해 로컬 코드와 실제 계보 검증만 진행했습니다. 앱은 `.scratch/dev03-etl/active.json`에서 활성 run을 읽거나 명시적인 로컬 `RISKGRAPH_ETL_ACTIVE` 포인터를 사용합니다. read-only DuckDB 적재의 문서, 발췌, 관계와 원천 테이블을 조회합니다. Raw SHA, 정규화 페이지 SHA, 원문 연속 offset 및 색인용 텍스트를 대조하고, 활성 namespace 및 run의 Neo4j 방향성 edge와 출처 정보를 같은 레코드와 다시 대조합니다. 옛 큐레이션 경로는 기본 조회에 사용하지 않습니다. 모델 출력으로 그래프를 생성하거나 수정하지 않습니다.
+
+- 초기 실제 당일 응답 b2d6f941…은 활성 ETL 3개 문서/5캡처, AutoRAG와 Neo4j 성공, OpenAI 두 근거 검증, Qwen HTTP 200이나 인용 검증 실패였습니다. [초기 응답](dev-02-evidence/etl-grounding-live.json)
+- 수정 후 실제 `POST /analyze` 성공 실행은 **[private session reference omitted]**입니다. 영풍제지 2023-08-18, DART 원문 표지 질문을 사용했습니다. 실제 적재 `dev03-etl-v1`의 run `cc730fa906b3dc956216c7be9b86240e69f678b97fd3a426442b95e7bac7ec65`에서 문서 `DART-20230818000424`의 두 엣지를 확인했습니다.
+- OpenAI `gpt-6-luna` HTTP 200, UTC 06:34:00.390Z, 4,205ms. `DART-20230818000424-COVER [149,198)`과 `DART-20230818000424-PLEDGE [0,708)`을 실제 원문에 대조했습니다. Qwen `qwen3.7-plus` HTTP 200, UTC 06:34:04.827Z, 3,621ms. 모델이 선택한 COVER ID의 인용은 동일 OpenAI 검증 범위 안입니다. 독립 `assert_grounded(source_ranges())` 판정 통과. [실제 응답](dev-02-evidence/etl-final-eligible.json), [공개 가능 증빙](dev-02-evidence/etl-final-public-receipt.json)
+- [공개일 전 2023-08-17](dev-02-evidence/etl-final-before.json)은 카드 0개, 두 모델 미호출이며 독립 `assert_prepublication`을 통과했습니다.
+- 독립 CI의 두 503은 주입 포트에서 `etl`, `extract`가 누락돼 발생했습니다. 실제 포트 계약과 동일한 대역을 주입하고 검증 조건을 유지했습니다. [오프라인 회귀 37 통과, opt-in 2개 제외](dev-02-evidence/etl-regression.log). 종단 판정은 위 실제 HTTP 실행으로 별도 확인했습니다.
+
+### 확대 ETL과 신규 발행결과 공시
+
+활성 run `11a43a1bde50224c6b264e2dbeb1167e3fb4f76e83a05e98608af5104913cac0`의 독립 문서 36개, 원천 캡처 88개를 읽었습니다. 실제 신라젠 2019-03-21 `POST /analyze` 실행 `[private session reference omitted]`에서 새 DART `DART-20190321901014`가 Neo4j의 실제 납입 관계 `REPORTED_BOND_SETTLEMENT`와 출처 전용 경로에 각각 들어왔습니다. OpenAI가 확인한 새 공시 원문은 `[68,247)`이며 같은 실행에서 gpt-6-luna 200/verified, qwen3.7-plus 200/verified였습니다. [실제 응답](dev-02-evidence/etl-extended-new-disclosure.json)
+
+`coverage.evidence.candidate_document_ids` 및 `candidate_document_count`는 기준일과 기업 기준의 적격 문서 전체를 나타내며 AutoRAG 순위, 조회 응답 및 카드 개수와 다릅니다. 이후 최종 활성 run `ed4bfee49f0cff7e7528ac5f3648ad0ed3819b755d32d73b8710765c4089e562`의 DuckDB, 원시 및 정규화 발췌 대조에서 영풍제지 2023-08-31 적격 공개 문서 ID를 9개 확인했습니다. [1003.09](../../docs/adr/1003-etl-lineage-and-provider-grounding.md)

@@ -24,3 +24,7 @@
 | 1:40~2:00 | *But Wait! There’s More!*, Ron Popeil이 사용한 미국 인포머셜 판매 문법. 단일 밈 최초 게시자는 미확인입니다. [Ron Popeil 공식 소개](https://ronpopeil.com/) | 데이터 설명이 끝난 듯할 때 내레이터가 자기 목소리의 출처를 한 문장으로 덧붙여요. 첫 정적과 같은 길이로 잠시 멈춥니다. |
 
 브랜드명은 실제 사용 도구를 식별하는 일반 글자로 표시합니다. 원작 캐릭터, 로고, 징글, 음악, 템플릿, 광고 영상을 모방하거나 삽입하지 않아요. 금융 데이터와 기술 호출 수치는 촬영 시점에 같은 실행에서 확인한 값만 자막에 넣습니다.
+
+## 최신 175초 편집에 적용할 범위
+
+Stonks의 상승 화살표, This Is Fine의 표정, 정지와 되감기, We’ll Be Right Back의 순간 정적, But Wait There’s More의 덧붙임은 자체 소품, 자체 음향, 한국어 자막으로 만든다. 원작 영상, 캐릭터, 폰트 템플릿 및 음원은 배제한다. Tide의 장르 전환, The Underdogs의 행동 중심 편집, The Truth Is Worth It의 검증 흔적은 연출 참고다. RiskGraph 공식 후원으로 해석될 표기를 넣지 않는다. [공식 Cannes 작품 기록, The Underdogs](https://www.lovethework.com/en/campaigns/583501), [The One Club의 Tide 제작 기록](https://www.oneclub.org/awards/theoneshow/-award/31080/its-a-tide-ad-campaign/), [Cannes 창의성 보고서의 The Truth Is Worth It](https://asset-cdn.campaignbrief.com/wp-content/uploads/2019/09/24102303/GlobalCreativityReport2019CannesLions.pdf#page=75)

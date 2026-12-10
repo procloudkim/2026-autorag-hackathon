@@ -1,0 +1,44 @@
+{
+  "as_of_kst": "2026-12-10T15:32:00+09:00",
+  "scope": "Independent supervisor run against isolated snapshots, product database unchanged",
+  "runner": "db/scripts/dev03_evidence.py rebuild",
+  "unseen_document": "DART-20190321901014",
+  "input_source_blobs": 6,
+  "unique_filings": 4,
+  "evidence_spans": 13,
+  "entities": 11,
+  "events": 5,
+  "semantic_relationships": 9,
+  "total_neo4j_nodes": 39,
+  "repeated_input": {
+    "new_duckdb_rows": 0,
+    "new_neo4j_nodes": 0,
+    "new_neo4j_relationships": 0,
+    "same_snapshot": true
+  },
+  "negative_control": {
+    "document": "DART-20230818000424",
+    "change_in_isolated_source": "최대주주 → 해당 없음",
+    "authentic": {
+      "dated_shareholder_edges": 1,
+      "two_hop_paths_on_publication": 1,
+      "two_hop_paths_prior_day": 0,
+      "nodes": 39,
+      "edges": 9,
+      "snapshot": "487c277f0fdb5e5afbc51f64b1db465d8d5cb489970d0b0886574118a3721005"
+    },
+    "modified": {
+      "dated_shareholder_edges": 0,
+      "two_hop_paths_on_publication": 0,
+      "two_hop_paths_prior_day": 0,
+      "nodes": 38,
+      "edges": 8,
+      "snapshot_prefix": "c45cfa1575dd"
+    }
+  },
+  "acquisition_at_audit": {
+    "pre_cutoff_unique_filings": 34,
+    "post_cutoff_holdout_filings": 9,
+    "all_43_semantically_extracted": false
+  }
+}

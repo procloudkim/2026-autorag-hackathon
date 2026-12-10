@@ -6,12 +6,14 @@
     "PLAN-02",
     "READY-02",
     "GOV-01",
-    "DEV-02"
+    "DEV-02",
+    "GRAPH-ETL"
   ],
   "adr_ids": [
     "1000",
     "1001",
-    "1002"
+    "1002",
+    "1003"
   ],
   "evidence": [
     "src:docs/adr/1000-python-runtime-and-supply-chain.md",
@@ -45,8 +47,19 @@
     "src:.scratch/control/dev-02-evidence/linked-execution-tests.log",
     "src:.scratch/control/dev-02-evidence/ui-public-receipt.json",
     "src:.scratch/control/dev-02-evidence/ui-final-test.log",
-    "src:.scratch/control/dev-02-evidence/ui-http200-validation-failed.json"
+    "src:.scratch/control/dev-02-evidence/ui-http200-validation-failed.json",
+    "src:docs/adr/1003-etl-lineage-and-provider-grounding.md",
+    "src:src/riskgraph/adapters/openai_extraction.py",
+    "src:db/duckdb/queries/dev02_etl_evidence.sql",
+    "src:db/duckdb/queries/dev02_etl_tables.sql",
+    "src:tests/unit/test_openai_extraction.py",
+    "src:tests/verification/test_release_grounding.py",
+    "src:.scratch/control/dev-02-evidence/etl-grounding-live.json",
+    "src:.scratch/control/dev-02-evidence/etl-final-eligible.json",
+    "src:.scratch/control/dev-02-evidence/etl-final-before.json",
+    "src:.scratch/control/dev-02-evidence/etl-final-public-receipt.json",
+    "src:.scratch/control/dev-02-evidence/etl-regression.log"
   ],
   "understood": "직접 읽은 정본에 따라 실질 선택과 보류를 고유 결정으로 기록하고 과거 결정과 실측 시점을 분리합니다. 앱과 공급망의 잠금, 설치, 웹 및 CPU 스모크를 실제 실행 경로에 연결하고 작업이나 정본이 바뀌면 해시와 제 증거를 다시 확인합니다. Windows의 독립 감사와 외부 실행 승인은 이 자체 확인과 별도로 남깁니다.",
-  "recorded_at": "2026-12-10T15:22:57+09:00"
+  "recorded_at": "2026-12-10T15:35:25+09:00"
 }
