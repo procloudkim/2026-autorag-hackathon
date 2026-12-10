@@ -4,6 +4,8 @@ RiskGraph는 개인투자자가 **분석 기준일까지 공개된 공시에서 
 
 **[공개 앱에서 질문하기](https://riskgraph-live.vercel.app/) | [한국어 데모 보기, 2분 34초](https://procloudkim.github.io/2026-autorag-hackathon/?v=a406e17f8f6c)**
 
+[개발 포트폴리오와 당일 회고](docs/portfolio/README.md)
+
 ## 영풍제지 사례 따라 하기
 
 1. 공개 앱에서 **영풍제지**를 선택하고 분석 기준일을 **2023-08-31**로 설정하세요. 이 날짜에 공개된 자료까지 검색에 포함합니다.

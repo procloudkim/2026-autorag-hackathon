@@ -1,5 +1,7 @@
 # RiskGraph 심사 설명과 포트폴리오 초안
 
+이 문서는 15:10 실측을 담은 준비 단계의 기록입니다. 최종 구현, 출품과 회고는 [RiskGraph 포트폴리오 정본](https://github.com/procloudkim/2026-autorag-hackathon/blob/main/docs/portfolio/README.md)에서 확인하세요.
+
 > RiskGraph는 개인투자자가 기업 공시와 뉴스에 흩어진 투자 위험과 기업 간 연결 관계를 원문 근거와 함께 탐색하도록 돕는 AI 도구입니다.
 
 | 심사 항목 | 설명 초안 및 확보할 증거 | 현재 상태 |
