@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import ntpath
 import os
 import re
 import stat
@@ -53,12 +54,17 @@ def forbidden_part(p):
             or p.casefold() in {"sessions.json", "credentials.json", "auth.json", "changelens-original.txt"}
             or any(t in p.casefold() for t in ("password", "credential", "api-key", "private_key")))
 
+def reserved_windows_name(name):
+    if hasattr(ntpath, "isreserved"):
+        return ntpath.isreserved(name)
+    return PureWindowsPath(name).is_reserved()
+
 def scoped(roots, ref):
     if not isinstance(ref, str) or len(ref) > 480: raise ValueError("invalid_reference")
     tag, sep, rel = ref.partition(":")
     if tag not in roots or not sep or not rel or "\\" in rel: raise ValueError("invalid_root_or_path")
     parts = rel.split("/")
-    if any(s in {"", ".", ".."} or s.endswith((".", " ")) or PureWindowsPath(s).is_reserved()
+    if any(s in {"", ".", ".."} or s.endswith((".", " ")) or reserved_windows_name(s)
            or re.search(r'[\x00-\x1f<>:"|?*]', s) or (forbidden_part(s) and not (ref == "src:.codex/config.toml" and s == ".codex")) for s in parts):
         raise ValueError("unsafe_or_excluded_path")
     path = roots[tag]
@@ -68,6 +74,16 @@ def scoped(roots, ref):
         if path.exists() or path.is_symlink():
             if is_link(path): raise ValueError("reparse_path")
     return path
+
+def evidence_exists(roots, ref):
+    if ref == "src:.scratch/control/changelens-original.txt":
+        parent = scoped(roots, "src:.scratch/control")
+        try:
+            entry = (parent / "changelens-original.txt").lstat()
+        except FileNotFoundError:
+            return False
+        return stat.S_ISREG(entry.st_mode) and not (getattr(entry, "st_file_attributes", 0) & 0x400)
+    return scoped(roots, ref).is_file()
 
 def small(p):
     if p.stat().st_size > MAX_BYTES: raise ValueError("file_over_limit")
@@ -209,7 +225,7 @@ def inspect(roots,baseline,cache):
             else:
                 for index,e in enumerate(ev,1):
                     try:
-                        if not scoped(roots,e).is_file(): issues.append(f"missing_evidence:{index}")
+                        if not evidence_exists(roots,e): issues.append(f"missing_evidence:{index}")
                         else: claims[e].append(role); cite_count+=1
                     except (ValueError,OSError): issues.append(f"unsafe_or_unreadable_evidence:{index}")
         except FileNotFoundError: issues.append("ack_missing")

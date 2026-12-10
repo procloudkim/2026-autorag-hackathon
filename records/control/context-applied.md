@@ -28,4 +28,4 @@ PRD 4장의 사례별 분석 기준일은 신라젠 2019-07-10, 태영건설 202
 
 - Windows 첨부 원본은 `/mnt/c/Users/K/.codex/attachments/[private session reference omitted]/붙여넣은 텍스트.txt`입니다. 저장소의 사본과 `cmp`로 바이트 일치를 확인했습니다. 18,683바이트이며 SHA-256은 `df059b0436e2d428a83990820071aec289394c03c07ee6f39e8c7ba76f011ba1`입니다.
 - `PRD.md`의 작업 전후 SHA-256은 `320cbe7a73fee95d044f825eaa6e7794284140589f69de9cbd3c16f8f2c26a94`입니다.
-- 공유 대화의 발언 순서와 내용은 사용자가 Windows 브라우저에서 본문을 직접 열어 확인한 ENV-01 후속 대조 결과를 근거로 기록했습니다. [공유 대화]([private link omitted] session reference omitted])
+- 공유 대화의 발언 순서와 내용은 사용자가 Windows 브라우저에서 본문을 직접 열어 확인한 ENV-01 후속 대조 결과를 근거로 기록했습니다. [공유 대화]([private link omitted])

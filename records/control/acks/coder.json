@@ -1,0 +1,34 @@
+{
+  "role": "coder",
+  "protocol_sha256": "1ecb9813e6decf742778f44024684b0c58a960c0acc89f6b43dfa1ce24c04beb",
+  "task_ids": [
+    "ENV-02",
+    "PLAN-02",
+    "READY-02",
+    "GOV-01"
+  ],
+  "adr_ids": [
+    "1000",
+    "1001"
+  ],
+  "evidence": [
+    "src:docs/adr/1000-python-runtime-and-supply-chain.md",
+    "src:docs/adr/1001-retrieval-runtime-and-evidence.md",
+    "src:docs/implementation-readiness.md",
+    "src:.gitignore",
+    "src:.python-version",
+    "src:pyproject.toml",
+    "src:uv.lock",
+    "src:.scratch/control/result.md",
+    "src:.scratch/control/plan-02-runtime.md",
+    "src:.scratch/control/ready-02-stack.md",
+    "src:.scratch/runtime/py315/smoke.py",
+    "src:.scratch/runtime/py315/promoted-smoke.log",
+    "src:.scratch/tools/minsync/0.7.10/launcher-compatibility.log",
+    "src:.scratch/tools/minsync/0.7.10/production-index-copy.log",
+    "src:.scratch/tools/minsync/0.7.10/operating-launcher.log",
+    "src:.scratch/tools/minsync/0.7.10/post-switch-mcp.json"
+  ],
+  "understood": "직접 읽은 정본에 따라 실질 선택과 보류를 고유 결정으로 기록하고 과거 결정과 실측 시점을 분리합니다. 앱과 공급망의 잠금, 설치, 웹 및 CPU 스모크를 실제 실행 경로에 연결하고 작업이나 정본이 바뀌면 해시와 제 증거를 다시 확인합니다. Windows의 독립 감사와 외부 실행 승인은 이 자체 확인과 별도로 남깁니다.",
+  "recorded_at": "2026-12-10T15:07:45+09:00"
+}

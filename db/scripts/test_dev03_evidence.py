@@ -36,3 +36,28 @@ def test_autorag_paths_are_scoped_and_cannot_include_unapproved_ids():
         {"source": f"{scope}/verified.txt"},
     ]
     assert dev03_evidence.scoped_seed_ids(results, scope, {"verified"}) == ["verified"]
+
+
+def test_bond_disclosure_records_the_decision_without_asserting_settlement():
+    report = dev03_evidence.manifest()[0]
+    assert report["evidence"][0]["relations"][0]["type"] == "ANNOUNCED_BOND_ISSUANCE"
+
+
+def test_web_evidence_joins_every_marker_and_edge_to_point_in_time_citations():
+    root = Path(__file__).resolve().parents[2]
+    package = json.loads((root / "data/web-evidence.json").read_text())
+    catalog = {
+        item["evidence_id"]: (document, item)
+        for document in dev03_evidence.manifest()
+        for item in document["evidence"]
+    }
+    for case in package["cases"]:
+        assert case["price_series_status"] == "not_loaded"
+        for reference in case["timeline"] + case["graph_edges"] + case["claims"]:
+            sources = reference["citations"]
+            assert sources
+            for source in sources:
+                record, item = catalog[source["evidence_id"]]
+                assert source["published_at"] == record["published_at"] <= case["cutoff"]
+                assert source["location"] == item["location"]
+                assert source["source_url"] == item.get("capture_url", record["source_url"])

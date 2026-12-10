@@ -5,7 +5,8 @@ from datetime import date
 from hashlib import sha256
 from io import BytesIO
 import json
-from pathlib import Path
+from pathlib import Path, PurePosixPath
+import subprocess
 import sys
 from urllib.request import Request, urlopen
 
@@ -130,6 +131,43 @@ def load_graph(driver, documents):
     print(json.dumps({"loaded_relationships": result[0]["loaded"]}))
 
 
+def scoped_seed_ids(results, scope, allowed):
+    paths = (PurePosixPath(result["source"]) for result in results)
+    return list(dict.fromkeys(
+        path.stem for path in paths
+        if str(path.parent) == scope and path.suffix == ".txt" and path.stem in allowed
+    ))
+
+
+def comparison_scope(cutoff, snippets):
+    fingerprint = sha256(json.dumps(snippets, sort_keys=True).encode()).hexdigest()[:16]
+    directory = CORPUS.parent / "dev03-comparison" / f"{cutoff}-{fingerprint}"
+    directory.mkdir(mode=0o700, parents=True, exist_ok=True)
+    for item in snippets:
+        target = directory / f"{item['evidence_id']}.txt"
+        if not target.exists():
+            target.write_text(item["content"] + "\n", encoding="utf-8")
+    return f"/corpus/dev03-comparison/{directory.name}"
+
+
+def autorag_seeds(terms, scope, budget, available):
+    response = subprocess.run(
+        ["docker", "exec", "autorag-hackathon", "autorag", "lite", "retrieve",
+         " ".join(terms), "--scope", scope, "--top-k", str(budget), "--strict", "--json"],
+        capture_output=True, check=True, timeout=45,
+    )
+    result = json.loads(response.stdout)
+    if not result["ok"] or result["stale"]:
+        raise ValueError("AutoRAG retrieval did not validate")
+    hits = result["results"]
+    seeds = scoped_seed_ids(hits, scope, available)
+    accepted_paths = {PurePosixPath(scope, f"{seed}.txt") for seed in seeds}
+    methods = sorted({
+        hit["method"] for hit in hits if PurePosixPath(hit["source"]) in accepted_paths
+    })
+    return seeds, methods
+
+
 def compare(driver, documents):
     import duckdb
     from neo4j import RoutingControl
@@ -140,29 +178,38 @@ def compare(driver, documents):
         ("youngpoong", "2023-08-31", ["최대주주", "담보", "대양금속"]),
         ("sillajen", "2019-03-18", ["전환사채", "무용성", "수익률"]),
     ]
+    prepared = []
+    for subject, cutoff, terms in cases:
+        snippets = local_evidence(eligible_documents(documents, cutoff))
+        scope = comparison_scope(cutoff, snippets) if snippets else None
+        prepared.append((subject, cutoff, terms, snippets, scope))
+    subprocess.run(
+        ["docker", "exec", "autorag-hackathon", "autorag", "lite", "refresh", "--json"],
+        capture_output=True, check=True, timeout=90,
+    )
     sql = (DB / "duckdb/queries/dev03_keyword.sql").read_text()
     cypher = (DB / "neo4j/queries/dev03_two_hop.cypher").read_text()
     budget = 4
     with duckdb.connect(":memory:") as connection:
-        for subject, cutoff, terms in cases:
-            eligible = eligible_documents(documents, cutoff)
-            snippets = local_evidence(eligible)
+        for subject, cutoff, terms, snippets, scope in prepared:
             ranked = connection.execute(sql, [snippets, terms, budget]).fetchall()
             available = {item["evidence_id"] for item in snippets}
+            seeds, methods = autorag_seeds(terms, scope, budget, available) if scope else ([], [])
             records, _, _ = driver.execute_query(
                 cypher, subject=subject, cutoff=cutoff, allowed_ids=sorted(available),
-                budget=1, database_="neo4j", routing_=RoutingControl.READ,
+                seed_ids=seeds, budget=1, database_="neo4j", routing_=RoutingControl.READ,
             )
             paths = [record.data() for record in records]
             graph_ids = {evidence_id for path in paths for evidence_id in path["evidence_ids"]}
-            hybrid_candidates = list(dict.fromkeys(
+            expanded = list(dict.fromkeys(
                 [evidence_id for path in paths for evidence_id in path["evidence_ids"]]
-                + [evidence_id for evidence_id, _ in ranked]
+                + seeds
             ))[:budget]
             print(json.dumps({
                 "subject": subject, "cutoff": cutoff, "evidence_budget": budget,
-                "b0_keyword": ranked, "e1_graph_probe_candidates": hybrid_candidates,
-                "graph_paths": paths, "verdict": verdict(paths, available),
+                "b0_keyword": ranked, "e1_autorag_seeds": seeds, "e1_methods": methods,
+                "e1_evidence": expanded, "graph_paths": paths,
+                "verdict": verdict(paths, set(expanded)),
                 "b0_path_coverage": bool(graph_ids and graph_ids <= {row[0] for row in ranked}),
             }, ensure_ascii=False))
 
