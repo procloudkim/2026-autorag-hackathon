@@ -117,6 +117,42 @@ class ReleasePolicyTests(unittest.TestCase):
             publisher.authorize_public(baseline)
             self.assertEqual(json.loads(pin.read_text())["pages_commit"], pages)
 
+    def test_standby_runs_one_locked_cycle_only_for_inactive_unit(self):
+        from unittest.mock import patch
+        from subprocess import CompletedProcess
+
+        with patch.object(publisher, "stop_reason", return_value=None), patch.object(publisher.subprocess, "run") as run:
+            run.return_value = CompletedProcess([], 0, stdout="active\n")
+            self.assertEqual(publisher.standby_tick("a"*40), "primary-active")
+            self.assertEqual(run.call_count, 1)
+            run.reset_mock()
+            run.side_effect = [CompletedProcess([], 0, stdout="inactive\n"), CompletedProcess([], 0)]
+            self.assertEqual(publisher.standby_tick("a"*40), "recovery-cycle")
+            self.assertIn("--once", run.call_args.args[0])
+        with patch.object(publisher, "stop_reason", return_value="manual pause"), patch.object(publisher.subprocess, "run") as run:
+            self.assertEqual(publisher.standby_tick("a"*40), "stop: manual pause")
+            run.assert_not_called()
+
+    def test_shared_stop_controls_submission_receipt_and_manual_pause(self):
+        import tempfile
+        import json
+        from unittest.mock import patch
+
+        with tempfile.TemporaryDirectory() as t, patch.object(publisher, "STATE", Path(t)), \
+                patch.object(publisher, "OPS", Path(t)), patch.object(publisher, "DEADLINE", publisher.dt.datetime.max.replace(tzinfo=publisher.dt.timezone.utc)):
+            self.assertIsNone(publisher.stop_reason())
+            (Path(t) / "PAUSE").touch()
+            self.assertEqual(publisher.stop_reason(), "manual pause")
+            (Path(t) / "PAUSE").rename(Path(t) / "pause-test-finished")
+            (Path(t) / "STATUS.json").write_text("{")
+            with self.assertRaises(publisher.Hold):
+                publisher.stop_reason()
+            (Path(t) / "STATUS.json").write_text(json.dumps({"submission": {"confirmed": True}}))
+            self.assertEqual(publisher.stop_reason(), "confirmed submission")
+            (Path(t) / "logs").mkdir()
+            (Path(t) / "logs/submission.verified").touch()
+            self.assertEqual(publisher.stop_reason(), "verified receipt")
+
     def test_candidate_scope(self):
         self.assertTrue(publisher.managed("src/riskgraph/api.py"))
         self.assertTrue(publisher.managed("tests/test_retrieval.py"))

@@ -167,11 +167,34 @@ def match_run(runs, sha, event):
     return max(relevant, key=lambda r: r["id"], default=None)
 
 
+def stop_reason():
+    if dt.datetime.now(dt.timezone.utc) >= DEADLINE:
+        return "deadline"
+    if (STATE / "PAUSE").exists():
+        return "manual pause"
+    if (OPS / "logs/submission.verified").is_file():
+        return "verified receipt"
+    status = OPS / "STATUS.json"
+    if status.exists():
+        try:
+            doc = json.loads(status.read_text())
+        except (OSError, ValueError) as error:
+            raise Hold("submission status is being updated") from error
+        if not isinstance(doc, dict):
+            raise Hold("submission status must be an object")
+        submitted = doc.get("submission")
+        if (doc.get("stop_reason") == "verified_submission" or submitted == "VERIFIED" or
+                doc.get("submission_confirmed") is True or isinstance(submitted, dict) and submitted.get("confirmed") is True):
+            return "confirmed submission"
+    return None
+
+
 def cmd(args, *, env=None, data=None, timeout=90, cwd=ROOT, ok=(0,)):
     if WATCH_ACTIVE:
         remaining = (DEADLINE - dt.datetime.now(dt.timezone.utc)).total_seconds()
-        if remaining <= 0 or (OPS / "logs/submission.verified").is_file():
-            raise Hold("submission confirmed or deadline reached")
+        reason = stop_reason()
+        if reason or remaining <= 0:
+            raise Hold(reason or "deadline")
         timeout = min(timeout, remaining)
     try:
         p = subprocess.run(args, input=data, stdout=subprocess.PIPE, stderr=subprocess.PIPE, cwd=cwd,
@@ -537,18 +560,54 @@ def advance(s):
     return "delivered"
 
 
+def standby_tick(baseline):
+    reason = stop_reason()
+    if reason:
+        return "stop: " + reason
+    result = subprocess.run(["systemctl", "--user", "show", "riskgraph-release-publisher.service",
+                             "--property=ActiveState", "--value"], capture_output=True, text=True, timeout=8)
+    state = result.stdout.strip()
+    if result.returncode or state not in {"active", "activating", "deactivating", "reloading", "inactive", "failed"}:
+        raise Hold("primary unit state is unknown")
+    if state not in {"inactive", "failed"}:
+        return "primary-" + state
+    child = subprocess.run([sys.executable, "-B", str(Path(__file__).resolve()), "--once", "--baseline", baseline])
+    return "recovery-cycle" if child.returncode == 0 else "recovery-wait"
+
+
+def run_standby(baseline, interval):
+    previous = None
+    while True:
+        try:
+            state = standby_tick(baseline)
+        except (OSError, Hold, subprocess.TimeoutExpired) as error:
+            state = "hold: " + (str(error) if isinstance(error, Hold) else type(error).__name__)
+        if state != previous:
+            log("standby", value=state)
+            previous = state
+        if state.startswith("stop: "):
+            return 0
+        remaining = (DEADLINE - dt.datetime.now(dt.timezone.utc)).total_seconds()
+        if remaining <= 0:
+            return 0
+        time.sleep(min(max(4, interval), remaining))
+
+
 def main():
     global WATCH_ACTIVE
     WATCH_ACTIVE = True
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--baseline", required=True)
     p.add_argument("--once", action="store_true")
+    p.add_argument("--standby", action="store_true", help="Recover only when the primary unit is inactive until today's cutoff.")
     p.add_argument("--enable-public", action="store_true",
                    help="Pin the reviewed existing public repository and Pages release for subsequent CI publishing.")
     p.add_argument("--interval", type=int, default=12)
     args = p.parse_args()
     os.umask(0o077)
     STATE.mkdir(parents=True, exist_ok=True)
+    if args.standby:
+        return run_standby(sha(args.baseline), args.interval)
     if args.enable_public:
         authorize_public(sha(args.baseline))
         return 0
@@ -565,17 +624,11 @@ def main():
         raise SystemExit("publisher baseline differs from the saved state")
     last = None
     while dt.datetime.now(dt.timezone.utc) < DEADLINE:
-        if (OPS / "logs/submission.verified").is_file():
-            log("stop", reason="verified receipt")
-            break
-        status = OPS / "STATUS.json"
-        if status.is_file():
-            doc = json.loads(status.read_text())
-            if doc.get("stop_reason") == "verified_submission" or doc.get("submission") == "VERIFIED" or doc.get("submission_confirmed") is True or (isinstance(doc.get("submission"), dict)
-                    and doc["submission"].get("confirmed") is True):
-                log("stop", reason="confirmed submission")
-                break
         try:
+            reason = stop_reason()
+            if reason:
+                log("stop", reason=reason)
+                break
             stage = advance(s)
             save(statefile, s)
         except (OSError, ValueError, Hold, KeyError, tarfile.TarError, zipfile.BadZipFile) as error:
