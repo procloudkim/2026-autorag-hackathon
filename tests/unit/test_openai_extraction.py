@@ -18,6 +18,7 @@ def test_extraction_posts_only_public_excerpts_and_returns_public_metadata(tmp_p
         payload = json.loads(request.content)
         assert json.loads(payload["input"]) == evidence
         assert payload["store"] is False
+        assert payload["text"]["format"]["schema"]["properties"]["span_ids"]["items"]["enum"] == [evidence[0]["span_id"]]
         return httpx.Response(200, json={
             "id": uuid4().hex, "model": "gpt-6-luna", "status": "completed",
             "output": [{"type": "message", "role": "assistant", "content": [

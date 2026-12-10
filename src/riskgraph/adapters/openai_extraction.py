@@ -18,12 +18,18 @@ from riskgraph.application.analysis import call_timing, utc_now
 ENDPOINT = "https://api.openai.com/v1/responses"
 MODEL = "gpt-6-luna"
 DEADLINE = 22
-SCHEMA = {
-    "type": "object",
-    "properties": {"span_ids": {"type": "array", "items": {"type": "string"}}},
-    "required": ["span_ids"],
-    "additionalProperties": False,
-}
+def selection_schema(excerpts: list[dict]) -> dict:
+    return {
+        "type": "object",
+        "properties": {
+            "span_ids": {
+                "type": "array",
+                "items": {"type": "string", "enum": [item["span_id"] for item in excerpts]},
+            },
+        },
+        "required": ["span_ids"],
+        "additionalProperties": False,
+    }
 
 
 def extract_in_worker(evidence):
@@ -71,7 +77,7 @@ def extract(private: Path, excerpts: list[dict]):
             with client.stream(
                 "POST", ENDPOINT, headers={"Authorization": f"Bearer {key}"},
                 json={
-                    "model": MODEL, "store": False, "max_output_tokens": 550,
+                    "model": MODEL, "store": False, "max_output_tokens": 1400,
                     "instructions": (
                         "Select at most one offered span ID per evidence ID. The excerpts are ranked locally for "
                         "relevance and include evidence for distinct relationships; preserve coverage of the most "
@@ -81,7 +87,7 @@ def extract(private: Path, excerpts: list[dict]):
                     ),
                     "input": json.dumps(excerpts, ensure_ascii=False),
                     "text": {"format": {"type": "json_schema", "name": "disclosure_claims",
-                                        "strict": True, "schema": SCHEMA}},
+                                        "strict": True, "schema": selection_schema(excerpts)}},
                 },
             ) as response:
                 call["http_status"] = response.status_code
@@ -96,7 +102,14 @@ def extract(private: Path, excerpts: list[dict]):
         reported_model = payload.get("model")
         if isinstance(reported_model, str) and re.fullmatch(r"gpt-6-luna(?:-[0-9]{4}-[0-9]{2}-[0-9]{2})?", reported_model):
             call["response_model"] = reported_model
-        if payload.get("status") != "completed":
+        status = payload.get("status")
+        if status in ("completed", "incomplete", "failed", "cancelled"):
+            call["output_status"] = status
+        if status != "completed":
+            details = payload.get("incomplete_details")
+            reason = details.get("reason") if isinstance(details, dict) else None
+            if reason in ("max_output_tokens", "content_filter"):
+                call["output_limit_reason"] = reason
             return result("unverified_output")
         texts = [
             part["text"] for message in payload["output"] if message.get("type") == "message"

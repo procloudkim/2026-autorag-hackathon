@@ -40,5 +40,33 @@
     "pre_cutoff_unique_filings": 34,
     "post_cutoff_holdout_filings": 9,
     "all_43_semantically_extracted": false
+  },
+  "expanded_dataset_check": {
+    "as_of_document_count": 34,
+    "post_cutoff_control_count": 9,
+    "controls_in_serving": 0,
+    "union_documents": 36,
+    "source_records": 88,
+    "evidence_spans": 180,
+    "checked_span_offsets_and_digest": 180,
+    "events": 43,
+    "entities": 176,
+    "neo4j_nodes_including_source_documents_and_spans": 523,
+    "finance_relationships": 18,
+    "documents_with_finance_relationships": 8,
+    "source_and_section_relationships": 158,
+    "all_relationships": 176,
+    "replay_additions": 0,
+    "parser_candidates_supported": 5,
+    "parser_candidates_unhandled": 44
+  },
+  "partial_failure_recovery": {
+    "injected_failure": "Bolt unavailable after DuckDB staging in isolated run",
+    "published_on_failure": false,
+    "staged_documents": 3,
+    "staged_relations": 8,
+    "recovered_graph_nodes": 34,
+    "recovered_graph_relationships": 8,
+    "duplicate_additions": 0
   }
 }
