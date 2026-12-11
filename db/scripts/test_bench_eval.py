@@ -121,3 +121,17 @@ def test_questions_that_name_no_company_are_scored_in_the_open_scope_only():
     by_scope = {row["scope"]: row for row in report["rows"] if (row["arm"], row["layout"]) == ("bm25_bigram", "P")}
     assert by_scope["company"]["n"] == 0 and by_scope["company"]["recall@2"] is None
     assert by_scope["open"]["n"] == 1 and by_scope["open"]["recall@2"] == 1.0
+
+
+def test_text_sheet_round_trip_needs_no_spreadsheet(tmp_path):
+    items = [item("A1", "2023-08-31", [[{"document_id": "D2", "quote": "합계(주식등의 수) 13,256,667"}]]),
+             item("A2", "2023-07-01", [])]
+    sheet = tmp_path / "sheet.md"
+    bench_eval.write_sheet(items, LIBRARY, sheet)
+    text = sheet.read_text(encoding="utf-8")
+    assert "## A1 | row_vs_total | 가나 | 기준일 2023-08-31" in text and "원문: https://example.test/D2" in text
+    filled = text.replace("판정: \n", "판정: 승인\n", 1).replace("메모: \n", "메모: 합계 행 확인\n", 1)
+    sheet.write_text(filled, encoding="utf-8")
+    reviewed = bench_eval.accept(items, sheet, reviewer="owner", today="2026-12-11")
+    assert reviewed[0]["review"] == {"status": "verified", "by": "owner", "at": "2026-12-11", "note": "합계 행 확인"}
+    assert reviewed[1]["review"] == {"status": "draft"}

@@ -150,29 +150,57 @@ def _mean(values):
     return round(sum(values) / len(values), 4) if values else None
 
 
-def write_sheet(items, library, path):
+def sheet_rows(items, library):
     """One row per question for the human reviewer; only the last four columns are read back."""
     published = {item.document_id: item.published_at for item in library}
-    with path.open("w", encoding="utf-8-sig", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=SHEET_COLUMNS)
-        writer.writeheader()
-        for item in items:
-            evidence, links = [], []
-            for need in needs(item):
-                evidence.append(" 또는 ".join(f"[{document_id} {published[document_id]}] {quote}" for document_id, quote in need))
-                for document_id, quote in need:
-                    holder = next((piece for piece in library if piece.document_id == document_id
-                                   and re.sub(r"\s+", "", quote) in re.sub(r"\s+", "", piece.quote)), None)
-                    links.append((holder or next(piece for piece in library if piece.document_id == document_id)).source_url)
-            writer.writerow({"번호": item["id"], "유형": item["type"], "기업": item["company"], "기준일": item["as_of"],
-                             "질문": item["question"], "기대 답": item["answer"],
-                             "근거": "\n".join(evidence) or "(근거 없음: 판단 유보가 정답)",
-                             "원문 링크": "\n".join(dict.fromkeys(links))})
+    for item in items:
+        evidence, links = [], []
+        for need in needs(item):
+            evidence.append(" 또는 ".join(f"[{document_id} {published[document_id]}] {quote}" for document_id, quote in need))
+            for document_id, quote in need:
+                holder = next((piece for piece in library if piece.document_id == document_id
+                               and re.sub(r"\s+", "", quote) in re.sub(r"\s+", "", piece.quote)), None)
+                links.append((holder or next(piece for piece in library if piece.document_id == document_id)).source_url)
+        yield {"번호": item["id"], "유형": item["type"], "기업": item["company"] or "(기업 미지정)", "기준일": item["as_of"],
+               "질문": item["question"], "기대 답": item["answer"], "근거": "\n".join(evidence) or "(근거 없음: 판단 유보가 정답)",
+               "원문 링크": "\n".join(dict.fromkeys(links)), "판정": "", "고친 질문": "", "고친 답": "", "메모": ""}
+
+
+def write_sheet(items, library, path):
+    """A .md path gives a plain-text sheet for any editor; anything else gives CSV for a spreadsheet."""
+    rows = list(sheet_rows(items, library))
+    if path.suffix != ".md":
+        with path.open("w", encoding="utf-8-sig", newline="") as handle:
+            writer = csv.DictWriter(handle, fieldnames=SHEET_COLUMNS)
+            writer.writeheader()
+            writer.writerows(rows)
+        return
+    blocks = ["# 검수 시트\n\n문항마다 `판정:` 뒤에 승인, 수정, 기각 중 하나를 적습니다. 고칠 때만 `고친 질문:`이나 `고친 답:`을 채우고, 이유는 `메모:`에 적어요."]
+    for row in rows:
+        lines = [f"## {row['번호']} | {row['유형']} | {row['기업']} | 기준일 {row['기준일']}", "",
+                 f"질문: {row['질문']}", f"기대 답: {row['기대 답']}"]
+        lines += [f"근거: {line}" for line in row["근거"].split("\n")]
+        lines += [f"원문: {line}" for line in row["원문 링크"].split("\n") if line]
+        lines += ["", "판정: ", "고친 질문: ", "고친 답: ", "메모: "]
+        blocks.append("\n".join(lines))
+    path.write_text("\n\n".join(blocks) + "\n", encoding="utf-8")
+
+
+def read_sheet(path):
+    if path.suffix != ".md":
+        return {row["번호"]: row for row in csv.DictReader(path.open(encoding="utf-8-sig"))}
+    rows, current = {}, None
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if line.startswith("## "):
+            current = rows.setdefault(line[3:].split(" | ")[0].strip(), {})
+        elif current is not None and line.split(":")[0] in SHEET_COLUMNS[-4:]:
+            current[line.split(":")[0]] = line.partition(":")[2].strip()
+    return rows
 
 
 def accept(items, sheet, reviewer, today):
     """Apply the reviewer's decisions; rows without a decision keep their current state."""
-    rows = {row["번호"]: row for row in csv.DictReader(sheet.open(encoding="utf-8-sig"))}
+    rows = read_sheet(sheet)
     reviewed = []
     for item in items:
         row = rows.get(item["id"], {})
@@ -242,13 +270,14 @@ def main():
     parser.add_argument("--items", type=Path, default=ROOT / "db/seed/bench/set-a.json")
     parser.add_argument("--corpus", type=Path, help="pieces file from bench_corpus.py; default is the active snapshot")
     parser.add_argument("--reviewer", default="owner")
+    parser.add_argument("--format", choices=["md", "csv"], default="md", help="review sheet: plain text or spreadsheet")
     parser.add_argument("--dense", action="store_true", help="add the dense and hybrid arms (minutes to hours on CPU)")
     parser.add_argument("--split", choices=["dev", "test"], default="dev")
     parser.add_argument("--per-group", type=int, default=15)
     parser.add_argument("--drafts", type=Path, help="drafted questions for draft-check")
     args = parser.parse_args()
     scratch = ROOT / ".scratch/bench"
-    sheet = scratch / f"{args.items.stem}-review.csv"
+    sheet = scratch / f"{args.items.stem}-review.{args.format}"
 
     if args.corpus:
         import bench_corpus
