@@ -95,6 +95,8 @@ def documents(rows, raw: Path):
 def pledge_documents(active: Path):
     """Pledge-contract sections of the ownership reports kept in the local snapshot; the identity column is never stored."""
     captures = json.loads(active.read_text(encoding="utf-8"))["raw_paths"]
+    catalog = map(json.loads, (ROOT / "data/filing-recipe/source-catalog.jsonl").read_text(encoding="utf-8").splitlines())
+    filed_as = {entry["receipt_no"]: entry["filing_company"] for entry in catalog}  # the DART index shows today's name
     for key, path in sorted(captures.items()):
         receipt, _, section = key.removeprefix("DART-").partition("-")
         if not section.startswith("e15-"):
@@ -108,7 +110,7 @@ def pledge_documents(active: Path):
         archive = io.BytesIO()
         with zipfile.ZipFile(archive, "w") as bundle:
             bundle.writestr("section.html", Path(path).read_bytes())
-        row = {"receipt_no": receipt, "title": title, "company": company, "published_at": day.strip().replace(".", "-")}
+        row = {"receipt_no": receipt, "title": title, "company": filed_as.get(receipt, company), "published_at": day.strip().replace(".", "-")}
         read = document(row, archive.getvalue())
         read["facts"] = [fact for fact in read["facts"] if "생년월일" not in (fact.column or "") + "".join(fact.path)]
         read["failures"] = [failure for failure in read["failures"] if "생년월일" not in failure[1]]

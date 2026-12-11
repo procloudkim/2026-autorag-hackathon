@@ -1,0 +1,58 @@
+{
+  "run": "fact-eval",
+  "generated": {
+    "questions": 300,
+    "top1": 273,
+    "top3": 290,
+    "value_correct": 273,
+    "single_value": 171,
+    "unanswered": 0
+  },
+  "over_time": {
+    "pairs": 11,
+    "before_correct": 11,
+    "after_correct": 11
+  },
+  "set_a": [
+    {
+      "id": "A11",
+      "values": [
+        13256667
+      ],
+      "source": [
+        "DART-20230818000424"
+      ],
+      "passed": true
+    },
+    {
+      "id": "A12",
+      "values": [
+        12791667
+      ],
+      "source": [
+        "DART-20230706000443"
+      ],
+      "passed": true
+    },
+    {
+      "id": "A16",
+      "values": [
+        5089947
+      ],
+      "source": [
+        "DART-20230725000371"
+      ],
+      "passed": true
+    },
+    {
+      "id": "A17",
+      "values": [
+        5089957
+      ],
+      "source": [
+        "DART-20230822000285"
+      ],
+      "passed": true
+    }
+  ]
+}

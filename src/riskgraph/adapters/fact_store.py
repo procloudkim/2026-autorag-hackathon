@@ -2,19 +2,29 @@
 
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[3]
+QUERIES = Path(__file__).resolve().parents[3] / "db/duckdb/queries"
 
 
-def live_facts(database: Path):
-    """A lookup of (company, item, day) -> fact rows as dicts, newest filing first."""
+def reader(database: Path, name: str):
+    """One saved query as a function of its named parameters, returning rows as dicts."""
     import duckdb
 
-    query = (ROOT / "db/duckdb/queries/fact_asof.sql").read_text(encoding="utf-8")
+    query = (QUERIES / f"{name}.sql").read_text(encoding="utf-8")
 
-    def find(company: str, item: str, day: str) -> list[dict]:
+    def read(**parameters) -> list[dict]:
         with duckdb.connect(str(database), read_only=True) as connection:
-            cursor = connection.execute(query, {"company": company, "item": item, "day": day})
+            cursor = connection.execute(query, parameters)
             names = [column[0] for column in cursor.description]
             return [dict(zip(names, values)) for values in cursor.fetchall()]
 
-    return find
+    return read
+
+
+def live_facts(database: Path):
+    """(company, item, day, form, row_key, column) -> facts still standing on that day, newest filing first."""
+    return reader(database, "fact_asof")
+
+
+def catalog(database: Path):
+    """(company, day) -> the items a question about that company may be connected to."""
+    return reader(database, "fact_catalog")

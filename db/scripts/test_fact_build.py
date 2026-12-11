@@ -126,7 +126,7 @@ def test_pledge_totals_follow_the_latest_report_and_the_miscounted_total_is_flag
         pytest.skip("the local snapshot with the pledge reports is not on this machine")
     report = fact_build.build([], tmp_path, tmp_path / "facts.duckdb", extra=fact_build.pledge_documents(active))
     total = lookup(tmp_path / "facts.duckdb")
-    shares = lambda day: [(found["document_id"], int(found["value_number"])) for found in total("블루산업개발", "합계(주식등의 수)", day)]  # noqa: E731
+    shares = lambda day: [(found["document_id"], int(found["value_number"])) for found in total("영풍제지", "합계(주식등의 수)", day)]  # noqa: E731
     assert report["documents"] == 4
     assert shares("2023-08-17") == [("DART-20230706000443", 12791667)]
     assert shares("2023-08-18") == [("DART-20230818000424", 13256667)]

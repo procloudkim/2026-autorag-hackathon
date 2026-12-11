@@ -1,0 +1,79 @@
+"""Measure the fact lookup: questions made from the database, corrections over time, and Set A numbers."""
+
+import argparse
+from datetime import UTC, datetime, timedelta
+import json
+from pathlib import Path
+import sys
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "src"))
+
+from riskgraph.adapters.fact_store import catalog, live_facts, reader  # noqa: E402
+from riskgraph.application.fact_lookup import answer, as_of  # noqa: E402
+
+DATABASE = ROOT / ".scratch/bench/facts.duckdb"
+SET_A = ROOT / "db/seed/bench/set-a-facts.json"
+KEYS = ("base_form", "item_path", "row_key", "column_name")
+
+
+def generated(database: Path, size: int) -> dict:
+    """Ask for sampled facts by their own labels on their own day: a ceiling for routing, not a field test."""
+    items, facts = catalog(database), live_facts(database)
+    counts = dict.fromkeys(("questions", "top1", "top3", "value_correct", "single_value", "unanswered"), 0)
+    for fact in reader(database, "fact_eval_sample")(size=size):
+        parts = [fact["item_path"].split(" > ")[-1], fact["row_key"], fact["column_name"]]
+        question = f"{fact['company']}의 {fact['base_form']}에서 {' '.join(part for part in parts if part)} 값은 무엇인가요?"
+        ranked = answer(items, facts, fact["company"], question, str(fact["published_at"]))
+        same = [all(entry[key] == fact[key] for key in KEYS) for entry, _ in ranked]
+        values = ranked[0][1] if same[:1] == [True] else []
+        correct = any(value["document_id"] == fact["document_id"] and value["value_text"] == fact["value_text"] for value in values)
+        counts["questions"] += 1
+        counts["top1"] += same[:1] == [True]
+        counts["top3"] += any(same)
+        counts["value_correct"] += correct
+        counts["single_value"] += correct and len(values) == 1
+        counts["unanswered"] += not ranked
+    return counts
+
+
+def over_time(database: Path) -> dict:
+    """The day before a correction the original value answers; from its day on, only the corrected one."""
+    facts, counts = live_facts(database), {"pairs": 0, "before_correct": 0, "after_correct": 0}
+    for pair in reader(database, "fact_eval_pairs")():
+        def standing(day):
+            return {(value["document_id"], value["value_text"]) for value in
+                    as_of(facts, pair["company"], pair["item_path"], str(day), pair["base_form"])}
+        before, after = standing(pair["corrected_on"] - timedelta(days=1)), standing(pair["corrected_on"])
+        original, corrected = (pair["original_id"], pair["original_text"]), (pair["correction_id"], pair["corrected_text"])
+        counts["pairs"] += 1
+        counts["before_correct"] += original in before and corrected not in before
+        counts["after_correct"] += corrected in after and original not in after
+    return counts
+
+
+def set_a(database: Path, expected: list[dict]) -> list[dict]:
+    """Set A number questions the database can answer, checked against the written answer."""
+    facts, results = live_facts(database), []
+    for item in expected:
+        found = as_of(facts, item["company"], item["item"], item["as_of"])
+        values = [int(value["value_number"]) for value in found]
+        results.append({"id": item["id"], "values": values, "source": [value["document_id"] for value in found],
+                        "passed": values == [item["expected"]] and [bool(value["check_note"]) for value in found] == [item["flagged"]]})
+    return results
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--size", type=int, default=300)
+    args = parser.parse_args()
+    report = {"run": "fact-eval", "generated": generated(DATABASE, args.size), "over_time": over_time(DATABASE),
+              "set_a": set_a(DATABASE, json.loads(SET_A.read_text(encoding="utf-8")))}
+    target = ROOT / f"docs/benchmark/runs/{datetime.now(UTC):%Y%m%dT%H%M%SZ}-fact-eval.json"
+    target.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps(report, ensure_ascii=False))
+    print(target)
+
+
+if __name__ == "__main__":
+    main()
