@@ -84,3 +84,31 @@ def test_review_sheet_round_trip_records_the_decision_and_the_correction(tmp_pat
     assert reviewed[0]["question"] == "8월 말 기준 담보 주식 합계는?"
     assert reviewed[0]["review"] == {"status": "edited", "by": "owner", "at": "2026-12-11", "note": "합계 행 확인"}
     assert json.dumps(reviewed, ensure_ascii=False)
+
+
+def window(receipt, start, text="가" * 400):
+    return piece(f"DART-{receipt}-e0-{'a' * 12}-{start}", f"DART-{receipt}", text, "2023-08-18", start=start)
+
+
+def test_sample_takes_one_window_per_filing_two_filings_per_company_and_fills_each_form_group():
+    rows = [{"receipt_no": str(n), "dart_corp_code": code, "title": title}
+            for n, (code, title) in enumerate([("c1", "단일판매ㆍ공급계약체결"), ("c1", "단일판매ㆍ공급계약체결"), ("c1", "단일판매ㆍ공급계약체결"),
+                                              ("c2", "타인에대한채무보증결정"), ("c3", "주요사항보고서(유상증자결정)"), ("c4", "기업설명회(IR)개최")])]
+    library = [window(n, start) for n in range(6) for start in (0, 900)] + [window(5, 1800, text="짧음")]
+    picked = bench_eval.sample_windows(library, rows, lambda code: True, per_group=2)
+    documents = [item.document_id for item in picked]
+    assert len(documents) == len(set(documents)) == 5
+    assert sum(document in ("DART-0", "DART-1", "DART-2") for document in documents) == 2
+    assert picked == bench_eval.sample_windows(library, rows, lambda code: True, per_group=2)
+    assert bench_eval.sample_windows(library, rows, lambda code: code == "c2", per_group=2)[0].document_id == "DART-3"
+
+
+def test_draft_check_wants_a_unique_quote_and_a_question_in_its_own_words():
+    text = "계약금액(원) 508,926,569,465 최근매출액(원) 1,542,026,244,310 매출액대비(%) 33.00 계약상대 기아자동차"
+    document = [window(7, 0, text=text)]
+    good = {"question": "이 공급계약 규모는 최근 매출의 몇 퍼센트인가요?", "quote": "매출액대비(%) 33.00"}
+    copied = {"question": "계약금액(원) 508,926,569,465 최근매출액(원) 얼마?", "quote": "매출액대비(%) 33.00"}
+    absent = {"question": "계약 상대는 누구인가요?", "quote": "현대자동차"}
+    assert bench_eval.draft_errors(good, document) == []
+    assert bench_eval.draft_errors(copied, document) == ["question copies a four-token run from the passage"]
+    assert bench_eval.draft_errors(absent, document) == ["quote must appear exactly once in the filing"]

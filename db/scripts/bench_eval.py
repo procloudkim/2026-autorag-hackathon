@@ -184,6 +184,49 @@ def accept(items, sheet, reviewer, today):
     return reviewed
 
 
+FORM_GROUPS = (("contract", ("공급계약",)), ("debt", ("채무보증", "금전대여", "차입", "담보제공")), ("major", ("주요사항보고서",)))
+
+
+def form_group(title):
+    return next((name for name, needles in FORM_GROUPS if any(needle in title for needle in needles)), "other")
+
+
+def is_dev(corp_code):
+    """Questions are split by company before any is written; a quarter of the companies are for tuning."""
+    return int(sha256(corp_code.encode()).hexdigest(), 16) % 4 == 0
+
+
+def sample_windows(library, rows, wanted, per_group, seed="b1", minimum=300):
+    """Seeded pick of passages to write questions from: one per filing, two filings per company, equal form groups."""
+    filings = {f"DART-{row['receipt_no']}": row for row in rows}
+    order = sorted((item for item in library if WINDOW.match(item.evidence_id) and len(item.quote) >= minimum
+                    and wanted(filings[item.document_id]["dart_corp_code"])),
+                   key=lambda item: sha256(f"{seed}/{item.evidence_id}".encode()).hexdigest())
+    picked, documents, companies, groups = [], set(), Counter(), Counter()
+    for item in order:
+        row = filings[item.document_id]
+        group = form_group(row["title"])
+        if item.document_id in documents or companies[row["dart_corp_code"]] == 2 or groups[group] == per_group:
+            continue
+        picked.append(item)
+        documents.add(item.document_id)
+        companies[row["dart_corp_code"]] += 1
+        groups[group] += 1
+    return picked
+
+
+def draft_errors(draft, document):
+    """Automatic gate before a person sees a drafted question."""
+    errors = []
+    body = re.sub(r"\s+", "", "".join(piece.quote for piece in sorted(document, key=lambda piece: piece.original_start or 0)))
+    if body.count(re.sub(r"\s+", "", draft["quote"])) != 1:
+        errors.append("quote must appear exactly once in the filing")
+    asked, passage = words(draft["question"]), " ".join(words(" ".join(piece.quote for piece in document)))
+    if any(" ".join(asked[i:i + 4]) in passage for i in range(len(asked) - 3)):
+        errors.append("question copies a four-token run from the passage")
+    return errors
+
+
 def table(report, ks):
     head = ["arm", "layout", "scope"] + [f"recall@{k}" for k in ks] + [f"mrr@{max(ks)}"]
     lines = ["| " + " | ".join(head) + " |", "| " + " | ".join("---" for _ in head) + " |"]
