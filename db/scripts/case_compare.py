@@ -12,8 +12,9 @@ sys.path.insert(0, str(ROOT / "src"))
 
 import case_allotment  # noqa: E402
 from case_sample import BACKFILL, COLLECTED, SETS, SETS_24, titles  # noqa: E402
-from riskgraph.domain.watch_events import (ALLOTMENT_RULES, BEHAVIOUR_RULES, BEHAVIOUR_RULES_V2, TitleRules, allotment_titles,  # noqa: E402
-                                           behaviour_filing, benjamini_hochberg, comparison, narrowed, watch_companies)
+from riskgraph.domain.watch_events import (ALLOTMENT_RULES, BEHAVIOUR_RULES, BEHAVIOUR_RULES_V2, NOT_ITS_OWN_EVENT, TitleRules,  # noqa: E402
+                                           allotment_titles, behaviour_filing, benjamini_hochberg, comparison, narrowed,
+                                           watch_companies, watch_event)
 
 # Fixed before any result was seen (ADR 4002.14). The other behaviours are reported for reference only.
 PRIMARY = ("convertible_bond_issue", "controlling_stake_pledged", "lending", "controlling_shareholder_change")
@@ -60,6 +61,16 @@ def main():
         earliest = first_event.get(code)
         return earliest is None or earliest >= one["cut_off"] if code == one["watch"]["corp_code"] else earliest is None or earliest > one["cut_off"]
 
+    # Found later still (ADR 4002.21): some first events are not the company's own trouble, such as leaving an overseas market.
+    event_titles: dict[tuple[str, str], list[str]] = {}
+    for row in every:
+        if watch_event(row["title"]):
+            event_titles.setdefault((row["dart_corp_code"], row["published_at"]), []).append("".join(row["title"].split()))
+
+    def first_event_is_its_own(code: str, one: dict) -> bool:
+        named = event_titles.get((code, one["cut_off"]), [])
+        return code != one["watch"]["corp_code"] or not named or not all(NOT_ITS_OWN_EVENT.search(title) for title in named)
+
     def seen_through_the_window(code: str, one: dict) -> bool:
         filed = days.get(code, [])
         return any(day < one["window_start"] for day in filed) and any(one["window_start"] <= day < one["cut_off"] for day in filed)
@@ -88,7 +99,8 @@ def main():
                   "without_konex": report([one for one in sets if one["market"] != "N"], by_company, rules=rules),
                   "no_event_since_2019": report(narrowed(sets, no_earlier_event), by_company, rules=rules),
                   "seen_through_the_window": report(narrowed(sets, seen_through_the_window), by_company, rules=rules),
-                  "both_checks": report(both, by_company, rules=rules)}
+                  "both_checks": report(both, by_company, rules=rules),
+                  "first_event_is_its_own": report(narrowed(sets, first_event_is_its_own), by_company, rules=rules)}
     print(json.dumps(result, ensure_ascii=False))
     for one in random.Random(fixed["seed"]).sample(sets, args.show):
         print(f"\n== {one['watch']['company']} cut-off {one['cut_off']} window from {one['window_start']}")

@@ -23,6 +23,10 @@ WATCH_KEYWORDS = (
 NOT_AN_EVENT = re.compile(r"(?<!미)해소|해제|이전상장|미해당|제외|우려|기각|취하|조회공시요구|^기타시장안내|^투자유의안내")
 # A first title of this sort continues something that began before the collected period.
 FOLLOW_UP = re.compile(r"기간변경|진행사항|개선기간|이의신청|속개")
+# Titles the fixed 주의 키워드 match although the event is not the listed company's own trouble: its shares leaving an overseas
+# market, a delisting it chose itself, an event of a subsidiary. Found after the results (ADR 4002.21); the keywords stay as they are
+# and this is used to narrow the fixed sets and to keep such titles off the public page.
+NOT_ITS_OWN_EVENT = re.compile(r"해외증권시장|자진상장폐지|자회사의주요경영사항|종속회사의주요경영사항")
 # The exchange asking about a rumour or a report: the official trace that news existed.
 INQUIRY = re.compile(r"조회공시요구\(풍문또는보도\)(?!에대한답변)")
 SHELL_COMPANY = re.compile(r"기업인수목적|스팩")  # their delisting on a failed merger is routine

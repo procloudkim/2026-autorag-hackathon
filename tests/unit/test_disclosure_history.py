@@ -11,6 +11,11 @@ def test_a_title_is_placed_as_a_behaviour_filing_a_rights_issue_or_a_watch_event
               "횡령ㆍ배임혐의진행사항": "embezzlement_suspected",
               "횡령ㆍ배임사실확인": "embezzlement_confirmed",
               "횡령ㆍ배임 사실확인(자회사의 주요경영사항)": "embezzlement_confirmed",
+              "상장폐지결정": "delisting_decision",
+              "주요사항보고서(해외증권시장주권등상장폐지결정)": None,          # leaving an overseas market is not this kind
+              "주권매매거래정지(자진상장폐지결정)": None,                      # nor is a company leaving the market by its own choice
+              "상장폐지결정(자회사의주요경영사항)": None,                      # nor a subsidiary's delisting, shown under its parent
+              "회생절차개시신청(자회사의 주요경영사항)": None,
               "[기재정정]횡령ㆍ배임혐의발생": None,                                   # a later version is not a new event
               "[기재정정]주요사항보고서(유상증자결정)": None,
               "금전대여결정(대여기간연장)": None,
@@ -50,10 +55,12 @@ def test_a_later_notice_about_the_same_matter_is_marked_as_a_follow_up():
 
     found = disclosure_histories([row("2020-05-08", "횡령ㆍ배임혐의발생", "1"), row("2020-06-19", "주권매매거래정지기간변경(상장적격성 실질심사 대상 결정)", "2"),
                                   row("2022-03-03", "횡령ㆍ배임혐의진행사항", "3"), row("2022-05-02", "금전대여결정(기간변경)", "4"),
-                                  row("2022-06-01", "주권매매거래정지(투자자보호)", "5"), row("2022-06-20", "주권매매거래정지기간변경(투자자보호)", "6")], {})
+                                  row("2022-06-01", "주권매매거래정지(투자자보호)", "5"), row("2022-06-20", "주권매매거래정지기간변경(투자자보호)", "6"),
+                                  row("2022-07-01", "상장폐지결정", "7"), row("2022-07-08", "기타경영사항(자율공시)(상장폐지결정등효력정지가처분신청)", "8")], {})
     assert [(event[1], event[5]) for event in found["companies"][0]["events"]] == [
         ("embezzlement_suspected", 0), ("delisting_cause", 0),  # the halt's new period is how a delisting cause is first announced
-        ("embezzlement_suspected", 1), ("lending", 0), ("investor_protection_halt", 0), ("investor_protection_halt", 1)]
+        ("embezzlement_suspected", 1), ("lending", 0), ("investor_protection_halt", 0), ("investor_protection_halt", 1),
+        ("delisting_decision", 0), ("delisting_decision", 1)]  # the company contesting the decision follows it up
 
 
 def test_every_kind_has_a_name_a_lane_and_a_plain_explanation():

@@ -3,10 +3,10 @@
 from collections.abc import Iterable, Mapping
 import re
 
-from riskgraph.domain.watch_events import ALLOTMENT_RULES, BEHAVIOUR_RULES_V2, REFILED, behaviour_filing, watch_event
+from riskgraph.domain.watch_events import ALLOTMENT_RULES, BEHAVIOUR_RULES_V2, NOT_ITS_OWN_EVENT, REFILED, behaviour_filing, watch_event
 
 WATCH_LANE = "주의 사건"
-LATER_NOTICE = re.compile(r"진행사항|개선기간|이의신청|속개")
+LATER_NOTICE = re.compile(r"진행사항|개선기간|이의신청|속개|가처분|항고|무효확인")
 HALTS = frozenset({"rumour_halt", "investor_protection_halt"})  # for these a changed period continues a halt already announced
 # kind -> (the term as the page names it, the lane of the timeline it is drawn in, the term in plain words for a first-time reader)
 KINDS = {
@@ -71,6 +71,9 @@ def history_kind(title: str) -> str | None:
     if behaviour_filing(title, rules=ALLOTMENT_RULES):
         return "rights_issue"  # the allotment method is not in the title, so it is not told apart here
     kind = behaviour_filing(title, rules=BEHAVIOUR_RULES_V2) or watch_event(title)
+    flat = "".join(title.split())
+    if kind and KINDS.get(kind, ("", WATCH_LANE))[1] == WATCH_LANE and kind != "embezzlement" and NOT_ITS_OWN_EVENT.search(flat):
+        return None  # shown under a parent, a subsidiary's delisting or insolvency reads as the parent's own
     if kind == "embezzlement":  # the page keeps an allegation apart from a confirmed fact (ADR 4003.07)
         return "embezzlement_confirmed" if "사실확인" in "".join(title.split()) else "embezzlement_suspected"
     return kind
