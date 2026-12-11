@@ -42,8 +42,11 @@ def typed(text: str, label: str) -> tuple[Decimal | None, str | None, str | None
             return None, date(int(day[1]), int(day[2]), int(day[3])).isoformat(), unit
         except ValueError:
             return None, None, unit  # shaped like a date but not a real day
-    negative = value[0] in "△▲-"
-    digits = value[1:] if negative else value
+    # Financial statements write losses in brackets. shortcut: (1) to (99) are taken as list markers, so a
+    # bracketed loss under 100 stays text; decide by column context if that ever matters.
+    bracketed = value[0] == "(" and value[-1] == ")" and not (value[1:-1].isdigit() and len(value) < 5)
+    negative = bracketed or value[0] in "△▲-"
+    digits = value[1:-1] if bracketed else value[1:] if negative else value
     if digits.endswith("%"):
         digits, unit = digits[:-1], unit or "%"
     if not NUMBER.match(digits):

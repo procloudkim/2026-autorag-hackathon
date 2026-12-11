@@ -74,3 +74,12 @@ def test_rows_that_yield_no_fact_are_listed_and_header_rows_are_not_counted_as_u
     stray = CONVERSION + [[("7", 1, 1), ("8", 1, 1), ("9", 1, 1), ("남는 행", 1, 1)]]
     assert unread_rows(CONVERSION) == []
     assert unread_rows(stray) == [3]
+
+
+def test_a_bracketed_amount_is_a_negative_number_as_in_financial_statements():
+    from decimal import Decimal
+
+    from riskgraph.domain.table_facts import typed
+
+    assert typed("(2,757)", "영업이익") == (Decimal("-2757"), None, None)
+    assert typed("(주)가나", "상대방")[0] is None and typed("(2)", "구분")[0] is None
