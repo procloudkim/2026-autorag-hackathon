@@ -27,6 +27,25 @@ INQUIRY = re.compile(r"조회공시요구\(풍문또는보도\)(?!에대한답�
 SHELL_COMPANY = re.compile(r"기업인수목적|스팩")  # their delisting on a failed merger is routine
 WINDOW = 180  # days between a news date and a filing for the two to count as the same matter
 
+# 행동 공시: forms whose title alone says what the company decided, matched on the title without spaces.
+BEHAVIOUR_FORMS = (
+    ("debt_guarantee", re.compile(r"^타인에대한채무보증결정")),
+    ("lending", re.compile(r"^금전대여결정")),
+    ("convertible_bond_issue", re.compile(r"전환사채권발행결정")),
+    ("controlling_stake_pledged", re.compile(r"^최대주주변경을수반하는주식담보제공계약체결")),
+    ("controlling_shareholder_change", re.compile(r"^최대주주변경")),
+    ("control_dispute", re.compile(r"^소송등의제기ㆍ신청\(경영권분쟁소송\)")),
+    ("business_suspension", re.compile(r"^주요사항보고서\(영업정지\)|^영업정지")),
+    ("customer_loss", re.compile(r"^거래처와의거래중단")),
+    ("debt_assumption", re.compile(r"^채무인수결정")),
+    ("collateral_for_others", re.compile(r"^타인에대한담보제공결정")),
+    ("capital_reduction", re.compile(r"감자결정")),
+)
+REFILED = re.compile(r"\[[^\]]*(정정|첨부)[^\]]*\]")  # a later version of a filing already counted
+UNDONE = re.compile(r"해제|취소|철회|안내공시")           # a decision withdrawn, or the exchange's notice of one
+SUBSIDIARY = re.compile(r"자회사의주요경영사항|종속회사의주요경영사항")
+EXCHANGE_MARKET = {"8": "Y", "9": "K", "6": "N"}  # ninth digit of a receipt number: main board, KOSDAQ, KONEX
+
 
 def _flat(title: str) -> str:
     return re.sub(r"\[[^\]]*\]|\s", "", title)
@@ -38,6 +57,26 @@ def watch_event(title: str) -> str | None:
     if NOT_AN_EVENT.search(flat):
         return None
     return next((kind for kind, pattern in WATCH_KEYWORDS if pattern.search(flat)), None)
+
+
+def behaviour_filing(title: str, include_subsidiary: bool = False) -> str | None:
+    """The behaviour a title announces as the company's own first decision, if any."""
+    if REFILED.search(title):
+        return None
+    flat = _flat(title)
+    if UNDONE.search(flat) or (SUBSIDIARY.search(flat) and not include_subsidiary):
+        return None
+    return next((kind for kind, pattern in BEHAVIOUR_FORMS if pattern.search(flat)), None)
+
+
+def market_on(day: str, filings: Iterable[tuple[str, str]]) -> str | None:
+    """The market a company was listed on just before a day, read from its last exchange filing before that day.
+
+    `filings` are (published day, receipt number). Today's market would not do: a company delisted since then
+    is marked as such now, which is knowledge from after the day."""
+    before = sorted((published, receipt) for published, receipt in filings
+                    if published < day and receipt[8:9] in EXCHANGE_MARKET)
+    return EXCHANGE_MARKET[before[-1][1][8]] if before else None
 
 
 def watch_companies(rows: Iterable[Mapping]) -> dict[str, dict]:
@@ -124,3 +163,71 @@ def comparison_sample(watch: Mapping[str, dict], others: Mapping[str, dict], see
                       "watch": {"corp_code": code, "company": watch[code]["company"], "stock_code": watch[code]["stock_code"]},
                       "control": {"corp_code": control, "company": others[control]["company"], "stock_code": others[control]["stock_code"]}})
     return pairs
+
+
+def size_bands(assets: Mapping[str, int | None]) -> dict[str, int]:
+    """Each company's fifth by total assets, 0 the smallest; -1 where the size is unknown."""
+    known = sorted((value, code) for code, value in assets.items() if value is not None)
+    bands = {code: -1 for code, value in assets.items() if value is None}
+    bands.update({code: position * 5 // len(known) for position, (_, code) in enumerate(known)})
+    return bands
+
+
+# Kinds that mean lasting harm, as against a designation or a trading halt alone. Used only to report in layers.
+SEVERE = frozenset({"embezzlement", "rehabilitation", "delisting_decision", "delisting_cause", "managed_issue",
+                    "accounting_violation", "report_not_filed"})
+
+
+def _profile(code: str, companies: Mapping[str, dict], cut_off: str) -> tuple[str | None, int]:
+    """Market just before the cut-off day and asset band of the business year before it."""
+    company = companies[code]
+    return market_on(cut_off, company["filings"]), company["bands"].get(int(cut_off[:4]) - 1, -1)
+
+
+def risk_set(case: str, companies: Mapping[str, dict], look_back: int) -> list[str]:
+    """Companies that could serve as 비교군 for one 주의 기업: still without a watch event on its cut-off day.
+
+    A candidate filed before the observation window began, was on the same market that day and in the same
+    asset band. A company that becomes a watch company later is a candidate too: leaving it out would choose
+    controls by what happened afterwards."""
+    cut_off = companies[case]["first_event_day"]
+    window_start = str(date.fromisoformat(cut_off) - timedelta(days=look_back))
+    profile = _profile(case, companies, cut_off)
+    eligible = []
+    for code, company in companies.items():
+        event_day = company["first_event_day"]
+        if (code == case or company["shell"] or company["left_censored"] or (event_day and event_day <= cut_off)
+                or not any(day < window_start for day, _ in company["filings"])):
+            continue
+        if _profile(code, companies, cut_off) == profile:
+            eligible.append(code)
+    return sorted(eligible)
+
+
+def matched_sets(companies: Mapping[str, dict], seed: int, controls: int, look_back: int,
+                 earliest: str) -> tuple[list[dict], dict[str, int]]:
+    """대응 묶음 for every 주의 기업 with a usable first event day, and how many were left out and why."""
+    import random
+
+    chooser, sets, left_out = random.Random(seed), [], {}
+    cases = sorted((company["first_event_day"], code) for code, company in companies.items()
+                   if company["first_event_day"] and not company["shell"])
+    for cut_off, code in cases:
+        company = companies[code]
+        market, band = _profile(code, companies, cut_off)
+        reason = ("first_day_unknown" if company["left_censored"] else "before_earliest" if cut_off < earliest
+                  else "market_unknown" if market is None else None)
+        candidates = [] if reason else risk_set(code, companies, look_back)
+        reason = reason or (None if candidates else "no_candidate")
+        if reason:
+            left_out[reason] = left_out.get(reason, 0) + 1
+            continue
+        kinds = set(company["events"])
+        named = lambda chosen: {"corp_code": chosen, "company": companies[chosen]["company"],  # noqa: E731
+                                "stock_code": companies[chosen]["stock_code"]}
+        sets.append({"cut_off": cut_off, "window_start": str(date.fromisoformat(cut_off) - timedelta(days=look_back)),
+                     "market": market, "band": band,
+                     "stratum": "severe" if kinds & SEVERE else "unfaithful_only" if kinds == {"unfaithful_disclosure"} else "other",
+                     "watch": named(code),
+                     "controls": [named(chosen) for chosen in sorted(chooser.sample(candidates, min(controls, len(candidates))))]})
+    return sets, dict(sorted(left_out.items()))

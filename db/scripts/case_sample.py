@@ -11,12 +11,17 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 
 import bench_corpus  # noqa: E402
-from riskgraph.domain.watch_events import SHELL_COMPANY, comparison_sample, watch_companies  # noqa: E402
+from riskgraph.domain.watch_events import (SHELL_COMPANY, comparison_sample, market_on, matched_sets,  # noqa: E402
+                                           size_bands, watch_companies)
 
 TITLES = ROOT / ".scratch/cases"
 SAMPLE = ROOT / "db/seed/bench/comparison-sample.json"
 FILINGS = ROOT / "db/seed/bench/comparison-filings.json"
 SEED, SIZE, EARLIEST, LOOK_BACK = 4002, 30, "2023-01-01", 730  # two years of titles lie before 2023 in what was collected
+# The main comparison (ADR 4002.13): every watch company from 2022 on, a year of titles before it, four controls each.
+SETS = ROOT / "db/seed/bench/comparison-sets.json"
+SETS_EARLIEST, SETS_LOOK_BACK, CONTROLS = "2022-01-01", 365, 4
+FINANCIALS = ROOT / ".scratch/cases/financials"
 
 
 def titles() -> list[dict]:
@@ -39,10 +44,57 @@ def before_cut_off(rows: list[dict], pairs: list[dict]) -> list[dict]:
     return sorted(chosen.values(), key=lambda row: row["receipt_no"])
 
 
+def profiles(rows: list[dict]) -> dict[str, dict]:
+    """Every company with what matching needs: its filings, its watch events and its asset band per business year."""
+    watch = watch_companies(rows)
+    companies: dict[str, dict] = {}
+    for row in rows:
+        company = companies.setdefault(row["dart_corp_code"], {
+            "company": row["company"], "stock_code": row["stock_code"], "filings": [], "bands": {},
+            "shell": bool(SHELL_COMPANY.search(row["company"])), "first_event_day": None, "left_censored": False, "events": {}})
+        company["filings"].append((row["published_at"], row["receipt_no"]))
+    for code, entry in watch.items():
+        companies[code].update(first_event_day=entry["first_event_day"], left_censored=entry["left_censored"], events=entry["events"])
+    for path in sorted(FINANCIALS.glob("*.json")):
+        year, assets = int(path.stem), json.loads(path.read_text(encoding="utf-8"))
+        by_market: dict = {}
+        for code, company in companies.items():  # fifths are cut within the market the company was on at year end
+            by_market.setdefault(market_on(f"{year + 1}-01-01", company["filings"]), {})[code] = assets.get(code)
+        for group in by_market.values():
+            for code, band in size_bands(group).items():
+                companies[code]["bands"][year] = band
+    return companies
+
+
+def fix_sets() -> None:
+    if SETS.is_file():
+        raise SystemExit(f"{SETS} already exists: the sets are fixed once and not redrawn")
+    companies = profiles(titles())
+    sets, left_out = matched_sets(companies, SEED, CONTROLS, SETS_LOOK_BACK, SETS_EARLIEST)
+    for one in sets:  # the rules once more, on what was actually drawn
+        case = one["watch"]["corp_code"]
+        for control in one["controls"]:
+            other = companies[control["corp_code"]]
+            assert control["corp_code"] != case and not other["shell"] and not other["left_censored"]
+            assert not other["first_event_day"] or other["first_event_day"] > one["cut_off"]
+            assert market_on(one["cut_off"], other["filings"]) == one["market"]
+            assert other["bands"].get(int(one["cut_off"][:4]) - 1, -1) == one["band"]
+    SETS.write_text(json.dumps({"seed": SEED, "earliest": SETS_EARLIEST, "look_back_days": SETS_LOOK_BACK, "controls": CONTROLS,
+                                "left_out": left_out, "sets": sets}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    count = lambda key: dict(sorted(__import__("collections").Counter(one[key] for one in sets).items()))  # noqa: E731
+    print(json.dumps({"sets": len(sets), "left_out": left_out, "by_stratum": count("stratum"), "by_market": count("market"),
+                      "by_band": {str(band): total for band, total in count("band").items()},
+                      "controls_per_set": dict(sorted(__import__("collections").Counter(len(one["controls"]) for one in sets).items())),
+                      "distinct_controls": len({control["corp_code"] for one in sets for control in one["controls"]})}, ensure_ascii=False))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=["fix", "fetch"])
+    parser.add_argument("command", choices=["fix", "fetch", "sets"])
     args = parser.parse_args()
+    if args.command == "sets":
+        fix_sets()
+        return
     if args.command == "fix":
         if SAMPLE.is_file():
             raise SystemExit(f"{SAMPLE} already exists: the sample is fixed once and not redrawn")
