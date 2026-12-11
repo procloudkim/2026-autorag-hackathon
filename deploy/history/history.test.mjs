@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { counts, glossary, marks, search } from "./history.mjs";
+import { counts, glossary, marks, ranking, search } from "./history.mjs";
 
 const companies = [
   { name: "가나전자", stock_code: "000010", market: "K", events: [] },
@@ -40,4 +40,17 @@ test("a mark sits at its day along the period and in the lane of its kind", () =
   assert.equal(first.along, 0);
   assert.equal(last.along, 1);
   assert.deepEqual([first.lane, last.lane, first.watch, last.watch, first.followUp, last.followUp], [2, 4, false, true, false, true]);
+});
+
+test("companies are ranked by how many kinds of trouble and measure they had in a year, then by how many filings", () => {
+  const filed = (day, kind, followUp = 0) => [day, kind, "t", "r", "", followUp];
+  const listed = [
+    { name: "가", stock_code: "1", market: "K", events: [filed("2023-01-02", "embezzlement"), filed("2023-02-02", "embezzlement"), filed("2023-03-02", "embezzlement")] },
+    { name: "나", stock_code: "2", market: "Y", events: [filed("2023-01-02", "embezzlement"), filed("2023-05-02", "managed_issue"), filed("2023-06-02", "managed_issue", 1)] },
+    { name: "다", stock_code: "3", market: "E", events: [filed("2023-01-02", "embezzlement"), filed("2023-05-02", "managed_issue"), filed("2023-07-02", "managed_issue")] },
+    { name: "라", stock_code: "4", market: "K", events: [filed("2022-01-02", "embezzlement"), filed("2023-05-02", "lending")] },
+  ];
+  const rows = ranking(listed, kinds, "2023");
+  assert.deepEqual(rows.map((row) => [row.company.name, row.kinds.length, row.count, row.last]), [["나", 2, 2, "2023-05-02"], ["가", 1, 3, "2023-03-02"]]);
+  assert.deepEqual(ranking(listed, kinds, "2023", true).map((row) => row.company.name), ["다", "나", "가"]);  // delisted companies on request
 });

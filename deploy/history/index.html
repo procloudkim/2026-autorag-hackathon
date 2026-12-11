@@ -20,7 +20,20 @@
   </header>
   <main>
     <section class="intro">
-      <h1>상장사가 과거에 낸 공시를 기업별로 찾아보는 화면입니다</h1>
+      <p class="kicker">주식시장에 상장된 기업이 과거에 낸 공시를 기업별로 찾아보는 화면입니다. 공시는 기업이나 거래소가 투자자에게 공식적으로 알리는 문서입니다.</p>
+      <h1>투자자가 꼭 알아야 했던 공시, 가장 많았던 기업 10곳</h1>
+      <p id="ranking-note" class="lede">순위를 불러오고 있습니다.</p>
+      <table id="ranking" class="ranking"></table>
+      <label class="check"><input type="checkbox" id="with-delisted"> 지금은 상장폐지된 기업도 포함해서 보기</label>
+      <p class="help">공시는 다음과 같이 셌습니다. 이미 알린 일을 뒤이어 다시 알린 공시(후속 공시)는 세지 않았습니다. 공시 종류는 횡령 혐의, 관리종목 지정처럼 내용이 다른 공시를 나눈 갈래입니다. 종류가 많은 기업을 위에 놓았고 종류 수가 같으면 공시 건수가 많은 기업을 위에 놓았습니다. 한 가지 일을 공시 여러 건으로 나누어 알린 경우가 있어서 공시 건수는 실제 일어난 일보다 많습니다. 순위는 공시를 센 결과이며 기업을 평가한 점수가 아닙니다. 아직 사실로 확정되지 않은 혐의를 알린 공시도 함께 셌습니다. 공시 종류를 잘못 나눈 곳을 보시면 <a href="https://github.com/procloudkim/2026-autorag-hackathon/issues">GitHub의 이슈 게시판</a>에 알려 주십시오. 바로 고치겠습니다.</p>
+    </section>
+
+    <section id="result" class="panel" tabindex="-1" aria-live="polite">
+      <p class="muted">기업을 조회하면 여기에 공시 이력이 나옵니다.</p>
+    </section>
+
+    <section class="intro">
+      <h2>기업 직접 찾기</h2>
       <p class="lede">이 화면에서는 주주가 눈여겨볼 만한 공시만 골라 날짜순으로 보여 줍니다.</p>
       <p class="lede">공시는 주식시장에 상장된 기업(상장사)이나 한국거래소가 투자자에게 중요한 일을 공식적으로 알리는 문서입니다. 금융감독원 전자공시시스템(DART)에서 누구나 볼 수 있습니다.</p>
       <p id="coverage" class="lede">공시 자료를 불러오고 있습니다.</p>
@@ -83,10 +96,6 @@
           <dt>거래소공시</dt><dd>거래소 규정에 따라 기업이 그때그때 내는 공시입니다. 거래소가 내린 조치를 알리는 안내도 포함합니다.</dd>
         </dl>
       </details>
-    </section>
-
-    <section id="result" class="panel" tabindex="-1" aria-live="polite">
-      <p class="muted">기업을 조회하면 여기에 공시 이력이 나옵니다.</p>
     </section>
 
     <section class="panel context">

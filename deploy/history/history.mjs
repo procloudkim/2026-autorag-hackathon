@@ -44,3 +44,16 @@ export function marks(events, kinds, period, lanes = LANES) {
     followUp: Boolean(event[5]),
   }));
 }
+
+// Companies by the troubles they told and the measures taken against them in one year: more kinds first, then more filings.
+// A follow-up is not counted, and a company no longer listed is left out unless asked for. This is a sort of counts, not a score.
+export function ranking(companies, kinds, year, withDelisted = false) {
+  return companies
+    .filter((company) => withDelisted || company.market !== "E")
+    .map((company) => {
+      const found = company.events.filter((event) => isWatch(kinds[event[1]].lane) && event[0].startsWith(year) && !event[5]);
+      return { company, count: found.length, kinds: [...new Set(found.map((event) => event[1]))], last: found.map((event) => event[0]).sort().pop() };
+    })
+    .filter((row) => row.count)
+    .sort((a, b) => b.kinds.length - a.kinds.length || b.count - a.count || a.company.name.localeCompare(b.company.name, "ko"));
+}
