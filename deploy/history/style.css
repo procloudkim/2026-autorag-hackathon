@@ -58,5 +58,5 @@ tr[hidden] { display: none; }
   tr:not([hidden]) { display: block; padding: 8px 0; border-top: 1px solid var(--line); }
   td { display: inline; border: 0; padding: 0 8px 0 0; }
   td:nth-child(3) { display: block; padding-top: 4px; }
+  td:empty { display: none; }
 }
-td:empty { display: none; }

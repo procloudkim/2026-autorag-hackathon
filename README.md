@@ -20,7 +20,7 @@ RiskGraph는 개인투자자가 **기업의 과거 공시에서 주의 키워드
 
 ## 주의 기업 걸러 내기 (로컬에서 진행 중)
 
-공개 앱은 네 기업의 근거 검색까지 제공합니다. 아래는 로컬 데이터와 스크립트로 만든 결과이고, 화면에는 아직 연결하지 않았어요. [결과와 한계](docs/benchmark/facts.md) | [결정 기록](docs/adr/4002-watch-companies-and-behaviour-cases.md) | [용어](GLOSSARY.md)
+공개 앱은 네 기업의 근거 검색까지 제공합니다. 아래는 로컬 데이터와 스크립트로 만든 결과입니다. 그중 기업별 공시 이력은 **[공시 이력 조회](https://riskgraph-history.vercel.app)**에서 누구나 찾아볼 수 있어요. 상장사 2,876곳의 2019~2023년 행동 공시와 주의 사건을 타임라인과 목록으로 보여 주고, 서버 없이 정적 파일로 동작합니다([결정 기록](docs/adr/4003-public-disclosure-history.md)). [결과와 한계](docs/benchmark/facts.md) | [결정 기록](docs/adr/4002-watch-companies-and-behaviour-cases.md) | [용어](GLOSSARY.md)
 
 | 단계 | 방법 | 지금까지의 결과 |
 | --- | --- | --- |
