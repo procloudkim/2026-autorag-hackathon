@@ -1,7 +1,7 @@
-import { LANES, counts, marks, option, search, years } from "./history.mjs";
+import { LANES, WATCH_LANE, counts, glossary, marks, option, search, years } from "./history.mjs";
 
 const SVG = "http://www.w3.org/2000/svg";
-const MARKETS = { Y: "유가증권", K: "코스닥", N: "코넥스", E: "상장폐지 또는 기타" };
+const MARKETS = { Y: "현재 유가증권시장 상장", K: "현재 코스닥 상장", N: "현재 코넥스 상장", E: "현재 상장되어 있지 않음(상장폐지 등)" };
 const LEFT = 72, RIGHT = 16, LANE = 34, TOP = 12, FIRST_ROWS = 30;
 const result = document.getElementById("result");
 const tip = document.getElementById("tip");
@@ -18,7 +18,7 @@ function el(name, attributes = {}, ...children) {
 }
 
 const original = (receipt) => `https://dart.fss.or.kr/dsaf001/main.do?rcpNo=${receipt}`;
-const described = ([day, kind, title, , size]) => `${day} ${data.kinds[kind].label}${size ? `, ${size}` : ""}: ${title}`;
+const described = ([day, kind, title, , size, followUp]) => `${day} ${data.kinds[kind].label}${followUp ? " (후속 공시)" : ""}${size ? `, ${size}` : ""}: ${title}`;
 
 function showTip(event) {
   const box = event.currentTarget.getBoundingClientRect();
@@ -47,7 +47,7 @@ function timeline(events) {
   for (const mark of marks(events, data.kinds, data.period)) {
     const x = across(mark.along), y = TOP + LANE * mark.lane + LANE / 2;
     const shape = mark.watch
-      ? el("rect", { svg: true, x: x - 5, y: y - 5, width: 10, height: 10, transform: `rotate(45 ${x} ${y})`, class: "mark watch" })
+      ? el("rect", { svg: true, x: x - 5, y: y - 5, width: 10, height: 10, transform: `rotate(45 ${x} ${y})`, class: mark.followUp ? "mark watch follow-up" : "mark watch" })
       : el("circle", { svg: true, cx: x, cy: y, r: 5, class: "mark" });
     const link = el("a", { svg: true, href: original(mark.event[3]), target: "_blank", rel: "noopener", "aria-label": described(mark.event), "data-tip": described(mark.event) }, shape);
     for (const [name, handler] of [["mouseenter", showTip], ["focus", showTip], ["mouseleave", () => { tip.hidden = true; }], ["blur", () => { tip.hidden = true; }]]) link.addEventListener(name, handler);
@@ -57,28 +57,39 @@ function timeline(events) {
 }
 
 function table(events) {
-  const rows = [...events].reverse().map(([day, kind, title, receipt, size], index) => el("tr", index < FIRST_ROWS ? {} : { hidden: "" },
+  const rows = [...events].reverse().map(([day, kind, title, receipt, size, followUp], index) => el("tr", index < FIRST_ROWS ? {} : { hidden: "" },
     el("td", { class: "day", text: day }),
-    el("td", {}, el("span", { class: data.kinds[kind].lane === "주의 사건" ? "kind watch" : "kind", text: data.kinds[kind].label })),
-    el("td", {}, el("a", { href: original(receipt), target: "_blank", rel: "noopener", text: title }), el("span", { class: "muted", text: " (DART 원문)" })),
+    el("td", {}, el("span", { class: data.kinds[kind].lane === WATCH_LANE ? "kind watch" : "kind", text: data.kinds[kind].label }),
+      ...(followUp ? [el("span", { class: "muted", text: " 후속" })] : [])),
+    el("td", {}, el("a", { href: original(receipt), target: "_blank", rel: "noopener", text: title }), el("span", { class: "muted", text: " (원문 보기)" })),
     el("td", { class: "size", text: size })));
   const list = el("table", {},
-    el("caption", { text: "최근 공시부터. 크기 값은 본문을 읽은 공시에만 있습니다." }),
-    el("thead", {}, el("tr", {}, ...["날짜", "구분", "공시 제목", "크기 값"].map((name) => el("th", { scope: "col", text: name })))),
+    el("caption", { text: "최근 공시가 위에 있습니다. 제목을 누르면 DART의 원문이 열립니다. 규모는 공시 본문까지 읽은 일부에만 표시됩니다." }),
+    el("thead", {}, el("tr", {}, ...["날짜", "종류", "공시 제목", "공시에 적힌 규모"].map((name) => el("th", { scope: "col", text: name })))),
     el("tbody", {}, ...rows));
   if (rows.length <= FIRST_ROWS) return [list];
-  const more = el("button", { type: "button", class: "more", text: `이전 공시 ${rows.length - FIRST_ROWS}건 더 보기` });
+  const more = el("button", { type: "button", class: "more", text: `더 오래된 공시 ${rows.length - FIRST_ROWS}건 더 보기` });
   more.addEventListener("click", () => { rows.forEach((row) => row.removeAttribute("hidden")); more.remove(); });
   return [list, more];
 }
 
+function terms(events) {
+  const met = glossary(events, data.kinds);
+  const roomy = window.matchMedia("(min-width: 641px)").matches;  // on a phone the list would push the filings far down
+  return el("details", roomy ? { open: "" } : {}, el("summary", { text: `이 기업의 공시에 나온 용어 ${met.length}개 풀이` }),
+    el("dl", { class: "guide" }, ...met.flatMap((term) => [el("dt", { text: term.label }), el("dd", { text: term.plain })])));
+}
+
 function showCompany(company, remember = true) {
-  const { behaviour, watch } = counts(company.events, data.kinds);
+  const { behaviour, watch, followUp } = counts(company.events, data.kinds);
+  const span = `${data.period[0].slice(0, 4)}년부터 ${data.period[1].slice(0, 4)}년까지`;
+  const later = followUp ? ` 주의 사건 공시 가운데 ${followUp}건은 앞선 일의 후속 공시입니다.` : "";
   const head = [el("h2", { text: company.name }),
-    el("p", { class: "muted", text: `종목코드 ${company.stock_code}, ${MARKETS[company.market] ?? company.market}. ${data.period[0].slice(0, 4)}년부터 ${data.period[1].slice(0, 4)}년까지 행동 공시 ${behaviour}건, 주의 사건 ${watch}건.` })];
+    el("p", { class: "muted", text: `종목코드 ${company.stock_code}, ${MARKETS[company.market] ?? company.market}. ${span} 행동 공시 ${behaviour}건, 주의 사건 공시 ${watch}건이 있었습니다.${later}` })];
+  const legend = el("p", { class: "legend" }, el("span", { class: "key" }), "행동 공시 ", el("span", { class: "key watch" }), "주의 사건 ", el("span", { class: "key watch follow-up" }), "후속 공시");
   const body = company.events.length
-    ? [el("p", { class: "legend" }, el("span", { class: "key" }), "행동 공시 ", el("span", { class: "key watch" }), "주의 사건"), timeline(company.events), ...table(company.events)]
-    : [el("p", { text: "이 기간에 해당하는 공시 제목이 없습니다. 공시가 없다는 것이 문제가 없다는 뜻은 아닙니다." })];
+    ? [legend, timeline(company.events), terms(company.events), ...table(company.events)]
+    : [el("p", { text: "이 기간에 행동 공시와 주의 사건이 없습니다. 정기보고서 같은 다른 공시는 이 화면에 나오지 않아요. 여기에 없다는 것이 문제가 없다는 뜻은 아닙니다." })];
   result.replaceChildren(...head, ...body);
   document.title = `${company.name} 공시 이력 | RiskGraph`;
   if (remember) history.pushState({}, "", `?c=${company.stock_code}`);
@@ -87,13 +98,13 @@ function showCompany(company, remember = true) {
 function lookUp(query, remember = true) {
   const found = search(data.companies, query);
   if (found.length === 1) return showCompany(found[0], remember);
-  if (!found.length) return result.replaceChildren(el("p", { text: `"${query.trim()}"에 맞는 기업을 찾지 못했습니다. 상장사의 현재 이름이나 종목코드 여섯 자리로 다시 찾아 주세요.` }));
+  if (!found.length) return result.replaceChildren(el("p", { text: `'${query.trim()}'에 맞는 기업을 찾지 못했습니다. 지금 쓰는 이름이나 종목코드 여섯 자리로 다시 찾아 주세요.` }));
   const choices = found.map((company) => {
     const button = el("button", { type: "button", text: option(company) });
     button.addEventListener("click", () => showCompany(company));
     return el("li", {}, button);
   });
-  result.replaceChildren(el("p", { text: `${found.length}곳이 맞습니다. 하나를 골라 주세요.` }), el("ul", { class: "choices" }, ...choices));
+  result.replaceChildren(el("p", { text: `이름에 '${query.trim()}'이 들어간 기업이 ${found.length}곳 있습니다. 하나를 골라 주세요.` }), el("ul", { class: "choices" }, ...choices));
 }
 
 function fromAddress() {
@@ -110,10 +121,12 @@ async function start() {
     const again = el("button", { type: "button", text: "다시 시도" });
     again.addEventListener("click", start);
     document.getElementById("coverage").textContent = "공시 자료를 불러오지 못했습니다.";
-    return result.replaceChildren(el("p", { text: "자료를 불러오지 못했습니다. 연결을 확인하고 다시 시도해 주세요." }), again);
+    return result.replaceChildren(el("p", { text: "공시 자료를 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 시도해 주세요." }), again);
   }
   const withEvents = data.companies.filter((company) => company.events.length).length;
-  document.getElementById("coverage").textContent = `${data.period[0]}부터 ${data.period[1]}까지 상장사 ${data.companies.length.toLocaleString("ko-KR")}곳(상장폐지 포함)의 공시 제목에서 찾았습니다. ${withEvents.toLocaleString("ko-KR")}곳에 한 건 이상 있어요. 판정이나 점수가 아니라 기록입니다.`;
+  const month = (day) => `${day.slice(0, 4)}년 ${Number(day.slice(5, 7))}월`;
+  document.getElementById("coverage").textContent = `${month(data.period[0])}부터 ${month(data.period[1])}까지 상장사 ${data.companies.length.toLocaleString("ko-KR")}곳의 공시 가운데 세 종류의 제목을 모았습니다. 주요사항보고(중요한 결정을 알리는 보고서), 지분공시(주요 주주와 임원의 주식 보유 변동), 거래소공시(거래소 규정에 따라 수시로 알리는 공시)입니다. 지금은 상장폐지된 곳도 들어 있어요. 그중 ${withEvents.toLocaleString("ko-KR")}곳에 행동 공시나 주의 사건(아래 '읽는 법'에서 설명합니다)이 한 건 이상 있습니다. 사업보고서 같은 정기보고서와 ${Number(data.period[1].slice(0, 4)) + 1}년 이후 공시는 넣지 않았습니다.`;
+  document.getElementById("all-terms").replaceChildren(...Object.values(data.kinds).flatMap((term) => [el("dt", { text: `${term.label} (${term.lane})` }), el("dd", { text: term.plain })]));
   document.getElementById("companies").replaceChildren(...data.companies.map((company) => el("option", { value: option(company) })));
   fromAddress();
 }

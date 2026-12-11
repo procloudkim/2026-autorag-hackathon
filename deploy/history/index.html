@@ -3,8 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>RiskGraph 공시 이력</title>
-  <meta name="description" content="상장사의 과거 공시에서 주주에게 불리할 수 있는 결정과 주의 사건을 날짜순으로 찾아봅니다. 판정이나 점수가 아니라 기록입니다.">
+  <title>RiskGraph 공시 이력: 기업이 과거에 낸 공시 찾아보기</title>
+  <meta name="description" content="상장사 2,876곳이 2019년부터 2023년까지 낸 공시에서 전환사채 발행, 최대주주 변경 같은 결정과 주의 사건을 날짜순으로 찾아봅니다. 점수나 판정이 아니라 기록입니다.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://riskgraph-history.vercel.app/">
+  <meta property="og:title" content="RiskGraph 공시 이력: 기업이 과거에 낸 공시 찾아보기">
+  <meta property="og:description" content="상장사 2,876곳의 2019년부터 2023년까지 공시에서 주주가 눈여겨볼 결정과 주의 사건을 날짜순으로 보여 줍니다. 점수나 판정이 아니라 기록입니다.">
   <link rel="stylesheet" href="style.css">
   <script type="module" src="app.js"></script>
 </head>
@@ -17,16 +21,42 @@
   <main>
     <section class="intro">
       <h1>기업이 과거에 낸 공시에서 주주에게 불리할 수 있는 결정을 찾아봅니다</h1>
+      <p class="lede">공시는 상장사나 거래소가 투자자에게 공식으로 알리는 문서입니다. 금융감독원 전자공시(DART)에 올라옵니다.</p>
       <p id="coverage" class="lede">공시 자료를 불러오는 중입니다.</p>
       <form id="lookup" role="search">
         <label for="query">기업 이름 또는 종목코드</label>
         <div class="row">
-          <input id="query" name="c" list="companies" autocomplete="off" placeholder="예: 신라젠, 215600" required>
+          <input id="query" name="c" list="companies" autocomplete="off" placeholder="예: 신라젠, 215600" aria-describedby="query-help" required>
           <button type="submit">조회</button>
         </div>
+        <p id="query-help" class="help">기업 이름은 지금 쓰는 이름입니다. 옛 이름으로 찾아지지 않으면 종목코드 여섯 자리로 찾아 주세요.</p>
         <datalist id="companies"></datalist>
       </form>
-      <p class="examples">바로 보기: <button type="button" data-code="215600">신라젠</button> <button type="button" data-code="009410">태영건설</button></p>
+      <p class="examples">예시로 보기: <button type="button" data-code="215600">신라젠</button> <button type="button" data-code="009410">태영건설</button></p>
+
+      <h2 class="small">읽는 법</h2>
+      <dl class="guide">
+        <dt><span class="key"></span>행동 공시</dt>
+        <dd>기업의 주요 결정이나 경영상 변화를 기업이 알린 공시입니다. 예: 전환사채 발행, 최대주주 변경, 다른 기업의 빚 보증. 타임라인의 위 네 줄에 찍힙니다.</dd>
+        <dt><span class="key watch"></span>주의 사건</dt>
+        <dd>기업에 주의가 필요한 일이 생겼다고 거래소나 기업이 공식으로 알린 공시입니다. 예: 횡령 및 배임 혐의, 불성실공시법인 지정, 상장폐지 사유 발생. 타임라인의 맨 아래 줄에 찍힙니다.</dd>
+        <dt>이 화면이 하지 않는 것</dt>
+        <dd>기업에 점수를 매기거나 좋다 나쁘다를 판정하지 않습니다. 언제 어떤 공시가 있었는지만 보여 줍니다. 행동 공시는 흔한 경영 활동일 수도 있어요.</dd>
+      </dl>
+      <details>
+        <summary>공시 종류 24가지의 뜻 모두 보기</summary>
+        <dl id="all-terms" class="guide"></dl>
+      </details>
+      <details>
+        <summary>타임라인의 다섯 줄은 무엇인가요</summary>
+        <dl class="guide">
+          <dt>지배권</dt><dd>누가 기업의 주인인지에 관한 결정입니다. 최대주주가 바뀌거나, 바뀔 수 있는 계약을 맺은 경우예요.</dd>
+          <dt>자금 조달</dt><dd>기업이 돈을 마련한 방식입니다. 전환사채 발행, 유상증자, 감자가 여기에 들어갑니다.</dd>
+          <dt>타인 지원</dt><dd>다른 기업이나 개인의 빚을 보증하거나, 돈을 빌려주거나, 담보를 내준 결정입니다.</dd>
+          <dt>영업</dt><dd>영업이 멈추거나 주요 거래처와의 거래가 끊긴 일입니다.</dd>
+          <dt>주의 사건</dt><dd>위에서 설명한 주의 사건입니다. 주황색 마름모로 그리고, 이미 알린 일에 이어 나온 후속 공시는 속이 빈 마름모로 그립니다.</dd>
+        </dl>
+      </details>
     </section>
 
     <section id="result" class="panel" tabindex="-1" aria-live="polite">
@@ -34,20 +64,34 @@
     </section>
 
     <section class="panel context">
-      <h2>이 공시들은 주의 사건보다 먼저 나왔나</h2>
-      <p>주의 사건이 있었던 기업 182곳을 같은 시장, 같은 자산 규모의 기업 728곳과 견줬습니다. 가설과 표본은 결과를 보기 전에 고정했어요.</p>
-      <img src="comparison.svg" width="760" height="556" loading="lazy"
+      <h2>이런 공시는 주의 사건이 있었던 기업에서 더 자주 나왔을까요?</h2>
+      <p>미리 정해 둔 네 가지 가운데 세 가지는 그랬습니다. 전환사채 발행 결정, 최대주주 변경, 최대주주 변경을 수반하는 주식 담보 제공은 주의 사건이 있었던 기업(주의 기업)에서 첫 주의 사건 전 1년 동안 더 자주 나왔어요. 금전대여 결정은 통계적으로 유의한 차이가 없었습니다. 나중에 추가로 본 제3자배정 유상증자도 주의 기업에서 더 잦았습니다.</p>
+      <img src="comparison.svg" width="760" height="574" loading="lazy"
            alt="주의 사건 전 1년 동안 이 공시를 낸 기업의 비율. 전환사채 발행 결정은 주의 기업 27.5% 대 비교군 9.5%, 최대주주 변경 20.9% 대 5.2%, 최대주주 변경을 수반하는 주식 담보 제공 8.2% 대 0.5%, 금전대여 결정 6.0% 대 4.4%, 제3자배정 유상증자 결정 24.2~26.9% 대 7.7~9.5%.">
       <ul class="notes">
-        <li><strong>예측이 아닙니다.</strong> 주의 사건이 난 기업 중 이 공시가 있던 비율을 쟀을 뿐, 이 공시를 낸 기업이 문제가 될 확률은 재지 않았습니다. 그래서 기업에 점수나 딱지를 붙이지 않아요.</li>
-        <li><strong>원인이 아니라 선행 관계입니다.</strong> 짝지은 조건은 시장과 자산 규모뿐입니다.</li>
-        <li><strong>제목으로 판정합니다.</strong> 정정 공시, 철회와 취소, 자회사의 결정은 세지 않습니다. 이 화면은 틀린 판정을 고친 제목 규칙 2판을 쓰고, 위 비교는 미리 고정한 1판으로 했습니다.</li>
-        <li><strong>유상증자 결정은 배정 방식을 가리지 않고 보여 줍니다.</strong> 제3자배정인지는 제목에 없기 때문입니다.</li>
+        <li><strong>예측이 아닙니다.</strong> 주의 기업 182곳 중 50곳(27.5%)이 그 전 1년에 전환사채 발행을 결정했고, 비교군은 728곳 중 69곳(9.5%)이었습니다. 하지만 전환사채를 발행한 기업 가운데 몇 곳에 주의 사건이 생기는지는 이 자료로 알 수 없어요. 그래서 기업에 점수를 매기지 않습니다.</li>
+        <li><strong>원인이 아니라 선행 관계입니다.</strong> 그 공시가 먼저 나왔다는 뜻이지, 그 공시 때문에 문제가 생겼다는 뜻이 아닙니다.</li>
+        <li><strong>모든 행동 공시가 주의 기업에서 더 잦았던 것은 아닙니다.</strong> 그림에는 없지만 참고로 본 채무보증은 주의 기업 13.2%, 비교군 10.7%로, 우연으로 볼 수 있는 정도의 차이였습니다.</li>
+        <li><strong>차이는 조건에 따라 줄어듭니다.</strong> 첫 주의 사건으로 잡은 날보다 앞서 이미 다른 주의 사건이 있었던 기업을 빼면 전환사채는 22.7% 대 9.1%입니다. 그래도 차이는 남아요.</li>
+        <li><strong>'주의 기업'은 평가가 아닙니다.</strong> 이 비교에서 주의 사건이 한 번 이상 있었던 기업을 부르는 이름입니다.</li>
       </ul>
+      <details>
+        <summary>어떻게 비교했나요</summary>
+        <ul class="notes">
+          <li><strong>누구와 비교했나.</strong> 주의 기업 가운데 첫 주의 사건이 2022년 이후에 있었던 182곳이 대상입니다. 그 전 1년의 공시를 볼 수 있어야 해서예요. 한 곳마다 같은 시장에 상장되어 있고 자산 규모가 비슷하지만 그때까지 주의 사건이 없던 기업 4곳을 짝지었습니다. 이 728곳을 비교군이라고 부릅니다.</li>
+          <li><strong>무엇을 셌나.</strong> 주의 기업은 첫 주의 사건 전 1년, 짝지은 비교군은 같은 1년 동안 각 공시를 한 번이라도 냈는지 셌습니다.</li>
+          <li><strong>미리 정했습니다.</strong> 무엇을 비교할지와 어느 기업을 비교할지는 결과를 보기 전에 정해 두었습니다. 결과를 보고 유리한 것만 고르지 않기 위해서예요.</li>
+          <li><strong>통계적으로 유의하다는 말.</strong> 이 정도 차이가 우연히 생기기는 어렵다는 뜻입니다. 여러 항목을 한꺼번에 비교하면 우연히 차이가 나 보이는 항목이 생기기 쉬워서, 그만큼 기준을 엄격하게 잡았습니다(다중 비교 보정).</li>
+          <li><strong>공시의 제목만 보고 분류합니다.</strong> 같은 내용을 고쳐 다시 낸 정정 공시, 결정을 취소하거나 철회한 공시, 자회사의 결정은 행동 공시로 세지 않습니다.</li>
+          <li><strong>분류 기준을 한 번 고쳤습니다.</strong> 비교를 마친 뒤에 틀린 분류 몇 가지를 찾아 고쳤어요. 위 비교 그림은 고치기 전 기준으로 계산한 것이고, 고친 기준으로 다시 계산해도 결론은 같았습니다. 기업별 조회에는 고친 기준을 씁니다.</li>
+          <li><strong>유상증자는 조회 화면과 비교 그림이 다릅니다.</strong> 새 주식을 특정한 상대에게 파는 제3자배정인지는 제목에 없어서, 기업별 조회에서는 유상증자 결정을 구분 없이 보여 줍니다. 비교 그림에서는 해당 기업 124곳만 따로 확인해 제3자배정을 나눠 셌어요.</li>
+          <li><strong>그림에서 막대로 그린 값.</strong> 유상증자 공시는 여러 번 고쳐 내는 일이 많아, 어느 정정 공시가 어느 결정의 것인지 제목만으로는 알 수 없습니다. 그래서 가장 좁게 센 값과 가장 넓게 센 값을 함께 그렸습니다.</li>
+        </ul>
+      </details>
     </section>
   </main>
   <footer>
-    <p>출처: 금융감독원 전자공시(OpenDART)의 공시 목록. 각 줄은 원문으로 연결됩니다. 투자 권유가 아니며, 공시가 없다는 것이 문제가 없다는 뜻도 아닙니다.</p>
+    <p>출처: 금융감독원 전자공시(OpenDART)의 공시 목록. 각 줄은 원문으로 연결됩니다. 투자 권유가 아니며, 여기에 공시가 없다는 것이 문제가 없다는 뜻도 아닙니다.</p>
   </footer>
   <div id="tip" class="tip" role="status" hidden></div>
 </body>

@@ -30,13 +30,24 @@ button[type="submit"]:hover { background: #173b5c; }
 .choices { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
 .legend { font-size: 14px; margin: 16px 0 4px; }
 .key { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--series); margin: 0 6px 0 0; }
-.key.watch { border-radius: 0; background: var(--watch); transform: rotate(45deg); margin-left: 16px; }
+.key.watch { border-radius: 0; background: var(--watch); transform: rotate(45deg); }
+.legend .key.watch { margin-left: 16px; }
+.key.follow-up { background: var(--surface); border: 2px solid var(--watch); }
 .timeline { width: 100%; height: auto; display: block; }
 .timeline .lane, .timeline .year { stroke: var(--line); stroke-width: 1; }
 .timeline .lane-name, .timeline .year-name { font-size: 12px; fill: var(--muted); }
 .timeline .mark { fill: var(--series); stroke: var(--surface); stroke-width: 2; }
 .timeline .mark.watch { fill: var(--watch); }
+.timeline .mark.follow-up { fill: var(--surface); stroke: var(--watch); }
 .timeline a:focus-visible .mark, .timeline a:hover .mark { stroke: var(--ink); }
+h2.small { font-size: 16px; margin: 24px 0 8px; }
+.help { font-size: 14px; color: var(--muted); margin: 6px 0 0; }
+.guide { margin: 0; }
+.guide dt { font-weight: 600; margin-top: 8px; }
+.guide dd { margin: 0; color: var(--muted); }
+details { margin-top: 16px; }
+summary { cursor: pointer; font-weight: 600; padding: 8px 0; }
+details .notes { margin-top: 8px; }
 table { width: 100%; border-collapse: collapse; margin-top: 16px; font-size: 14px; }
 caption { text-align: left; padding-bottom: 8px; }
 th, td { text-align: left; vertical-align: top; padding: 8px 12px 8px 0; border-top: 1px solid var(--line); }

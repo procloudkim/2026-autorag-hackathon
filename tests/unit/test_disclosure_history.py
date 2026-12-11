@@ -1,3 +1,5 @@
+import re
+
 from riskgraph.domain.disclosure_history import KINDS, disclosure_histories, history_kind, size_text
 
 
@@ -5,7 +7,10 @@ def test_a_title_is_placed_as_a_behaviour_filing_a_rights_issue_or_a_watch_event
     placed = {"주요사항보고서(전환사채권발행결정)": "convertible_bond_issue",
               "최대주주변경을수반하는주식양수도계약체결": "share_transfer_contract",     # the second title rules
               "주요사항보고서(유상증자결정)": "rights_issue",
-              "횡령ㆍ배임혐의발생": "embezzlement",
+              "횡령ㆍ배임혐의발생": "embezzlement_suspected",                         # an allegation is not shown as a fact
+              "횡령ㆍ배임혐의진행사항": "embezzlement_suspected",
+              "횡령ㆍ배임사실확인": "embezzlement_confirmed",
+              "횡령ㆍ배임 사실확인(자회사의 주요경영사항)": "embezzlement_confirmed",
               "[기재정정]횡령ㆍ배임혐의발생": None,                                   # a later version is not a new event
               "[기재정정]주요사항보고서(유상증자결정)": None,
               "금전대여결정(대여기간연장)": None,
@@ -27,8 +32,8 @@ def test_each_company_gets_its_events_in_date_order_with_sizes_where_the_body_wa
     assert found["period"] == ["2022-01-05", "2023-05-15"]
     assert found["companies"] == [
         {"name": "가나다", "stock_code": "000010", "market": "K",        # the name on its latest filing
-         "events": [["2022-01-05", "debt_guarantee", "타인에대한채무보증결정", "20220105000002", "자기자본대비 5.85%"],
-                    ["2023-03-02", "lending", "금전대여결정", "20230302000001", ""]]},
+         "events": [["2022-01-05", "debt_guarantee", "타인에대한채무보증결정", "20220105000002", "자기자본대비 5.85%", 0],
+                    ["2023-03-02", "lending", "금전대여결정", "20230302000001", "", 0]]},
         {"name": "라마", "stock_code": "000020", "market": "E", "events": []}]   # searched for and found empty, not missing
 
 
@@ -36,3 +41,23 @@ def test_a_size_reads_as_the_form_s_own_item_and_value():
     assert size_text("자기자본대비(%)", 5.85) == "자기자본대비 5.85%"
     assert size_text("권면총액(원)", 3500000000.0) == "권면총액 3,500,000,000원"
     assert size_text("담보설정금액", 12.0) == "담보설정금액 12"
+
+
+def test_a_later_notice_about_the_same_matter_is_marked_as_a_follow_up():
+    def row(day: str, title: str, receipt: str) -> dict:
+        return {"dart_corp_code": "1", "company": "가나", "stock_code": "000010", "market": "K", "title": title,
+                "receipt_no": receipt, "published_at": day}
+
+    found = disclosure_histories([row("2020-05-08", "횡령ㆍ배임혐의발생", "1"), row("2020-06-19", "주권매매거래정지기간변경(상장적격성 실질심사 대상 결정)", "2"),
+                                  row("2022-03-03", "횡령ㆍ배임혐의진행사항", "3"), row("2022-05-02", "금전대여결정(기간변경)", "4"),
+                                  row("2022-06-01", "주권매매거래정지(투자자보호)", "5"), row("2022-06-20", "주권매매거래정지기간변경(투자자보호)", "6")], {})
+    assert [(event[1], event[5]) for event in found["companies"][0]["events"]] == [
+        ("embezzlement_suspected", 0), ("delisting_cause", 0),  # the halt's new period is how a delisting cause is first announced
+        ("embezzlement_suspected", 1), ("lending", 0), ("investor_protection_halt", 0), ("investor_protection_halt", 1)]
+
+
+def test_every_kind_has_a_name_a_lane_and_a_plain_explanation():
+    for kind, (label, lane, plain) in KINDS.items():
+        assert label and plain.endswith(("니다.", "요.")), kind
+        assert lane in ("지배권", "자금 조달", "타인 지원", "영업", "주의 사건"), kind
+        assert not re.search(r"(?<!자)회사", plain), kind  # one word for the entity on the page: 기업 (자회사 is a term of its own)

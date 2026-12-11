@@ -14,7 +14,13 @@ export function search(companies, query) {
 
 export function counts(events, kinds) {
   const watch = events.filter((event) => kinds[event[1]].lane === WATCH_LANE).length;
-  return { behaviour: events.length - watch, watch };
+  return { behaviour: events.length - watch, watch, followUp: events.filter((event) => event[5]).length };
+}
+
+// The terms a reader of this company's history meets, each with its plain explanation.
+export function glossary(events, kinds) {
+  const met = new Set(events.map((event) => event[1]));
+  return Object.entries(kinds).filter(([kind]) => met.has(kind)).map(([, term]) => term);
 }
 
 // The period is drawn from the first day of its first year to the last day of its last year.
@@ -32,5 +38,6 @@ export function marks(events, kinds, period, lanes = LANES) {
     along: (Date.parse(event[0]) - start) / (end - start),
     lane: lanes.indexOf(kinds[event[1]].lane),
     watch: kinds[event[1]].lane === WATCH_LANE,
+    followUp: Boolean(event[5]),
   }));
 }

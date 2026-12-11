@@ -29,7 +29,7 @@ def sizes(cases: list[dict]) -> dict[str, str]:
 def main():
     rows = titles(COLLECTED + BACKFILL)
     found = disclosure_histories(rows, sizes(behavior_cases(FACTS)(day=max(row["published_at"] for row in rows))))
-    found["kinds"] = {kind: {"label": label, "lane": lane} for kind, (label, lane) in KINDS.items()}
+    found["kinds"] = {kind: {"label": label, "lane": lane, "plain": plain} for kind, (label, lane, plain) in KINDS.items()}
     TARGET.parent.mkdir(parents=True, exist_ok=True)
     TARGET.write_text(json.dumps(found, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
     shutil.copyfile(FIGURE, TARGET.with_name(FIGURE.name))

@@ -30,12 +30,12 @@ def share(row: dict, group: str) -> float:
 
 def rows(main: dict, allotment: dict) -> list[dict]:
     """One row per behaviour: the share of each group as (low, high), equal unless the pairing rule moves it."""
-    found = [{"label": label, "primary": True, "note": "보정 후 유의" if main["all"]["behaviours"][kind]["kept"] else "유의하지 않음",
+    found = [{"label": label, "primary": True, "note": "통계적으로 유의 (다중 비교 보정 후)" if main["all"]["behaviours"][kind]["kept"] else "통계적으로 유의하지 않음",
               **{group: (share(main["all"]["behaviours"][kind], group),) * 2 for group in ("watch", "control")}}
              for kind, label in PRIMARY]
     for kind, label in REFERENCE:
         both = [allotment[pairing]["behaviours"][kind] for pairing in ("all", "one_candidate_is_enough")]
-        found.append({"label": label, "primary": False, "note": "짝짓기 방식에 따른 범위",
+        found.append({"label": label, "primary": False, "note": "집계 방식에 따라 달라지는 범위",
                       **{group: (min(share(row, group) for row in both), max(share(row, group) for row in both))
                          for group in ("watch", "control")}})
     return found
@@ -57,9 +57,9 @@ def figure(rows: list[dict], sets: int, controls: int) -> str:
         return (f'<text x="{at:.1f}" y="{y}" font-size="{size}" fill="{colour}" text-anchor="{anchor}" font-weight="{weight}"{over_the_scale}>'
                 f'{escape(words)}</text>')
 
-    parts, y = [], 124
-    sections = (("결과를 보기 전에 정한 가설", [row for row in rows if row["primary"]]),
-                ("참고: 결과를 본 뒤에 한 분석", [row for row in rows if not row["primary"]]))
+    parts, y = [], 142
+    sections = (("결과를 보기 전에 정해 둔 비교 항목 4개", [row for row in rows if row["primary"]]),
+                ("참고: 결과를 본 뒤에 추가한 분석", [row for row in rows if not row["primary"]]))
     for heading, members in sections:
         parts.append(text(24, y, heading, 12, MUTED, weight=600))
         for row in members:
@@ -76,8 +76,8 @@ def figure(rows: list[dict], sets: int, controls: int) -> str:
                       text(x(row["watch"][1]) + RADIUS + 6, track + 4, printed(row["watch"]), weight=600, halo=True)]
         y += 36
     parts += [text(x(tick), y - 14, f"{tick}%", 12, MUTED, "middle") for tick in range(0, AXIS_END + 1, 10)]
-    notes = (f"대응 묶음 {sets}개: 주의 기업 {sets}곳과, 사건 당시 시장과 자산 규모가 같은 비교군 {controls}곳. 원인이 아니라 선행 관계입니다.",
-             "범위로 그린 값은 정정 공시를 결정과 짝짓는 방식에 따라 달라지는 구간입니다. 근거: docs/benchmark/facts.md 6절.")
+    notes = (f"주의 기업 {sets}곳마다 같은 시장, 비슷한 자산 규모의 기업 {controls // sets}곳씩, 모두 {controls}곳과 비교했습니다. 먼저 나왔다는 뜻이지 원인이라는 뜻이 아닙니다.",
+             "막대로 그린 값은 정정 공시를 어느 결정에 연결하느냐에 따라 달라져서, 가장 좁게 센 값과 가장 넓게 센 값을 함께 그린 것입니다.")
     parts += [text(24, y + 12 + 18 * line, note, 12, MUTED) for line, note in enumerate(notes)]
     height = y + 12 + 18 * len(notes)
     summary = "; ".join(f'{row["label"]} 주의 기업 {printed(row["watch"])} 대 비교군 {printed(row["control"])}' for row in rows)
@@ -86,9 +86,9 @@ def figure(rows: list[dict], sets: int, controls: int) -> str:
             '<title id="title">주의 사건 전 1년 동안 이 공시를 낸 기업의 비율</title>', f'<desc id="desc">{escape(summary)}</desc>',
             f'<rect x="0.5" y="0.5" width="{WIDTH - 1}" height="{height - 1}" rx="8" fill="{SURFACE}" stroke="{LINE}"/>',
             text(24, 40, "주의 사건 전 1년 동안 이 공시를 낸 기업의 비율", 16, weight=600),
-            text(24, 62, "주의 기업은 첫 주의 사건일 이전 1년, 비교군은 같은 기간의 공시 제목으로 셌습니다.", 13, MUTED),
-            mark((0, 0), 84, WATCH).replace(f'x="{x(0) - RADIUS:.1f}"', 'x="24"'), text(42, 88, "주의 기업", 12),
-            mark((0, 0), 84, CONTROL).replace(f'x="{x(0) - RADIUS:.1f}"', 'x="110"'), text(128, 88, "비교군", 12)]
+            text(24, 62, "주의 기업은 첫 주의 사건 전 1년, 비교군은 같은 1년 동안 이 공시를 한 번이라도 냈는지 셌습니다.", 13, MUTED),
+            mark((0, 0), 84, WATCH).replace(f'x="{x(0) - RADIUS:.1f}"', 'x="24"'), text(42, 88, "주의 기업 (주의 사건이 있었던 기업)", 12),
+            mark((0, 0), 102, CONTROL).replace(f'x="{x(0) - RADIUS:.1f}"', 'x="24"'), text(42, 106, "비교군 (주의 사건이 없던 비슷한 기업)", 12)]
     return "\n".join([*head, *parts, "</svg>"]) + "\n"
 
 
