@@ -1,0 +1,38 @@
+from riskgraph.domain.disclosure_history import KINDS, disclosure_histories, history_kind, size_text
+
+
+def test_a_title_is_placed_as_a_behaviour_filing_a_rights_issue_or_a_watch_event():
+    placed = {"주요사항보고서(전환사채권발행결정)": "convertible_bond_issue",
+              "최대주주변경을수반하는주식양수도계약체결": "share_transfer_contract",     # the second title rules
+              "주요사항보고서(유상증자결정)": "rights_issue",
+              "횡령ㆍ배임혐의발생": "embezzlement",
+              "[기재정정]횡령ㆍ배임혐의발생": None,                                   # a later version is not a new event
+              "[기재정정]주요사항보고서(유상증자결정)": None,
+              "금전대여결정(대여기간연장)": None,
+              "분기보고서 (2023.03)": None}
+    assert {title: history_kind(title) for title in placed} == placed
+    assert set(placed.values()) - {None} <= set(KINDS)
+
+
+def test_each_company_gets_its_events_in_date_order_with_sizes_where_the_body_was_read():
+    rows = [{"dart_corp_code": "1", "company": "가나", "stock_code": "000010", "market": "K", "title": "금전대여결정",
+             "receipt_no": "20230302000001", "published_at": "2023-03-02"},
+            {"dart_corp_code": "1", "company": "가나다", "stock_code": "000010", "market": "K", "title": "타인에대한채무보증결정",
+             "receipt_no": "20220105000002", "published_at": "2022-01-05"},
+            {"dart_corp_code": "1", "company": "가나다", "stock_code": "000010", "market": "K", "title": "분기보고서 (2023.03)",
+             "receipt_no": "20230515000003", "published_at": "2023-05-15"},
+            {"dart_corp_code": "2", "company": "라마", "stock_code": "000020", "market": "E", "title": "사업보고서 (2022.12)",
+             "receipt_no": "20230320000004", "published_at": "2023-03-20"}]
+    found = disclosure_histories(rows, {"20220105000002": "자기자본대비 5.85%"})
+    assert found["period"] == ["2022-01-05", "2023-05-15"]
+    assert found["companies"] == [
+        {"name": "가나다", "stock_code": "000010", "market": "K",        # the name on its latest filing
+         "events": [["2022-01-05", "debt_guarantee", "타인에대한채무보증결정", "20220105000002", "자기자본대비 5.85%"],
+                    ["2023-03-02", "lending", "금전대여결정", "20230302000001", ""]]},
+        {"name": "라마", "stock_code": "000020", "market": "E", "events": []}]   # searched for and found empty, not missing
+
+
+def test_a_size_reads_as_the_form_s_own_item_and_value():
+    assert size_text("자기자본대비(%)", 5.85) == "자기자본대비 5.85%"
+    assert size_text("권면총액(원)", 3500000000.0) == "권면총액 3,500,000,000원"
+    assert size_text("담보설정금액", 12.0) == "담보설정금액 12"
