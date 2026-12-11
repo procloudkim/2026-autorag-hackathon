@@ -1,3 +1,4 @@
+from riskgraph.domain import watch_events
 from riskgraph.domain.watch_events import behaviour_counts, benjamini_hochberg, comparison, mantel_haenszel
 
 
@@ -52,3 +53,28 @@ def test_a_chooser_answer_outside_the_shortlist_is_no_answer():
     catalog = lambda **_: [entry]  # noqa: E731
     facts = lambda **_: [{"document_id": "A", "form": "타인에대한채무보증결정", "base_form": "타인에대한채무보증결정", "value_text": "1"}]  # noqa: E731
     assert answer(catalog, facts, "가나", "채무보증금액은?", "2023-08-31", choose=lambda question, candidates: 7) == []
+
+
+def test_a_rights_issue_is_retitled_third_party_by_the_method_of_its_latest_version():
+    filings = [("2022-03-02", "주요사항보고서(유상증자결정)", "A1"),            # never refiled: found by its own number
+               ("2022-05-02", "주요사항보고서(유상증자결정)", "B1"),            # refiled: only the last version has a method
+               ("2022-05-20", "[기재정정]주요사항보고서(유상증자결정)", "B2"),
+               ("2022-07-01", "유상증자결정(종속회사의주요경영사항)", "S1"),    # a subsidiary's decision is not the company's
+               ("2022-08-01", "금전대여결정", "L1")]
+    methods = {"A1": "주주배정증자", "B2": "제3자배정증자", "S1": "제3자배정증자"}
+    assert watch_events.allotment_titles(filings, methods) == [
+        ("2022-03-02", "주요사항보고서(유상증자결정)"), ("2022-05-02", watch_events.THIRD_PARTY_TITLE),
+        ("2022-05-20", "[기재정정]주요사항보고서(유상증자결정)"), ("2022-07-01", "유상증자결정(종속회사의주요경영사항)"),
+        ("2022-08-01", "금전대여결정")]
+    kinds = [watch_events.behaviour_filing(title, forms=watch_events.ALLOTMENT_FORMS) for _, title in watch_events.allotment_titles(filings, methods)]
+    assert kinds == ["other_rights_issue", "third_party_allotment", None, None, None]
+
+
+def test_when_later_versions_disagree_the_strict_rule_needs_all_of_them_and_the_loose_rule_one():
+    filings = [("2022-05-02", "주요사항보고서(유상증자결정)", "B1"), ("2022-06-02", "주요사항보고서(유상증자결정)", "C1"),
+               ("2022-06-20", "[기재정정]주요사항보고서(유상증자결정)", "B2"), ("2022-06-21", "[기재정정]주요사항보고서(유상증자결정)", "C2")]
+    methods = {"B2": "제3자배정증자", "C2": "일반공모증자"}
+    third = lambda found: [day for day, title in found if title == watch_events.THIRD_PARTY_TITLE]  # noqa: E731
+    assert third(watch_events.allotment_titles(filings, methods)) == []
+    assert third(watch_events.allotment_titles(filings, methods, every_candidate=False)) == ["2022-05-02", "2022-06-02"]
+    assert third(watch_events.allotment_titles(filings[:1], {})) == []  # no answer from the API: stays a rights issue of unknown method

@@ -1,0 +1,131 @@
+{
+  "run": "case-compare-allotment",
+  "seed": 4002,
+  "look_back_days": 365,
+  "reference_only": true,
+  "all": {
+    "sets": 182,
+    "behaviours": {
+      "third_party_allotment": {
+        "watch_with": 47,
+        "watch": 182,
+        "control_with": 62,
+        "controls": 728,
+        "watch_per_year": 0.407,
+        "control_per_year": 0.121,
+        "odds_ratio": 4.000000000000001,
+        "p_value": 1.5217688325725664e-10
+      },
+      "other_rights_issue": {
+        "watch_with": 13,
+        "watch": 182,
+        "control_with": 29,
+        "controls": 728,
+        "watch_per_year": 0.071,
+        "control_per_year": 0.043,
+        "odds_ratio": 1.8518518518518514,
+        "p_value": 0.10942542012800505
+      }
+    }
+  },
+  "severe": {
+    "sets": 96,
+    "behaviours": {
+      "third_party_allotment": {
+        "watch_with": 23,
+        "watch": 96,
+        "control_with": 33,
+        "controls": 384,
+        "watch_per_year": 0.354,
+        "control_per_year": 0.12,
+        "odds_ratio": 3.4583333333333326,
+        "p_value": 4.551543025753227e-05
+      },
+      "other_rights_issue": {
+        "watch_with": 7,
+        "watch": 96,
+        "control_with": 16,
+        "controls": 384,
+        "watch_per_year": 0.073,
+        "control_per_year": 0.047,
+        "odds_ratio": 1.7999999999999996,
+        "p_value": 0.3166392991960314
+      }
+    }
+  },
+  "unfaithful_only": {
+    "sets": 80,
+    "behaviours": {
+      "third_party_allotment": {
+        "watch_with": 22,
+        "watch": 80,
+        "control_with": 24,
+        "controls": 320,
+        "watch_per_year": 0.475,
+        "control_per_year": 0.106,
+        "odds_ratio": 5.57142857142857,
+        "p_value": 8.481853635988265e-07
+      },
+      "other_rights_issue": {
+        "watch_with": 5,
+        "watch": 80,
+        "control_with": 13,
+        "controls": 320,
+        "watch_per_year": 0.062,
+        "control_per_year": 0.041,
+        "odds_ratio": 1.5833333333333333,
+        "p_value": 0.5906786252963067
+      }
+    }
+  },
+  "both_checks": {
+    "sets": 138,
+    "behaviours": {
+      "third_party_allotment": {
+        "watch_with": 32,
+        "watch": 138,
+        "control_with": 39,
+        "controls": 501,
+        "watch_per_year": 0.326,
+        "control_per_year": 0.11,
+        "odds_ratio": 3.681318681318682,
+        "p_value": 1.1935016485651894e-06
+      },
+      "other_rights_issue": {
+        "watch_with": 7,
+        "watch": 138,
+        "control_with": 18,
+        "controls": 501,
+        "watch_per_year": 0.051,
+        "control_per_year": 0.036,
+        "odds_ratio": 1.4058577405857737,
+        "p_value": 0.5858253500935918
+      }
+    }
+  },
+  "one_candidate_is_enough": {
+    "sets": 182,
+    "behaviours": {
+      "third_party_allotment": {
+        "watch_with": 47,
+        "watch": 182,
+        "control_with": 63,
+        "controls": 728,
+        "watch_per_year": 0.418,
+        "control_per_year": 0.126,
+        "odds_ratio": 3.9069767441860477,
+        "p_value": 2.659056028853471e-10
+      },
+      "other_rights_issue": {
+        "watch_with": 11,
+        "watch": 182,
+        "control_with": 27,
+        "controls": 728,
+        "watch_per_year": 0.06,
+        "control_per_year": 0.037,
+        "odds_ratio": 1.6799999999999995,
+        "p_value": 0.23330333740696602
+      }
+    }
+  }
+}

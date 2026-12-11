@@ -10,9 +10,10 @@ import sys
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 
+import case_allotment  # noqa: E402
 from case_sample import BACKFILL, COLLECTED, SETS, SETS_24, titles  # noqa: E402
-from riskgraph.domain.watch_events import (behaviour_filing, benjamini_hochberg, comparison, narrowed,  # noqa: E402
-                                           watch_companies)
+from riskgraph.domain.watch_events import (ALLOTMENT_FORMS, allotment_titles, behaviour_filing, benjamini_hochberg,  # noqa: E402
+                                           comparison, narrowed, watch_companies)
 
 # Fixed before any result was seen (ADR 4002.14). The other behaviours are reported for reference only.
 PRIMARY = ("convertible_bond_issue", "controlling_stake_pledged", "lending", "controlling_shareholder_change")
@@ -27,12 +28,21 @@ def report(sets: list[dict], by_company: dict, include_subsidiary: bool = False)
     return {"sets": len(sets), "behaviours": found}
 
 
+def allotment_report(sets: list[dict], filings: dict, methods: dict, every_candidate: bool = True) -> dict:
+    """Reference only (ADR 4002.19): third-party rights issues apart from the others, counted the way the main run counts."""
+    by_company = {code: allotment_titles(rows, methods.get(code, {}), every_candidate) for code, rows in filings.items()}
+    return {"sets": len(sets), "behaviours": comparison(sets, by_company, forms=ALLOTMENT_FORMS)}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--record", action="store_true", help="keep this run under docs/benchmark/runs/")
     parser.add_argument("--show", type=int, default=0, help="print the behaviour filings of this many seeded sets, to recount by hand")
     parser.add_argument("--two-years", action="store_true", help="the secondary comparison: two years before the event")
+    parser.add_argument("--allotment", action="store_true", help="the reference comparison of rights issues by allotment method")
     args = parser.parse_args()
+    if args.allotment and args.two_years:
+        parser.error("allotment methods were downloaded for the one-year sets only")
     fixed = json.loads((SETS_24 if args.two_years else SETS).read_text(encoding="utf-8"))
     sets, by_company = fixed["sets"], {}
     for row in titles(COLLECTED + BACKFILL if args.two_years else COLLECTED):
@@ -61,6 +71,18 @@ def main():
               "no_event_since_2019": report(narrowed(sets, no_earlier_event), by_company),
               "seen_through_the_window": report(narrowed(sets, seen_through_the_window), by_company),
               "both_checks": report(narrowed(narrowed(sets, no_earlier_event), seen_through_the_window), by_company)}
+    if args.allotment:
+        filings, methods = case_allotment.receipts_by_company(titles(COLLECTED)), case_allotment.methods()
+        missing = set(case_allotment.with_a_rights_issue(sets, filings)) - set(methods)
+        if missing:  # an unasked company would be read as "no third-party allotment"
+            raise SystemExit(f"run case_allotment.py first: {len(missing)} companies have no downloaded method")
+        both = narrowed(narrowed(sets, no_earlier_event), seen_through_the_window)
+        result = {"run": "case-compare-allotment", "seed": fixed["seed"], "look_back_days": fixed["look_back_days"], "reference_only": True,
+                  "all": allotment_report(sets, filings, methods),
+                  "severe": allotment_report([one for one in sets if one["stratum"] == "severe"], filings, methods),
+                  "unfaithful_only": allotment_report([one for one in sets if one["stratum"] == "unfaithful_only"], filings, methods),
+                  "both_checks": allotment_report(both, filings, methods),
+                  "one_candidate_is_enough": allotment_report(sets, filings, methods, every_candidate=False)}
     print(json.dumps(result, ensure_ascii=False))
     for one in random.Random(fixed["seed"]).sample(sets, args.show):
         print(f"\n== {one['watch']['company']} cut-off {one['cut_off']} window from {one['window_start']}")

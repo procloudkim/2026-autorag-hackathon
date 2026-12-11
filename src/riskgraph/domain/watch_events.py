@@ -44,6 +44,11 @@ BEHAVIOUR_FORMS = (
 REFILED = re.compile(r"\[[^\]]*(정정|첨부)[^\]]*\]")  # a later version of a filing already counted
 UNDONE = re.compile(r"해제|취소|철회|안내공시")           # a decision withdrawn, or the exchange's notice of one
 SUBSIDIARY = re.compile(r"자회사의주요경영사항|종속회사의주요경영사항")
+# The reference comparison of rights issues (ADR 4002.19): the method is not in the title, so a decision found to be a
+# third-party allotment is retitled before the same counting runs with these two forms.
+RIGHTS_ISSUE = re.compile(r"^(주요사항보고서\()?유상증자결정")
+THIRD_PARTY_TITLE = "제3자배정유상증자결정(증자방식조회)"  # no filing carries this title
+ALLOTMENT_FORMS = (("third_party_allotment", re.compile("^" + re.escape(THIRD_PARTY_TITLE) + "$")), ("other_rights_issue", RIGHTS_ISSUE))
 EXCHANGE_MARKET = {"8": "Y", "9": "K", "6": "N"}  # ninth digit of a receipt number: main board, KOSDAQ, KONEX
 
 
@@ -59,14 +64,35 @@ def watch_event(title: str) -> str | None:
     return next((kind for kind, pattern in WATCH_KEYWORDS if pattern.search(flat)), None)
 
 
-def behaviour_filing(title: str, include_subsidiary: bool = False) -> str | None:
+def behaviour_filing(title: str, include_subsidiary: bool = False, forms=BEHAVIOUR_FORMS) -> str | None:
     """The behaviour a title announces as the company's own first decision, if any."""
     if REFILED.search(title):
         return None
     flat = _flat(title)
     if UNDONE.search(flat) or (SUBSIDIARY.search(flat) and not include_subsidiary):
         return None
-    return next((kind for kind, pattern in BEHAVIOUR_FORMS if pattern.search(flat)), None)
+    return next((kind for kind, pattern in forms if pattern.search(flat)), None)
+
+
+def allotment_titles(filings: Iterable[tuple[str, str, str]], methods: Mapping[str, str],
+                     every_candidate: bool = True) -> list[tuple[str, str]]:
+    """A company's filings as (day, title), each first-filed rights-issue decision found to be a third-party allotment retitled.
+
+    `filings` are (day, title, receipt number). `methods` holds the method under the receipt number of each decision's latest
+    version, which is all the API gives. A decision never refiled is found by its own number.
+    shortcut: titles do not say which decision a refiled version belongs to, so any later one may be its latest. All of them
+    must be third-party, or with `every_candidate` off one is enough; read the filing bodies if the two bounds drift apart."""
+    filings = sorted(filings)
+    retitled = []
+    for day, title, receipt in filings:
+        if behaviour_filing(title, forms=ALLOTMENT_FORMS) == "other_rights_issue":
+            found = [methods[receipt]] if receipt in methods else [
+                methods[later] for later_day, later_title, later in filings if later_day >= day and REFILED.search(later_title) and later in methods]
+            third_party = ["제3자배정" in method for method in found]
+            if third_party and (all if every_candidate else any)(third_party):
+                title = THIRD_PARTY_TITLE
+        retitled.append((day, title))
+    return retitled
 
 
 def market_on(day: str, filings: Iterable[tuple[str, str]]) -> str | None:
@@ -238,11 +264,11 @@ def matched_sets(companies: Mapping[str, dict], seed: int, controls: int, look_b
 
 
 def behaviour_counts(filings: Iterable[tuple[str, str]], window_start: str, cut_off: str,
-                     include_subsidiary: bool = False) -> dict[str, int]:
+                     include_subsidiary: bool = False, forms=BEHAVIOUR_FORMS) -> dict[str, int]:
     """How many 행동 공시 of each kind a company filed from the window's first day up to the day before the cut-off."""
     counts: dict[str, int] = {}
     for day, title in filings:
-        kind = behaviour_filing(title, include_subsidiary) if window_start <= day < cut_off else None
+        kind = behaviour_filing(title, include_subsidiary, forms) if window_start <= day < cut_off else None
         if kind:
             counts[kind] = counts.get(kind, 0) + 1
     return counts
@@ -277,16 +303,16 @@ def benjamini_hochberg(p_values: Mapping[str, float | None], q: float) -> set[st
 
 
 def comparison(sets: Iterable[Mapping], titles: Mapping[str, list[tuple[str, str]]],
-               include_subsidiary: bool = False) -> dict[str, dict]:
+               include_subsidiary: bool = False, forms=BEHAVIOUR_FORMS) -> dict[str, dict]:
     """Per behaviour: how many 주의 기업 and 비교군 had it in their window, the yearly rate, and the matched test."""
     sets = list(sets)
     result = {}
-    counted = [(one, [behaviour_counts(titles.get(member["corp_code"], []), one["window_start"], one["cut_off"], include_subsidiary)
+    counted = [(one, [behaviour_counts(titles.get(member["corp_code"], []), one["window_start"], one["cut_off"], include_subsidiary, forms)
                       for member in (one["watch"], *one["controls"])]) for one in sets]
     years = sum((date.fromisoformat(one["cut_off"]) - date.fromisoformat(one["window_start"])).days / 365 for one in sets)
     control_years = sum((date.fromisoformat(one["cut_off"]) - date.fromisoformat(one["window_start"])).days / 365 * len(one["controls"])
                         for one in sets)
-    for kind, _ in BEHAVIOUR_FORMS:
+    for kind, _ in forms:
         tables, watch_filings, control_filings = [], 0, 0
         for one, members in counted:
             watch, others = members[0].get(kind, 0), [member.get(kind, 0) for member in members[1:]]
