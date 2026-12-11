@@ -206,6 +206,9 @@ def main():
     parser.add_argument("command", choices=["build", "review"])
     args = parser.parse_args()
     rows, raw = bench_corpus.selected(bench_corpus.index_rows()), bench_corpus.WORK / "raw"
+    originals = ROOT / "db/seed/bench/corpus-b-originals.json"  # originals of loaded corrections, outside the two weeks
+    known = {row["receipt_no"] for row in rows}
+    rows += [row for row in json.loads(originals.read_text(encoding="utf-8")) if row["receipt_no"] not in known] if originals.is_file() else []
     if args.command == "review":
         target = ROOT / ".scratch/bench/facts-review.md"
         write_review(rows, raw, target)
