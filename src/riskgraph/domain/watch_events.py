@@ -51,7 +51,8 @@ def watch_companies(rows: Iterable[Mapping]) -> dict[str, dict]:
         if not kind or SHELL_COMPANY.search(row["company"]):
             continue
         entry = found.setdefault(row["dart_corp_code"], {
-            "company": row["company"], "stock_code": row.get("stock_code"), "first_event_day": row["published_at"],
+            "company": row["company"], "stock_code": row.get("stock_code"), "market": row.get("market"),
+            "first_event_day": row["published_at"],
             "left_censored": bool(FOLLOW_UP.search(_flat(row["title"]))), "events": {}})
         entry["events"].setdefault(kind, {"day": row["published_at"], "receipt_no": row["receipt_no"], "title": row["title"]})
     return found
@@ -97,3 +98,29 @@ def news_status(item: Mapping, companies: Mapping[str, dict], asked: Mapping[str
     if any(near(event["day"]) for entry in matched for event in entry["events"].values()):
         return "confirmed"
     return "inquiry_only" if any(near(day) for day in (asked or {}).get(code, [])) else "news_only"
+
+
+def comparison_sample(watch: Mapping[str, dict], others: Mapping[str, dict], seed: int, size: int, earliest: str) -> list[dict]:
+    """주의 기업 paired with 비교군 companies of the same market, chosen by seed before any result is seen.
+
+    A watch company qualifies when its first event day is known and not before `earliest`, so that the look-back
+    period lies inside what was collected. Each control takes its pair's first event day as its own cut-off."""
+    import random
+
+    chooser = random.Random(seed)
+    eligible = sorted(code for code, entry in watch.items() if not entry["left_censored"] and entry["first_event_day"] >= earliest)
+    pool: dict[str, list[str]] = {}
+    for code in sorted(others):
+        pool.setdefault(others[code]["market"], []).append(code)
+    for codes in pool.values():
+        chooser.shuffle(codes)
+    pairs = []
+    for code in chooser.sample(eligible, min(size, len(eligible))):
+        controls = pool.get(watch[code]["market"], [])
+        if not controls:
+            continue
+        control = controls.pop()
+        pairs.append({"cut_off": watch[code]["first_event_day"],
+                      "watch": {"corp_code": code, "company": watch[code]["company"], "stock_code": watch[code]["stock_code"]},
+                      "control": {"corp_code": control, "company": others[control]["company"], "stock_code": others[control]["stock_code"]}})
+    return pairs

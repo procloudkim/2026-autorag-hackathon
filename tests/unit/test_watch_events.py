@@ -50,3 +50,20 @@ def test_a_news_item_is_sorted_by_what_was_filed_near_its_date():
     assert status(company="가나", event_day="2023") == "confirmed"
     assert status(company="가나", event_day=None) == "undated"
     assert status(company="다라", stock_code="000009", event_day="2023-10") == "inquiry_only"
+
+
+def test_the_comparison_sample_is_repeatable_and_pairs_each_watch_company_with_a_control_of_its_market():
+    from riskgraph.domain.watch_events import comparison_sample
+
+    watch = {str(n): {"company": f"주의{n}", "stock_code": f"{n:06d}", "market": "K" if n % 2 else "Y",
+                      "first_event_day": f"2023-0{1 + n % 9}-15", "left_censored": n == 3, "events": {}} for n in range(1, 9)}
+    watch["9"] = {"company": "이른", "stock_code": "000009", "market": "K", "first_event_day": "2022-05-01", "left_censored": False, "events": {}}
+    others = {f"c{n}": {"company": f"비교{n}", "stock_code": f"9{n:05d}", "market": "K" if n % 2 else "Y"} for n in range(1, 30)}
+    first = comparison_sample(watch, others, seed=4002, size=4, earliest="2023-01-01")
+    assert first == comparison_sample(watch, others, seed=4002, size=4, earliest="2023-01-01")
+    assert first != comparison_sample(watch, others, seed=7, size=4, earliest="2023-01-01")
+    assert len(first) == 4 and len({pair["control"]["corp_code"] for pair in first}) == 4
+    for pair in first:
+        assert pair["watch"]["corp_code"] not in ("3", "9")  # unknown first day, or too early for a two-year look back
+        assert others[pair["control"]["corp_code"]]["market"] == watch[pair["watch"]["corp_code"]]["market"]
+        assert pair["cut_off"] == watch[pair["watch"]["corp_code"]]["first_event_day"]
