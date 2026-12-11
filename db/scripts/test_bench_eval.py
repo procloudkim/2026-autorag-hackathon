@@ -62,6 +62,13 @@ def test_items_without_gold_are_counted_apart_from_the_recall_average():
     assert report["scored_items"] == 0 and report["abstain_items"] == ["A9"]
 
 
+def test_rejected_items_are_kept_on_record_but_not_scored():
+    rejected = item("A1", "2023-08-31", [[{"document_id": "D2", "quote": "합계(주식등의 수) 13,256,667"}]])
+    rejected["review"] = {"status": "rejected"}
+    report = bench_eval.evaluate([rejected], LIBRARY, ks=(2,))
+    assert report["scored_items"] == 0 and report["rejected_items"] == ["A1"]
+
+
 def test_review_sheet_round_trip_records_the_decision_and_the_correction(tmp_path):
     items = [item("A1", "2023-08-31", [[{"document_id": "D2", "quote": "합계(주식등의 수) 13,256,667"}]])]
     sheet = tmp_path / "sheet.csv"

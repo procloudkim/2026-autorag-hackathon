@@ -107,7 +107,8 @@ def evaluate(items, library, ks=(4, 10), embed=None):
     """Every arm sees the same question, the same pool and the same as-of mask; gold never enters the pool."""
     pieces, headers = corpus(library)
     by_id = {piece.id: piece for piece in pieces}
-    scored = [item for item in items if item["gold"]]
+    rejected = [item["id"] for item in items if item["review"]["status"] == "rejected"]
+    scored = [item for item in items if item["gold"] and item["id"] not in rejected]
     keyword = keyword_ranker()
     rows = []
     for layout in ("P", "H"):
@@ -138,7 +139,8 @@ def evaluate(items, library, ks=(4, 10), embed=None):
                     reciprocal_rank(needs(item), [by_id[i] for i in by_item[item["id"]]], max(ks)) for item in scored)
                 row["ranked"] = {item_id: ids[:max(ks)] for item_id, ids in by_item.items()}
                 rows.append(row)
-    return {"scored_items": len(scored), "abstain_items": [item["id"] for item in items if not item["gold"]], "rows": rows}
+    return {"scored_items": len(scored), "abstain_items": [item["id"] for item in items if not item["gold"]],
+            "rejected_items": rejected, "rows": rows}
 
 
 def _mean(values):
