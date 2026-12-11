@@ -1,0 +1,48 @@
+name: history-refresh
+
+# Once a day: add yesterday's filings to the public lookup's data file and deploy it (docs/adr/4003, row 4003.11).
+# The file the site serves is the state. Nothing is written back to the repository.
+on:
+  schedule:
+    - cron: "30 21 * * *" # 06:30 in Seoul, when the previous day's list is complete
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: history-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Start from the file the site serves now
+        run: |
+          curl -fsS --retry 3 https://riskgraph-history.vercel.app/data.json -o "$RUNNER_TEMP/base.json" \
+            || cp deploy/history/data.json "$RUNNER_TEMP/base.json"
+      - name: Put the OpenDART key where the scripts read it
+        env:
+          OPENDART_API_KEY: ${{ secrets.OPENDART_API_KEY }}
+        run: |
+          install -d -m 700 "$HOME/.config" "$HOME/.config/riskgraph"
+          (umask 077 && printf '%s' "$OPENDART_API_KEY" | tr -d '\r\n' > "$HOME/.config/riskgraph/dart.key")
+      - name: Add the filings up to yesterday
+        run: python -B db/scripts/history_refresh.py "$RUNNER_TEMP/base.json" deploy/history/data.json
+      - name: Check the page's own logic
+        run: node --test deploy/history/history.test.mjs
+      - name: Deploy
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: npx --yes vercel@68 deploy deploy/history --prod --yes --token "$VERCEL_TOKEN"

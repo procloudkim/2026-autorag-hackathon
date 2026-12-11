@@ -108,3 +108,19 @@ def disclosure_histories(rows: Iterable[Mapping], sizes: Mapping[str, str]) -> d
     listed = sorted(companies.values(), key=lambda company: (company["name"], company["stock_code"]))
     return {"period": [days[0], days[-1]] if days else [],
             "companies": [{key: company[key] for key in ("name", "stock_code", "market", "events")} for company in listed]}
+
+
+def extended(histories: Mapping, rows: Iterable[Mapping], through: str) -> dict:
+    """The histories with later filings added: what the daily refresh does to the public data file (ADR 4003.11).
+
+    A company is found by its stock code, a filing already there is not added twice, and `through` becomes the last day covered."""
+    companies = {company["stock_code"]: {**company, "events": list(company["events"])} for company in histories["companies"]}
+    for row in sorted(rows, key=lambda row: (row["published_at"], row["receipt_no"])):
+        company = companies.setdefault(row["stock_code"], {"stock_code": row["stock_code"], "events": []})
+        company.update(name=row["company"], market=row["market"])  # the latest filing names it
+        kind = history_kind(row["title"])
+        if kind and all(event[3] != row["receipt_no"] for event in company["events"]):
+            company["events"].append([row["published_at"], kind, row["title"], row["receipt_no"], "", int(follows_up(kind, row["title"]))])
+    listed = sorted(companies.values(), key=lambda company: (company["name"], company["stock_code"]))
+    return {**histories, "period": [histories["period"][0], through],
+            "companies": [{key: company[key] for key in ("name", "stock_code", "market", "events")} for company in listed]}

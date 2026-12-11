@@ -1,4 +1,4 @@
-import { LANES, counts, glossary, isWatch, marks, option, ranking, search, years } from "./history.mjs";
+import { LANES, counts, glossary, isWatch, marks, option, ranking, search, yearEnding, years } from "./history.mjs";
 
 const SVG = "http://www.w3.org/2000/svg";
 const MARKETS = { Y: "지금 유가증권시장에 상장되어 있습니다", K: "지금 코스닥에 상장되어 있습니다", N: "지금 코넥스에 상장되어 있습니다", E: "지금은 상장되어 있지 않습니다" };
@@ -108,14 +108,14 @@ function lookUp(query, remember = true) {
   result.replaceChildren(el("p", { text: `기업 ${found.length}곳을 찾았습니다. 아래에서 하나를 고르면 됩니다.` }), el("ul", { class: "choices" }, ...choices));
 }
 
-// The landing board: the companies with the most kinds of trouble and measure in the latest year of the data.
+// The landing board: the companies with the most kinds of trouble and measure in the twelve months the data ends with.
 function board() {
-  const year = data.period[1].slice(0, 4);
+  const to = data.period[1], from = yearEnding(to);
   const withDelisted = document.getElementById("with-delisted").checked;
-  const rows = ranking(data.companies, data.kinds, year, withDelisted);
+  const rows = ranking(data.companies, data.kinds, from, to, withDelisted);
   const among = withDelisted ? "상장폐지된 기업까지 포함하면" : "지금 상장된 기업 가운데";
-  document.getElementById("ranking-note").textContent = `아래 ${TOP_RANKS}곳은 ${year}년 한 해 동안 문제와 조치를 알린 공시의 종류가 가장 많았던 기업입니다. 기업을 누르면 그 기업의 공시 이력이 아래에 열립니다.`;
-  document.getElementById("ranking-count").textContent = `${among} ${year}년에 이런 공시가 한 건 이상 있었던 곳은 ${rows.length}곳입니다. 위 목록은 그중 상위 ${TOP_RANKS}곳입니다.`;
+  document.getElementById("ranking-note").textContent = `아래 ${TOP_RANKS}곳은 ${from}부터 ${to}까지 1년 동안 문제와 조치를 알린 공시의 종류가 가장 많았던 기업입니다. 기업을 누르면 그 기업의 공시 이력이 아래에 열립니다.`;
+  document.getElementById("ranking-count").textContent = `${among} 이 1년 동안 이런 공시가 한 건 이상 있었던 곳은 ${rows.length}곳입니다. 위 목록은 그중 상위 ${TOP_RANKS}곳입니다. 순위는 하루에 한 번 전날 공시까지 넣어 다시 매깁니다.`;
   const items = rows.slice(0, TOP_RANKS).map((row, index) => {
     const open = el("button", { type: "button", class: "rank-item" },
       el("span", { class: "rank", text: `${index + 1}` }),
@@ -148,7 +148,7 @@ async function start() {
   const withEvents = data.companies.filter((company) => company.events.length).length;
   const month = (day) => `${day.slice(0, 4)}년 ${Number(day.slice(5, 7))}월`;
   const total = data.companies.length.toLocaleString("ko-KR");
-  document.getElementById("coverage").textContent = `이 화면에는 상장사 ${total}곳이 ${month(data.period[0])}부터 ${month(data.period[1])}까지 낸 공시의 제목이 들어 있습니다. 나중에 상장폐지된 기업도 들어 있습니다. 모은 공시는 주요사항보고, 지분공시, 거래소공시 세 갈래입니다. 사업보고서처럼 해마다 또는 분기마다 내는 정기보고서와 ${Number(data.period[1].slice(0, 4)) + 1}년 이후 공시는 없습니다. ${total}곳 가운데 ${withEvents.toLocaleString("ko-KR")}곳에 아래에서 설명하는 세 가지 공시가 한 건 이상 있습니다.`;
+  document.getElementById("coverage").textContent = `이 화면에는 상장사 ${total}곳이 ${month(data.period[0])}부터 ${month(data.period[1])}까지 낸 공시의 제목이 들어 있습니다. 나중에 상장폐지된 기업도 들어 있습니다. 모은 공시는 주요사항보고, 지분공시, 거래소공시 세 갈래입니다. 사업보고서처럼 해마다 또는 분기마다 내는 정기보고서는 없습니다. 자료는 하루에 한 번 전날 공시까지 넣어 갱신합니다. ${total}곳 가운데 ${withEvents.toLocaleString("ko-KR")}곳에 아래에서 설명하는 세 가지 공시가 한 건 이상 있습니다.`;
   document.getElementById("all-terms").replaceChildren(...Object.values(data.kinds).flatMap((term) => [el("dt", { text: `${term.label} (${term.lane})` }), el("dd", { text: term.plain })]));
   document.getElementById("companies").replaceChildren(...data.companies.map((company) => el("option", { value: option(company) })));
   board();

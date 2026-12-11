@@ -45,13 +45,21 @@ export function marks(events, kinds, period, lanes = LANES) {
   }));
 }
 
-// Companies by the troubles they told and the measures taken against them in one year: more kinds first, then more filings.
+// The day one year before `day`, plus one: with `day` it bounds the twelve months the ranking looks at.
+export function yearEnding(day) {
+  const start = new Date(`${day}T00:00:00Z`);
+  start.setUTCDate(start.getUTCDate() + 1);  // the day after first, so a year ending on 29 February starts on 1 March
+  start.setUTCFullYear(start.getUTCFullYear() - 1);
+  return start.toISOString().slice(0, 10);
+}
+
+// Companies by the troubles they told and the measures taken against them from one day to another: more kinds first, then more filings.
 // A follow-up is not counted, and a company no longer listed is left out unless asked for. This is a sort of counts, not a score.
-export function ranking(companies, kinds, year, withDelisted = false) {
+export function ranking(companies, kinds, from, to, withDelisted = false) {
   return companies
     .filter((company) => withDelisted || company.market !== "E")
     .map((company) => {
-      const found = company.events.filter((event) => isWatch(kinds[event[1]].lane) && event[0].startsWith(year) && !event[5]);
+      const found = company.events.filter((event) => isWatch(kinds[event[1]].lane) && event[0] >= from && event[0] <= to && !event[5]);
       return { company, count: found.length, kinds: [...new Set(found.map((event) => event[1]))], last: found.map((event) => event[0]).sort().pop() };
     })
     .filter((row) => row.count)

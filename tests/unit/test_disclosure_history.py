@@ -76,3 +76,29 @@ def test_troubles_a_company_reports_and_measures_the_exchange_takes_sit_in_separ
     assert told == {"embezzlement_suspected", "embezzlement_confirmed", "rehabilitation", "accounting_violation"}
     assert taken == {"unfaithful_disclosure", "delisting_decision", "delisting_cause", "managed_issue", "rumour_halt",
                      "investor_protection_halt", "report_not_filed"}
+
+
+def test_later_filings_extend_the_histories_without_repeating_what_is_there():
+    from riskgraph.domain.disclosure_history import extended
+
+    base = {"period": ["2019-01-02", "2023-12-29"], "kinds": {"lending": {}},
+            "companies": [{"name": "가나", "stock_code": "000010", "market": "K",
+                           "events": [["2023-03-02", "lending", "금전대여결정", "20230302000001", "자기자본대비 3%", 0]]}]}
+
+    def row(day: str, title: str, receipt: str, code: str = "000010", name: str = "가나", market: str = "K") -> dict:
+        return {"dart_corp_code": "x", "company": name, "stock_code": code, "market": market, "title": title,
+                "receipt_no": receipt, "published_at": day}
+
+    found = extended(base, [row("2023-03-02", "금전대여결정", "20230302000001"),                      # already there
+                            row("2024-02-01", "관리종목지정", "20240201000002", name="가나홀딩스", market="E"),
+                            row("2024-02-05", "분기보고서 (2023.12)", "20240205000003", name="가나홀딩스", market="E"),  # not shown
+                            row("2024-03-04", "횡령ㆍ배임혐의발생", "20240304000004", code="000020", name="다라")],
+                     through="2024-03-05")
+    assert found["period"] == ["2019-01-02", "2024-03-05"] and found["kinds"] == {"lending": {}}
+    assert found["companies"] == [
+        {"name": "가나홀딩스", "stock_code": "000010", "market": "E",                                   # named by its latest filing
+         "events": [["2023-03-02", "lending", "금전대여결정", "20230302000001", "자기자본대비 3%", 0],
+                    ["2024-02-01", "managed_issue", "관리종목지정", "20240201000002", "", 0]]},
+        {"name": "다라", "stock_code": "000020", "market": "K",
+         "events": [["2024-03-04", "embezzlement_suspected", "횡령ㆍ배임혐의발생", "20240304000004", "", 0]]}]
+    assert base["companies"][0]["name"] == "가나" and len(base["companies"][0]["events"]) == 1        # the base is left as it was
