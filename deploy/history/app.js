@@ -114,18 +114,18 @@ function board() {
   const withDelisted = document.getElementById("with-delisted").checked;
   const rows = ranking(data.companies, data.kinds, year, withDelisted);
   const among = withDelisted ? "상장폐지된 기업까지 포함하면" : "지금 상장된 기업 가운데";
-  document.getElementById("ranking-note").textContent = `아래 ${TOP_RANKS}곳은 ${year}년 한 해 동안 문제와 조치를 알린 공시의 종류가 가장 많았던 기업입니다. '문제'는 기업이 스스로 알린 일입니다. 횡령 혐의나 회생절차(법원이 빚을 조정해 기업을 살리는 절차)가 그 예입니다. '조치'는 거래소가 기업에 내린 결정입니다. 관리종목(상장폐지 우려가 있는 종목) 지정이나 주식 거래 정지가 그 예입니다. ${among} ${year}년에 이런 공시가 한 건 이상 있었던 곳은 ${rows.length}곳입니다. 아래 표는 그중 상위 ${TOP_RANKS}곳입니다. 기업 이름을 누르면 그 기업의 공시 이력이 아래에 열립니다.`;
-  const lines = rows.slice(0, TOP_RANKS).map((row, index) => {
-    const open = el("button", { type: "button", text: row.company.name });
+  document.getElementById("ranking-note").textContent = `아래 ${TOP_RANKS}곳은 ${year}년 한 해 동안 문제와 조치를 알린 공시의 종류가 가장 많았던 기업입니다. 기업을 누르면 그 기업의 공시 이력이 아래에 열립니다.`;
+  document.getElementById("ranking-count").textContent = `${among} ${year}년에 이런 공시가 한 건 이상 있었던 곳은 ${rows.length}곳입니다. 위 목록은 그중 상위 ${TOP_RANKS}곳입니다.`;
+  const items = rows.slice(0, TOP_RANKS).map((row, index) => {
+    const open = el("button", { type: "button", class: "rank-item" },
+      el("span", { class: "rank", text: `${index + 1}` }),
+      el("span", { class: "name", text: row.company.name }),
+      el("span", { class: "chips" }, ...row.kinds.flatMap((kind) => [el("span", { class: "kind watch", text: data.kinds[kind].label }), " "])),
+      el("span", { class: "figures" }, el("strong", { text: `공시 종류 ${row.kinds.length}개` }), el("span", { text: ` 공시 ${row.count}건` }), el("span", { text: ` 마지막 공시일 ${row.last}` })));
     open.addEventListener("click", () => { showCompany(row.company); result.scrollIntoView({ block: "start" }); result.focus({ preventScroll: true }); });
-    return el("tr", {}, el("td", { class: "day", text: `${index + 1}` }), el("td", {}, open),
-      el("td", {}, ...row.kinds.flatMap((kind) => [el("span", { class: "kind watch", text: data.kinds[kind].label }), " "])),
-      el("td", { class: "day", text: `${row.count}건` }), el("td", { class: "day", text: row.last }));
+    return el("li", {}, open);
   });
-  document.getElementById("ranking").replaceChildren(
-    el("caption", { text: `${year}년 순위입니다. 순위는 공시 종류가 많은 순서로, 종류 수가 같으면 건수가 많은 순서로 매겼습니다.` }),
-    el("thead", {}, el("tr", {}, ...["순위", "기업", "공시 종류", "공시 건수", `${year}년 마지막 공시일`].map((name) => el("th", { scope: "col", text: name })))),
-    el("tbody", {}, ...lines));
+  document.getElementById("ranking").replaceChildren(...items);
   return rows;
 }
 
