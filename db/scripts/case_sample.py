@@ -1,6 +1,7 @@
 """Fix the comparison sample (주의 기업 and 비교군) and download the filings each had before its cut-off day."""
 
 import argparse
+from collections import Counter
 from datetime import date, timedelta
 import glob
 import json
@@ -90,10 +91,10 @@ def fix_sets(target: Path = SETS, folders: tuple[str, ...] = COLLECTED, look_bac
     target.write_text(json.dumps({"seed": SEED, "earliest": earliest, "look_back_days": look_back, "controls": CONTROLS,
                                   "title_folders": list(folders),
                                   "left_out": left_out, "sets": sets}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-    count = lambda key: dict(sorted(__import__("collections").Counter(one[key] for one in sets).items()))  # noqa: E731
+    count = lambda key: dict(sorted(Counter(one[key] for one in sets).items()))  # noqa: E731
     print(json.dumps({"sets": len(sets), "left_out": left_out, "by_stratum": count("stratum"), "by_market": count("market"),
                       "by_band": {str(band): total for band, total in count("band").items()},
-                      "controls_per_set": dict(sorted(__import__("collections").Counter(len(one["controls"]) for one in sets).items())),
+                      "controls_per_set": dict(sorted(Counter(len(one["controls"]) for one in sets).items())),
                       "distinct_controls": len({control["corp_code"] for one in sets for control in one["controls"]})}, ensure_ascii=False))
 
 

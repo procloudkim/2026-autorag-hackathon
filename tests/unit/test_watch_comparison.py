@@ -32,3 +32,23 @@ def test_each_behaviour_is_compared_within_its_sets():
                                 "control_per_year": 0.0, "odds_ratio": None, "p_value": found["lending"]["p_value"]}
     assert (found["debt_guarantee"]["watch_with"], found["debt_guarantee"]["control_with"]) == (0, 1)
     assert found["capital_reduction"]["watch_with"] == 0 and found["capital_reduction"]["p_value"] is None
+
+
+def test_sets_can_be_narrowed_for_a_sensitivity_check_without_touching_the_fixed_sample():
+    from riskgraph.domain.watch_events import narrowed
+
+    sets = [{"cut_off": "2023-03-10", "watch": {"corp_code": "w1"}, "controls": [{"corp_code": "a"}, {"corp_code": "b"}]},
+            {"cut_off": "2023-05-02", "watch": {"corp_code": "w2"}, "controls": [{"corp_code": "a"}]},
+            {"cut_off": "2023-06-01", "watch": {"corp_code": "w3"}, "controls": [{"corp_code": "b"}]}]
+    kept = narrowed(sets, lambda code, one: code not in ("w2", "b"))
+    assert [(one["watch"]["corp_code"], [control["corp_code"] for control in one["controls"]]) for one in kept] == [("w1", ["a"])]
+    assert len(sets[0]["controls"]) == 2  # the fixed sets are left as they were
+
+
+def test_a_chooser_answer_outside_the_shortlist_is_no_answer():
+    from riskgraph.application.fact_lookup import answer
+
+    entry = {"base_form": "타인에대한채무보증결정", "item_path": "채무보증금액", "row_key": None, "column_name": None}
+    catalog = lambda **_: [entry]  # noqa: E731
+    facts = lambda **_: [{"document_id": "A", "form": "타인에대한채무보증결정", "base_form": "타인에대한채무보증결정", "value_text": "1"}]  # noqa: E731
+    assert answer(catalog, facts, "가나", "채무보증금액은?", "2023-08-31", choose=lambda question, candidates: 7) == []

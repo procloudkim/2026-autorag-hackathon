@@ -139,7 +139,10 @@ def model_chooser(cache: Path):
         labels = [label(entry) for entry in candidates]
         asked = sha256(json.dumps([question, labels], ensure_ascii=False).encode()).hexdigest()
         if asked not in saved:
-            saved[asked], _ = pick(key, question, labels)
+            position, usage = pick(key, question, labels)
+            if usage.get("http_status") != 200:
+                return None  # a failed call is asked again next time instead of being kept as "none"
+            saved[asked] = position
             cache.write_text(json.dumps(saved), encoding="utf-8")
         return saved[asked]
 

@@ -125,11 +125,11 @@ def _company(market_digit="9", band=2, first_event_day=None, left_censored=False
             "filings": filings, "bands": {2022: band}, "shell": shell, "events": {}}
 
 
-def test_the_risk_set_holds_companies_still_without_a_watch_event_on_the_cut_off_day():
+def test_candidates_for_controls_are_companies_still_without_a_watch_event_on_the_cut_off_day():
     from riskgraph.domain.watch_events import risk_set
 
     companies = {
-        "case": _company(first_event_day="2023-03-10"),
+        "watched": _company(first_event_day="2023-03-10"),
         "clean": _company(),
         "later": _company(first_event_day="2023-09-01"),          # becomes a watch company afterwards: still eligible
         "earlier": _company(first_event_day="2022-11-01"),        # already a watch company
@@ -139,7 +139,7 @@ def test_the_risk_set_holds_companies_still_without_a_watch_event_on_the_cut_off
         "too_new": _company(since="2022-05-01"),                  # no filing before the observation window began
         "shell": _company(shell=True),
     }
-    assert risk_set("case", companies, look_back=365) == ["clean", "later"]
+    assert risk_set("watched", companies, look_back=365) == ["clean", "later"]
 
 
 def test_matched_sets_are_repeatable_and_say_what_was_left_out():

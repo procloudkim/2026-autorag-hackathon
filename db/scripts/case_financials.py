@@ -34,12 +34,19 @@ def total_assets(rows: list[dict]) -> dict[str, int]:
     return {code: amount for code, (_, amount) in found.items()}
 
 
+def rows_of(answer: dict) -> list[dict]:
+    """The rows of one API answer; anything but success or "no data" stops the run, so a refusal is not read as unknown size."""
+    if answer.get("status") not in ("000", "013"):
+        raise RuntimeError(f"OpenDART answered {answer.get('status')}: {answer.get('message')}")
+    return answer.get("list", [])
+
+
 def fetch(key: str, codes: list[str], year: int) -> list[dict]:
     connection = http.client.HTTPSConnection("opendart.fss.or.kr", timeout=30, context=ssl.create_default_context())
     try:
         query = urlencode({"crtfc_key": key, "corp_code": ",".join(codes), "bsns_year": str(year), "reprt_code": ANNUAL_REPORT})
         connection.request("GET", "/api/fnlttMultiAcnt.json?" + query, headers={"User-Agent": "Mozilla/5.0 (research client)"})
-        return json.loads(connection.getresponse().read(16 * 1024 * 1024)).get("list", [])
+        return rows_of(json.loads(connection.getresponse().read(16 * 1024 * 1024)))
     finally:
         connection.close()
 

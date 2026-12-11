@@ -1,4 +1,4 @@
-"""Pick 주의 사건 from filing titles, the 주의 기업 they belong to, and sort a news item against them."""
+"""주의 기업 from filing titles: their watch events, the news check, 대응 묶음 with 비교군, and the comparison of 행동 공시."""
 
 from collections.abc import Iterable, Mapping
 from datetime import date, timedelta
@@ -184,19 +184,23 @@ def _profile(code: str, companies: Mapping[str, dict], cut_off: str) -> tuple[st
     return market_on(cut_off, company["filings"]), company["bands"].get(int(cut_off[:4]) - 1, -1)
 
 
-def risk_set(case: str, companies: Mapping[str, dict], look_back: int) -> list[str]:
+def _window_start(cut_off: str, look_back: int) -> str:
+    return str(date.fromisoformat(cut_off) - timedelta(days=look_back))
+
+
+def risk_set(watch: str, companies: Mapping[str, dict], look_back: int) -> list[str]:
     """Companies that could serve as 비교군 for one 주의 기업: still without a watch event on its cut-off day.
 
     A candidate filed before the observation window began, was on the same market that day and in the same
     asset band. A company that becomes a watch company later is a candidate too: leaving it out would choose
     controls by what happened afterwards."""
-    cut_off = companies[case]["first_event_day"]
-    window_start = str(date.fromisoformat(cut_off) - timedelta(days=look_back))
-    profile = _profile(case, companies, cut_off)
+    cut_off = companies[watch]["first_event_day"]
+    window_start = _window_start(cut_off, look_back)
+    profile = _profile(watch, companies, cut_off)
     eligible = []
     for code, company in companies.items():
         event_day = company["first_event_day"]
-        if (code == case or company["shell"] or company["left_censored"] or (event_day and event_day <= cut_off)
+        if (code == watch or company["shell"] or company["left_censored"] or (event_day and event_day <= cut_off)
                 or not any(day < window_start for day, _ in company["filings"])):
             continue
         if _profile(code, companies, cut_off) == profile:
@@ -210,9 +214,9 @@ def matched_sets(companies: Mapping[str, dict], seed: int, controls: int, look_b
     import random
 
     chooser, sets, left_out = random.Random(seed), [], {}
-    cases = sorted((company["first_event_day"], code) for code, company in companies.items()
-                   if company["first_event_day"] and not company["shell"])
-    for cut_off, code in cases:
+    watched = sorted((company["first_event_day"], code) for code, company in companies.items()
+                     if company["first_event_day"] and not company["shell"])
+    for cut_off, code in watched:
         company = companies[code]
         market, band = _profile(code, companies, cut_off)
         reason = ("first_day_unknown" if company["left_censored"] else "before_earliest" if cut_off < earliest
@@ -225,7 +229,7 @@ def matched_sets(companies: Mapping[str, dict], seed: int, controls: int, look_b
         kinds = set(company["events"])
         named = lambda chosen: {"corp_code": chosen, "company": companies[chosen]["company"],  # noqa: E731
                                 "stock_code": companies[chosen]["stock_code"]}
-        sets.append({"cut_off": cut_off, "window_start": str(date.fromisoformat(cut_off) - timedelta(days=look_back)),
+        sets.append({"cut_off": cut_off, "window_start": _window_start(cut_off, look_back),
                      "market": market, "band": band,
                      "stratum": "severe" if kinds & SEVERE else "unfaithful_only" if kinds == {"unfaithful_disclosure"} else "other",
                      "watch": named(code),
@@ -296,3 +300,15 @@ def comparison(sets: Iterable[Mapping], titles: Mapping[str, list[tuple[str, str
                         "control_per_year": round(control_filings / control_years, 3) if control_years else None,
                         "odds_ratio": odds_ratio, "p_value": p_value}
     return result
+
+
+def narrowed(sets: Iterable[Mapping], keep) -> list[dict]:
+    """대응 묶음 with only the members `keep(company code, set)` accepts, for a sensitivity check.
+
+    A set goes when its 주의 기업 is not kept or no 비교군 is left. The fixed sets themselves are not changed."""
+    kept = []
+    for one in sets:
+        controls = [control for control in one["controls"] if keep(control["corp_code"], one)]
+        if keep(one["watch"]["corp_code"], one) and controls:
+            kept.append({**one, "controls": controls})
+    return kept

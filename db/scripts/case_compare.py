@@ -11,7 +11,8 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 
 from case_sample import BACKFILL, COLLECTED, SETS, SETS_24, titles  # noqa: E402
-from riskgraph.domain.watch_events import behaviour_filing, benjamini_hochberg, comparison  # noqa: E402
+from riskgraph.domain.watch_events import (behaviour_filing, benjamini_hochberg, comparison, narrowed,  # noqa: E402
+                                           watch_companies)
 
 # Fixed before any result was seen (ADR 4002.14). The other behaviours are reported for reference only.
 PRIMARY = ("convertible_bond_issue", "controlling_stake_pledged", "lending", "controlling_shareholder_change")
@@ -36,12 +37,30 @@ def main():
     sets, by_company = fixed["sets"], {}
     for row in titles(COLLECTED + BACKFILL if args.two_years else COLLECTED):
         by_company.setdefault(row["dart_corp_code"], []).append((row["published_at"], row["title"]))
+    # Checks added after the result, on a code review's findings (ADR 4002.18). They narrow the fixed sets; they do not redraw them.
+    every = titles(COLLECTED + BACKFILL)
+    first_event = {code: entry["first_event_day"] for code, entry in watch_companies(every).items()}
+    days: dict[str, list[str]] = {}
+    for row in every:
+        days.setdefault(row["dart_corp_code"], []).append(row["published_at"])
+
+    def no_earlier_event(code: str, one: dict) -> bool:
+        earliest = first_event.get(code)
+        return earliest is None or earliest >= one["cut_off"] if code == one["watch"]["corp_code"] else earliest is None or earliest > one["cut_off"]
+
+    def seen_through_the_window(code: str, one: dict) -> bool:
+        filed = days.get(code, [])
+        return any(day < one["window_start"] for day in filed) and any(one["window_start"] <= day < one["cut_off"] for day in filed)
+
     result = {"run": "case-compare-two-years" if args.two_years else "case-compare", "seed": fixed["seed"], "look_back_days": fixed["look_back_days"], "primary": list(PRIMARY),
               "all": report(sets, by_company),
               "severe": report([one for one in sets if one["stratum"] == "severe"], by_company),
               "unfaithful_only": report([one for one in sets if one["stratum"] == "unfaithful_only"], by_company),
               "with_subsidiaries": report(sets, by_company, include_subsidiary=True),
-              "without_konex": report([one for one in sets if one["market"] != "N"], by_company)}
+              "without_konex": report([one for one in sets if one["market"] != "N"], by_company),
+              "no_event_since_2019": report(narrowed(sets, no_earlier_event), by_company),
+              "seen_through_the_window": report(narrowed(sets, seen_through_the_window), by_company),
+              "both_checks": report(narrowed(narrowed(sets, no_earlier_event), seen_through_the_window), by_company)}
     print(json.dumps(result, ensure_ascii=False))
     for one in random.Random(fixed["seed"]).sample(sets, args.show):
         print(f"\n== {one['watch']['company']} cut-off {one['cut_off']} window from {one['window_start']}")
