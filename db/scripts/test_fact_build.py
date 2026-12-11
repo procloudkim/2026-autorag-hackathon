@@ -178,3 +178,18 @@ def test_personal_identity_columns_are_never_stored(tmp_path):
     personal = HEADED.replace("인수비율", "생년월일(사업자등록번호 등)").replace("60.0%", "1970.01.01").replace("40.0%", "1980.02.02")
     assert [fact for fact in fact_build.document(row("1", "담보"), zipped(personal))["facts"] if "생년월일" in (fact.column or "")] == []
     assert fact_build.personal("주소(본점소재지)") and not fact_build.personal("채무보증금액(원)")
+
+
+def test_nothing_personal_can_reach_the_database_whatever_path_it_came_by(tmp_path):
+    from riskgraph.domain.table_facts import Fact
+
+    assert fact_build.personal("출생년월") and fact_build.personal("휴대전화") and fact_build.personal("", "800101-1234567")
+    assert not fact_build.personal("생산능력(톤)", "134-81-32459")
+    leaked = {"document_id": "DART-9", "company": "가나", "form": "담보", "base_form": "담보", "published_at": "2023-08-18",
+              "corrects_day": None, "source_url": "u", "tables": 1, "rows": 1, "unread_rows": 0, "failures": [],
+              "facts": [Fact(0, 0, ("생년월일",), None, None, "1970.01.01", None, "1970-01-01", None)]}
+    import pytest
+
+    with pytest.raises(ValueError, match="personal"):
+        fact_build.build([], tmp_path, tmp_path / "facts.duckdb", extra=[({}, leaked)])
+    assert not (tmp_path / "facts.duckdb").exists()

@@ -49,9 +49,17 @@ def tables(archive: bytes) -> list[list[list[tuple[str, int, int]]]]:
     return found
 
 
-def personal(label: str) -> bool:
-    """Columns that identify a person (birth date, home address) are dropped before anything is stored."""
-    return any(word in label for word in ("생년월일", "출생", "주소"))
+PERSONAL_LABEL = ("생년월일", "출생", "주민등록", "주소", "연락처", "전화", "이메일")
+RESIDENT_NUMBER = re.compile(r"\d{6}\s*-\s*[1-4]\d{6}")
+
+
+def personal(label: str, value: str = "") -> bool:
+    """What identifies a person (birth date, address, contact, resident number) is never stored."""
+    return any(word in label for word in PERSONAL_LABEL) or bool(RESIDENT_NUMBER.search(value))
+
+
+def _label(fact) -> str:
+    return (fact.column or "") + (fact.key or "") + "".join(fact.path)
 
 
 def correction_failures(facts) -> list[str]:
@@ -79,17 +87,18 @@ def document(row, archive: bytes, proposals: dict | None = None) -> dict:
     text, company = bench_corpus.body_text(archive)
     read = tables(archive)
     facts = [fact for number, table in enumerate(read) for fact in read_table(table, number)
-             if not personal((fact.column or "") + "".join(fact.path))]
+             if not personal(_label(fact), fact.text)]
     proposed, rejections = [], Counter()
     for number, saved in (proposals or {}).items():
         confirmed, rejected = accepted(read[int(number)], int(number), unread_rows(read[int(number)]), saved["proposals"])
-        proposed += [fact for fact in confirmed if not personal((fact.column or "") + (fact.key or ""))]
+        proposed += [fact for fact in confirmed if not personal(_label(fact), fact.text)]
         rejections.update(rejected)
     flat = SPACE.sub("", text)
     failures = [("sum", detail) for detail in sum_failures(facts)]
     failures += [("correction", detail) for detail in correction_failures(facts)]
     failures += [("not_in_source", f"{' > '.join(fact.path)}: '{fact.text}'") for fact in facts
                  if SPACE.sub("", fact.text) not in flat]
+    failures = [failure for failure in failures if not personal(failure[1], failure[1])]
     original = [fact.day for fact in facts if fact.day and fact.path and SPACE.sub("", fact.path[-1]).endswith("정정관련공시서류제출일")]
     return {"document_id": f"DART-{row['receipt_no']}", "company": company or row["company"], "form": row["title"],
             "base_form": BRACKETS.sub("", row["title"]).strip(), "corrects_day": original[0] if original else None,
@@ -127,10 +136,7 @@ def pledge_documents(active: Path):
         with zipfile.ZipFile(archive, "w") as bundle:
             bundle.writestr("section.html", Path(path).read_bytes())
         row = {"receipt_no": receipt, "title": title, "company": filed_as.get(receipt, company), "published_at": day.strip().replace(".", "-")}
-        read = document(row, archive.getvalue())
-        read["facts"] = [fact for fact in read["facts"] if "생년월일" not in (fact.column or "") + "".join(fact.path)]
-        read["failures"] = [failure for failure in read["failures"] if "생년월일" not in failure[1]]
-        yield row, read
+        yield row, document(row, archive.getvalue())
 
 
 def build(rows, raw: Path, database: Path, extra=(), proposals: Path | None = None) -> dict:
@@ -156,6 +162,9 @@ def build(rows, raw: Path, database: Path, extra=(), proposals: Path | None = No
             connection.execute(insert_document, [read["document_id"], read["company"], read["form"], read["base_form"],
                                                  read["published_at"], read["corrects_day"], read["source_url"], read["tables"], read["rows"], read["unread_rows"], len(facts)])
             proposed = read.get("proposed", [])
+            # The one gate every path passes through: rule-read tables, model proposals and the pledge reports.
+            if any(personal(_label(fact), fact.text) for fact in [*facts, *proposed]):
+                raise ValueError(f"personal data would be stored from {read['document_id']}")
             if facts or proposed:
                 connection.executemany(insert_fact, [
                     [read["document_id"], fact.table, fact.row, " > ".join(fact.path), fact.key, fact.column, fact.text,

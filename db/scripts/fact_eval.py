@@ -97,6 +97,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--size", type=int, default=300)
     parser.add_argument("--reworded", type=int, default=0, help="also ask this many questions in model-reworded form")
+    parser.add_argument("--record", action="store_true", help="keep this run under docs/benchmark/runs/")
     args = parser.parse_args()
     report = {"run": "fact-eval", "generated": generated(DATABASE, args.size), "over_time": over_time(DATABASE),
               "set_a": set_a(DATABASE, json.loads(SET_A.read_text(encoding="utf-8")))}
@@ -104,10 +105,11 @@ def main():
         questions = reword(DATABASE, args.reworded, ROOT / ".scratch/bench/reworded-questions.json")
         report["reworded"] = generated(DATABASE, args.reworded, questions)
         report["reworded_examples"] = list(questions.values())[:5]
-    target = ROOT / f"docs/benchmark/runs/{datetime.now(UTC):%Y%m%dT%H%M%SZ}-fact-eval.json"
-    target.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(report, ensure_ascii=False))
-    print(target)
+    if args.record:  # a tracked run record is a decision, not a side effect of every run
+        target = ROOT / f"docs/benchmark/runs/{datetime.now(UTC):%Y%m%dT%H%M%SZ}-fact-eval.json"
+        target.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        print(target)
 
 
 if __name__ == "__main__":

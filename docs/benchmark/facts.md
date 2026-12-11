@@ -176,6 +176,24 @@
 
 글자 겹침만으로 항목을 찾는 방식은 표현이 바뀌면 크게 떨어집니다. 지금 구조에서 값은 틀리지 않지만 엉뚱한 항목의 값을 줄 수 있다는 뜻이에요. 다음 개선은 후보 항목 목록을 모델에게 보여 주고 번호로 고르게 하는 것입니다(값은 여전히 DB에서만 나옵니다).
 
+## 원자료 위치
+
+모두 Git에서 제외한 `.scratch/` 아래에 있고, 스크립트로 다시 만들 수 있습니다.
+
+| 자료 | 위치 | 만드는 명령 |
+| --- | --- | --- |
+| 2주치 공시 원문 (코퍼스 B) | `.scratch/bench/corpus-b/raw/<접수번호>.zip` | `db/scripts/bench_corpus.py fetch` |
+| 정정 공시의 원 공시 원문 | 같은 폴더, 목록은 `db/seed/bench/corpus-b-originals.json` | `db/scripts/fact_originals.py` |
+| 담보계약표 4건 원문 | `.scratch/dev03-etl/active.json`의 `raw_paths` 중 `-e15-` 항목 | 제품 스냅숏에 포함 |
+| 공시 당시 회사명 (대표 사례) | `data/filing-recipe/source-catalog.jsonl`의 `filing_company` | 추적 파일 |
+| 사실 DB | `.scratch/bench/facts.duckdb` | `db/scripts/fact_build.py build` |
+| AI 제안 원본 | `.scratch/bench/proposals/<접수번호>.json` | `db/scripts/fact_propose.py --budget N` (유료) |
+| 3년치 공시 제목 | `.scratch/cases/titles/`, 상장폐지 기업은 `.scratch/cases/titles-delisted/` | `db/scripts/disclosure_index.py` (주 단위) |
+| 사건 기업 목록 | `db/seed/bench/event-companies.json`, 조회공시 날짜는 `rumour-inquiries.json` | `db/scripts/case_events.py` |
+| 뉴스 목록 (링크와 날짜만) | `.scratch/cases/news-events.json` | 수동 작성, DB와 분리 |
+
+OpenDART 목록은 회사명을 현재 이름으로 돌려줍니다. 옛 이름으로는 찾을 수 없으니 종목코드로 맞춥니다. 상장폐지 기업은 시장 구분이 `E`라서 유가증권과 코스닥만 받으면 빠집니다.
+
 ## 아직 없는 것
 
 - 표현이 바뀐 질문을 항목에 연결하는 방법 (위 38%)
