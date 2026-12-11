@@ -1,6 +1,6 @@
 # 사실 테이블: 숫자는 DB가 답한다
 
-공시의 표를 행 단위로 읽어 DuckDB에 넣고, 숫자 질문은 조회로 답하기 위한 첫 단계입니다. 배경과 결정은 [ADR 4001](../adr/4001-deterministic-facts.md)에 있어요.
+기업의 과거 공시에서 주의해서 볼 기업을 걸러 내기 위한 바탕입니다. 공시의 표를 행 단위로 읽어 DuckDB에 넣고, 숫자 질문은 조회로 답하며, 그 값으로 행동 사례를 쌓습니다. 목적과 결정은 [ADR 4002](../adr/4002-watch-companies-and-behaviour-cases.md)와 [ADR 4001](../adr/4001-deterministic-facts.md), 용어는 [용어집](../../GLOSSARY.md)에 있어요.
 
 ## 1차 적재 결과 (2026-12-11)
 
@@ -189,7 +189,7 @@
 | 사실 DB | `.scratch/bench/facts.duckdb` | `db/scripts/fact_build.py build` |
 | AI 제안 원본 | `.scratch/bench/proposals/<접수번호>.json` | `db/scripts/fact_propose.py --budget N` (유료) |
 | 3년치 공시 제목 | `.scratch/cases/titles/`, 상장폐지 기업은 `.scratch/cases/titles-delisted/` | `db/scripts/disclosure_index.py` (주 단위) |
-| 사건 기업 목록 | `db/seed/bench/event-companies.json`, 조회공시 날짜는 `rumour-inquiries.json` | `db/scripts/case_events.py` |
+| 주의 기업 목록 | `db/seed/bench/event-companies.json`, 조회공시 날짜는 `rumour-inquiries.json` | `db/scripts/case_events.py` |
 | 뉴스 목록 (링크와 날짜만) | `.scratch/cases/news-events.json` | 수동 작성, DB와 분리 |
 
 OpenDART 목록은 회사명을 현재 이름으로 돌려줍니다. 옛 이름으로는 찾을 수 없으니 종목코드로 맞춥니다. 상장폐지 기업은 시장 구분이 `E`라서 유가증권과 코스닥만 받으면 빠집니다.
