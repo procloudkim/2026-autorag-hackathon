@@ -82,6 +82,8 @@ def accepted(table: Sequence[Sequence[RawCell]], number: int, unread: Sequence[i
             reason = "label_not_aligned"
         elif any(_is_amount(label["text"]) for label in labels):
             reason = "label_is_a_value"
+        elif not in_row and any(cell is not value and _overlap(cell["rows"], value["rows"]) for cell in cells.values()):
+            reason = "row_label_not_a_value"  # the leading cell of a row with other cells names the row
         elif proposal["value"] in seen:
             reason = "duplicate"
         else:

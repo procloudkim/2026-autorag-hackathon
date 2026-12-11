@@ -65,3 +65,11 @@ def test_a_row_named_only_by_its_column_takes_the_cell_that_starts_the_row():
     table = [[("조기상환일", 1, 1), ("조기상환율", 1, 1)], [("2025-01-12", 1, 1), ("104.5", 1, 1)]]
     facts, _ = accepted(table, 0, [1], [{"value": "r1c1", "labels": ["r0c1"]}])
     assert (facts[0].key, facts[0].column) == ("2025-01-12", "조기상환율")
+
+
+def test_the_cell_that_starts_a_row_is_its_name_and_is_not_stored_as_a_value():
+    table = [[("조기상환일", 1, 1), ("조기상환율", 1, 1)], [("2025-01-12", 1, 1), ("104.5", 1, 1)]]
+    facts, rejected = accepted(table, 0, [1], [{"value": "r1c0", "labels": ["r0c0"]}, {"value": "r1c1", "labels": ["r0c1"]}])
+    assert rejected == {"row_label_not_a_value": 1} and [fact.text for fact in facts] == ["104.5"]
+    single = [[("기준일", 1, 1)], [("2023-08-31", 1, 1)]]   # a one-column table has no row names: the value stays
+    assert accepted(single, 0, [1], [{"value": "r1c0", "labels": ["r0c0"]}])[1] == {}

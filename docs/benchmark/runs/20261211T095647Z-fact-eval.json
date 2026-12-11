@@ -1,0 +1,131 @@
+{
+  "run": "fact-eval",
+  "generated": {
+    "questions": 300,
+    "top1": 271,
+    "top3": 287,
+    "value_correct": 266,
+    "single_value": 143,
+    "unanswered": 0
+  },
+  "over_time": {
+    "pairs": 2945,
+    "before_correct": 2945,
+    "after_correct": 2945
+  },
+  "links": {
+    "comparable": 548,
+    "agree": 458
+  },
+  "title_agreement": {
+    "business_suspension": {
+      "titles": 2,
+      "with_case": 2
+    },
+    "capital_reduction": {
+      "titles": 3,
+      "with_case": 3
+    },
+    "collateral_for_others": {
+      "titles": 13,
+      "with_case": 13
+    },
+    "control_dispute": {
+      "titles": 15,
+      "with_case": 15
+    },
+    "controlling_shareholder_change": {
+      "titles": 31,
+      "with_case": 31
+    },
+    "controlling_stake_pledged": {
+      "titles": 11,
+      "with_case": 11
+    },
+    "convertible_bond_issue": {
+      "titles": 61,
+      "with_case": 61
+    },
+    "customer_loss": {
+      "titles": 1,
+      "with_case": 1
+    },
+    "debt_assumption": {
+      "titles": 10,
+      "with_case": 10
+    },
+    "debt_guarantee": {
+      "titles": 99,
+      "with_case": 99
+    },
+    "lending": {
+      "titles": 16,
+      "with_case": 16
+    }
+  },
+  "set_a": [
+    {
+      "id": "A11",
+      "values": [
+        13256667
+      ],
+      "source": [
+        "DART-20230818000424"
+      ],
+      "passed": true
+    },
+    {
+      "id": "A12",
+      "values": [
+        12791667
+      ],
+      "source": [
+        "DART-20230706000443"
+      ],
+      "passed": true
+    },
+    {
+      "id": "A16",
+      "values": [
+        5089947
+      ],
+      "source": [
+        "DART-20230725000371"
+      ],
+      "passed": true
+    },
+    {
+      "id": "A17",
+      "values": [
+        5089957
+      ],
+      "source": [
+        "DART-20230822000285"
+      ],
+      "passed": true
+    }
+  ],
+  "reworded": {
+    "questions": 100,
+    "top1": 52,
+    "top3": 65,
+    "value_correct": 52,
+    "single_value": 27,
+    "unanswered": 0
+  },
+  "reworded_examples": [
+    "한국콜마홀딩스가 사외이사를 선임한 뒤 전체 이사는 몇 명인가요?",
+    "OCI(주)에서 계열사 임원으로 일하는 황세연 씨가 보유한 보통주 수는 얼마인가요?",
+    "에코프로에이치엔의 제23기 2020년 12월 말 기준 비유동부채는 얼마인가요?",
+    "AJ네트웍스의 타법인 주식 취득 결정에서 전년도 부채 총액은 얼마였나요?",
+    "휴맥스홀딩스의 당해 사업연도 연결 대상 종속회사는 몇 곳인가요?"
+  ],
+  "reworded_picked": {
+    "questions": 100,
+    "top1": 78,
+    "top3": 78,
+    "value_correct": 78,
+    "single_value": 37,
+    "unanswered": 2
+  }
+}
