@@ -17,13 +17,21 @@ SET_A = ROOT / "db/seed/bench/set-a-facts.json"
 KEYS = ("base_form", "item_path", "row_key", "column_name")
 
 
-def generated(database: Path, size: int) -> dict:
-    """Ask for sampled facts by their own labels on their own day: a ceiling for routing, not a field test."""
+def identity(fact: dict) -> str:
+    return "/".join(str(fact[key]) for key in ("document_id", *KEYS, "value_text"))
+
+
+def generated(database: Path, size: int, reworded: dict[str, str] | None = None) -> dict:
+    """Ask for sampled facts on their own day: by their own labels (a ceiling), or in reworded questions."""
     items, facts = catalog(database), live_facts(database)
     counts = dict.fromkeys(("questions", "top1", "top3", "value_correct", "single_value", "unanswered"), 0)
     for fact in reader(database, "fact_eval_sample")(size=size):
         parts = [fact["item_path"].split(" > ")[-1], fact["row_key"], fact["column_name"]]
         question = f"{fact['company']}의 {fact['base_form']}에서 {' '.join(part for part in parts if part)} 값은 무엇인가요?"
+        if reworded is not None:
+            if identity(fact) not in reworded:
+                continue
+            question = reworded[identity(fact)]
         ranked = answer(items, facts, fact["company"], question, str(fact["published_at"]))
         same = [all(entry[key] == fact[key] for key in KEYS) for entry, _ in ranked]
         values = ranked[0][1] if same[:1] == [True] else []
@@ -63,12 +71,39 @@ def set_a(database: Path, expected: list[dict]) -> list[dict]:
     return results
 
 
+def reword(database: Path, size: int, cache: Path) -> dict[str, str]:
+    """Reworded questions for the first sampled facts, asked of the model once and kept (paid, a few cents)."""
+    from riskgraph.adapters.openai_proposal import rephrase
+    from riskgraph.adapters.qwen import read_private
+
+    saved = json.loads(cache.read_text(encoding="utf-8")) if cache.is_file() else {}
+    sample = reader(database, "fact_eval_sample")(size=size)
+    missing = [fact for fact in sample if identity(fact) not in saved]
+    key = read_private(Path.home() / ".config/riskgraph/openai.key").strip() if missing else None
+    for start in range(0, len(missing), 25):
+        batch = missing[start:start + 25]
+        items = [{"id": str(number), "company": fact["company"], "form": fact["base_form"],
+                  "labels": [part for part in (fact["item_path"], fact["row_key"], fact["column_name"]) if part]}
+                 for number, fact in enumerate(batch)]
+        questions, usage = rephrase(key, items)
+        print(json.dumps(usage), file=sys.stderr)
+        for number, question in (questions or {}).items():
+            saved[identity(batch[int(number)])] = question
+        cache.write_text(json.dumps(saved, ensure_ascii=False, indent=1), encoding="utf-8")
+    return {identity(fact): saved[identity(fact)] for fact in sample if identity(fact) in saved}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--size", type=int, default=300)
+    parser.add_argument("--reworded", type=int, default=0, help="also ask this many questions in model-reworded form")
     args = parser.parse_args()
     report = {"run": "fact-eval", "generated": generated(DATABASE, args.size), "over_time": over_time(DATABASE),
               "set_a": set_a(DATABASE, json.loads(SET_A.read_text(encoding="utf-8")))}
+    if args.reworded:
+        questions = reword(DATABASE, args.reworded, ROOT / ".scratch/bench/reworded-questions.json")
+        report["reworded"] = generated(DATABASE, args.reworded, questions)
+        report["reworded_examples"] = list(questions.values())[:5]
     target = ROOT / f"docs/benchmark/runs/{datetime.now(UTC):%Y%m%dT%H%M%SZ}-fact-eval.json"
     target.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(report, ensure_ascii=False))

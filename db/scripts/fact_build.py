@@ -51,7 +51,7 @@ def tables(archive: bytes) -> list[list[list[tuple[str, int, int]]]]:
 
 def personal(label: str) -> bool:
     """Columns that identify a person (birth date, home address) are dropped before anything is stored."""
-    return "생년월일" in label or "주소" in label
+    return any(word in label for word in ("생년월일", "출생", "주소"))
 
 
 def correction_failures(facts) -> list[str]:
