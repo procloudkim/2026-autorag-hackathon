@@ -76,3 +76,19 @@ def test_review_sample_is_seeded_and_always_contains_the_failures(tmp_path):
     text = first.read_text(encoding="utf-8")
     assert text == second.read_text(encoding="utf-8")
     assert text.count("## F") == 2 and "## X1 | 검사 실패 | correction" in text and "판정(ㅇ 맞음 / ㄱ 틀림): " in text
+
+
+def test_a_correction_passes_when_only_the_notation_differs_or_the_new_text_is_part_of_the_item():
+    from riskgraph.domain.table_facts import Fact, typed
+
+    def stated(label, text):
+        return Fact(1, 0, (label,), None, None, text, *typed(text, label))
+
+    def corrected(label, text):
+        return Fact(0, 1, ("정정사항",), label, "정정후", text, *typed(text, label))
+
+    same_day = [corrected("5. 예정일자", "2023년 8월 22일"), stated("5. 예정일자", "2023-08-22")]
+    part = [corrected("7. 지급", "잔금 : 2023.09.20"), stated("7. 지급", "1) 현금 지급 2) 잔금 : 2023.09.20")]
+    other_day = [corrected("5. 예정일자", "2023년 8월 22일"), stated("5. 예정일자", "2023-08-23")]
+    assert fact_build.correction_failures(same_day) == [] and fact_build.correction_failures(part) == []
+    assert fact_build.correction_failures(other_day) == ["5. 예정일자: 정정후 '2023년 8월 22일', 본문 '2023-08-23'"]

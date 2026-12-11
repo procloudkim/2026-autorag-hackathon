@@ -51,12 +51,18 @@ def correction_failures(facts) -> list[str]:
     body = {}
     for fact in facts:
         if fact.key is None:
-            body.setdefault(squash(fact.path[-1]), []).append(fact.text)
+            body.setdefault(squash(fact.path[-1]), []).append(fact)
     failures = []
     for fact in facts:
         stated = body.get(squash(fact.key or ""), [])
-        if fact.column and squash(fact.column) == "정정후" and len(stated) == 1 and squash(stated[0]) != squash(fact.text):
-            failures.append(f"{fact.key}: 정정후 '{fact.text}', 본문 '{stated[0]}'")
+        if not fact.column or squash(fact.column) != "정정후" or len(stated) != 1:
+            continue
+        typed = fact.number is not None or fact.day is not None
+        # typed values compare by value so notation does not matter; text may quote only the changed part
+        agrees = ((fact.number, fact.day) == (stated[0].number, stated[0].day) if typed
+                  else squash(fact.text) in squash(stated[0].text))
+        if not agrees:
+            failures.append(f"{fact.key}: 정정후 '{fact.text}', 본문 '{stated[0].text}'")
     return failures
 
 
@@ -91,8 +97,10 @@ def build(rows, raw: Path, database: Path) -> dict:
     report = Counter()
     failures, per_form = Counter(), {}
     fresh = database.with_suffix(".building")
-    fresh.unlink(missing_ok=True)
+    for stale in (fresh, Path(f"{fresh}.wal")):  # an interrupted build leaves both behind
+        stale.unlink(missing_ok=True)
     with duckdb.connect(str(fresh)) as connection:
+        connection.execute("BEGIN")  # one transaction: per-row commits made the full build take minutes
         connection.execute((queries / "migrations/fact_001_tables.sql").read_text(encoding="utf-8"))
         for row, read in documents(rows, raw):
             if read is None:
@@ -113,6 +121,7 @@ def build(rows, raw: Path, database: Path) -> dict:
             failures.update(rule for rule, _ in read["failures"])
             form = per_form.setdefault(re.sub(r"\[[^\]]*\]|\([^)]*\)", "", read["form"]).strip(), Counter())
             form.update(documents=1, facts=len(facts), rows=read["rows"], unread_rows=read["unread_rows"])
+        connection.execute("COMMIT")
     os.replace(fresh, database)
     summary = {name: report[name] for name in ("documents", "missing", "tables", "rows", "unread_rows", "facts",
                                                "numeric_facts", "dated_facts", "documents_without_facts")}
