@@ -21,7 +21,8 @@ from riskgraph.domain.retrieval_eval import (  # noqa: E402
 WINDOW = re.compile(r"^(.*-e\d+-[0-9a-f]{12})-\d+$")
 TITLE = "INDEX-TITLE"
 EMBEDDING_REVISION = "97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3"
-DECISIONS = {"승인": "verified", "수정": "edited", "기각": "rejected"}
+DECISIONS = {"승인": "verified", "ㅇ": "verified", "o": "verified", "수정": "edited", "ㅅ": "edited",
+             "기각": "rejected", "ㄱ": "rejected", "x": "rejected"}
 SHEET_COLUMNS = ["번호", "유형", "기업", "기준일", "질문", "기대 답", "근거", "원문 링크", "판정", "고친 질문", "고친 답", "메모"]
 
 
@@ -150,6 +151,24 @@ def _mean(values):
     return round(sum(values) / len(values), 4) if values else None
 
 
+def _holder(library, document_id, quote):
+    squashed = re.sub(r"\s+", "", quote)
+    return next((piece for piece in library if piece.document_id == document_id
+                 and squashed in re.sub(r"\s+", "", piece.quote)), None)
+
+
+def in_context(text, quote, margin=110):
+    """The quote inside its passage, marked with « », found without regard to whitespace."""
+    positions = [index for index, char in enumerate(text) if not char.isspace()]
+    squashed = re.sub(r"\s+", "", quote)
+    at = "".join(text[index] for index in positions).find(squashed)
+    if at < 0:
+        return f"«{quote}»"
+    start, end = positions[at], positions[at + len(squashed) - 1] + 1
+    return (("…" if start > margin else "") + text[max(0, start - margin):start] + f"«{text[start:end]}»"
+            + text[end:end + margin] + ("…" if end + margin < len(text) else ""))
+
+
 def sheet_rows(items, library):
     """One row per question for the human reviewer; only the last four columns are read back."""
     published = {item.document_id: item.published_at for item in library}
@@ -158,8 +177,7 @@ def sheet_rows(items, library):
         for need in needs(item):
             evidence.append(" 또는 ".join(f"[{document_id} {published[document_id]}] {quote}" for document_id, quote in need))
             for document_id, quote in need:
-                holder = next((piece for piece in library if piece.document_id == document_id
-                               and re.sub(r"\s+", "", quote) in re.sub(r"\s+", "", piece.quote)), None)
+                holder = _holder(library, document_id, quote)
                 links.append((holder or next(piece for piece in library if piece.document_id == document_id)).source_url)
         yield {"번호": item["id"], "유형": item["type"], "기업": item["company"] or "(기업 미지정)", "기준일": item["as_of"],
                "질문": item["question"], "기대 답": item["answer"], "근거": "\n".join(evidence) or "(근거 없음: 판단 유보가 정답)",
@@ -167,21 +185,32 @@ def sheet_rows(items, library):
 
 
 def write_sheet(items, library, path):
-    """A .md path gives a plain-text sheet for any editor; anything else gives CSV for a spreadsheet."""
-    rows = list(sheet_rows(items, library))
+    """A .md path gives a quick plain-text sheet for any editor; anything else gives CSV for a spreadsheet."""
     if path.suffix != ".md":
         with path.open("w", encoding="utf-8-sig", newline="") as handle:
             writer = csv.DictWriter(handle, fieldnames=SHEET_COLUMNS)
             writer.writeheader()
-            writer.writerows(rows)
+            writer.writerows(sheet_rows(items, library))
         return
-    blocks = ["# 검수 시트\n\n문항마다 `판정:` 뒤에 승인, 수정, 기각 중 하나를 적습니다. 고칠 때만 `고친 질문:`이나 `고친 답:`을 채우고, 이유는 `메모:`에 적어요."]
-    for row in rows:
-        lines = [f"## {row['번호']} | {row['유형']} | {row['기업']} | 기준일 {row['기준일']}", "",
-                 f"질문: {row['질문']}", f"기대 답: {row['기대 답']}"]
-        lines += [f"근거: {line}" for line in row["근거"].split("\n")]
-        lines += [f"원문: {line}" for line in row["원문 링크"].split("\n") if line]
-        lines += ["", "판정: ", "고친 질문: ", "고친 답: ", "메모: "]
+    published = {item.document_id: item.published_at for item in library}
+    blocks = ["# 검수 시트\n\n질문과 답을 읽고 « » 안의 근거가 그 답을 말하는지 확인한 뒤 `판정` 줄에 한 글자를 적습니다. "
+              "ㅇ은 승인, ㅅ은 수정, ㄱ은 기각이에요. 수정할 때는 `판정` 아래에 `고친 질문: ...`이나 `고친 답: ...` 줄을 추가하세요. "
+              "같은 문서를 쓰는 문항끼리 붙여 두었습니다."]
+    for item in sorted(items, key=lambda item: (not item["gold"], item["gold"][0][0]["document_id"] if item["gold"] else "", item["id"])):
+        lines = [f"## {item['id']} | {item['type']} | {item['company'] or '(기업 미지정)'} | 기준일 {item['as_of']}", "",
+                 f"Q. {item['question']}", f"A. {item['answer']}"]
+        if item.get("note"):
+            lines.append(f"확인: {item['note']}")
+        links = []
+        for need in needs(item):
+            document_id, quote = need[0]
+            holder = _holder(library, document_id, quote)
+            lines.append(f"근거 [{document_id}, {published[document_id]} 공개] {in_context(holder.quote, quote) if holder else f'«{quote}»'}")
+            if len(need) > 1:
+                lines.append("  같은 내용이 있는 문서: " + ", ".join(other for other, _ in need[1:]))
+            links.append((holder or next(piece for piece in library if piece.document_id == document_id)).source_url)
+        lines += [f"원문: {link}" for link in dict.fromkeys(links)] or ["근거 없음이 정답입니다. 기준일 이전에 공개된 문서가 없어야 해요."]
+        lines += ["", "판정(ㅇ 승인 / ㅅ 수정 / ㄱ 기각): ", "메모: "]
         blocks.append("\n".join(lines))
     path.write_text("\n\n".join(blocks) + "\n", encoding="utf-8")
 
@@ -193,8 +222,8 @@ def read_sheet(path):
     for line in path.read_text(encoding="utf-8").splitlines():
         if line.startswith("## "):
             current = rows.setdefault(line[3:].split(" | ")[0].strip(), {})
-        elif current is not None and line.split(":")[0] in SHEET_COLUMNS[-4:]:
-            current[line.split(":")[0]] = line.partition(":")[2].strip()
+        elif current is not None and line.split(":")[0].split("(")[0] in SHEET_COLUMNS[-4:]:
+            current[line.split(":")[0].split("(")[0]] = line.partition(":")[2].strip()
     return rows
 
 
@@ -204,7 +233,7 @@ def accept(items, sheet, reviewer, today):
     reviewed = []
     for item in items:
         row = rows.get(item["id"], {})
-        status = DECISIONS.get((row.get("판정") or "").strip())
+        status = DECISIONS.get((row.get("판정") or "").strip().lower())
         if status:
             item = {**item, "review": {"status": status, "by": reviewer, "at": today, "note": (row.get("메모") or "").strip()}}
             if status == "edited":
