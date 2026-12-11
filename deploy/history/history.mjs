@@ -1,6 +1,6 @@
 // Pure helpers for the lookup page; the page code in app.js only draws what these return.
 
-export const LANES = ["지배권", "자금 조달", "타인 지원", "영업", "주의 사건"];
+export const LANES = ["지배권", "자금 조달", "보증과 대여", "영업", "주의 사건"];
 export const WATCH_LANE = "주의 사건";
 
 export const option = (company) => `${company.name} (${company.stock_code})`;

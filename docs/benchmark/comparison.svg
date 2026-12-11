@@ -1,19 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 574" width="760" height="574" role="img" aria-labelledby="title desc" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', system-ui, sans-serif" style="font-variant-numeric: tabular-nums">
-<title id="title">주의 사건 전 1년 동안 이 공시를 낸 기업의 비율</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 592" width="760" height="592" role="img" aria-labelledby="title desc" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', system-ui, sans-serif" style="font-variant-numeric: tabular-nums">
+<title id="title">첫 주의 사건 전 1년 동안 각 공시를 낸 기업의 비율</title>
 <desc id="desc">전환사채 발행 결정 주의 기업 27.5% 대 비교군 9.5%; 최대주주 변경 주의 기업 20.9% 대 비교군 5.2%; 최대주주 변경을 수반하는 주식 담보 제공 주의 기업 8.2% 대 비교군 0.5%; 금전대여 결정 주의 기업 6.0% 대 비교군 4.4%; 제3자배정 유상증자 결정 주의 기업 24.2~26.9% 대 비교군 7.7~9.5%; 그 밖의 유상증자 결정 주의 기업 3.8~7.7% 대 비교군 2.6~4.8%</desc>
-<rect x="0.5" y="0.5" width="759" height="573" rx="8" fill="#ffffff" stroke="#d9dee7"/>
-<text x="24.0" y="40" font-size="16" fill="#0f1b2d" text-anchor="start" font-weight="600">주의 사건 전 1년 동안 이 공시를 낸 기업의 비율</text>
-<text x="24.0" y="62" font-size="13" fill="#5b6a80" text-anchor="start" font-weight="400">주의 기업은 첫 주의 사건 전 1년, 비교군은 같은 1년 동안 이 공시를 한 번이라도 냈는지 셌습니다.</text>
+<rect x="0.5" y="0.5" width="759" height="591" rx="8" fill="#ffffff" stroke="#d9dee7"/>
+<text x="24.0" y="40" font-size="16" fill="#0f1b2d" text-anchor="start" font-weight="600">첫 주의 사건 전 1년 동안 각 공시를 낸 기업의 비율</text>
+<text x="24.0" y="62" font-size="13" fill="#5b6a80" text-anchor="start" font-weight="400">주의 기업은 첫 주의 사건 전 1년, 비교군은 같은 1년 동안 각 공시를 한 번이라도 낸 곳을 셌습니다.</text>
 <rect x="24" y="78" width="12.0" height="12" rx="6" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
 <text x="42.0" y="88" font-size="12" fill="#0f1b2d" text-anchor="start" font-weight="400">주의 기업 (주의 사건이 있었던 기업)</text>
 <rect x="24" y="96" width="12.0" height="12" rx="6" fill="#7a8494" stroke="#ffffff" stroke-width="2"/>
-<text x="42.0" y="106" font-size="12" fill="#0f1b2d" text-anchor="start" font-weight="400">비교군 (주의 사건이 없던 비슷한 기업)</text>
-<text x="24.0" y="142" font-size="12" fill="#5b6a80" text-anchor="start" font-weight="600">결과를 보기 전에 정해 둔 비교 항목 4개</text>
+<text x="42.0" y="106" font-size="12" fill="#0f1b2d" text-anchor="start" font-weight="400">비교군 (그때까지 주의 사건이 없었던 비슷한 기업)</text>
+<text x="24.0" y="142" font-size="12" fill="#5b6a80" text-anchor="start" font-weight="600">결과를 보기 전에 정한 비교 항목 4개</text>
 <line x1="96" y1="176" x2="96" y2="200" stroke="#d9dee7" stroke-width="1"/>
 <line x1="276" y1="176" x2="276" y2="200" stroke="#d9dee7" stroke-width="1"/>
 <line x1="456" y1="176" x2="456" y2="200" stroke="#d9dee7" stroke-width="1"/>
 <line x1="636" y1="176" x2="636" y2="200" stroke="#d9dee7" stroke-width="1"/>
-<text x="24" y="168" font-size="13" fill="#0f1b2d" font-weight="600">전환사채 발행 결정<tspan dx="10" font-size="12" font-weight="400" fill="#5b6a80">통계적으로 유의 (다중 비교 보정 후)</tspan></text>
+<text x="24" y="168" font-size="13" fill="#0f1b2d" font-weight="600">전환사채 발행 결정<tspan dx="10" font-size="12" font-weight="400" fill="#5b6a80">통계적으로 유의함 (다중 비교 보정 후)</tspan></text>
 <line x1="267.0" y1="188" x2="591.0" y2="188" stroke="#c5d3e6" stroke-width="2"/>
 <rect x="261.0" y="182" width="12.0" height="12" rx="6" fill="#7a8494" stroke="#ffffff" stroke-width="2"/>
 <rect x="585.0" y="182" width="12.0" height="12" rx="6" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
@@ -23,7 +23,7 @@
 <line x1="276" y1="228" x2="276" y2="252" stroke="#d9dee7" stroke-width="1"/>
 <line x1="456" y1="228" x2="456" y2="252" stroke="#d9dee7" stroke-width="1"/>
 <line x1="636" y1="228" x2="636" y2="252" stroke="#d9dee7" stroke-width="1"/>
-<text x="24" y="220" font-size="13" fill="#0f1b2d" font-weight="600">최대주주 변경<tspan dx="10" font-size="12" font-weight="400" fill="#5b6a80">통계적으로 유의 (다중 비교 보정 후)</tspan></text>
+<text x="24" y="220" font-size="13" fill="#0f1b2d" font-weight="600">최대주주 변경<tspan dx="10" font-size="12" font-weight="400" fill="#5b6a80">통계적으로 유의함 (다중 비교 보정 후)</tspan></text>
 <line x1="189.6" y1="240" x2="472.2" y2="240" stroke="#c5d3e6" stroke-width="2"/>
 <rect x="183.6" y="234" width="12.0" height="12" rx="6" fill="#7a8494" stroke="#ffffff" stroke-width="2"/>
 <rect x="466.2" y="234" width="12.0" height="12" rx="6" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
@@ -33,7 +33,7 @@
 <line x1="276" y1="280" x2="276" y2="304" stroke="#d9dee7" stroke-width="1"/>
 <line x1="456" y1="280" x2="456" y2="304" stroke="#d9dee7" stroke-width="1"/>
 <line x1="636" y1="280" x2="636" y2="304" stroke="#d9dee7" stroke-width="1"/>
-<text x="24" y="272" font-size="13" fill="#0f1b2d" font-weight="600">최대주주 변경을 수반하는 주식 담보 제공<tspan dx="10" font-size="12" font-weight="400" fill="#5b6a80">통계적으로 유의 (다중 비교 보정 후)</tspan></text>
+<text x="24" y="272" font-size="13" fill="#0f1b2d" font-weight="600">최대주주 변경을 수반하는 주식 담보 제공<tspan dx="10" font-size="12" font-weight="400" fill="#5b6a80">통계적으로 유의함 (다중 비교 보정 후)</tspan></text>
 <line x1="105.0" y1="292" x2="243.6" y2="292" stroke="#c5d3e6" stroke-width="2"/>
 <rect x="99.0" y="286" width="12.0" height="12" rx="6" fill="#7a8494" stroke="#ffffff" stroke-width="2"/>
 <rect x="237.6" y="286" width="12.0" height="12" rx="6" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
@@ -49,12 +49,12 @@
 <rect x="198.0" y="338" width="12.0" height="12" rx="6" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
 <text x="163.2" y="348" font-size="13" fill="#5b6a80" text-anchor="end" font-weight="400" paint-order="stroke" stroke="#ffffff" stroke-width="4">4.4%</text>
 <text x="216.0" y="348" font-size="13" fill="#0f1b2d" text-anchor="start" font-weight="600" paint-order="stroke" stroke="#ffffff" stroke-width="4">6.0%</text>
-<text x="24.0" y="386" font-size="12" fill="#5b6a80" text-anchor="start" font-weight="600">참고: 결과를 본 뒤에 추가한 분석</text>
+<text x="24.0" y="386" font-size="12" fill="#5b6a80" text-anchor="start" font-weight="600">결과를 본 뒤에 참고로 추가한 분석</text>
 <line x1="96" y1="420" x2="96" y2="444" stroke="#d9dee7" stroke-width="1"/>
 <line x1="276" y1="420" x2="276" y2="444" stroke="#d9dee7" stroke-width="1"/>
 <line x1="456" y1="420" x2="456" y2="444" stroke="#d9dee7" stroke-width="1"/>
 <line x1="636" y1="420" x2="636" y2="444" stroke="#d9dee7" stroke-width="1"/>
-<text x="24" y="412" font-size="13" fill="#0f1b2d" font-weight="600">제3자배정 유상증자 결정<tspan dx="10" font-size="12" font-weight="400" fill="#5b6a80">집계 방식에 따라 달라지는 범위</tspan></text>
+<text x="24" y="412" font-size="13" fill="#0f1b2d" font-weight="600">제3자배정 유상증자 결정<tspan dx="10" font-size="12" font-weight="400" fill="#5b6a80">세는 방식에 따라 달라지는 범위</tspan></text>
 <line x1="267.0" y1="432" x2="531.6" y2="432" stroke="#c5d3e6" stroke-width="2"/>
 <rect x="228.6" y="426" width="44.4" height="12" rx="6" fill="#7a8494" stroke="#ffffff" stroke-width="2"/>
 <rect x="525.6" y="426" width="60.6" height="12" rx="6" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
@@ -64,7 +64,7 @@
 <line x1="276" y1="472" x2="276" y2="496" stroke="#d9dee7" stroke-width="1"/>
 <line x1="456" y1="472" x2="456" y2="496" stroke="#d9dee7" stroke-width="1"/>
 <line x1="636" y1="472" x2="636" y2="496" stroke="#d9dee7" stroke-width="1"/>
-<text x="24" y="464" font-size="13" fill="#0f1b2d" font-weight="600">그 밖의 유상증자 결정<tspan dx="10" font-size="12" font-weight="400" fill="#5b6a80">집계 방식에 따라 달라지는 범위</tspan></text>
+<text x="24" y="464" font-size="13" fill="#0f1b2d" font-weight="600">그 밖의 유상증자 결정<tspan dx="10" font-size="12" font-weight="400" fill="#5b6a80">세는 방식에 따라 달라지는 범위</tspan></text>
 <rect x="136.8" y="478" width="51.6" height="12" rx="6" fill="#7a8494" stroke="#ffffff" stroke-width="2"/>
 <rect x="158.4" y="478" width="82.2" height="12" rx="6" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
 <text x="130.8" y="488" font-size="13" fill="#5b6a80" text-anchor="end" font-weight="400" paint-order="stroke" stroke="#ffffff" stroke-width="4">2.6~4.8%</text>
@@ -73,6 +73,7 @@
 <text x="276.0" y="512" font-size="12" fill="#5b6a80" text-anchor="middle" font-weight="400">10%</text>
 <text x="456.0" y="512" font-size="12" fill="#5b6a80" text-anchor="middle" font-weight="400">20%</text>
 <text x="636.0" y="512" font-size="12" fill="#5b6a80" text-anchor="middle" font-weight="400">30%</text>
-<text x="24.0" y="538" font-size="12" fill="#5b6a80" text-anchor="start" font-weight="400">주의 기업 182곳마다 같은 시장, 비슷한 자산 규모의 기업 4곳씩, 모두 728곳과 비교했습니다. 먼저 나왔다는 뜻이지 원인이라는 뜻이 아닙니다.</text>
-<text x="24.0" y="556" font-size="12" fill="#5b6a80" text-anchor="start" font-weight="400">막대로 그린 값은 정정 공시를 어느 결정에 연결하느냐에 따라 달라져서, 가장 좁게 센 값과 가장 넓게 센 값을 함께 그린 것입니다.</text>
+<text x="24.0" y="538" font-size="12" fill="#5b6a80" text-anchor="start" font-weight="400">주의 기업 182곳마다 시장이 같고 자산 규모가 비슷한 기업을 4곳씩 짝지어 모두 728곳과 비교했습니다.</text>
+<text x="24.0" y="556" font-size="12" fill="#5b6a80" text-anchor="start" font-weight="400">이 그림에서는 순서만 알 수 있습니다. 공시가 주의 사건의 원인인지는 알 수 없습니다.</text>
+<text x="24.0" y="574" font-size="12" fill="#5b6a80" text-anchor="start" font-weight="400">유상증자의 막대는 두 가지 방식으로 센 비율 가운데 작은 값과 큰 값을 잇습니다.</text>
 </svg>

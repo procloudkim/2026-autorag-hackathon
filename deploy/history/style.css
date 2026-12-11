@@ -40,6 +40,8 @@ button[type="submit"]:hover { background: #173b5c; }
 .timeline .mark.watch { fill: var(--watch); }
 .timeline .mark.follow-up { fill: var(--surface); stroke: var(--watch); }
 .timeline a:focus-visible .mark, .timeline a:hover .mark { stroke: var(--ink); }
+h3 { font-size: 16px; margin: 24px 0 8px; }
+ol.notes { padding-left: 20px; }
 h2.small { font-size: 16px; margin: 24px 0 8px; }
 .help { font-size: 14px; color: var(--muted); margin: 6px 0 0; }
 .guide { margin: 0; }

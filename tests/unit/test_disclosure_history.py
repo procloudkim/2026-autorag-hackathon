@@ -58,6 +58,6 @@ def test_a_later_notice_about_the_same_matter_is_marked_as_a_follow_up():
 
 def test_every_kind_has_a_name_a_lane_and_a_plain_explanation():
     for kind, (label, lane, plain) in KINDS.items():
-        assert label and plain.endswith(("니다.", "요.")), kind
-        assert lane in ("지배권", "자금 조달", "타인 지원", "영업", "주의 사건"), kind
+        assert label and plain.endswith("니다."), kind
+        assert lane in ("지배권", "자금 조달", "보증과 대여", "영업", "주의 사건"), kind
         assert not re.search(r"(?<!자)회사", plain), kind  # one word for the entity on the page: 기업 (자회사 is a term of its own)

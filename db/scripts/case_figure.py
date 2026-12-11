@@ -30,12 +30,12 @@ def share(row: dict, group: str) -> float:
 
 def rows(main: dict, allotment: dict) -> list[dict]:
     """One row per behaviour: the share of each group as (low, high), equal unless the pairing rule moves it."""
-    found = [{"label": label, "primary": True, "note": "통계적으로 유의 (다중 비교 보정 후)" if main["all"]["behaviours"][kind]["kept"] else "통계적으로 유의하지 않음",
+    found = [{"label": label, "primary": True, "note": "통계적으로 유의함 (다중 비교 보정 후)" if main["all"]["behaviours"][kind]["kept"] else "통계적으로 유의하지 않음",
               **{group: (share(main["all"]["behaviours"][kind], group),) * 2 for group in ("watch", "control")}}
              for kind, label in PRIMARY]
     for kind, label in REFERENCE:
         both = [allotment[pairing]["behaviours"][kind] for pairing in ("all", "one_candidate_is_enough")]
-        found.append({"label": label, "primary": False, "note": "집계 방식에 따라 달라지는 범위",
+        found.append({"label": label, "primary": False, "note": "세는 방식에 따라 달라지는 범위",
                       **{group: (min(share(row, group) for row in both), max(share(row, group) for row in both))
                          for group in ("watch", "control")}})
     return found
@@ -58,8 +58,8 @@ def figure(rows: list[dict], sets: int, controls: int) -> str:
                 f'{escape(words)}</text>')
 
     parts, y = [], 142
-    sections = (("결과를 보기 전에 정해 둔 비교 항목 4개", [row for row in rows if row["primary"]]),
-                ("참고: 결과를 본 뒤에 추가한 분석", [row for row in rows if not row["primary"]]))
+    sections = (("결과를 보기 전에 정한 비교 항목 4개", [row for row in rows if row["primary"]]),
+                ("결과를 본 뒤에 참고로 추가한 분석", [row for row in rows if not row["primary"]]))
     for heading, members in sections:
         parts.append(text(24, y, heading, 12, MUTED, weight=600))
         for row in members:
@@ -76,19 +76,20 @@ def figure(rows: list[dict], sets: int, controls: int) -> str:
                       text(x(row["watch"][1]) + RADIUS + 6, track + 4, printed(row["watch"]), weight=600, halo=True)]
         y += 36
     parts += [text(x(tick), y - 14, f"{tick}%", 12, MUTED, "middle") for tick in range(0, AXIS_END + 1, 10)]
-    notes = (f"주의 기업 {sets}곳마다 같은 시장, 비슷한 자산 규모의 기업 {controls // sets}곳씩, 모두 {controls}곳과 비교했습니다. 먼저 나왔다는 뜻이지 원인이라는 뜻이 아닙니다.",
-             "막대로 그린 값은 정정 공시를 어느 결정에 연결하느냐에 따라 달라져서, 가장 좁게 센 값과 가장 넓게 센 값을 함께 그린 것입니다.")
+    notes = (f"주의 기업 {sets}곳마다 시장이 같고 자산 규모가 비슷한 기업을 {controls // sets}곳씩 짝지어 모두 {controls}곳과 비교했습니다.",
+             "이 그림에서는 순서만 알 수 있습니다. 공시가 주의 사건의 원인인지는 알 수 없습니다.",
+             "유상증자의 막대는 두 가지 방식으로 센 비율 가운데 작은 값과 큰 값을 잇습니다.")
     parts += [text(24, y + 12 + 18 * line, note, 12, MUTED) for line, note in enumerate(notes)]
     height = y + 12 + 18 * len(notes)
     summary = "; ".join(f'{row["label"]} 주의 기업 {printed(row["watch"])} 대 비교군 {printed(row["control"])}' for row in rows)
     head = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {WIDTH} {height}" width="{WIDTH}" height="{height}" role="img" '
             f'aria-labelledby="title desc" font-family="{FONT}" style="font-variant-numeric: tabular-nums">',
-            '<title id="title">주의 사건 전 1년 동안 이 공시를 낸 기업의 비율</title>', f'<desc id="desc">{escape(summary)}</desc>',
+            '<title id="title">첫 주의 사건 전 1년 동안 각 공시를 낸 기업의 비율</title>', f'<desc id="desc">{escape(summary)}</desc>',
             f'<rect x="0.5" y="0.5" width="{WIDTH - 1}" height="{height - 1}" rx="8" fill="{SURFACE}" stroke="{LINE}"/>',
-            text(24, 40, "주의 사건 전 1년 동안 이 공시를 낸 기업의 비율", 16, weight=600),
-            text(24, 62, "주의 기업은 첫 주의 사건 전 1년, 비교군은 같은 1년 동안 이 공시를 한 번이라도 냈는지 셌습니다.", 13, MUTED),
+            text(24, 40, "첫 주의 사건 전 1년 동안 각 공시를 낸 기업의 비율", 16, weight=600),
+            text(24, 62, "주의 기업은 첫 주의 사건 전 1년, 비교군은 같은 1년 동안 각 공시를 한 번이라도 낸 곳을 셌습니다.", 13, MUTED),
             mark((0, 0), 84, WATCH).replace(f'x="{x(0) - RADIUS:.1f}"', 'x="24"'), text(42, 88, "주의 기업 (주의 사건이 있었던 기업)", 12),
-            mark((0, 0), 102, CONTROL).replace(f'x="{x(0) - RADIUS:.1f}"', 'x="24"'), text(42, 106, "비교군 (주의 사건이 없던 비슷한 기업)", 12)]
+            mark((0, 0), 102, CONTROL).replace(f'x="{x(0) - RADIUS:.1f}"', 'x="24"'), text(42, 106, "비교군 (그때까지 주의 사건이 없었던 비슷한 기업)", 12)]
     return "\n".join([*head, *parts, "</svg>"]) + "\n"
 
 

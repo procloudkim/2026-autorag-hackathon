@@ -1,7 +1,7 @@
 import { LANES, WATCH_LANE, counts, glossary, marks, option, search, years } from "./history.mjs";
 
 const SVG = "http://www.w3.org/2000/svg";
-const MARKETS = { Y: "현재 유가증권시장 상장", K: "현재 코스닥 상장", N: "현재 코넥스 상장", E: "현재 상장되어 있지 않음(상장폐지 등)" };
+const MARKETS = { Y: "지금 유가증권시장에 상장되어 있습니다", K: "지금 코스닥에 상장되어 있습니다", N: "지금 코넥스에 상장되어 있습니다", E: "지금은 상장되어 있지 않습니다" };
 const LEFT = 72, RIGHT = 16, LANE = 34, TOP = 12, FIRST_ROWS = 30;
 const result = document.getElementById("result");
 const tip = document.getElementById("tip");
@@ -33,7 +33,7 @@ function timeline(events) {
   const WIDTH = Math.max(300, Math.min(720, result.clientWidth - 42));  // drawn at the panel's width so the labels keep their size on a phone
   const height = TOP + LANE * LANES.length + 24;
   const across = (along) => LEFT + along * (WIDTH - LEFT - RIGHT);
-  const svg = el("svg", { viewBox: `0 0 ${WIDTH} ${height}`, role: "group", "aria-label": "공시 이력 타임라인. 같은 내용이 아래 표에 있습니다.", class: "timeline" });
+  const svg = el("svg", { viewBox: `0 0 ${WIDTH} ${height}`, role: "group", "aria-label": "공시 이력 타임라인입니다. 같은 내용이 아래 표에 있습니다.", class: "timeline" });
   LANES.forEach((lane, index) => {
     const y = TOP + LANE * index + LANE / 2;
     svg.append(el("line", { svg: true, x1: LEFT, x2: WIDTH - RIGHT, y1: y, y2: y, class: "lane" }),
@@ -57,18 +57,19 @@ function timeline(events) {
 }
 
 function table(events) {
+  const sized = events.some((event) => event[4]);  // a column that is empty for every row only raises a question
   const rows = [...events].reverse().map(([day, kind, title, receipt, size, followUp], index) => el("tr", index < FIRST_ROWS ? {} : { hidden: "" },
     el("td", { class: "day", text: day }),
     el("td", {}, el("span", { class: data.kinds[kind].lane === WATCH_LANE ? "kind watch" : "kind", text: data.kinds[kind].label }),
       ...(followUp ? [el("span", { class: "muted", text: " 후속" })] : [])),
     el("td", {}, el("a", { href: original(receipt), target: "_blank", rel: "noopener", text: title }), el("span", { class: "muted", text: " (원문 보기)" })),
-    el("td", { class: "size", text: size })));
+    ...(sized ? [el("td", { class: "size", text: size })] : [])));
   const list = el("table", {},
-    el("caption", { text: "최근 공시가 위에 있습니다. 제목을 누르면 DART의 원문이 열립니다. 규모는 공시 본문까지 읽은 일부에만 표시됩니다." }),
-    el("thead", {}, el("tr", {}, ...["날짜", "종류", "공시 제목", "공시에 적힌 규모"].map((name) => el("th", { scope: "col", text: name })))),
+    el("caption", { text: `최근 공시가 위에 있습니다. 제목을 누르면 DART 원문이 열립니다.${sized ? " 규모는 공시 본문에 적힌 금액이나 비율입니다. 이 화면을 만들 때 본문까지 읽은 일부 공시에만 표시합니다." : ""}` }),
+    el("thead", {}, el("tr", {}, ...["날짜", "종류", "공시 제목", ...(sized ? ["공시에 적힌 규모"] : [])].map((name) => el("th", { scope: "col", text: name })))),
     el("tbody", {}, ...rows));
   if (rows.length <= FIRST_ROWS) return [list];
-  const more = el("button", { type: "button", class: "more", text: `더 오래된 공시 ${rows.length - FIRST_ROWS}건 더 보기` });
+  const more = el("button", { type: "button", class: "more", text: `더 오래된 공시 ${rows.length - FIRST_ROWS}건 보기` });
   more.addEventListener("click", () => { rows.forEach((row) => row.removeAttribute("hidden")); more.remove(); });
   return [list, more];
 }
@@ -76,20 +77,20 @@ function table(events) {
 function terms(events) {
   const met = glossary(events, data.kinds);
   const roomy = window.matchMedia("(min-width: 641px)").matches;  // on a phone the list would push the filings far down
-  return el("details", roomy ? { open: "" } : {}, el("summary", { text: `이 기업의 공시에 나온 용어 ${met.length}개 풀이` }),
+  return el("details", roomy ? { open: "" } : {}, el("summary", { text: `이 기업의 공시에 나온 용어 ${met.length}개` }),
     el("dl", { class: "guide" }, ...met.flatMap((term) => [el("dt", { text: term.label }), el("dd", { text: term.plain })])));
 }
 
 function showCompany(company, remember = true) {
   const { behaviour, watch, followUp } = counts(company.events, data.kinds);
   const span = `${data.period[0].slice(0, 4)}년부터 ${data.period[1].slice(0, 4)}년까지`;
-  const later = followUp ? ` 주의 사건 공시 가운데 ${followUp}건은 앞선 일의 후속 공시입니다.` : "";
+  const later = followUp ? ` 주의 사건 공시 가운데 ${followUp}건은 이미 알린 일의 후속 공시입니다.` : "";
   const head = [el("h2", { text: company.name }),
-    el("p", { class: "muted", text: `종목코드 ${company.stock_code}, ${MARKETS[company.market] ?? company.market}. ${span} 행동 공시 ${behaviour}건, 주의 사건 공시 ${watch}건이 있었습니다.${later}` })];
-  const legend = el("p", { class: "legend" }, el("span", { class: "key" }), "행동 공시 ", el("span", { class: "key watch" }), "주의 사건 ", el("span", { class: "key watch follow-up" }), "후속 공시");
+    el("p", { class: "muted", text: `종목코드는 ${company.stock_code}이고 ${MARKETS[company.market] ?? "시장 구분은 알 수 없습니다"}. ${span} 주요 경영 공시 ${behaviour}건과 주의 사건 공시 ${watch}건이 나왔습니다.${later}` })];
+  const legend = el("p", { class: "legend" }, el("span", { class: "key" }), "주요 경영 공시 ", el("span", { class: "key watch" }), "주의 사건 ", el("span", { class: "key watch follow-up" }), "후속 공시");
   const body = company.events.length
     ? [legend, timeline(company.events), terms(company.events), ...table(company.events)]
-    : [el("p", { text: "이 기간에 행동 공시와 주의 사건이 없습니다. 정기보고서 같은 다른 공시는 이 화면에 나오지 않아요. 여기에 없다는 것이 문제가 없다는 뜻은 아닙니다." })];
+    : [el("p", { text: "이 기간에는 주요 경영 공시와 주의 사건 공시가 없습니다. 정기보고서 같은 다른 공시는 이 화면에 나오지 않습니다. 공시가 없어도 기업에 문제가 있을 수 있습니다." })];
   result.replaceChildren(...head, ...body);
   document.title = `${company.name} 공시 이력 | RiskGraph`;
   if (remember) history.pushState({}, "", `?c=${company.stock_code}`);
@@ -98,13 +99,13 @@ function showCompany(company, remember = true) {
 function lookUp(query, remember = true) {
   const found = search(data.companies, query);
   if (found.length === 1) return showCompany(found[0], remember);
-  if (!found.length) return result.replaceChildren(el("p", { text: `'${query.trim()}'에 맞는 기업을 찾지 못했습니다. 지금 쓰는 이름이나 종목코드 여섯 자리로 다시 찾아 주세요.` }));
+  if (!found.length) return result.replaceChildren(el("p", { text: "입력한 이름이나 종목코드와 맞는 기업이 없습니다. 지금 쓰는 이름이나 종목코드 여섯 자리로 다시 찾으면 됩니다." }));
   const choices = found.map((company) => {
     const button = el("button", { type: "button", text: option(company) });
     button.addEventListener("click", () => showCompany(company));
     return el("li", {}, button);
   });
-  result.replaceChildren(el("p", { text: `이름에 '${query.trim()}'이 들어간 기업이 ${found.length}곳 있습니다. 하나를 골라 주세요.` }), el("ul", { class: "choices" }, ...choices));
+  result.replaceChildren(el("p", { text: `기업 ${found.length}곳을 찾았습니다. 아래에서 하나를 고르면 됩니다.` }), el("ul", { class: "choices" }, ...choices));
 }
 
 function fromAddress() {
@@ -121,11 +122,12 @@ async function start() {
     const again = el("button", { type: "button", text: "다시 시도" });
     again.addEventListener("click", start);
     document.getElementById("coverage").textContent = "공시 자료를 불러오지 못했습니다.";
-    return result.replaceChildren(el("p", { text: "공시 자료를 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 시도해 주세요." }), again);
+    return result.replaceChildren(el("p", { text: "공시 자료를 불러오지 못했습니다. 인터넷 연결을 확인한 뒤 다시 시도하면 됩니다." }), again);
   }
   const withEvents = data.companies.filter((company) => company.events.length).length;
   const month = (day) => `${day.slice(0, 4)}년 ${Number(day.slice(5, 7))}월`;
-  document.getElementById("coverage").textContent = `${month(data.period[0])}부터 ${month(data.period[1])}까지 상장사 ${data.companies.length.toLocaleString("ko-KR")}곳의 공시 가운데 세 종류의 제목을 모았습니다. 주요사항보고(중요한 결정을 알리는 보고서), 지분공시(주요 주주와 임원의 주식 보유 변동), 거래소공시(거래소 규정에 따라 수시로 알리는 공시)입니다. 지금은 상장폐지된 곳도 들어 있어요. 그중 ${withEvents.toLocaleString("ko-KR")}곳에 행동 공시나 주의 사건(아래 '읽는 법'에서 설명합니다)이 한 건 이상 있습니다. 사업보고서 같은 정기보고서와 ${Number(data.period[1].slice(0, 4)) + 1}년 이후 공시는 넣지 않았습니다.`;
+  const total = data.companies.length.toLocaleString("ko-KR");
+  document.getElementById("coverage").textContent = `이 화면에는 상장사 ${total}곳이 ${month(data.period[0])}부터 ${month(data.period[1])}까지 낸 공시의 제목이 들어 있습니다. 나중에 상장폐지된 기업도 들어 있습니다. 모은 공시는 주요사항보고, 지분공시, 거래소공시 세 갈래입니다. 사업보고서처럼 해마다 또는 분기마다 내는 정기보고서와 ${Number(data.period[1].slice(0, 4)) + 1}년 이후 공시는 없습니다. ${total}곳 가운데 ${withEvents.toLocaleString("ko-KR")}곳에 주요 경영 공시나 주의 사건 공시가 한 건 이상 있습니다.`;
   document.getElementById("all-terms").replaceChildren(...Object.values(data.kinds).flatMap((term) => [el("dt", { text: `${term.label} (${term.lane})` }), el("dd", { text: term.plain })]));
   document.getElementById("companies").replaceChildren(...data.companies.map((company) => el("option", { value: option(company) })));
   fromAddress();
