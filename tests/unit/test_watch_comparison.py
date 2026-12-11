@@ -60,14 +60,15 @@ def test_a_rights_issue_is_retitled_third_party_by_the_method_of_its_latest_vers
                ("2022-05-02", "주요사항보고서(유상증자결정)", "B1"),            # refiled: only the last version has a method
                ("2022-05-20", "[기재정정]주요사항보고서(유상증자결정)", "B2"),
                ("2022-07-01", "유상증자결정(종속회사의주요경영사항)", "S1"),    # a subsidiary's decision is not the company's
-               ("2022-08-01", "금전대여결정", "L1")]
+               ("2022-08-01", "금전대여결정", "L1"),
+               ("2022-09-01", "유상증자결정", "E1")]                            # the exchange's copy: the API never answers for it
     methods = {"A1": "주주배정증자", "B2": "제3자배정증자", "S1": "제3자배정증자"}
     assert watch_events.allotment_titles(filings, methods) == [
         ("2022-03-02", "주요사항보고서(유상증자결정)"), ("2022-05-02", watch_events.THIRD_PARTY_TITLE),
         ("2022-05-20", "[기재정정]주요사항보고서(유상증자결정)"), ("2022-07-01", "유상증자결정(종속회사의주요경영사항)"),
-        ("2022-08-01", "금전대여결정")]
+        ("2022-08-01", "금전대여결정"), ("2022-09-01", "유상증자결정")]
     kinds = [watch_events.behaviour_filing(title, rules=watch_events.ALLOTMENT_RULES) for _, title in watch_events.allotment_titles(filings, methods)]
-    assert kinds == ["other_rights_issue", "third_party_allotment", None, None, None]
+    assert kinds == ["other_rights_issue", "third_party_allotment", None, None, None, None]
 
 
 def test_when_later_versions_disagree_the_strict_rule_needs_all_of_them_and_the_loose_rule_one():

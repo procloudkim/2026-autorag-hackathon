@@ -41,14 +41,18 @@ def rows_of(answer: dict) -> list[dict]:
     return answer.get("list", [])
 
 
-def fetch(key: str, codes: list[str], year: int) -> list[dict]:
+def ask(key: str, name: str, **question: str) -> dict:
+    """One OpenDART answer. The key goes in the query only and is never printed."""
     connection = http.client.HTTPSConnection("opendart.fss.or.kr", timeout=30, context=ssl.create_default_context())
     try:
-        query = urlencode({"crtfc_key": key, "corp_code": ",".join(codes), "bsns_year": str(year), "reprt_code": ANNUAL_REPORT})
-        connection.request("GET", "/api/fnlttMultiAcnt.json?" + query, headers={"User-Agent": "Mozilla/5.0 (research client)"})
-        return rows_of(json.loads(connection.getresponse().read(16 * 1024 * 1024)))
+        connection.request("GET", f"/api/{name}.json?" + urlencode({"crtfc_key": key, **question}), headers={"User-Agent": "Mozilla/5.0 (research client)"})
+        return json.loads(connection.getresponse().read(16 * 1024 * 1024))
     finally:
         connection.close()
+
+
+def fetch(key: str, codes: list[str], year: int) -> list[dict]:
+    return rows_of(ask(key, "fnlttMultiAcnt", corp_code=",".join(codes), bsns_year=str(year), reprt_code=ANNUAL_REPORT))
 
 
 def main():

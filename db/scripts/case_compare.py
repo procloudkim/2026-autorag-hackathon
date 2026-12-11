@@ -12,7 +12,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 import case_allotment  # noqa: E402
 from case_sample import BACKFILL, COLLECTED, SETS, SETS_24, titles  # noqa: E402
-from riskgraph.domain.watch_events import (ALLOTMENT_RULES, RULES, RULES_V2, TitleRules, allotment_titles,  # noqa: E402
+from riskgraph.domain.watch_events import (ALLOTMENT_RULES, BEHAVIOUR_RULES, BEHAVIOUR_RULES_V2, TitleRules, allotment_titles,  # noqa: E402
                                            behaviour_filing, benjamini_hochberg, comparison, narrowed, watch_companies)
 
 # Fixed before any result was seen (ADR 4002.14). The other behaviours are reported for reference only.
@@ -20,7 +20,7 @@ PRIMARY = ("convertible_bond_issue", "controlling_stake_pledged", "lending", "co
 FALSE_DISCOVERY_RATE = 0.05
 
 
-def report(sets: list[dict], by_company: dict, include_subsidiary: bool = False, rules: TitleRules = RULES) -> dict:
+def report(sets: list[dict], by_company: dict, include_subsidiary: bool = False, rules: TitleRules = BEHAVIOUR_RULES) -> dict:
     found = comparison(sets, by_company, include_subsidiary, rules)
     kept = benjamini_hochberg({kind: found[kind]["p_value"] for kind in PRIMARY}, FALSE_DISCOVERY_RATE)
     for kind, row in found.items():
@@ -30,7 +30,7 @@ def report(sets: list[dict], by_company: dict, include_subsidiary: bool = False,
 
 def allotment_report(sets: list[dict], filings: dict, methods: dict, every_candidate: bool = True) -> dict:
     """Reference only (ADR 4002.19): third-party rights issues apart from the others, counted the way the main run counts."""
-    by_company = {code: allotment_titles(rows, methods.get(code, {}), every_candidate) for code, rows in filings.items()}
+    by_company = {code: allotment_titles(rows, methods, every_candidate) for code, rows in filings.items()}
     return {"sets": len(sets), "behaviours": comparison(sets, by_company, rules=ALLOTMENT_RULES)}
 
 
@@ -42,9 +42,9 @@ def main():
     parser.add_argument("--allotment", action="store_true", help="the reference comparison of rights issues by allotment method")
     parser.add_argument("--rules-v2", action="store_true", help="a sensitivity run under the title rules written after the results")
     args = parser.parse_args()
-    if args.allotment and (args.two_years or args.rules_v2):
-        parser.error("the allotment comparison runs on the one-year sets under its own rules")
-    rules = RULES_V2 if args.rules_v2 else RULES
+    if args.allotment and (args.two_years or args.rules_v2 or args.show):
+        parser.error("the allotment comparison runs on the one-year sets under its own rules and has nothing to show")
+    rules = BEHAVIOUR_RULES_V2 if args.rules_v2 else BEHAVIOUR_RULES
     fixed = json.loads((SETS_24 if args.two_years else SETS).read_text(encoding="utf-8"))
     sets, by_company = fixed["sets"], {}
     for row in titles(COLLECTED + BACKFILL if args.two_years else COLLECTED):
@@ -64,27 +64,31 @@ def main():
         filed = days.get(code, [])
         return any(day < one["window_start"] for day in filed) and any(one["window_start"] <= day < one["cut_off"] for day in filed)
 
-    result = {"run": ("case-compare-two-years" if args.two_years else "case-compare") + ("-rules-v2" if args.rules_v2 else ""), "seed": fixed["seed"], "look_back_days": fixed["look_back_days"], "primary": list(PRIMARY),
-              "all": report(sets, by_company, rules=rules),
-              "severe": report([one for one in sets if one["stratum"] == "severe"], by_company, rules=rules),
-              "unfaithful_only": report([one for one in sets if one["stratum"] == "unfaithful_only"], by_company, rules=rules),
-              "with_subsidiaries": report(sets, by_company, include_subsidiary=True, rules=rules),
-              "without_konex": report([one for one in sets if one["market"] != "N"], by_company, rules=rules),
-              "no_event_since_2019": report(narrowed(sets, no_earlier_event), by_company, rules=rules),
-              "seen_through_the_window": report(narrowed(sets, seen_through_the_window), by_company, rules=rules),
-              "both_checks": report(narrowed(narrowed(sets, no_earlier_event), seen_through_the_window), by_company, rules=rules)}
+    both = narrowed(narrowed(sets, no_earlier_event), seen_through_the_window)
     if args.allotment:
-        filings, methods = case_allotment.receipts_by_company(titles(COLLECTED)), case_allotment.methods()
-        missing = set(case_allotment.with_a_rights_issue(sets, filings)) - set(methods)
+        downloaded = case_allotment.downloaded()
+        missing = set(case_allotment.with_a_rights_issue(sets, case_allotment.receipts_by_company(titles(COLLECTED)))) - set(downloaded)
         if missing:  # an unasked company would be read as "no third-party allotment"
-            raise SystemExit(f"run case_allotment.py first: {len(missing)} companies have no downloaded method")
-        both = narrowed(narrowed(sets, no_earlier_event), seen_through_the_window)
+            raise SystemExit(f"{len(missing)} companies with a rights issue have no downloaded method")
+        filings, methods = case_allotment.with_the_download(case_allotment.receipts_by_company(titles(COLLECTED)), downloaded)
         result = {"run": "case-compare-allotment", "seed": fixed["seed"], "look_back_days": fixed["look_back_days"], "reference_only": True,
+                  "companies_asked": len(downloaded), "against_result_filings": {"every_candidate": case_allotment.checked_against_result_filings(sets, filings, methods),
+                                             "one_candidate_is_enough": case_allotment.checked_against_result_filings(sets, filings, methods, False)},
                   "all": allotment_report(sets, filings, methods),
                   "severe": allotment_report([one for one in sets if one["stratum"] == "severe"], filings, methods),
                   "unfaithful_only": allotment_report([one for one in sets if one["stratum"] == "unfaithful_only"], filings, methods),
                   "both_checks": allotment_report(both, filings, methods),
                   "one_candidate_is_enough": allotment_report(sets, filings, methods, every_candidate=False)}
+    else:
+        result = {"run": ("case-compare-two-years" if args.two_years else "case-compare") + ("-rules-v2" if args.rules_v2 else ""), "seed": fixed["seed"], "look_back_days": fixed["look_back_days"], "primary": list(PRIMARY),
+                  "all": report(sets, by_company, rules=rules),
+                  "severe": report([one for one in sets if one["stratum"] == "severe"], by_company, rules=rules),
+                  "unfaithful_only": report([one for one in sets if one["stratum"] == "unfaithful_only"], by_company, rules=rules),
+                  "with_subsidiaries": report(sets, by_company, include_subsidiary=True, rules=rules),
+                  "without_konex": report([one for one in sets if one["market"] != "N"], by_company, rules=rules),
+                  "no_event_since_2019": report(narrowed(sets, no_earlier_event), by_company, rules=rules),
+                  "seen_through_the_window": report(narrowed(sets, seen_through_the_window), by_company, rules=rules),
+                  "both_checks": report(both, by_company, rules=rules)}
     print(json.dumps(result, ensure_ascii=False))
     for one in random.Random(fixed["seed"]).sample(sets, args.show):
         print(f"\n== {one['watch']['company']} cut-off {one['cut_off']} window from {one['window_start']}")

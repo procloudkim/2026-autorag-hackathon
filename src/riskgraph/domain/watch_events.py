@@ -47,7 +47,7 @@ UNDONE = re.compile(r"해제|취소|철회|안내공시")           # a decision
 SUBSIDIARY = re.compile(r"자회사의주요경영사항|종속회사의주요경영사항")
 # The reference comparison of rights issues (ADR 4002.19): the method is not in the title, so a decision found to be a
 # third-party allotment is retitled before the same counting runs with these two forms.
-RIGHTS_ISSUE = re.compile(r"^(주요사항보고서\()?유상증자결정")
+RIGHTS_ISSUE = re.compile(r"^주요사항보고서\(유상증자결정\)")  # the exchange's copy, titled 유상증자결정, has no answer in the API
 THIRD_PARTY_TITLE = "제3자배정유상증자결정(증자방식조회)"  # no filing carries this title
 ALLOTMENT_FORMS = (("third_party_allotment", re.compile("^" + re.escape(THIRD_PARTY_TITLE) + "$")), ("other_rights_issue", RIGHTS_ISSUE))
 # The second title rules (ADR 4002.20), written after the results on a review's findings and used for a sensitivity run only.
@@ -57,7 +57,7 @@ BEHAVIOUR_FORMS_V2 = (
     ("convertible_bond_issue", re.compile(r"전환사채권발행결정")),
     ("controlling_stake_pledged", re.compile(r"^최대주주변경을수반하는주식담보제공계약체결")),
     ("share_transfer_contract", re.compile(r"^최대주주변경을수반하는주식양수도계약체결")),  # a contract signed, not yet a change
-    ("controlling_shareholder_change", re.compile(r"^최대주주(인명목회사·조합등의최대주주)?변경")),
+    ("controlling_shareholder_change", re.compile(r"^최대주주(인명목회사(·조합등)?의최대주주)?변경")),
     ("control_dispute", re.compile(r"^소송등의제기ㆍ신청\(경영권분쟁소송\)")),
     ("business_suspension", re.compile(r"^주요사항보고서\(영업정지\)|^영업정지")),
     ("customer_loss", re.compile(r"^거래처와의거래중단")),
@@ -73,9 +73,9 @@ class TitleRules(NamedTuple):
     never_undone: frozenset[str] = frozenset()  # kinds whose titles use those words for something else
 
 
-RULES = TitleRules(BEHAVIOUR_FORMS)  # fixed before any result was seen (ADR 4002.15)
+BEHAVIOUR_RULES = TitleRules(BEHAVIOUR_FORMS)  # fixed before any result was seen (ADR 4002.15)
 ALLOTMENT_RULES = TitleRules(ALLOTMENT_FORMS)
-RULES_V2 = TitleRules(BEHAVIOUR_FORMS_V2, re.compile(UNDONE.pattern + "|연장|갱신"), frozenset({"control_dispute"}))
+BEHAVIOUR_RULES_V2 = TitleRules(BEHAVIOUR_FORMS_V2, re.compile(UNDONE.pattern + "|연장|갱신"), frozenset({"control_dispute"}))
 EXCHANGE_MARKET = {"8": "Y", "9": "K", "6": "N"}  # ninth digit of a receipt number: main board, KOSDAQ, KONEX
 
 
@@ -91,7 +91,7 @@ def watch_event(title: str) -> str | None:
     return next((kind for kind, pattern in WATCH_KEYWORDS if pattern.search(flat)), None)
 
 
-def behaviour_filing(title: str, include_subsidiary: bool = False, rules: TitleRules = RULES) -> str | None:
+def behaviour_filing(title: str, include_subsidiary: bool = False, rules: TitleRules = BEHAVIOUR_RULES) -> str | None:
     """The behaviour a title announces as the company's own first decision, if any."""
     if REFILED.search(title):
         return None
@@ -106,18 +106,24 @@ def allotment_titles(filings: Iterable[tuple[str, str, str]], methods: Mapping[s
                      every_candidate: bool = True) -> list[tuple[str, str]]:
     """A company's filings as (day, title), each first-filed rights-issue decision found to be a third-party allotment retitled.
 
-    `filings` are (day, title, receipt number). `methods` holds the method under the receipt number of each decision's latest
-    version, which is all the API gives. A decision never refiled is found by its own number.
+    `filings` are (day, title, receipt number) and must reach past the window to the day the API was asked, or the latest
+    versions are missed. `methods` holds the method under the receipt number of each decision's latest version, which is all
+    the API gives. A decision never refiled is found by its own number.
     shortcut: titles do not say which decision a refiled version belongs to, so any later one may be its latest. All of them
     must be third-party, or with `every_candidate` off one is enough; read the filing bodies if the two bounds drift apart."""
     filings = sorted(filings)
+
+    def own_decision(title: str) -> bool:
+        return behaviour_filing(title, rules=ALLOTMENT_RULES) == "other_rights_issue"
+
     retitled = []
     for day, title, receipt in filings:
-        if behaviour_filing(title, rules=ALLOTMENT_RULES) == "other_rights_issue":
+        if own_decision(title):
             found = [methods[receipt]] if receipt in methods else [
-                methods[later] for later_day, later_title, later in filings if later_day >= day and REFILED.search(later_title) and later in methods]
+                methods[later] for later_day, later_title, later in filings
+                if later_day >= day and later in methods and REFILED.search(later_title) and own_decision(REFILED.sub("", later_title))]
             third_party = ["제3자배정" in method for method in found]
-            if third_party and (all if every_candidate else any)(third_party):
+            if third_party and (all(third_party) if every_candidate else any(third_party)):
                 title = THIRD_PARTY_TITLE
         retitled.append((day, title))
     return retitled
@@ -292,7 +298,7 @@ def matched_sets(companies: Mapping[str, dict], seed: int, controls: int, look_b
 
 
 def behaviour_counts(filings: Iterable[tuple[str, str]], window_start: str, cut_off: str,
-                     include_subsidiary: bool = False, rules: TitleRules = RULES) -> dict[str, int]:
+                     include_subsidiary: bool = False, rules: TitleRules = BEHAVIOUR_RULES) -> dict[str, int]:
     """How many 행동 공시 of each kind a company filed from the window's first day up to the day before the cut-off."""
     counts: dict[str, int] = {}
     for day, title in filings:
@@ -331,7 +337,7 @@ def benjamini_hochberg(p_values: Mapping[str, float | None], q: float) -> set[st
 
 
 def comparison(sets: Iterable[Mapping], titles: Mapping[str, list[tuple[str, str]]],
-               include_subsidiary: bool = False, rules: TitleRules = RULES) -> dict[str, dict]:
+               include_subsidiary: bool = False, rules: TitleRules = BEHAVIOUR_RULES) -> dict[str, dict]:
     """Per behaviour: how many 주의 기업 and 비교군 had it in their window, the yearly rate, and the matched test."""
     sets = list(sets)
     result = {}
