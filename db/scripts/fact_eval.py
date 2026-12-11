@@ -21,7 +21,7 @@ def identity(fact: dict) -> str:
     return "/".join(str(fact[key]) for key in ("document_id", *KEYS, "value_text"))
 
 
-def generated(database: Path, size: int, reworded: dict[str, str] | None = None) -> dict:
+def generated(database: Path, size: int, reworded: dict[str, str] | None = None, choose=None) -> dict:
     """Ask for sampled facts on their own day: by their own labels (a ceiling), or in reworded questions."""
     items, facts = catalog(database), standing_facts(database)
     counts = dict.fromkeys(("questions", "top1", "top3", "value_correct", "single_value", "unanswered"), 0)
@@ -32,7 +32,7 @@ def generated(database: Path, size: int, reworded: dict[str, str] | None = None)
             if identity(fact) not in reworded:
                 continue
             question = reworded[identity(fact)]
-        ranked = answer(items, facts, fact["company"], question, str(fact["published_at"]))
+        ranked = answer(items, facts, fact["company"], question, str(fact["published_at"]), choose)
         same = [all(entry[key] == fact[key] for key in KEYS) for entry, _ in ranked]
         values = ranked[0][1] if same[:1] == [True] else []
         correct = any(value["document_id"] == fact["document_id"] and value["value_text"] == fact["value_text"] for value in values)
@@ -108,11 +108,34 @@ def reword(database: Path, size: int, cache: Path) -> dict[str, str]:
     return {identity(fact): saved[identity(fact)] for fact in sample if identity(fact) in saved}
 
 
+def model_chooser(cache: Path):
+    """Let the model pick a candidate by number; answers are kept so a rerun costs nothing (paid on first use)."""
+    from hashlib import sha256
+
+    from riskgraph.adapters.openai_proposal import pick
+    from riskgraph.adapters.qwen import read_private
+    from riskgraph.domain.fact_route import label
+
+    saved = json.loads(cache.read_text(encoding="utf-8")) if cache.is_file() else {}
+    key = read_private(Path.home() / ".config/riskgraph/openai.key").strip()
+
+    def choose(question: str, candidates: list[dict]) -> int | None:
+        labels = [label(entry) for entry in candidates]
+        asked = sha256(json.dumps([question, labels], ensure_ascii=False).encode()).hexdigest()
+        if asked not in saved:
+            saved[asked], _ = pick(key, question, labels)
+            cache.write_text(json.dumps(saved), encoding="utf-8")
+        return saved[asked]
+
+    return choose
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--size", type=int, default=300)
     parser.add_argument("--reworded", type=int, default=0, help="also ask this many questions in model-reworded form")
     parser.add_argument("--record", action="store_true", help="keep this run under docs/benchmark/runs/")
+    parser.add_argument("--pick", action="store_true", help="also let the model pick among thirty candidates (paid)")
     args = parser.parse_args()
     report = {"run": "fact-eval", "generated": generated(DATABASE, args.size), "over_time": over_time(DATABASE),
               "links": links(DATABASE),
@@ -121,6 +144,9 @@ def main():
         questions = reword(DATABASE, args.reworded, ROOT / ".scratch/bench/reworded-questions.json")
         report["reworded"] = generated(DATABASE, args.reworded, questions)
         report["reworded_examples"] = list(questions.values())[:5]
+        if args.pick:
+            report["reworded_picked"] = generated(DATABASE, args.reworded, questions,
+                                                  model_chooser(ROOT / ".scratch/bench/picks.json"))
     print(json.dumps(report, ensure_ascii=False))
     if args.record:  # a tracked run record is a decision, not a side effect of every run
         target = ROOT / f"docs/benchmark/runs/{datetime.now(UTC):%Y%m%dT%H%M%SZ}-fact-eval.json"

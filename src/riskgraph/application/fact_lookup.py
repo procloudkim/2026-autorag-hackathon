@@ -19,7 +19,21 @@ def as_of(standing_facts: Rows, company: str, item: str, day: str,
     return found
 
 
-def answer(catalog: Rows, standing_facts: Rows, company: str, question: str, day: str) -> list[tuple[dict, list[dict]]]:
-    """The closest items with their values, best first; empty means the question is left unanswered."""
+SHORTLIST = 30  # how many candidates a chooser is shown; wording alone often leaves the right item below third place
+
+
+def answer(catalog: Rows, standing_facts: Rows, company: str, question: str, day: str,
+           choose: Callable[[str, list[dict]], int | None] | None = None) -> list[tuple[dict, list[dict]]]:
+    """The closest items with their values, best first; empty means the question is left unanswered.
+
+    With a chooser, a wider shortlist is offered and only the one item it picks is answered. The chooser returns
+    a position in the shortlist or None; it never supplies a value: values always come from the store."""
+    entries = catalog(company=company, day=day)
+    if choose is None:
+        picked = route(question, entries)
+    else:
+        shortlist = route(question, entries, top=SHORTLIST)
+        position = choose(question, shortlist) if shortlist else None
+        picked = [shortlist[position]] if position is not None and 0 <= position < len(shortlist) else []
     return [(entry, as_of(standing_facts, company, entry["item_path"], day, entry["base_form"], entry["row_key"], entry["column_name"]))
-            for entry in route(question, catalog(company=company, day=day))]
+            for entry in picked]

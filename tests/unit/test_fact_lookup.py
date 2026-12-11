@@ -40,3 +40,19 @@ def test_a_question_is_connected_within_the_catalog_and_values_come_from_the_sto
     assert found == [(entry, facts())] and asked == [{"company": "가나", "day": "2023-08-31"}]
     assert looked[0]["item"] == entry["item_path"] and looked[0]["form"] == entry["base_form"]
     assert answer(catalog, facts, "가나", "오늘 날씨", "2023-08-31") == []
+
+
+def test_a_chooser_picks_one_item_from_a_wider_shortlist_and_may_decline():
+    entries = [{"base_form": "타인에대한채무보증결정", "item_path": f"4. 채무보증내역 > 채무보증금액 {n}", "row_key": None, "column_name": None}
+               for n in range(5)]
+    catalog, _ = port(entries)
+    facts, looked = port([stored("A", "타인에대한채무보증결정", "360")])
+    offered = []
+
+    def second(question, candidates):
+        offered.append((question, len(candidates)))
+        return 1
+
+    found = answer(catalog, facts, "가나", "채무보증금액은?", "2023-08-31", choose=second)
+    assert offered == [("채무보증금액은?", 5)] and len(found) == 1 and looked[0]["item"] == found[0][0]["item_path"]
+    assert answer(catalog, facts, "가나", "채무보증금액은?", "2023-08-31", choose=lambda question, candidates: None) == []
