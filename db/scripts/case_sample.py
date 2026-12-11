@@ -22,11 +22,18 @@ SEED, SIZE, EARLIEST, LOOK_BACK = 4002, 30, "2023-01-01", 730  # two years of ti
 SETS = ROOT / "db/seed/bench/comparison-sets.json"
 SETS_EARLIEST, SETS_LOOK_BACK, CONTROLS = "2022-01-01", 365, 4
 FINANCIALS = ROOT / ".scratch/cases/financials"
+# The secondary comparison: two years before the event, possible once titles reach back to 2019.
+SETS_24 = ROOT / "db/seed/bench/comparison-sets-24m.json"
+SETS_24_EARLIEST, SETS_24_LOOK_BACK = "2021-01-01", 730
 
 
-def titles() -> list[dict]:
+COLLECTED = ("titles", "titles-delisted")                       # 2021 to 2023, what the main comparison uses
+BACKFILL = ("titles-2019", "titles-delisted-2019")              # 2019 and 2020, for the two-year look back only
+
+
+def titles(folders: tuple[str, ...] = COLLECTED) -> list[dict]:
     rows = []
-    for path in sorted(glob.glob(str(TITLES / "titles/*.json")) + glob.glob(str(TITLES / "titles-delisted/*.json"))):
+    for path in sorted(path for folder in folders for path in glob.glob(str(TITLES / folder / "*.json"))):
         index = json.loads(Path(path).read_text(encoding="utf-8"))
         rows += [row for row in (dict(zip(index["fields"], values)) for values in index["rows"]) if row["stock_code"]]
     return rows
@@ -66,11 +73,12 @@ def profiles(rows: list[dict]) -> dict[str, dict]:
     return companies
 
 
-def fix_sets() -> None:
-    if SETS.is_file():
-        raise SystemExit(f"{SETS} already exists: the sets are fixed once and not redrawn")
-    companies = profiles(titles())
-    sets, left_out = matched_sets(companies, SEED, CONTROLS, SETS_LOOK_BACK, SETS_EARLIEST)
+def fix_sets(target: Path = SETS, folders: tuple[str, ...] = COLLECTED, look_back: int = SETS_LOOK_BACK,
+             earliest: str = SETS_EARLIEST) -> None:
+    if target.is_file():
+        raise SystemExit(f"{target} already exists: the sets are fixed once and not redrawn")
+    companies = profiles(titles(folders))
+    sets, left_out = matched_sets(companies, SEED, CONTROLS, look_back, earliest)
     for one in sets:  # the rules once more, on what was actually drawn
         case = one["watch"]["corp_code"]
         for control in one["controls"]:
@@ -79,8 +87,9 @@ def fix_sets() -> None:
             assert not other["first_event_day"] or other["first_event_day"] > one["cut_off"]
             assert market_on(one["cut_off"], other["filings"]) == one["market"]
             assert other["bands"].get(int(one["cut_off"][:4]) - 1, -1) == one["band"]
-    SETS.write_text(json.dumps({"seed": SEED, "earliest": SETS_EARLIEST, "look_back_days": SETS_LOOK_BACK, "controls": CONTROLS,
-                                "left_out": left_out, "sets": sets}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    target.write_text(json.dumps({"seed": SEED, "earliest": earliest, "look_back_days": look_back, "controls": CONTROLS,
+                                  "title_folders": list(folders),
+                                  "left_out": left_out, "sets": sets}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     count = lambda key: dict(sorted(__import__("collections").Counter(one[key] for one in sets).items()))  # noqa: E731
     print(json.dumps({"sets": len(sets), "left_out": left_out, "by_stratum": count("stratum"), "by_market": count("market"),
                       "by_band": {str(band): total for band, total in count("band").items()},
@@ -90,10 +99,13 @@ def fix_sets() -> None:
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=["fix", "fetch", "sets"])
+    parser.add_argument("command", choices=["fix", "fetch", "sets", "sets24"])
     args = parser.parse_args()
     if args.command == "sets":
         fix_sets()
+        return
+    if args.command == "sets24":
+        fix_sets(SETS_24, COLLECTED + BACKFILL, SETS_24_LOOK_BACK, SETS_24_EARLIEST)
         return
     if args.command == "fix":
         if SAMPLE.is_file():

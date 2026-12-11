@@ -27,3 +27,15 @@ def test_set_a_number_questions_are_answered_by_lookup(tmp_path):
     fact_build.build([], tmp_path, tmp_path / "facts.duckdb", extra=fact_build.pledge_documents(active))
     results = fact_eval.set_a(tmp_path / "facts.duckdb", json.loads(fact_eval.SET_A.read_text(encoding="utf-8")))
     assert [result["id"] for result in results if not result["passed"]] == []
+
+
+def test_title_judgement_is_checked_against_what_the_body_gave(tmp_path):
+    raw = tmp_path / "raw"
+    raw.mkdir()
+    (raw / "1.zip").write_bytes(zipped(GUARANTEE.format(creditor="가은행")))
+    (raw / "2.zip").write_bytes(zipped(GUARANTEE.replace("자기자본대비(%)", "비고").format(creditor="나은행")))  # no size item in the body
+    (raw / "3.zip").write_bytes(zipped(GUARANTEE.format(creditor="다은행")))
+    rows = [row("1", "타인에대한채무보증결정", published_at="2023-08-01"), row("2", "타인에대한채무보증결정", published_at="2023-08-02"),
+            row("3", "단일판매ㆍ공급계약체결", published_at="2023-08-03")]
+    fact_build.build(rows, raw, tmp_path / "facts.duckdb")
+    assert fact_eval.title_agreement(tmp_path / "facts.duckdb") == {"debt_guarantee": {"titles": 2, "with_case": 1}}

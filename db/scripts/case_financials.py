@@ -48,11 +48,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("years", type=int, nargs="+")
     args = parser.parse_args()
-    from case_sample import titles
+    from case_sample import BACKFILL, COLLECTED, titles
     from opendart_list import read_key
 
     key = read_key(str(Path.home()))
-    codes = sorted({row["dart_corp_code"] for row in titles()})
+    codes = sorted({row["dart_corp_code"] for row in titles(COLLECTED + BACKFILL)})
     TARGET.mkdir(parents=True, exist_ok=True)
     for year in args.years:
         target = TARGET / f"{year}.json"

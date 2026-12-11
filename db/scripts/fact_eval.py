@@ -75,6 +75,22 @@ def links(database: Path) -> dict:
     return counts
 
 
+def title_agreement(database: Path) -> dict:
+    """Of the filings whose title says a behaviour, how many did the body rules also turn into a 행동 사례?
+
+    The comparison counts 행동 공시 by title alone; this shows how far a title is backed by a readable body."""
+    from riskgraph.domain.watch_events import behaviour_filing
+
+    counts: dict[str, dict[str, int]] = {}
+    for row in reader(database, "fact_title_cases")():
+        kind = behaviour_filing(row["form"])
+        if kind:
+            entry = counts.setdefault(kind, {"titles": 0, "with_case": 0})
+            entry["titles"] += 1
+            entry["with_case"] += kind in (row["behaviours"] or "").split(",")
+    return dict(sorted(counts.items()))
+
+
 def set_a(database: Path, expected: list[dict]) -> list[dict]:
     """Set A number questions the database can answer, checked against the written answer."""
     facts, results = standing_facts(database), []
@@ -139,6 +155,7 @@ def main():
     args = parser.parse_args()
     report = {"run": "fact-eval", "generated": generated(DATABASE, args.size), "over_time": over_time(DATABASE),
               "links": links(DATABASE),
+              "title_agreement": title_agreement(DATABASE),
               "set_a": set_a(DATABASE, json.loads(SET_A.read_text(encoding="utf-8")))}
     if args.reworded:
         questions = reword(DATABASE, args.reworded, ROOT / ".scratch/bench/reworded-questions.json")
