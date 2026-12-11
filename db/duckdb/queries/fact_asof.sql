@@ -1,7 +1,7 @@
 -- shortcut: two same-form filings by one company on one day are both replaced by a correction naming that day; link by receipt number when a form states it.
 -- Facts for one company and item that were public on the given day and not yet replaced by a correction.
 SELECT d.document_id, d.company, d.form, d.published_at, d.source_url,
-       f.table_no, f.row_no, f.item_path, f.row_key, f.column_name, f.value_text, f.value_number, f.value_day, f.unit,
+       f.table_no, f.row_no, f.item_path, f.row_key, f.column_name, f.value_text, f.value_number, f.value_day, f.unit, f.origin,
        (SELECT string_agg(x.detail, '; ') FROM rg_fact.check_failure x
         WHERE x.document_id = d.document_id AND starts_with(x.detail, f.item_path || ':')) AS check_note
 FROM rg_fact.fact f

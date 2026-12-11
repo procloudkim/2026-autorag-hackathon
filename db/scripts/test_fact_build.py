@@ -133,3 +133,25 @@ def test_pledge_totals_follow_the_latest_report_and_the_miscounted_total_is_flag
     with duckdb.connect(str(tmp_path / "facts.duckdb"), read_only=True) as database:
         assert ("DART-20230725000371", "sum", "합계(주식등의 수): 행의 합 5089957, 기재 5089947") in database.table("rg_fact.check_failure").fetchall()
         assert database.table("rg_fact.fact").filter("column_name LIKE '%생년월일%'").fetchall() == []
+
+
+HEADED = """<html><body>가나/유상증자결정/(2023.08.18)유상증자결정
+<table><tr><td colspan="2">구분</td><td>인수비율</td></tr>
+<tr><td>대표주관회사</td><td>가나증권</td><td>60.0%</td></tr>
+<tr><td>공동주관회사</td><td>다라증권</td><td>40.0%</td></tr></table></body></html>"""
+
+
+def test_confirmed_proposals_are_stored_apart_from_rule_read_facts(tmp_path):
+    raw, cache = tmp_path / "raw", tmp_path / "proposals"
+    raw.mkdir()
+    cache.mkdir()
+    (raw / "1.zip").write_bytes(zipped(HEADED))
+    unread = fact_build.document(row("1", "유상증자결정"), zipped(HEADED))["unread_rows"]
+    proposals = [{"value": "r1c2", "labels": ["r1c0", "r1c1", "r0c1"]}, {"value": "r2c2", "labels": ["r1c1"]}]
+    (cache / "1.json").write_text(__import__("json").dumps({"0": {"proposals": proposals, "usage": {}}}), encoding="utf-8")
+    report = fact_build.build([row("1", "유상증자결정")], raw, tmp_path / "facts.duckdb", proposals=cache)
+    assert unread == 2 and report["proposed_facts"] == 1 and report["recovered_rows"] == 1
+    assert report["proposal_rejections"] == {"label_not_aligned": 1}
+    with duckdb.connect(str(tmp_path / "facts.duckdb"), read_only=True) as database:
+        stored = database.table("rg_fact.fact").filter("origin = 'proposal'").fetchall()
+    assert [(found[4], found[5], found[6]) for found in stored] == [("대표주관회사 / 가나증권", "인수비율", "60.0%")]

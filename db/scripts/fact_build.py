@@ -17,6 +17,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 
 import bench_corpus  # noqa: E402
+from riskgraph.domain.fact_proposal import accepted  # noqa: E402
 from riskgraph.domain.table_facts import read_table, sum_failures, unread_rows  # noqa: E402
 
 DATABASE = ROOT / ".scratch/bench/facts.duckdb"
@@ -69,10 +70,15 @@ def correction_failures(facts) -> list[str]:
     return failures
 
 
-def document(row, archive: bytes) -> dict:
+def document(row, archive: bytes, proposals: dict | None = None) -> dict:
     text, company = bench_corpus.body_text(archive)
     read = tables(archive)
     facts = [fact for number, table in enumerate(read) for fact in read_table(table, number)]
+    proposed, rejections = [], Counter()
+    for number, saved in (proposals or {}).items():
+        confirmed, rejected = accepted(read[int(number)], int(number), unread_rows(read[int(number)]), saved["proposals"])
+        proposed += confirmed
+        rejections.update(rejected)
     flat = SPACE.sub("", text)
     failures = [("sum", detail) for detail in sum_failures(facts)]
     failures += [("correction", detail) for detail in correction_failures(facts)]
@@ -83,13 +89,17 @@ def document(row, archive: bytes) -> dict:
             "base_form": BRACKETS.sub("", row["title"]).strip(), "corrects_day": original[0] if original else None,
             "published_at": row["published_at"], "source_url": f"https://dart.fss.or.kr/dsaf001/main.do?rcpNo={row['receipt_no']}",
             "tables": len(read), "rows": sum(len(cells) >= 2 for table in read for cells in table),
-            "unread_rows": sum(len(unread_rows(table)) for table in read), "facts": facts, "failures": failures}
+            "unread_rows": sum(len(unread_rows(table)) for table in read), "facts": facts, "failures": failures,
+            "proposed": proposed, "proposal_rejections": rejections,
+            "recovered_rows": len({(fact.table, fact.row) for fact in proposed})}
 
 
-def documents(rows, raw: Path):
+def documents(rows, raw: Path, proposals: Path | None = None):
     for row in rows:
         path = raw / f"{row['receipt_no']}.zip"
-        yield row, document(row, path.read_bytes()) if path.is_file() else None
+        saved = proposals / f"{row['receipt_no']}.json" if proposals else None
+        offered = json.loads(saved.read_text(encoding="utf-8")) if saved and saved.is_file() else None
+        yield row, document(row, path.read_bytes(), offered) if path.is_file() else None
 
 
 def pledge_documents(active: Path):
@@ -117,7 +127,7 @@ def pledge_documents(active: Path):
         yield row, read
 
 
-def build(rows, raw: Path, database: Path, extra=()) -> dict:
+def build(rows, raw: Path, database: Path, extra=(), proposals: Path | None = None) -> dict:
     """Rebuild the fact database from the saved filings and return the coverage report."""
     import duckdb
 
@@ -125,24 +135,28 @@ def build(rows, raw: Path, database: Path, extra=()) -> dict:
     insert_document, insert_fact, insert_failure = (
         (queries / "queries/fact_stage.sql").read_text(encoding="utf-8").strip().rstrip(";").split(";"))
     report = Counter()
-    failures, per_form = Counter(), {}
+    failures, rejections, per_form = Counter(), Counter(), {}
     fresh = database.with_suffix(".building")
     for stale in (fresh, Path(f"{fresh}.wal")):  # an interrupted build leaves both behind
         stale.unlink(missing_ok=True)
     with duckdb.connect(str(fresh)) as connection:
         connection.execute("BEGIN")  # one transaction: per-row commits made the full build take minutes
         connection.execute((queries / "migrations/fact_001_tables.sql").read_text(encoding="utf-8"))
-        for row, read in chain(documents(rows, raw), extra):
+        for row, read in chain(documents(rows, raw, proposals), extra):
             if read is None:
                 report["missing"] += 1
                 continue
             facts = read["facts"]
             connection.execute(insert_document, [read["document_id"], read["company"], read["form"], read["base_form"],
                                                  read["published_at"], read["corrects_day"], read["source_url"], read["tables"], read["rows"], read["unread_rows"], len(facts)])
-            if facts:
+            proposed = read.get("proposed", [])
+            if facts or proposed:
                 connection.executemany(insert_fact, [
                     [read["document_id"], fact.table, fact.row, " > ".join(fact.path), fact.key, fact.column, fact.text,
-                     fact.number, fact.day, fact.unit] for fact in facts])
+                     fact.number, fact.day, fact.unit, origin]
+                    for origin, group in (("table", facts), ("proposal", proposed)) for fact in group])
+            rejections.update(read.get("proposal_rejections", {}))
+            report.update(proposed_facts=len(proposed), recovered_rows=read.get("recovered_rows", 0))
             if read["failures"]:
                 connection.executemany(insert_failure, [[read["document_id"], rule, detail] for rule, detail in read["failures"]])
             report.update(documents=1, tables=read["tables"], rows=read["rows"], unread_rows=read["unread_rows"], facts=len(facts),
@@ -154,9 +168,11 @@ def build(rows, raw: Path, database: Path, extra=()) -> dict:
         connection.execute("COMMIT")
     os.replace(fresh, database)
     summary = {name: report[name] for name in ("documents", "missing", "tables", "rows", "unread_rows", "facts",
-                                               "numeric_facts", "dated_facts", "documents_without_facts")}
+                                               "numeric_facts", "dated_facts", "documents_without_facts",
+                                               "proposed_facts", "recovered_rows")}
     summary["row_coverage"] = round(1 - report["unread_rows"] / report["rows"], 4) if report["rows"] else None
     summary["failures"] = dict(failures)
+    summary["proposal_rejections"] = dict(rejections)
     summary["forms"] = {name: dict(counts) for name, counts in sorted(per_form.items(), key=lambda item: -item[1]["documents"])}
     return summary
 
@@ -196,7 +212,8 @@ def main():
         print(target)
         return
     active = ROOT / ".scratch/dev03-etl/active.json"
-    report = build(rows, raw, DATABASE, extra=pledge_documents(active) if active.is_file() else ())
+    report = build(rows, raw, DATABASE, extra=pledge_documents(active) if active.is_file() else (),
+                   proposals=ROOT / ".scratch/bench/proposals")
     print(json.dumps({key: value for key, value in report.items() if key != "forms"}, ensure_ascii=False))
     for name, counts in list(report["forms"].items())[:12]:
         print(f"  {counts['documents']:4d}건  사실 {counts['facts']:6d}  못 읽은 행 {counts['unread_rows']:5d}/{counts['rows']:5d}  {name}")

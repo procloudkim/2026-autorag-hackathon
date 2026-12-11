@@ -6,6 +6,7 @@ CREATE TABLE IF NOT EXISTS rg_fact.document (
 );
 CREATE TABLE IF NOT EXISTS rg_fact.fact (
     document_id VARCHAR, table_no INTEGER, row_no INTEGER, item_path VARCHAR, row_key VARCHAR, column_name VARCHAR,
-    value_text VARCHAR, value_number DECIMAL(38, 6), value_day DATE, unit VARCHAR
+    value_text VARCHAR, value_number DECIMAL(38, 6), value_day DATE, unit VARCHAR,
+    origin VARCHAR  -- 'table': read by rules; 'proposal': pointed at by a model, confirmed by rules
 );
 CREATE TABLE IF NOT EXISTS rg_fact.check_failure (document_id VARCHAR, rule VARCHAR, detail VARCHAR);
