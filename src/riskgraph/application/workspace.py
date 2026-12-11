@@ -1,5 +1,6 @@
 """Read-only research workspace views over the same point-in-time evidence as the analysis."""
 
+from datetime import date, timedelta
 from typing import Iterable, Mapping, Protocol, Sequence
 
 from riskgraph.application.analysis import Evidence, path_kind
@@ -10,7 +11,7 @@ from riskgraph.domain.disclosure_patterns import (
 
 
 DART_VIEWER = "https://dart.fss.or.kr/dsaf001/main.do?rcpNo="
-MARKET_DISCLAIMER = "시장 전체 범위는 공시 목록의 제목과 접수일만 사용합니다. 원문 검증 근거는 검증 기업에만 있습니다."
+MARKET_DISCLAIMER = "시장 전체 범위는 공시 목록의 제목과 접수일만 사용합니다. 원문 대조 근거는 네 기업에만 있습니다."
 BEFORE_INDEX_NOTICE = "기준일이 공시 목록 수집 기간보다 앞서 표시할 기업이 없습니다."
 AFTER_INDEX_NOTICE = "공시 목록 수집 기간 이후의 공시는 포함하지 않습니다."
 PRICE_NOTICE = "검증된 시세 데이터는 아직 연동되지 않았습니다."
@@ -96,6 +97,15 @@ class Workspace:
                 "case_id": case.case_id if case else None,
             })
         return {"snapshot": dict(etl), "companies": companies}
+
+    def boundaries(self) -> dict:
+        """Days on which a read model can change: one cached body serves each interval between them."""
+        library, _ = self.verified_library()
+        read_index = getattr(self.ports, "disclosure_index", None)
+        return {
+            "verified": calendar_days(item.published_at for item in library),
+            "market": market_boundaries(read_index()) if callable(read_index) else [],
+        }
 
     def company_view(self, company: str, as_of: str) -> dict:
         library, etl = self.verified_library()
@@ -239,3 +249,27 @@ def index_companies(index: Mapping, as_of: str) -> dict[str, dict]:
 
 def snapshot_identity(etl: Mapping) -> dict:
     return {"namespace": etl.get("namespace"), "run_id": etl.get("run_id")}
+
+
+def calendar_days(values: Iterable[str]) -> list[str]:
+    """Sorted distinct ISO days. Any other value is refused because buckets compare days as text."""
+    days = set(values)
+    for day in days:
+        if not isinstance(day, str) or len(day) != 10 or date.fromisoformat(day).isoformat() != day:
+            raise ValueError("boundary is not an ISO calendar day")
+    return sorted(days)
+
+
+def market_boundaries(index: Mapping) -> list[str]:
+    """Receipt days change the rows. The period start and the day after its end change the notices."""
+    after_period = (date.fromisoformat(index["period_end"]) + timedelta(days=1)).isoformat()
+    return calendar_days([*(row[6] for row in index["rows"]), index["period_start"], after_period])
+
+
+def bucket_day(as_of: str, days: Iterable[str]) -> str | None:
+    """Greatest boundary on or before the day, or None before the first one (the public bucket "none").
+
+    A read model depends on as_of only through published_at <= as_of, the echoed as_of and the market
+    period notices, so the body computed at the bucket day answers every day of that interval.
+    """
+    return max((day for day in days if day <= as_of), default=None)

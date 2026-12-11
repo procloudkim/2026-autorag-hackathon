@@ -47,7 +47,7 @@ def test_header_layout_puts_the_document_line_on_every_piece_and_drops_title_onl
 
 
 def test_evaluate_never_ranks_a_piece_published_after_the_as_of_date():
-    before = item("A1", "2023-08-17", [[{"document_id": "D1", "quote": "합계(주식등의 수) 12,791,667"}]])
+    before = item("A1", "2023-08-17", [[{"document_id": "D1", "quote": "계약 4건 합계(주식등의 수)"}]])
     report = bench_eval.evaluate([before], LIBRARY, ks=(2,))
     for row in report["rows"]:
         assert not any(evidence_id.startswith("D2") for evidence_id in row["ranked"]["A1"])

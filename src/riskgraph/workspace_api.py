@@ -130,6 +130,10 @@ def create_workspace_app(workspace_factory=local_workspace, analyzer=run_analysi
     def cases() -> dict:
         return read(lambda workspace: workspace.cases())
 
+    @service.get("/api/v1/boundaries")
+    def boundaries() -> dict:
+        return read(lambda workspace: workspace.boundaries())
+
     @service.post("/api/v1/ask")
     def ask(request: AskRequest) -> dict:
         try:
