@@ -1,0 +1,127 @@
+"""Read a filing table into typed facts, so numbers are stored once and looked up instead of searched for."""
+
+from dataclasses import dataclass
+from decimal import Decimal
+import re
+from typing import Sequence
+
+RawCell = tuple[str, int, int]  # text, rowspan, colspan
+
+NUMBER = re.compile(r"^[\d,]*\d(\.\d+)?$")
+DAY = re.compile(r"^(\d{4})\s*[-.년]\s*(\d{1,2})\s*[-.월]\s*(\d{1,2})\s*[.일]?$")
+UNIT = re.compile(r"\((원|주|%|명|백만원|천원|억원|건|개|배|회)\)")
+TOTAL = re.compile(r"^(?:합계|총계)\((.+)\)$")
+SUBTOTAL = re.compile(r"합계|총계|소계")
+EMPTY = {"", "-"}
+
+
+@dataclass(frozen=True)
+class Fact:
+    table: int
+    row: int
+    path: tuple[str, ...]  # labels from the outer group to the item itself
+    key: str | None        # first cell of a value row under a header row
+    column: str | None     # header of the column the value sits in
+    text: str              # the value exactly as written
+    number: Decimal | None
+    day: str | None        # ISO date
+    unit: str | None
+
+
+def typed(text: str, label: str) -> tuple[Decimal | None, str | None, str | None]:
+    """Number, ISO day and unit of one value; the unit is the bracketed suffix of its label."""
+    units = UNIT.findall(label)
+    unit = units[-1] if units else None
+    value = text.strip()
+    if value in EMPTY:
+        return None, None, unit
+    day = DAY.match(value)
+    if day:
+        return None, f"{day[1]}-{int(day[2]):02d}-{int(day[3]):02d}", unit
+    negative = value[0] in "△▲-"
+    digits = value[1:] if negative else value
+    if digits.endswith("%"):
+        digits, unit = digits[:-1], unit or "%"
+    if not NUMBER.match(digits):
+        return None, None, unit
+    number = Decimal(digits.replace(",", ""))
+    return -number if negative else number, None, unit
+
+
+def _rows(table: Sequence[Sequence[RawCell]]):
+    """Per row: labels of the groups that span it, then its own cells, left to right."""
+    spanning = {}  # column -> [text, rows left]
+    for cells in table:
+        cells, column, groups, own = list(cells), 0, [], []
+        while cells or column in spanning:
+            if column in spanning:
+                text, left = spanning[column]
+                if not groups or groups[-1][0] != column - 1 or groups[-1][1] != text:
+                    groups.append((column, text))
+                else:
+                    groups[-1] = (column, text)  # same wide cell continuing across columns
+                spanning[column] = [text, left - 1]
+                if left == 1:
+                    del spanning[column]
+                column += 1
+                continue
+            text, tall, wide = cells.pop(0)
+            if tall > 1:
+                groups.append((column + wide - 1, text))
+                for offset in range(wide):
+                    spanning[column + offset] = [text, tall - 1]
+            else:
+                own.append(text)
+            column += wide
+        yield tuple(text for _, text in groups), own
+
+
+def _is_value(text: str) -> bool:
+    number, day, _ = typed(text, "")
+    return text.strip() in EMPTY or number is not None or day is not None
+
+
+def _pairs(own: Sequence[str]) -> bool:
+    """A row of alternating labels and values, such as 합계(주식등의 수) 13,256,667 합계(비율) 28.52."""
+    even = len(own) - len(own) % 2
+    return even >= 2 and all(not _is_value(own[i]) and _is_value(own[i + 1]) for i in range(0, even, 2))
+
+
+def read_table(table: Sequence[Sequence[RawCell]], number: int = 0) -> list[Fact]:
+    facts, header = [], None  # header: (path, column names) of the nearest header row
+
+    def fact(row, path, key, column, text):
+        return Fact(number, row, path, key, column, text, *typed(text, column or path[-1]))
+
+    def labelled(row, path, own):
+        return [fact(row, path + (own[i],), None, None, own[i + 1]) for i in range(0, len(own) - len(own) % 2, 2)]
+
+    for row, (path, own) in enumerate(_rows(table)):
+        if len(own) == 2:
+            facts += labelled(row, path, own)
+        elif _pairs(own) and SUBTOTAL.search(own[0]):  # a total row never lines up with the header above it
+            facts += labelled(row, path, own)
+        elif header and header[0] == path and len(header[1]) == len(own):
+            facts += [fact(row, path, own[0], column, text) for column, text in zip(header[1][1:], own[1:])]
+        elif len(own) >= 3 and not any(_is_value(text) for text in own):
+            header = (path, own)
+        elif _pairs(own):
+            facts += labelled(row, path, own)
+    return facts
+
+
+def sum_failures(facts: Sequence[Fact]) -> list[str]:
+    """A written total must equal the sum of the rows of its column; ratios may differ by rounding."""
+    failures = []
+    for total in facts:
+        label = TOTAL.match(total.path[-1]) if total.path and total.key is None else None
+        if not label or total.number is None:
+            continue
+        rows = [fact.number for fact in facts if fact.table == total.table and fact.key is not None
+                and fact.number is not None and "".join(fact.column.split()) == "".join(label[1].split())]
+        if not rows:
+            continue
+        allowed = Decimal("0.01") * len(rows) if total.number != total.number.to_integral_value() else 0
+        if abs(sum(rows) - total.number) > allowed:
+            failures.append(f"{total.path[-1]}: 행의 합 {sum(rows)}, 기재 {total.number}")
+    return failures
