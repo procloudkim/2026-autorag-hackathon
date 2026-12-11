@@ -49,6 +49,11 @@ def tables(archive: bytes) -> list[list[list[tuple[str, int, int]]]]:
     return found
 
 
+def personal(label: str) -> bool:
+    """Columns that identify a person (birth date, home address) are dropped before anything is stored."""
+    return "생년월일" in label or "주소" in label
+
+
 def correction_failures(facts) -> list[str]:
     """In a correction filing, the value written under 정정후 must be the value the corrected form states."""
     squash = lambda text: SPACE.sub("", text)  # noqa: E731
@@ -73,11 +78,12 @@ def correction_failures(facts) -> list[str]:
 def document(row, archive: bytes, proposals: dict | None = None) -> dict:
     text, company = bench_corpus.body_text(archive)
     read = tables(archive)
-    facts = [fact for number, table in enumerate(read) for fact in read_table(table, number)]
+    facts = [fact for number, table in enumerate(read) for fact in read_table(table, number)
+             if not personal((fact.column or "") + "".join(fact.path))]
     proposed, rejections = [], Counter()
     for number, saved in (proposals or {}).items():
         confirmed, rejected = accepted(read[int(number)], int(number), unread_rows(read[int(number)]), saved["proposals"])
-        proposed += confirmed
+        proposed += [fact for fact in confirmed if not personal((fact.column or "") + (fact.key or ""))]
         rejections.update(rejected)
     flat = SPACE.sub("", text)
     failures = [("sum", detail) for detail in sum_failures(facts)]
@@ -165,6 +171,8 @@ def build(rows, raw: Path, database: Path, extra=(), proposals: Path | None = No
             failures.update(rule for rule, _ in read["failures"])
             form = per_form.setdefault(re.sub(r"\[[^\]]*\]|\([^)]*\)", "", read["form"]).strip(), Counter())
             form.update(documents=1, facts=len(facts), rows=read["rows"], unread_rows=read["unread_rows"])
+        connection.execute((queries / "queries/fact_cases.sql").read_text(encoding="utf-8"))
+        cases = dict(connection.execute((queries / "queries/fact_case_counts.sql").read_text(encoding="utf-8")).fetchall())
         connection.execute("COMMIT")
     os.replace(fresh, database)
     summary = {name: report[name] for name in ("documents", "missing", "tables", "rows", "unread_rows", "facts",
@@ -172,6 +180,7 @@ def build(rows, raw: Path, database: Path, extra=(), proposals: Path | None = No
                                                "proposed_facts", "recovered_rows")}
     summary["row_coverage"] = round(1 - report["unread_rows"] / report["rows"], 4) if report["rows"] else None
     summary["failures"] = dict(failures)
+    summary["cases"] = cases
     summary["proposal_rejections"] = dict(rejections)
     summary["forms"] = {name: dict(counts) for name, counts in sorted(per_form.items(), key=lambda item: -item[1]["documents"])}
     return summary

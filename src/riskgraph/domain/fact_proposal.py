@@ -24,6 +24,11 @@ def _overlap(first: tuple[int, int], second: tuple[int, int]) -> bool:
     return first[0] < second[1] and second[0] < first[1]
 
 
+def _is_value(text: str) -> bool:
+    """Amounts and dates cannot name another value; a bare row number or year (up to four digits) can."""
+    return typed(text, "")[:2] != (None, None) and not (text.strip().isdigit() and len(text.strip()) <= 4)
+
+
 def accepted(table: Sequence[Sequence[RawCell]], number: int, unread: Sequence[int],
              proposals: Sequence[dict]) -> tuple[list[Fact], dict[str, int]]:
     """Facts for the proposals every rule confirms, and how many each rule turned away."""
@@ -46,7 +51,7 @@ def accepted(table: Sequence[Sequence[RawCell]], number: int, unread: Sequence[i
             reason = "no_label"
         elif len(left) + len(above) != len(labels):
             reason = "label_not_aligned"
-        elif any(typed(label["text"], "")[:2] != (None, None) for label in labels):
+        elif any(_is_value(label["text"]) for label in labels):
             reason = "label_is_a_value"
         elif proposal["value"] in seen:
             reason = "duplicate"

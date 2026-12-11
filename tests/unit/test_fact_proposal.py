@@ -41,3 +41,9 @@ def test_proposals_that_break_a_rule_are_counted_and_never_stored():
     assert [(fact.key, fact.column, fact.text) for fact in facts] == [("매출", "비율(%)", "60.0")]
     assert rejected == {"unknown_cell": 1, "row_already_read": 1, "not_a_number_or_day": 1, "no_label": 1,
                         "label_not_aligned": 1, "label_is_a_value": 1, "duplicate": 1}
+
+
+def test_a_row_number_or_a_year_may_name_a_value():
+    table = [[("회차", 1, 1), ("2023", 1, 1)], [("1", 1, 1), ("1,200", 1, 1)]]
+    facts, rejected = accepted(table, 0, [1], [{"value": "r1c1", "labels": ["r1c0", "r0c1"]}])
+    assert rejected == {} and (facts[0].key, facts[0].column) == ("1", "2023")

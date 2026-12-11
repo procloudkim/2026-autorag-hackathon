@@ -10,3 +10,7 @@ CREATE TABLE IF NOT EXISTS rg_fact.fact (
     origin VARCHAR  -- 'table': read by rules; 'proposal': pointed at by a model, confirmed by rules
 );
 CREATE TABLE IF NOT EXISTS rg_fact.check_failure (document_id VARCHAR, rule VARCHAR, detail VARCHAR);
+CREATE TABLE IF NOT EXISTS rg_fact.behavior_case (
+    document_id VARCHAR, company VARCHAR, published_at DATE, behavior VARCHAR, measure VARCHAR, value DOUBLE,
+    form VARCHAR, source_url VARCHAR
+);

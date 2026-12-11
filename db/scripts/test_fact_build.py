@@ -155,3 +155,26 @@ def test_confirmed_proposals_are_stored_apart_from_rule_read_facts(tmp_path):
     with duckdb.connect(str(tmp_path / "facts.duckdb"), read_only=True) as database:
         stored = database.table("rg_fact.fact").filter("origin = 'proposal'").fetchall()
     assert [(found[4], found[5], found[6]) for found in stored] == [("대표주관회사 / 가나증권", "인수비율", "60.0%")]
+
+
+def test_behaviours_are_collected_as_cases_from_the_version_that_stands(tmp_path):
+    raw = tmp_path / "raw"
+    raw.mkdir()
+    (raw / "1.zip").write_bytes(zipped(GUARANTEE.format(creditor="농협은행, 경남은행")))
+    (raw / "2.zip").write_bytes(zipped(LINKED.format(creditor="농협은행, 국민은행")))
+    (raw / "3.zip").write_bytes(zipped(HEADED.replace("유상증자결정", "불성실공시법인지정예고")))
+    rows = [row("1", "타인에대한채무보증결정", published_at="2023-08-18"), row("2", "[기재정정]타인에대한채무보증결정"),
+            row("3", "불성실공시법인지정예고(공시불이행)")]
+    report = fact_build.build(rows, raw, tmp_path / "facts.duckdb")
+    with duckdb.connect(str(tmp_path / "facts.duckdb"), read_only=True) as database:
+        cases = database.table("rg_fact.behavior_case").order("document_id, behavior").fetchall()
+    assert [(case[0], case[3], case[4], case[5]) for case in cases] == [
+        ("DART-2", "correction", None, None), ("DART-2", "debt_guarantee", "자기자본대비(%)", 51.65),
+        ("DART-3", "unfaithful_disclosure", None, None)]
+    assert report["cases"] == {"correction": 1, "debt_guarantee": 1, "unfaithful_disclosure": 1}
+
+
+def test_personal_identity_columns_are_never_stored(tmp_path):
+    personal = HEADED.replace("인수비율", "생년월일(사업자등록번호 등)").replace("60.0%", "1970.01.01").replace("40.0%", "1980.02.02")
+    assert [fact for fact in fact_build.document(row("1", "담보"), zipped(personal))["facts"] if "생년월일" in (fact.column or "")] == []
+    assert fact_build.personal("주소(본점소재지)") and not fact_build.personal("채무보증금액(원)")
