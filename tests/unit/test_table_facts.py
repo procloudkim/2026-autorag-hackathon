@@ -1,6 +1,6 @@
 from decimal import Decimal
 
-from riskgraph.domain.table_facts import read_table, sum_failures, typed
+from riskgraph.domain.table_facts import read_table, sum_failures, typed, unread_rows
 
 # Cells are (text, rowspan, colspan), as they come out of a filing's HTML table.
 GUARANTEE = [
@@ -67,3 +67,9 @@ def test_values_are_typed_by_their_text_and_the_unit_in_the_label():
     assert typed("2023.08.10", "계약체결일") == (None, "2023-08-10", None)
     assert typed("1,860,000", "보통주식 (주)") == (Decimal("1860000"), None, "주")
     assert typed("기아자동차", "3. 계약상대") == (None, None, None)
+
+
+def test_rows_that_yield_no_fact_are_listed_and_header_rows_are_not_counted_as_unread():
+    stray = CONVERSION + [[("7", 1, 1), ("8", 1, 1), ("9", 1, 1), ("남는 행", 1, 1)]]
+    assert unread_rows(CONVERSION) == []
+    assert unread_rows(stray) == [3]

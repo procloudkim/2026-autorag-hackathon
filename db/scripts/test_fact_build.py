@@ -1,0 +1,78 @@
+import io
+import zipfile
+
+import duckdb
+
+import fact_build
+
+
+def zipped(body: str) -> bytes:
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w") as archive:
+        archive.writestr("doc.xml", body.encode("cp949"))
+    return buffer.getvalue()
+
+
+def row(receipt, title, company="현재이름", published_at="2023-08-23"):
+    return {"receipt_no": receipt, "title": title, "company": company, "published_at": published_at}
+
+
+GUARANTEE = """<html><body>가나/타인에대한채무보증결정/(2023.08.18)타인에대한채무보증결정
+<table>
+<tr><td colspan="3">2. 채권자</td><td colspan="2">{creditor}</td></tr>
+<tr><td rowspan="2">4. 채무보증내역</td><td colspan="2">채무보증금액(원)</td><td colspan="2">360,000,000,000</td></tr>
+<tr><td colspan="2">자기자본대비(%)</td><td colspan="2">51.65</td></tr>
+</table></body></html>"""
+CORRECTION = """<html><body>가나/타인에대한채무보증결정/(2023.08.23)타인에대한채무보증결정
+<table><tr><td>정정항목</td><td>정정전</td><td>정정후</td></tr>
+<tr><td>2. 채권자</td><td>농협은행, 경남은행</td><td>농협은행, 국민은행</td></tr></table>""" + GUARANTEE.split("결정\n", 1)[1]
+
+
+def test_tables_keep_row_and_column_spans():
+    table = fact_build.tables(zipped(GUARANTEE.format(creditor="농협은행")))[0]
+    assert table[0] == [("2. 채권자", 1, 3), ("농협은행", 1, 2)]
+    assert table[1][0] == ("4. 채무보증내역", 2, 1)
+
+
+def test_a_document_becomes_typed_facts_with_the_company_name_of_its_day():
+    result = fact_build.document(row("1", "타인에대한채무보증결정"), zipped(GUARANTEE.format(creditor="농협은행")))
+    assert result["company"] == "가나" and result["failures"] == [] and result["unread_rows"] == 0
+    amount = next(fact for fact in result["facts"] if fact.path[-1] == "채무보증금액(원)")
+    assert str(amount.number) == "360000000000" and amount.unit == "원"
+
+
+def test_a_correction_whose_new_value_is_missing_from_the_corrected_form_is_flagged():
+    agreed = fact_build.document(row("2", "[기재정정]타인에대한채무보증결정"), zipped(CORRECTION.format(creditor="농협은행, 국민은행")))
+    differs = fact_build.document(row("3", "[기재정정]타인에대한채무보증결정"), zipped(CORRECTION.format(creditor="농협은행, 경남은행")))
+    assert agreed["failures"] == []
+    assert differs["failures"] == [("correction", "2. 채권자: 정정후 '농협은행, 국민은행', 본문 '농협은행, 경남은행'")]
+
+
+def test_build_stores_documents_facts_and_failures_and_reports_coverage(tmp_path):
+    raw = tmp_path / "raw"
+    raw.mkdir()
+    (raw / "1.zip").write_bytes(zipped(GUARANTEE.format(creditor="농협은행")))
+    (raw / "3.zip").write_bytes(zipped(CORRECTION.format(creditor="농협은행, 경남은행")))
+    rows = [row("1", "타인에대한채무보증결정", published_at="2023-08-18"), row("3", "[기재정정]타인에대한채무보증결정"), row("9", "없는 문서")]
+    report = fact_build.build(rows, raw, tmp_path / "facts.duckdb")
+    assert (report["documents"], report["missing"], report["failures"]) == (2, 1, {"correction": 1})
+    assert report["facts"] == 8 and report["numeric_facts"] == 4 and report["row_coverage"] == 1.0
+    with duckdb.connect(str(tmp_path / "facts.duckdb"), read_only=True) as database:
+        assert database.table("rg_fact.fact").count("*").fetchone()[0] == 8
+        assert database.table("rg_fact.check_failure").fetchall() == [("DART-3", "correction", "2. 채권자: 정정후 '농협은행, 국민은행', 본문 '농협은행, 경남은행'")]
+        stored = database.table("rg_fact.document").filter("document_id = 'DART-1'").fetchone()
+    assert stored[1:4] == ("가나", "타인에대한채무보증결정", __import__("datetime").date(2023, 8, 18))
+
+
+def test_review_sample_is_seeded_and_always_contains_the_failures(tmp_path):
+    raw = tmp_path / "raw"
+    raw.mkdir()
+    (raw / "1.zip").write_bytes(zipped(GUARANTEE.format(creditor="농협은행")))
+    (raw / "3.zip").write_bytes(zipped(CORRECTION.format(creditor="농협은행, 경남은행")))
+    rows = [row("1", "타인에대한채무보증결정"), row("3", "[기재정정]타인에대한채무보증결정")]
+    first, second = tmp_path / "a.md", tmp_path / "b.md"
+    fact_build.write_review(rows, raw, first, sample=2)
+    fact_build.write_review(rows, raw, second, sample=2)
+    text = first.read_text(encoding="utf-8")
+    assert text == second.read_text(encoding="utf-8")
+    assert text.count("## F") == 2 and "## X1 | 검사 실패 | correction" in text and "판정(ㅇ 맞음 / ㄱ 틀림): " in text

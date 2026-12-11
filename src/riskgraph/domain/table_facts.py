@@ -87,8 +87,9 @@ def _pairs(own: Sequence[str]) -> bool:
     return even >= 2 and all(not _is_value(own[i]) and _is_value(own[i + 1]) for i in range(0, even, 2))
 
 
-def read_table(table: Sequence[Sequence[RawCell]], number: int = 0) -> list[Fact]:
-    facts, header = [], None  # header: (path, column names) of the nearest header row
+def _read(table: Sequence[Sequence[RawCell]], number: int):
+    """Facts per row; a header row yields none but is not unread, a row we cannot place yields None."""
+    header = None  # (path, column names) of the nearest header row
 
     def fact(row, path, key, column, text):
         return Fact(number, row, path, key, column, text, *typed(text, column or path[-1]))
@@ -97,17 +98,30 @@ def read_table(table: Sequence[Sequence[RawCell]], number: int = 0) -> list[Fact
         return [fact(row, path + (own[i],), None, None, own[i + 1]) for i in range(0, len(own) - len(own) % 2, 2)]
 
     for row, (path, own) in enumerate(_rows(table)):
-        if len(own) == 2:
-            facts += labelled(row, path, own)
+        if len(own) < 2:
+            yield row, []  # a section title or a lone note
+        elif len(own) == 2:
+            yield row, labelled(row, path, own)
         elif _pairs(own) and SUBTOTAL.search(own[0]):  # a total row never lines up with the header above it
-            facts += labelled(row, path, own)
+            yield row, labelled(row, path, own)
         elif header and header[0] == path and len(header[1]) == len(own):
-            facts += [fact(row, path, own[0], column, text) for column, text in zip(header[1][1:], own[1:])]
-        elif len(own) >= 3 and not any(_is_value(text) for text in own):
+            yield row, [fact(row, path, own[0], column, text) for column, text in zip(header[1][1:], own[1:])]
+        elif not any(_is_value(text) for text in own):
             header = (path, own)
+            yield row, []
         elif _pairs(own):
-            facts += labelled(row, path, own)
-    return facts
+            yield row, labelled(row, path, own)
+        else:
+            yield row, None
+
+
+def read_table(table: Sequence[Sequence[RawCell]], number: int = 0) -> list[Fact]:
+    return [fact for _, facts in _read(table, number) for fact in facts or []]
+
+
+def unread_rows(table: Sequence[Sequence[RawCell]]) -> list[int]:
+    """Rows with values that fit no known shape: the honest denominator for coverage."""
+    return [row for row, facts in _read(table, 0) if facts is None]
 
 
 def sum_failures(facts: Sequence[Fact]) -> list[str]:
