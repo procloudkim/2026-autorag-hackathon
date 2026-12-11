@@ -1,7 +1,9 @@
 // Pure helpers for the lookup page; the page code in app.js only draws what these return.
 
-export const LANES = ["지배권", "자금 조달", "보증과 대여", "영업", "주의 사건"];
-export const WATCH_LANE = "주의 사건";
+export const TOLD = "기업이 알린 문제";
+export const TAKEN = "거래소가 내린 조치";
+export const LANES = ["지배권", "자금 조달", "보증과 대여", "영업", TOLD, TAKEN];
+export const isWatch = (lane) => lane === TOLD || lane === TAKEN;
 
 export const option = (company) => `${company.name} (${company.stock_code})`;
 
@@ -13,8 +15,9 @@ export function search(companies, query) {
 }
 
 export function counts(events, kinds) {
-  const watch = events.filter((event) => kinds[event[1]].lane === WATCH_LANE).length;
-  return { behaviour: events.length - watch, watch, followUp: events.filter((event) => event[5]).length };
+  const told = events.filter((event) => kinds[event[1]].lane === TOLD).length;
+  const taken = events.filter((event) => kinds[event[1]].lane === TAKEN).length;
+  return { behaviour: events.length - told - taken, told, taken, followUp: events.filter((event) => event[5]).length };
 }
 
 // The terms a reader of this company's history meets, each with its plain explanation.
@@ -37,7 +40,7 @@ export function marks(events, kinds, period, lanes = LANES) {
     event,
     along: (Date.parse(event[0]) - start) / (end - start),
     lane: lanes.indexOf(kinds[event[1]].lane),
-    watch: kinds[event[1]].lane === WATCH_LANE,
+    watch: isWatch(kinds[event[1]].lane),
     followUp: Boolean(event[5]),
   }));
 }

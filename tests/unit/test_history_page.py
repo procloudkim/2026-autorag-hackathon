@@ -27,12 +27,16 @@ def test_the_numbers_written_on_the_page_are_the_recorded_ones():
         with_it, of = (row["watch_with"], row["watch"]) if group == "watch" else (row["control_with"], row["controls"])
         return f"{100 * with_it / of:.1f}%"
 
+    own = json.loads((ROOT / "docs/benchmark/runs/20261211T164925Z-case-compare.json").read_text(encoding="utf-8"))
+    narrowed_bond = own["first_event_is_its_own"]["behaviours"]["convertible_bond_issue"]
     bond = run["all"]["behaviours"]["convertible_bond_issue"]
     expected = [f"{bond['watch']}곳 가운데 {bond['watch_with']}곳({share('all', 'convertible_bond_issue', 'watch')})",
                 f"{bond['controls']}곳 가운데 {bond['control_with']}곳({share('all', 'convertible_bond_issue', 'control')})",
-                f"{run['all']['sets']}곳 가운데 {run['all']['sets'] - run['no_event_since_2019']['sets']}곳에서 비교에 쓴 첫 주의 사건보다 이른 주의 사건",
-                f"주의 기업의 {share('all', 'debt_guarantee', 'watch')}, 비교군의 {share('all', 'debt_guarantee', 'control')}",
-                f"주의 기업의 {share('no_event_since_2019', 'convertible_bond_issue', 'watch')}, 비교군의 {share('no_event_since_2019', 'convertible_bond_issue', 'control')}"]
+                f"{run['all']['sets']}곳 가운데 {run['all']['sets'] - run['no_event_since_2019']['sets']}곳에서 비교에 쓴 첫 문제나 조치보다 이른 문제나 조치",
+                f"대상 기업의 {share('all', 'debt_guarantee', 'watch')}, 비교군의 {share('all', 'debt_guarantee', 'control')}",
+                f"대상 기업의 {share('no_event_since_2019', 'convertible_bond_issue', 'watch')}, 비교군의 {share('no_event_since_2019', 'convertible_bond_issue', 'control')}",
+                f"{run['all']['sets']}곳 가운데 {run['all']['sets'] - own['first_event_is_its_own']['sets']}곳은 첫 문제나 조치가",
+                "대상 기업의 {:.1f}%, 비교군의 {:.1f}%".format(*(100 * narrowed_bond[part] / narrowed_bond[of] for part, of in (("watch_with", "watch"), ("control_with", "controls"))))]
     for words in expected:
         assert words in page, words
 
@@ -41,7 +45,7 @@ def test_the_numbers_written_on_the_page_are_the_recorded_ones():
 OFFICIAL_NAMES = ("타인에 대한 채무보증", "타인에 대한 담보 제공")  # form names, kept as the exchange writes them
 TRANSLATIONESE = re.compile(r"것입니다|것이다|에 대한|에 관한|에 있어서|[을를] 통해|로부터|에 의해|에 의한|에 의하면|되어지|지게 됩|고 있는 중|가지고 있")
 SPOKEN_ENDING = re.compile(r"(어요|아요|해요|예요|이에요|나요|가요|까요|세요|네요|죠)[.?!]?$")
-REPLACED_NAMES = re.compile(r"행동 공시|타인 지원")
+REPLACED_NAMES = re.compile(r"행동 공시|타인 지원|주의 사건|주의 기업")
 LONGEST = 80
 
 

@@ -66,5 +66,13 @@ def test_a_later_notice_about_the_same_matter_is_marked_as_a_follow_up():
 def test_every_kind_has_a_name_a_lane_and_a_plain_explanation():
     for kind, (label, lane, plain) in KINDS.items():
         assert label and plain.endswith("니다."), kind
-        assert lane in ("지배권", "자금 조달", "보증과 대여", "영업", "주의 사건"), kind
+        assert lane in ("지배권", "자금 조달", "보증과 대여", "영업", "기업이 알린 문제", "거래소가 내린 조치"), kind
         assert not re.search(r"(?<!자)회사", plain), kind  # one word for the entity on the page: 기업 (자회사 is a term of its own)
+
+
+def test_troubles_a_company_reports_and_measures_the_exchange_takes_sit_in_separate_lanes():
+    told = {kind for kind, (_, lane, _) in KINDS.items() if lane == "기업이 알린 문제"}
+    taken = {kind for kind, (_, lane, _) in KINDS.items() if lane == "거래소가 내린 조치"}
+    assert told == {"embezzlement_suspected", "embezzlement_confirmed", "rehabilitation", "accounting_violation"}
+    assert taken == {"unfaithful_disclosure", "delisting_decision", "delisting_cause", "managed_issue", "rumour_halt",
+                     "investor_protection_halt", "report_not_filed"}

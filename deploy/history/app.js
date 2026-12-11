@@ -1,8 +1,8 @@
-import { LANES, WATCH_LANE, counts, glossary, marks, option, search, years } from "./history.mjs";
+import { LANES, counts, glossary, isWatch, marks, option, search, years } from "./history.mjs";
 
 const SVG = "http://www.w3.org/2000/svg";
 const MARKETS = { Y: "지금 유가증권시장에 상장되어 있습니다", K: "지금 코스닥에 상장되어 있습니다", N: "지금 코넥스에 상장되어 있습니다", E: "지금은 상장되어 있지 않습니다" };
-const LEFT = 72, RIGHT = 16, LANE = 34, TOP = 12, FIRST_ROWS = 30;
+const LEFT = 112, RIGHT = 16, LANE = 34, TOP = 12, FIRST_ROWS = 30;
 const result = document.getElementById("result");
 const tip = document.getElementById("tip");
 let data;
@@ -60,7 +60,7 @@ function table(events) {
   const sized = events.some((event) => event[4]);  // a column that is empty for every row only raises a question
   const rows = [...events].reverse().map(([day, kind, title, receipt, size, followUp], index) => el("tr", index < FIRST_ROWS ? {} : { hidden: "" },
     el("td", { class: "day", text: day }),
-    el("td", {}, el("span", { class: data.kinds[kind].lane === WATCH_LANE ? "kind watch" : "kind", text: data.kinds[kind].label }),
+    el("td", {}, el("span", { class: isWatch(data.kinds[kind].lane) ? "kind watch" : "kind", text: data.kinds[kind].label }),
       ...(followUp ? [el("span", { class: "muted", text: " 후속" })] : [])),
     el("td", {}, el("a", { href: original(receipt), target: "_blank", rel: "noopener", text: title }), el("span", { class: "muted", text: " (원문 보기)" })),
     ...(sized ? [el("td", { class: "size", text: size })] : [])));
@@ -82,15 +82,15 @@ function terms(events) {
 }
 
 function showCompany(company, remember = true) {
-  const { behaviour, watch, followUp } = counts(company.events, data.kinds);
+  const { behaviour, told, taken, followUp } = counts(company.events, data.kinds);
   const span = `${data.period[0].slice(0, 4)}년부터 ${data.period[1].slice(0, 4)}년까지`;
-  const later = followUp ? ` 주의 사건 공시 가운데 ${followUp}건은 이미 알린 일의 후속 공시입니다.` : "";
+  const later = followUp ? ` 문제와 조치를 알린 공시 가운데 ${followUp}건은 이미 알린 일의 후속 공시입니다.` : "";
   const head = [el("h2", { text: company.name }),
-    el("p", { class: "muted", text: `종목코드는 ${company.stock_code}이고 ${MARKETS[company.market] ?? "시장 구분은 알 수 없습니다"}. ${span} 주요 경영 공시 ${behaviour}건과 주의 사건 공시 ${watch}건이 나왔습니다.${later}` })];
-  const legend = el("p", { class: "legend" }, el("span", { class: "key" }), "주요 경영 공시 ", el("span", { class: "key watch" }), "주의 사건 ", el("span", { class: "key watch follow-up" }), "후속 공시");
+    el("p", { class: "muted", text: `종목코드는 ${company.stock_code}이고 ${MARKETS[company.market] ?? "시장 구분은 알 수 없습니다"}. ${span} 주요 경영 공시 ${behaviour}건, 기업이 알린 문제 ${told}건, 거래소가 내린 조치 ${taken}건이 나왔습니다.${later}` })];
+  const legend = el("p", { class: "legend" }, el("span", { class: "key" }), "주요 경영 공시 ", el("span", { class: "key watch" }), "기업이 알린 문제와 거래소가 내린 조치 ", el("span", { class: "key watch follow-up" }), "후속 공시");
   const body = company.events.length
     ? [legend, timeline(company.events), terms(company.events), ...table(company.events)]
-    : [el("p", { text: "이 기간에는 주요 경영 공시와 주의 사건 공시가 없습니다. 정기보고서 같은 다른 공시는 이 화면에 나오지 않습니다. 공시가 없어도 기업에 문제가 있을 수 있습니다." })];
+    : [el("p", { text: "이 기간에는 주요 경영 공시도 없고 기업이 알린 문제나 거래소가 내린 조치도 없습니다. 정기보고서 같은 다른 공시는 이 화면에 나오지 않습니다. 공시가 없어도 기업에 문제가 있을 수 있습니다." })];
   result.replaceChildren(...head, ...body);
   document.title = `${company.name} 공시 이력 | RiskGraph`;
   if (remember) history.pushState({}, "", `?c=${company.stock_code}`);
@@ -127,7 +127,7 @@ async function start() {
   const withEvents = data.companies.filter((company) => company.events.length).length;
   const month = (day) => `${day.slice(0, 4)}년 ${Number(day.slice(5, 7))}월`;
   const total = data.companies.length.toLocaleString("ko-KR");
-  document.getElementById("coverage").textContent = `이 화면에는 상장사 ${total}곳이 ${month(data.period[0])}부터 ${month(data.period[1])}까지 낸 공시의 제목이 들어 있습니다. 나중에 상장폐지된 기업도 들어 있습니다. 모은 공시는 주요사항보고, 지분공시, 거래소공시 세 갈래입니다. 사업보고서처럼 해마다 또는 분기마다 내는 정기보고서와 ${Number(data.period[1].slice(0, 4)) + 1}년 이후 공시는 없습니다. ${total}곳 가운데 ${withEvents.toLocaleString("ko-KR")}곳에 주요 경영 공시나 주의 사건 공시가 한 건 이상 있습니다.`;
+  document.getElementById("coverage").textContent = `이 화면에는 상장사 ${total}곳이 ${month(data.period[0])}부터 ${month(data.period[1])}까지 낸 공시의 제목이 들어 있습니다. 나중에 상장폐지된 기업도 들어 있습니다. 모은 공시는 주요사항보고, 지분공시, 거래소공시 세 갈래입니다. 사업보고서처럼 해마다 또는 분기마다 내는 정기보고서와 ${Number(data.period[1].slice(0, 4)) + 1}년 이후 공시는 없습니다. ${total}곳 가운데 ${withEvents.toLocaleString("ko-KR")}곳에 아래에서 설명하는 세 가지 공시가 한 건 이상 있습니다.`;
   document.getElementById("all-terms").replaceChildren(...Object.values(data.kinds).flatMap((term) => [el("dt", { text: `${term.label} (${term.lane})` }), el("dd", { text: term.plain })]));
   document.getElementById("companies").replaceChildren(...data.companies.map((company) => el("option", { value: option(company) })));
   fromAddress();

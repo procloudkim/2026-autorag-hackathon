@@ -26,6 +26,6 @@ def test_the_figure_is_a_readable_svg_that_prints_every_value_it_draws():
     drawn = case_figure.figure(case_figure.rows(MAIN, ALLOTMENT), sets=200, controls=800)
     root = ET.fromstring(drawn)
     text = " ".join(root.itertext())
-    for expected in ("전환사채 발행 결정", "25.0%", "10.0%", "22.0~25.0%", "7.0~9.0%", "주의 기업 (주의 사건이 있었던 기업)", "비교군 (그때까지 주의 사건이 없었던 비슷한 기업)", "통계적으로 유의하지 않음"):
+    for expected in ("전환사채 발행 결정", "25.0%", "10.0%", "22.0~25.0%", "7.0~9.0%", "대상 기업 (기업이 알린 문제나 거래소가 내린 조치가 있었던 기업)", "비교군 (그때까지 문제나 조치가 없었던 비슷한 기업)", "통계적으로 유의하지 않음"):
         assert expected in text, expected
     assert root.find("{http://www.w3.org/2000/svg}title") is not None and root.find("{http://www.w3.org/2000/svg}desc") is not None

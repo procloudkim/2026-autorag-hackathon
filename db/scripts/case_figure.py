@@ -76,20 +76,20 @@ def figure(rows: list[dict], sets: int, controls: int) -> str:
                       text(x(row["watch"][1]) + RADIUS + 6, track + 4, printed(row["watch"]), weight=600, halo=True)]
         y += 36
     parts += [text(x(tick), y - 14, f"{tick}%", 12, MUTED, "middle") for tick in range(0, AXIS_END + 1, 10)]
-    notes = (f"주의 기업 {sets}곳마다 시장이 같고 자산 규모가 비슷한 기업을 {controls // sets}곳씩 짝지어 모두 {controls}곳과 비교했습니다.",
-             "이 그림에서는 순서만 알 수 있습니다. 공시가 주의 사건의 원인인지는 알 수 없습니다.",
+    notes = (f"대상 기업 {sets}곳마다 시장이 같고 자산 규모가 비슷한 기업을 {controls // sets}곳씩 짝지어 모두 {controls}곳과 비교했습니다.",
+             "이 그림에서는 순서만 알 수 있습니다. 공시가 문제나 조치의 원인인지는 알 수 없습니다.",
              "유상증자의 막대는 두 가지 방식으로 센 비율 가운데 작은 값과 큰 값을 잇습니다.")
     parts += [text(24, y + 12 + 18 * line, note, 12, MUTED) for line, note in enumerate(notes)]
     height = y + 12 + 18 * len(notes)
-    summary = "; ".join(f'{row["label"]} 주의 기업 {printed(row["watch"])} 대 비교군 {printed(row["control"])}' for row in rows)
+    summary = "; ".join(f'{row["label"]} 대상 기업 {printed(row["watch"])} 대 비교군 {printed(row["control"])}' for row in rows)
     head = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {WIDTH} {height}" width="{WIDTH}" height="{height}" role="img" '
             f'aria-labelledby="title desc" font-family="{FONT}" style="font-variant-numeric: tabular-nums">',
-            '<title id="title">첫 주의 사건 전 1년 동안 각 공시를 낸 기업의 비율</title>', f'<desc id="desc">{escape(summary)}</desc>',
+            '<title id="title">첫 문제나 조치 전 1년 동안 각 공시를 낸 기업의 비율</title>', f'<desc id="desc">{escape(summary)}</desc>',
             f'<rect x="0.5" y="0.5" width="{WIDTH - 1}" height="{height - 1}" rx="8" fill="{SURFACE}" stroke="{LINE}"/>',
-            text(24, 40, "첫 주의 사건 전 1년 동안 각 공시를 낸 기업의 비율", 16, weight=600),
-            text(24, 62, "주의 기업은 첫 주의 사건 전 1년, 비교군은 같은 1년 동안 각 공시를 한 번이라도 낸 곳을 셌습니다.", 13, MUTED),
-            mark((0, 0), 84, WATCH).replace(f'x="{x(0) - RADIUS:.1f}"', 'x="24"'), text(42, 88, "주의 기업 (주의 사건이 있었던 기업)", 12),
-            mark((0, 0), 102, CONTROL).replace(f'x="{x(0) - RADIUS:.1f}"', 'x="24"'), text(42, 106, "비교군 (그때까지 주의 사건이 없었던 비슷한 기업)", 12)]
+            text(24, 40, "첫 문제나 조치 전 1년 동안 각 공시를 낸 기업의 비율", 16, weight=600),
+            text(24, 62, "대상 기업은 첫 문제나 조치 전 1년, 비교군은 같은 1년 동안 각 공시를 한 번이라도 낸 곳을 셌습니다.", 13, MUTED),
+            mark((0, 0), 84, WATCH).replace(f'x="{x(0) - RADIUS:.1f}"', 'x="24"'), text(42, 88, "대상 기업 (기업이 알린 문제나 거래소가 내린 조치가 있었던 기업)", 12),
+            mark((0, 0), 102, CONTROL).replace(f'x="{x(0) - RADIUS:.1f}"', 'x="24"'), text(42, 106, "비교군 (그때까지 문제나 조치가 없었던 비슷한 기업)", 12)]
     return "\n".join([*head, *parts, "</svg>"]) + "\n"
 
 

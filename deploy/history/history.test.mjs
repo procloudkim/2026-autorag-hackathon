@@ -10,7 +10,8 @@ const companies = [
 const kinds = {
   lending: { label: "금전대여 결정", lane: "보증과 대여", plain: "빌려주기로 한 결정입니다." },
   rights_issue: { label: "유상증자 결정", lane: "자금 조달", plain: "새 주식을 파는 결정입니다." },
-  embezzlement: { label: "횡령, 배임 혐의", lane: "주의 사건", plain: "혐의 단계입니다." },
+  embezzlement: { label: "횡령, 배임 혐의", lane: "기업이 알린 문제", plain: "혐의 단계입니다." },
+  managed_issue: { label: "관리종목 지정", lane: "거래소가 내린 조치", plain: "거래소가 지정합니다." },
 };
 
 test("a query finds a company by its listed option, its stock code or part of its name", () => {
@@ -22,19 +23,19 @@ test("a query finds a company by its listed option, its stock code or part of it
 });
 
 const events = [["2022-01-05", "lending", "금전대여결정", "1", "", 0], ["2023-03-02", "embezzlement", "횡령ㆍ배임혐의발생", "2", "", 0],
-  ["2023-06-02", "embezzlement", "횡령ㆍ배임혐의진행사항", "3", "", 1]];
+  ["2023-06-02", "embezzlement", "횡령ㆍ배임혐의진행사항", "3", "", 1], ["2023-07-02", "managed_issue", "관리종목지정", "4", "", 0]];
 
-test("events are counted apart as behaviour filings and watch events, follow-ups among the latter", () => {
-  assert.deepEqual(counts(events, kinds), { behaviour: 1, watch: 2, followUp: 1 });
+test("events are counted apart: management filings, troubles the company told, measures the exchange took", () => {
+  assert.deepEqual(counts(events, kinds), { behaviour: 1, told: 2, taken: 1, followUp: 1 });
 });
 
 test("the terms to explain are the kinds this company has, in the order the kinds are listed", () => {
-  assert.deepEqual(glossary(events, kinds).map((term) => term.label), ["금전대여 결정", "횡령, 배임 혐의"]);
+  assert.deepEqual(glossary(events, kinds).map((term) => term.label), ["금전대여 결정", "횡령, 배임 혐의", "관리종목 지정"]);
   assert.equal(glossary(events, kinds)[0].plain, "빌려주기로 한 결정입니다.");
 });
 
 test("a mark sits at its day along the period and in the lane of its kind", () => {
-  const lanes = ["지배권", "자금 조달", "보증과 대여", "영업", "주의 사건"];
+  const lanes = ["지배권", "자금 조달", "보증과 대여", "영업", "기업이 알린 문제", "거래소가 내린 조치"];
   const [first, last] = marks([["2019-01-01", "lending", "t", "1", "", 0], ["2023-12-31", "embezzlement", "t", "2", "", 1]], kinds, ["2019-01-02", "2023-12-29"], lanes);
   assert.equal(first.along, 0);
   assert.equal(last.along, 1);
