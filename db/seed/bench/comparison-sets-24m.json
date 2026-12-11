@@ -1,0 +1,8280 @@
+{
+ "seed": 4002,
+ "earliest": "2021-01-01",
+ "look_back_days": 730,
+ "controls": 4,
+ "title_folders": [
+  "titles",
+  "titles-delisted",
+  "titles-2019",
+  "titles-delisted-2019"
+ ],
+ "left_out": {
+  "before_earliest": 332,
+  "first_day_unknown": 19
+ },
+ "sets": [
+  {
+   "cut_off": "2021-01-04",
+   "window_start": "2019-01-05",
+   "market": "K",
+   "band": 2,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00125725",
+    "company": "디모아",
+    "stock_code": "016670"
+   },
+   "controls": [
+    {
+     "corp_code": "00187415",
+     "company": "코미팜",
+     "stock_code": "041960"
+    },
+    {
+     "corp_code": "00755739",
+     "company": "파인테크닉스",
+     "stock_code": "106240"
+    },
+    {
+     "corp_code": "00820389",
+     "company": "한울비앤씨",
+     "stock_code": "214870"
+    },
+    {
+     "corp_code": "01257872",
+     "company": "에스프리즘",
+     "stock_code": "288620"
+    }
+   ]
+  },
+  {
+   "cut_off": "2021-01-04",
+   "window_start": "2019-01-05",
+   "market": "K",
+   "band": 1,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00361266",
+    "company": "코원플레이",
+    "stock_code": "056000"
+   },
+   "controls": [
+    {
+     "corp_code": "00103547",
+     "company": "우진비앤지",
+     "stock_code": "018620"
+    },
+    {
+     "corp_code": "00110750",
+     "company": "GMI벤처",
+     "stock_code": "019570"
+    },
+    {
+     "corp_code": "00346407",
+     "company": "크레오에스지",
+     "stock_code": "040350"
+    },
+    {
+     "corp_code": "01182444",
+     "company": "셀리버리",
+     "stock_code": "268600"
+    }
+   ]
+  },
+  {
+   "cut_off": "2021-01-05",
+   "window_start": "2019-01-06",
+   "market": "K",
+   "band": 2,
+   "stratum": "unfaithful_only",
+   "watch": {
+    "corp_code": "00129615",
+    "company": "상보",
+    "stock_code": "027580"
+   },
+   "controls": [
+    {
+     "corp_code": "00177870",
+     "company": "대창솔루션",
+     "stock_code": "096350"
+    },
+    {
+     "corp_code": "00454937",
+     "company": "덕신이피씨",
+     "stock_code": "090410"
+    },
+    {
+     "corp_code": "00870861",
+     "company": "와이엠씨",
+     "stock_code": "155650"
+    },
+    {
+     "corp_code": "01141942",
+     "company": "액트로",
+     "stock_code": "290740"
+    }
+   ]
+  },
+  {
+   "cut_off": "2021-01-22",
+   "window_start": "2019-01-23",
+   "market": "K",
+   "band": 2,
+   "stratum": "unfaithful_only",
+   "watch": {
+    "corp_code": "00136448",
+    "company": "신신제약",
+    "stock_code": "002800"
+   },
+   "controls": [
+    {
+     "corp_code": "00204642",
+     "company": "티비씨",
+     "stock_code": "033830"
+    },
+    {
+     "corp_code": "00336817",
+     "company": "HLB제약",
+     "stock_code": "047920"
+    },
+    {
+     "corp_code": "00545114",
+     "company": "랩지노믹스",
+     "stock_code": "084650"
+    },
+    {
+     "corp_code": "01257872",
+     "company": "에스프리즘",
+     "stock_code": "288620"
+    }
+   ]
+  },
+  {
+   "cut_off": "2021-01-26",
+   "window_start": "2019-01-27",
+   "market": "K",
+   "band": 4,
+   "stratum": "unfaithful_only",
+   "watch": {
+    "corp_code": "00657987",
+    "company": "KX",
+    "stock_code": "122450"
+   },
+   "controls": [
+    {
+     "corp_code": "00117708",
+     "company": "리드코프",
+     "stock_code": "012700"
+    },
+    {
+     "corp_code": "00261373",
+     "company": "마크로젠",
+     "stock_code": "038290"
+    },
+    {
+     "corp_code": "00480367",
+     "company": "SK오션플랜트",
+     "stock_code": "100090"
+    },
+    {
+     "corp_code": "01109539",
+     "company": "와이씨",
+     "stock_code": "232140"
+    }
+   ]
+  },
+  {
+   "cut_off": "2021-01-27",
+   "window_start": "2019-01-28",
+   "market": "K",
+   "band": 4,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00300557",
+    "company": "위니아",
+    "stock_code": "071460"
+   },
+   "controls": [
+    {
+     "corp_code": "00140052",
+     "company": "에이스침대",
+     "stock_code": "003800"
+    },
+    {
+     "corp_code": "00366845",
+     "company": "탑엔지니어링",
+     "stock_code": "065130"
+    },
+    {
+     "corp_code": "00579999",
+     "company": "고영",
+     "stock_code": "098460"
+    },
+    {
+     "corp_code": "01078178",
+     "company": "RFHIC",
+     "stock_code": "218410"
+    }
+   ]
+  },
+  {
+   "cut_off": "2021-01-27",
+   "window_start": "2019-01-28",
+   "market": "K",
+   "band": 0,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00402110",
+    "company": "시큐브",
+    "stock_code": "131090"
+   },
+   "controls": [
+    {
+     "corp_code": "00135999",
+     "company": "신라섬유",
+     "stock_code": "001000"
+    },
+    {
+     "corp_code": "00230425",
+     "company": "나노엔텍",
+     "stock_code": "039860"
+    },
+    {
+     "corp_code": "00560982",
+     "company": "바이오솔루션",
+     "stock_code": "086820"
+    },
+    {
+     "corp_code": "00962223",
+     "company": "지니언스",
+     "stock_code": "263860"
+    }
+   ]
+  },
+  {
+   "cut_off": "2021-01-27",
+   "window_start": "2019-01-28",
+   "market": "N",
+   "band": -1,
+   "stratum": "other",
+   "watch": {
+    "corp_code": "01148909",
+    "company": "휴럼",
+    "stock_code": "284420"
+   },
+   "controls": [
+    {
+     "corp_code": "00407036",
+     "company": "선바이오",
+     "stock_code": "067370"
+    },
+    {
+     "corp_code": "00866594",
+     "company": "미애부",
+     "stock_code": "225850"
+    },
+    {
+     "corp_code": "01190513",
+     "company": "명진홀딩스",
+     "stock_code": "267060"
+    },
+    {
+     "corp_code": "01267958",
+     "company": "프로티아",
+     "stock_code": "303360"
+    }
+   ]
+  },
+  {
+   "cut_off": "2021-01-29",
+   "window_start": "2019-01-30",
+   "market": "K",
+   "band": 2,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00540429",
+    "company": "휴림로봇",
+    "stock_code": "090710"
+   },
+   "controls": [
+    {
+     "corp_code": "00152589",
+     "company": "코리아나",
+     "stock_code": "027050"
+    },
+    {
+     "corp_code": "00327819",
+     "company": "선익시스템",
+     "stock_code": "171090"
+    },
+    {
+     "corp_code": "00363510",
+     "company": "제이케이시냅스",
+     "stock_code": "060230"
+    },
+    {
+     "corp_code": "00578538",
+     "company": "티피씨글로벌",
+     "stock_code": "130740"
+    }
+   ]
+  },
+  {
+   "cut_off": "2021-01-29",
+   "window_start": "2019-01-30",
+   "market": "K",
+   "band": 3,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00610490",
+    "company": "비디아이",
+    "stock_code": "148140"
+   },
+   "controls": [
+    {
+     "corp_code": "00125965",
+     "company": "케이에이치미래물산",
+     "stock_code": "111870"
+    },
+    {
+     "corp_code": "00447487",
+     "company": "제주반도체",
+     "stock_code": "080220"
+    },
+    {
+     "corp_code": "00833064",
+     "company": "엠플러스",
+     "stock_code": "259630"
+    },
+    {
+     "corp_code": "01276327",
+     "company": "위지윅스튜디오",
+     "stock_code": "299900"
+    }
+   ]
+  },
+  {
+   "cut_off": "2021-02-03",
+   "window_start": "2019-02-04",
+   "market": "K",
+   "band": 0,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00526678",
+    "company": "동방선기",
+    "stock_code": "099410"
+   },
+   "controls": [
+    {
+     "corp_code": "00441650",
+     "company": "케이씨에스",
+     "stock_code": "115500"
+    },
+    {
+     "corp_code": "00642541",
+     "company": "제이에스링크",
+     "stock_code": "127120"
+    },
+    {
+     "corp_code": "00694942",
+     "company": "이미지스",
+     "stock_code": "115610"
+    },
+    {
+     "corp_code": "01328639",
+     "company": "윙입푸드",
+     "stock_code": "900340"
+    }
+   ]
+  },
+  {
+   "cut_off": "2021-02-08",
+   "window_start": "2019-02-09",
+   "market": "K",
+   "band": 3,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00111227",
+    "company": "대양제지공업",
+    "stock_code": "006580"
+   },
+   "controls": [
+    {
+     "corp_code": "00126788",
+     "company": "삼아제약",
+     "stock_code": "009300"
+    },
+    {
+     "corp_code": "00389998",
+     "company": "한성크린텍",
+     "stock_code": "066980"
+    },
+    {
+     "corp_code": "00610083",
+     "company": "비아트론",
+     "stock_code": "141000"
+    },
+    {
+     "corp_code": "00899459",
+     "company": "레이언스",
+     "stock_code": "228850"
+    }
+   ]
+  },
+  {
+   "cut_off": "2021-02-08",
+   "window_start": "2019-02-09",
+   "market": "K",
+   "band": 0,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00694942",
+    "company": "이미지스",
+    "stock_code": "115610"
+   },
+   "controls": [
+    {
+     "corp_code": "00127699",
+     "company": "유네코",
+     "stock_code": "064510"
+    },
+    {
+     "corp_code": "00445160",
+     "company": "APS이노베이션",
+     "stock_code": "079810"
+    },
+    {
+     "corp_code": "00552992",
+     "company": "진매트릭스",
+     "stock_code": "109820"
+    },
+    {
+     "corp_code": "01228515",
+     "company": "앱튼",
+     "stock_code": "270520"
+    }
+   ]
+  },
+  {
+   "cut_off": "2021-02-09",
+   "window_start": "2019-02-10",
+   "market": "K",
+   "band": 4,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00788773",
+    "company": "씨젠",
+    "stock_code": "096530"
+   },
+   "controls": [
+    {
+     "corp_code": "00117966",
+     "company": "동원개발",
+     "stock_code": "013120"
+    },
+    {
+     "corp_code": "00249894",
+     "company": "테라젠이텍스",
+     "stock_code": "066700"
+    },
+    {
+     "corp_code": "00259545",
+     "company": "엠에스오토텍",
+     "stock_code": "123040"
+    },
+    {
+     "corp_code": "00486097",
+     "company": "KT나스미디어",
+     "stock_code": "089600"
+    }
+   ]
+  },
+  {
+   "cut_off": "2021-02-15",
+   "window_start": "2019-02-16",
+   "market": "K",
+   "band": 1,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00266934",
+    "company": "파루",
+    "stock_code": "043200"
+   },
+   "controls": [
+    {
+     "corp_code": "00120289",
+     "company": "제이에스티나",
+     "stock_code": "026040"
+    },
+    {
+     "corp_code": "00361169",
+     "company": "한국전자인증",
+     "stock_code": "041460"
+    },
+    {
+     "corp_code": "00579139",
+     "company": "한국맥널티",
+     "stock_code": "222980"
+    },
+    {
+     "corp_code": "00617998",
+     "company": "폴라리스세원",
+     "stock_code": "234100"
+    }
+   ]
+  },
+  {
+   "cut_off": "2021-02-15",
+   "window_start": "2019-02-16",
+   "market": "K",
+   "band": 0,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "01049422",
+    "company": "썸에이지",
+    "stock_code": "208640"
+   },
+   "controls": [
+    {
+     "corp_code": "00527491",
+     "company": "하이드로리튬",
+     "stock_code": "101670"
+    },
+    {
+     "corp_code": "00763358",
+     "company": "스마트솔루션즈",
+     "stock_code": "136510"
+    },
+    {
+     "corp_code": "01169267",
+     "company": "세화피앤씨",
+     "stock_code": "252500"
+    },
+    {
+     "corp_code": "01263527",
+     "company": "카이노스메드",
+     "stock_code": "284620"
+    }
+   ]
+  },
+  {
+   "cut_off": "2021-02-16",
+   "window_start": "2019-02-17",
+   "market": "K",
+   "band": 2,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00659684",
+    "company": "장원테크",
+    "stock_code": "174880"
+   },
+   "controls": [
+    {
+     "corp_code": "00297448",
+     "company": "플래스크",
+     "stock_code": "041590"
+    },
+    {
+     "corp_code": "00360036",
+     "company": "백금T&A",
+     "stock_code": "046310"
+    },
+    {
+     "corp_code": "00631837",
+     "company": "안트로젠",
+     "stock_code": "065660"
+    },
+    {
+     "corp_code": "00870861",
+     "company": "와이엠씨",
+     "stock_code": "155650"
+    }
+   ]
+  },
+  {
+   "cut_off": "2021-02-18",
+   "window_start": "2019-02-19",
+   "market": "N",
+   "band": -1,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00866594",
+    "company": "미애부",
+    "stock_code": "225850"
+   },
+   "controls": [
+    {
+     "corp_code": "00407036",
+     "company": "선바이오",
+     "stock_code": "067370"
+    },
+    {
+     "corp_code": "00580180",
+     "company": "포인트엔지니어링",
+     "stock_code": "176560"
+    },
+    {
+     "corp_code": "00764807",
+     "company": "골프존클라우드",
+     "stock_code": "183410"
+    },
+    {
+     "corp_code": "01119387",
+     "company": "이에스산업",
+     "stock_code": "241510"
+    }
+   ]
+  },
+  {
+   "cut_off": "2021-02-23",
+   "window_start": "2019-02-24",
+   "market": "K",
+   "band": 1,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00526696",
+    "company": "웨이브일렉트로",
+    "stock_code": "095270"
+   },
+   "controls": [
+    {
+     "corp_code": "00350020",
+     "company": "파인디앤씨",
+     "stock_code": "049120"
+    },
+    {
+     "corp_code": "00605328",
+     "company": "씨앤지하이테크",
+     "stock_code": "264660"
+    },
+    {
+     "corp_code": "01042650",
+     "company": "큐리언트",
+     "stock_code": "115180"
+    },
+    {
+     "corp_code": "01166109",
+     "company": "예선테크",
+     "stock_code": "250930"
+    }
+   ]
+  },
+  {
+   "cut_off": "2021-02-25",
+   "window_start": "2019-02-26",
+   "market": "K",
+   "band": 1,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00838962",
+    "company": "알서포트",
+    "stock_code": "131370"
+   },
+   "controls": [
+    {
+     "corp_code": "00361169",
+     "company": "한국전자인증",
+     "stock_code": "041460"
+    },
+    {
+     "corp_code": "00663669",
+     "company": "폴라리스우노",
+     "stock_code": "114630"
+    },
+    {
+     "corp_code": "00681373",
+     "company": "디지캡",
+     "stock_code": "197140"
+    },
+    {
+     "corp_code": "01166109",
+     "company": "예선테크",
+     "stock_code": "250930"
+    }
+   ]
+  },
+  {
+   "cut_off": "2021-02-25",
+   "window_start": "2019-02-26",
+   "market": "K",
+   "band": 1,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "01259056",
+    "company": "애닉",
+    "stock_code": "299910"
+   },
+   "controls": [
+    {
+     "corp_code": "00234227",
+     "company": "유진로봇",
+     "stock_code": "056080"
+    },
+    {
+     "corp_code": "00255105",
+     "company": "케이바이오랩스",
+     "stock_code": "038530"
+    },
+    {
+     "corp_code": "00527464",
+     "company": "에이치시티",
+     "stock_code": "072990"
+    },
+    {
+     "corp_code": "00864338",
+     "company": "웹스",
+     "stock_code": "196700"
+    }
+   ]
+  },
+  {
+   "cut_off": "2021-03-08",
+   "window_start": "2019-03-09",
+   "market": "Y",
+   "band": 4,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00131780",
+    "company": "SK네트웍스",
+    "stock_code": "001740"
+   },
+   "controls": [
+    {
+     "corp_code": "00121941",
+     "company": "대상",
+     "stock_code": "001680"
+    },
+    {
+     "corp_code": "00302926",
+     "company": "현대로템",
+     "stock_code": "064350"
+    },
+    {
+     "corp_code": "01042775",
+     "company": "HL만도",
+     "stock_code": "204320"
+    },
+    {
+     "corp_code": "01258507",
+     "company": "롯데웰푸드",
+     "stock_code": "280360"
+    }
+   ]
+  },
+  {
+   "cut_off": "2021-03-08",
+   "window_start": "2019-03-09",
+   "market": "Y",
+   "band": 4,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00139889",
+    "company": "SKC",
+    "stock_code": "011790"
+   },
+   "controls": [
+    {
+     "corp_code": "00105873",
+     "company": "LG디스플레이",
+     "stock_code": "034220"
+    },
+    {
+     "corp_code": "00140964",
+     "company": "영원무역홀딩스",
+     "stock_code": "009970"
+    },
+    {
+     "corp_code": "00148993",
+     "company": "하이트진로홀딩스",
+     "stock_code": "000140"
+    },
+    {
+     "corp_code": "00231363",
+     "company": "LG유플러스",
+     "stock_code": "032640"
+    }
+   ]
+  },
+  {
+   "cut_off": "2021-03-08",
+   "window_start": "2019-03-09",
+   "market": "Y",
+   "band": 2,
+   "stratum": "unfaithful_only",
+   "watch": {
+    "corp_code": "01412725",
+    "company": "두산퓨얼셀",
+    "stock_code": "336260"
+   },
+   "controls": [
+    {
+     "corp_code": "00114552",
+     "company": "도화엔지니어링",
+     "stock_code": "002150"
+    },
+    {
+     "corp_code": "00135777",
+     "company": "신대양제지",
+     "stock_code": "016590"
+    },
+    {
+     "corp_code": "00146083",
+     "company": "일동홀딩스",
+     "stock_code": "000230"
+    },
+    {
+     "corp_code": "00160418",
+     "company": "한국무브넥스",
+     "stock_code": "010100"
+    }
+   ]
+  },
+  {
+   "cut_off": "2021-03-10",
+   "window_start": "2019-03-11",
+   "market": "Y",
+   "band": 4,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00164645",
+    "company": "HMM",
+    "stock_code": "011200"
+   },
+   "controls": [
+    {
+     "corp_code": "00105873",
+     "company": "LG디스플레이",
+     "stock_code": "034220"
+    },
+    {
+     "corp_code": "00126186",
+     "company": "삼성에스디에스",
+     "stock_code": "018260"
+    },
+    {
+     "corp_code": "00150244",
+     "company": "하이트진로",
+     "stock_code": "000080"
+    },
+    {
+     "corp_code": "00167192",
+     "company": "넥센",
+     "stock_code": "005720"
+    }
+   ]
+  },
+  {
+   "cut_off": "2021-03-11",
+   "window_start": "2019-03-12",
+   "market": "K",
+   "band": 1,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00205003",
+    "company": "좋은사람들",
+    "stock_code": "033340"
+   },
+   "controls": [
+    {
+     "corp_code": "00357607",
+     "company": "케이피티유",
+     "stock_code": "054410"
+    },
+    {
+     "corp_code": "00619640",
+     "company": "에코앤드림",
+     "stock_code": "101360"
+    },
+    {
+     "corp_code": "01062177",
+     "company": "제놀루션",
+     "stock_code": "225220"
+    },
+    {
+     "corp_code": "01091054",
+     "company": "쎄노텍",
+     "stock_code": "222420"
+    }
+   ]
+  },
+  {
+   "cut_off": "2021-03-17",
+   "window_start": "2019-03-18",
+   "market": "K",
+   "band": 4,
+   "stratum": "unfaithful_only",
+   "watch": {
+    "corp_code": "00787057",
+    "company": "휴맥스",
+    "stock_code": "115160"
+   },
+   "controls": [
+    {
+     "corp_code": "00155692",
+     "company": "우리엔터프라이즈",
+     "stock_code": "037400"
+    },
+    {
+     "corp_code": "00176516",
+     "company": "금화피에스시",
+     "stock_code": "036190"
+    },
+    {
+     "corp_code": "00407814",
+     "company": "CG인바이츠",
+     "stock_code": "083790"
+    },
+    {
+     "corp_code": "01013311",
+     "company": "헥토이노베이션",
+     "stock_code": "214180"
+    }
+   ]
+  },
+  {
+   "cut_off": "2021-03-22",
+   "window_start": "2019-03-23",
+   "market": "Y",
+   "band": 2,
+   "stratum": "unfaithful_only",
+   "watch": {
+    "corp_code": "00123718",
+    "company": "부광약품",
+    "stock_code": "003000"
+   },
+   "controls": [
+    {
+     "corp_code": "00118266",
+     "company": "DRB동일",
+     "stock_code": "004840"
+    },
+    {
+     "corp_code": "00127200",
+     "company": "삼영전자공업",
+     "stock_code": "005680"
+    },
+    {
+     "corp_code": "00161709",
+     "company": "퍼시스",
+     "stock_code": "016800"
+    },
+    {
+     "corp_code": "00911955",
+     "company": "잇츠한불",
+     "stock_code": "226320"
+    }
+   ]
+  },
+  {
+   "cut_off": "2021-03-22",
+   "window_start": "2019-03-23",
+   "market": "K",
+   "band": 4,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00186799",
+    "company": "태웅",
+    "stock_code": "044490"
+   },
+   "controls": [
+    {
+     "corp_code": "00141246",
+     "company": "SGC E&C",
+     "stock_code": "016250"
+    },
+    {
+     "corp_code": "00361594",
+     "company": "DMS",
+     "stock_code": "068790"
+    },
+    {
+     "corp_code": "00407814",
+     "company": "CG인바이츠",
+     "stock_code": "083790"
+    },
+    {
+     "corp_code": "00623661",
+     "company": "원익머트리얼즈",
+     "stock_code": "104830"
+    }
+   ]
+  },
+  {
+   "cut_off": "2021-03-22",
+   "window_start": "2019-03-23",
+   "market": "K",
+   "band": 1,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00296005",
+    "company": "우리로",
+    "stock_code": "046970"
+   },
+   "controls": [
+    {
+     "corp_code": "00346407",
+     "company": "크레오에스지",
+     "stock_code": "040350"
+    },
+    {
+     "corp_code": "00858124",
+     "company": "알에스오토메이션",
+     "stock_code": "140670"
+    },
+    {
+     "corp_code": "01082348",
+     "company": "오스테오닉",
+     "stock_code": "226400"
+    },
+    {
+     "corp_code": "01259418",
+     "company": "대보마그네틱",
+     "stock_code": "290670"
+    }
+   ]
+  },
+  {
+   "cut_off": "2021-03-22",
+   "window_start": "2019-03-23",
+   "market": "K",
+   "band": 0,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00861997",
+    "company": "아고스",
+    "stock_code": "175140"
+   },
+   "controls": [
+    {
+     "corp_code": "00230036",
+     "company": "드래곤플라이",
+     "stock_code": "030350"
+    },
+    {
+     "corp_code": "00378363",
+     "company": "3S",
+     "stock_code": "060310"
+    },
+    {
+     "corp_code": "00763358",
+     "company": "스마트솔루션즈",
+     "stock_code": "136510"
+    },
+    {
+     "corp_code": "00962223",
+     "company": "지니언스",
+     "stock_code": "263860"
+    }
+   ]
+  },
+  {
+   "cut_off": "2021-03-23",
+   "window_start": "2019-03-24",
+   "market": "N",
+   "band": -1,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "01117592",
+    "company": "인터코스",
+    "stock_code": "240340"
+   },
+   "controls": [
+    {
+     "corp_code": "00599489",
+     "company": "청광건설",
+     "stock_code": "140290"
+    },
+    {
+     "corp_code": "00990563",
+     "company": "피엔아이컴퍼니",
+     "stock_code": "242350"
+    },
+    {
+     "corp_code": "01018954",
+     "company": "제이에스피브이",
+     "stock_code": "250300"
+    },
+    {
+     "corp_code": "01113277",
+     "company": "인프라웨어테크놀러지",
+     "stock_code": "247300"
+    }
+   ]
+  },
+  {
+   "cut_off": "2021-03-29",
+   "window_start": "2019-03-30",
+   "market": "Y",
+   "band": 0,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00151863",
+    "company": "청호ICT",
+    "stock_code": "012600"
+   },
+   "controls": [
+    {
+     "corp_code": "00115065",
+     "company": "동남합성",
+     "stock_code": "023450"
+    },
+    {
+     "corp_code": "00143314",
+     "company": "에이엔피",
+     "stock_code": "015260"
+    },
+    {
+     "corp_code": "00156150",
+     "company": "엑시큐어하이트론",
+     "stock_code": "019490"
+    },
+    {
+     "corp_code": "00163716",
+     "company": "한창",
+     "stock_code": "005110"
+    }
+   ]
+  },
+  {
+   "cut_off": "2021-03-29",
+   "window_start": "2019-03-30",
+   "market": "K",
+   "band": 0,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00390408",
+    "company": "인크레더블버즈",
+    "stock_code": "064090"
+   },
+   "controls": [
+    {
+     "corp_code": "00301112",
+     "company": "삼화네트웍스",
+     "stock_code": "046390"
+    },
+    {
+     "corp_code": "00385415",
+     "company": "일신바이오",
+     "stock_code": "068330"
+    },
+    {
+     "corp_code": "00660291",
+     "company": "옵티시스",
+     "stock_code": "109080"
+    },
+    {
+     "corp_code": "00867478",
+     "company": "아시아종묘",
+     "stock_code": "154030"
+    }
+   ]
+  },
+  {
+   "cut_off": "2021-03-29",
+   "window_start": "2019-03-30",
+   "market": "K",
+   "band": 4,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00800145",
+    "company": "서진오토모티브",
+    "stock_code": "122690"
+   },
+   "controls": [
+    {
+     "corp_code": "00264714",
+     "company": "SG&G",
+     "stock_code": "040610"
+    },
+    {
+     "corp_code": "00330044",
+     "company": "캠시스",
+     "stock_code": "050110"
+    },
+    {
+     "corp_code": "00480367",
+     "company": "SK오션플랜트",
+     "stock_code": "100090"
+    },
+    {
+     "corp_code": "00763473",
+     "company": "코스메카코리아",
+     "stock_code": "241710"
+    }
+   ]
+  },
+  {
+   "cut_off": "2021-03-31",
+   "window_start": "2019-04-01",
+   "market": "N",
+   "band": -1,
+   "stratum": "unfaithful_only",
+   "watch": {
+    "corp_code": "01114559",
+    "company": "씨엔티드림",
+    "stock_code": "286000"
+   },
+   "controls": [
+    {
+     "corp_code": "00764807",
+     "company": "골프존클라우드",
+     "stock_code": "183410"
+    },
+    {
+     "corp_code": "01063963",
+     "company": "유쎌",
+     "stock_code": "252370"
+    },
+    {
+     "corp_code": "01186811",
+     "company": "티에스트릴리온",
+     "stock_code": "284610"
+    },
+    {
+     "corp_code": "01203507",
+     "company": "에스엠비나",
+     "stock_code": "299670"
+    }
+   ]
+  },
+  {
+   "cut_off": "2021-04-05",
+   "window_start": "2019-04-06",
+   "market": "K",
+   "band": 1,
+   "stratum": "other",
+   "watch": {
+    "corp_code": "00843900",
+    "company": "육일씨엔에쓰",
+    "stock_code": "191410"
+   },
+   "controls": [
+    {
+     "corp_code": "00109268",
+     "company": "대동스틸",
+     "stock_code": "048470"
+    },
+    {
+     "corp_code": "00605328",
+     "company": "씨앤지하이테크",
+     "stock_code": "264660"
+    },
+    {
+     "corp_code": "01003040",
+     "company": "케이사인",
+     "stock_code": "192250"
+    },
+    {
+     "corp_code": "01136348",
+     "company": "나무AX",
+     "stock_code": "242040"
+    }
+   ]
+  },
+  {
+   "cut_off": "2021-04-07",
+   "window_start": "2019-04-08",
+   "market": "K",
+   "band": 3,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00406329",
+    "company": "루멘스바이오스",
+    "stock_code": "038060"
+   },
+   "controls": [
+    {
+     "corp_code": "00128926",
+     "company": "삼현철강",
+     "stock_code": "017480"
+    },
+    {
+     "corp_code": "00219440",
+     "company": "휴맥스홀딩스",
+     "stock_code": "028080"
+    },
+    {
+     "corp_code": "00875307",
+     "company": "야스",
+     "stock_code": "255440"
+    },
+    {
+     "corp_code": "00963976",
+     "company": "SG",
+     "stock_code": "255220"
+    }
+   ]
+  },
+  {
+   "cut_off": "2021-04-07",
+   "window_start": "2019-04-08",
+   "market": "Y",
+   "band": 4,
+   "stratum": "unfaithful_only",
+   "watch": {
+    "corp_code": "01042775",
+    "company": "HL만도",
+    "stock_code": "204320"
+   },
+   "controls": [
+    {
+     "corp_code": "00126308",
+     "company": "삼성E&A",
+     "stock_code": "028050"
+    },
+    {
+     "corp_code": "00126937",
+     "company": "삼양홀딩스",
+     "stock_code": "000070"
+    },
+    {
+     "corp_code": "00128555",
+     "company": "삼천리",
+     "stock_code": "004690"
+    },
+    {
+     "corp_code": "01032486",
+     "company": "두산밥캣",
+     "stock_code": "241560"
+    }
+   ]
+  },
+  {
+   "cut_off": "2021-04-14",
+   "window_start": "2019-04-15",
+   "market": "K",
+   "band": 3,
+   "stratum": "unfaithful_only",
+   "watch": {
+    "corp_code": "00454399",
+    "company": "이상네트웍스",
+    "stock_code": "080010"
+   },
+   "controls": [
+    {
+     "corp_code": "00475985",
+     "company": "시너지이노베이션",
+     "stock_code": "048870"
+    },
+    {
+     "corp_code": "00626011",
+     "company": "아이텍",
+     "stock_code": "119830"
+    },
+    {
+     "corp_code": "00857480",
+     "company": "사람인",
+     "stock_code": "143240"
+    },
+    {
+     "corp_code": "01046708",
+     "company": "바디텍메드",
+     "stock_code": "206640"
+    }
+   ]
+  },
+  {
+   "cut_off": "2021-04-29",
+   "window_start": "2019-04-30",
+   "market": "K",
+   "band": 4,
+   "stratum": "unfaithful_only",
+   "watch": {
+    "corp_code": "00407814",
+    "company": "CG인바이츠",
+    "stock_code": "083790"
+   },
+   "controls": [
+    {
+     "corp_code": "00176516",
+     "company": "금화피에스시",
+     "stock_code": "036190"
+    },
+    {
+     "corp_code": "00264547",
+     "company": "KG이니시스",
+     "stock_code": "035600"
+    },
+    {
+     "corp_code": "00411385",
+     "company": "유비쿼스홀딩스",
+     "stock_code": "078070"
+    },
+    {
+     "corp_code": "01038693",
+     "company": "드림시큐리티",
+     "stock_code": "203650"
+    }
+   ]
+  },
+  {
+   "cut_off": "2021-05-10",
+   "window_start": "2019-05-11",
+   "market": "K",
+   "band": 3,
+   "stratum": "unfaithful_only",
+   "watch": {
+    "corp_code": "00599957",
+    "company": "슈프리마에이치큐",
+    "stock_code": "094840"
+   },
+   "controls": [
+    {
+     "corp_code": "00199988",
+     "company": "SY동아",
+     "stock_code": "041930"
+    },
+    {
+     "corp_code": "00297095",
+     "company": "나라엠앤디",
+     "stock_code": "051490"
+    },
+    {
+     "corp_code": "00363592",
+     "company": "한컴위드",
+     "stock_code": "054920"
+    },
+    {
+     "corp_code": "01108442",
+     "company": "에치에프알",
+     "stock_code": "230240"
+    }
+   ]
+  },
+  {
+   "cut_off": "2021-05-13",
+   "window_start": "2019-05-14",
+   "market": "K",
+   "band": 0,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00127699",
+    "company": "유네코",
+    "stock_code": "064510"
+   },
+   "controls": [
+    {
+     "corp_code": "00479787",
+     "company": "인텍플러스",
+     "stock_code": "064290"
+    },
+    {
+     "corp_code": "00599106",
+     "company": "네오리진",
+     "stock_code": "094860"
+    },
+    {
+     "corp_code": "00991191",
+     "company": "앱클론",
+     "stock_code": "174900"
+    },
+    {
+     "corp_code": "01169267",
+     "company": "세화피앤씨",
+     "stock_code": "252500"
+    }
+   ]
+  },
+  {
+   "cut_off": "2021-05-14",
+   "window_start": "2019-05-15",
+   "market": "K",
+   "band": 1,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "01042650",
+    "company": "큐리언트",
+    "stock_code": "115180"
+   },
+   "controls": [
+    {
+     "corp_code": "00108490",
+     "company": "엔피케이",
+     "stock_code": "048830"
+    },
+    {
+     "corp_code": "00110750",
+     "company": "GMI벤처",
+     "stock_code": "019570"
+    },
+    {
+     "corp_code": "00166528",
+     "company": "서암기계공업",
+     "stock_code": "100660"
+    },
+    {
+     "corp_code": "00365934",
+     "company": "코세스",
+     "stock_code": "089890"
+    }
+   ]
+  },
+  {
+   "cut_off": "2021-05-20",
+   "window_start": "2019-05-21",
+   "market": "K",
+   "band": 0,
+   "stratum": "unfaithful_only",
+   "watch": {
+    "corp_code": "00642541",
+    "company": "제이에스링크",
+    "stock_code": "127120"
+   },
+   "controls": [
+    {
+     "corp_code": "00163318",
+     "company": "모헨즈",
+     "stock_code": "006920"
+    },
+    {
+     "corp_code": "00301112",
+     "company": "삼화네트웍스",
+     "stock_code": "046390"
+    },
+    {
+     "corp_code": "00356802",
+     "company": "큐렉소",
+     "stock_code": "060280"
+    },
+    {
+     "corp_code": "00378363",
+     "company": "3S",
+     "stock_code": "060310"
+    }
+   ]
+  },
+  {
+   "cut_off": "2021-05-25",
+   "window_start": "2019-05-26",
+   "market": "K",
+   "band": 1,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00477257",
+    "company": "지나인제약",
+    "stock_code": "078650"
+   },
+   "controls": [
+    {
+     "corp_code": "00204226",
+     "company": "소프트센",
+     "stock_code": "032680"
+    },
+    {
+     "corp_code": "00353762",
+     "company": "키이스트",
+     "stock_code": "054780"
+    },
+    {
+     "corp_code": "00634728",
+     "company": "이크레더블",
+     "stock_code": "092130"
+    },
+    {
+     "corp_code": "01003040",
+     "company": "케이사인",
+     "stock_code": "192250"
+    }
+   ]
+  },
+  {
+   "cut_off": "2021-05-26",
+   "window_start": "2019-05-27",
+   "market": "K",
+   "band": 2,
+   "stratum": "unfaithful_only",
+   "watch": {
+    "corp_code": "00870481",
+    "company": "에코캡",
+    "stock_code": "128540"
+   },
+   "controls": [
+    {
+     "corp_code": "00160010",
+     "company": "한국큐빅",
+     "stock_code": "021650"
+    },
+    {
+     "corp_code": "00300405",
+     "company": "오리엔트정공",
+     "stock_code": "065500"
+    },
+    {
+     "corp_code": "00323868",
+     "company": "웹케시",
+     "stock_code": "053580"
+    },
+    {
+     "corp_code": "01256864",
+     "company": "에이비엘바이오",
+     "stock_code": "298380"
+    }
+   ]
+  },
+  {
+   "cut_off": "2021-05-27",
+   "window_start": "2019-05-28",
+   "market": "Y",
+   "band": 4,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00138792",
+    "company": "아시아나항공",
+    "stock_code": "020560"
+   },
+   "controls": [
+    {
+     "corp_code": "00109693",
+     "company": "DL",
+     "stock_code": "000210"
+    },
+    {
+     "corp_code": "00128555",
+     "company": "삼천리",
+     "stock_code": "004690"
+    },
+    {
+     "corp_code": "00401731",
+     "company": "LG전자",
+     "stock_code": "066570"
+    },
+    {
+     "corp_code": "00539274",
+     "company": "대상홀딩스",
+     "stock_code": "084690"
+    }
+   ]
+  },
+  {
+   "cut_off": "2021-05-27",
+   "window_start": "2019-05-28",
+   "market": "Y",
+   "band": 1,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00458234",
+    "company": "아시아나IDT",
+    "stock_code": "267850"
+   },
+   "controls": [
+    {
+     "corp_code": "00111421",
+     "company": "휴니드테크놀러지스",
+     "stock_code": "005870"
+    },
+    {
+     "corp_code": "00129509",
+     "company": "한익스프레스",
+     "stock_code": "014130"
+    },
+    {
+     "corp_code": "00148939",
+     "company": "조광피혁",
+     "stock_code": "004700"
+    },
+    {
+     "corp_code": "01167056",
+     "company": "샘표식품",
+     "stock_code": "248170"
+    }
+   ]
+  },
+  {
+   "cut_off": "2021-05-27",
+   "window_start": "2019-05-28",
+   "market": "Y",
+   "band": 3,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00651901",
+    "company": "에어부산",
+    "stock_code": "298690"
+   },
+   "controls": [
+    {
+     "corp_code": "00155355",
+     "company": "풀무원",
+     "stock_code": "017810"
+    },
+    {
+     "corp_code": "00159786",
+     "company": "유니드",
+     "stock_code": "014830"
+    },
+    {
+     "corp_code": "00160232",
+     "company": "KSS해운",
+     "stock_code": "044450"
+    },
+    {
+     "corp_code": "00398792",
+     "company": "SNT모티브",
+     "stock_code": "064960"
+    }
+   ]
+  },
+  {
+   "cut_off": "2021-05-28",
+   "window_start": "2019-05-29",
+   "market": "Y",
+   "band": 1,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00124090",
+    "company": "한국특강",
+    "stock_code": "007280"
+   },
+   "controls": [
+    {
+     "corp_code": "00118965",
+     "company": "티에이치엔",
+     "stock_code": "019180"
+    },
+    {
+     "corp_code": "00128227",
+     "company": "삼정펄프",
+     "stock_code": "009770"
+    },
+    {
+     "corp_code": "00142661",
+     "company": "우성",
+     "stock_code": "006980"
+    },
+    {
+     "corp_code": "00350312",
+     "company": "HDC랩스",
+     "stock_code": "039570"
+    }
+   ]
+  },
+  {
+   "cut_off": "2021-06-10",
+   "window_start": "2019-06-11",
+   "market": "K",
+   "band": 2,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00495554",
+    "company": "와이앤넥스트",
+    "stock_code": "090740"
+   },
+   "controls": [
+    {
+     "corp_code": "00532855",
+     "company": "한국유니온제약",
+     "stock_code": "080720"
+    },
+    {
+     "corp_code": "00612489",
+     "company": "아이쓰리시스템",
+     "stock_code": "214430"
+    },
+    {
+     "corp_code": "00656951",
+     "company": "현대이지웰",
+     "stock_code": "090850"
+    },
+    {
+     "corp_code": "00664048",
+     "company": "우리넷",
+     "stock_code": "115440"
+    }
+   ]
+  },
+  {
+   "cut_off": "2021-06-14",
+   "window_start": "2019-06-15",
+   "market": "Y",
+   "band": 4,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00122737",
+    "company": "팬오션",
+    "stock_code": "028670"
+   },
+   "controls": [
+    {
+     "corp_code": "00126478",
+     "company": "삼성중공업",
+     "stock_code": "010140"
+    },
+    {
+     "corp_code": "00159023",
+     "company": "SK텔레콤",
+     "stock_code": "017670"
+    },
+    {
+     "corp_code": "00635134",
+     "company": "CJ제일제당",
+     "stock_code": "097950"
+    },
+    {
+     "corp_code": "00939331",
+     "company": "한국콜마",
+     "stock_code": "161890"
+    }
+   ]
+  },
+  {
+   "cut_off": "2021-06-14",
+   "window_start": "2019-06-15",
+   "market": "K",
+   "band": 4,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00148364",
+    "company": "하림지주",
+    "stock_code": "003380"
+   },
+   "controls": [
+    {
+     "corp_code": "00364403",
+     "company": "쏠리드",
+     "stock_code": "050890"
+    },
+    {
+     "corp_code": "00482426",
+     "company": "인화정공",
+     "stock_code": "101930"
+    },
+    {
+     "corp_code": "00938721",
+     "company": "필옵틱스",
+     "stock_code": "161580"
+    },
+    {
+     "corp_code": "01074862",
+     "company": "메가스터디교육",
+     "stock_code": "215200"
+    }
+   ]
+  },
+  {
+   "cut_off": "2021-06-18",
+   "window_start": "2019-06-19",
+   "market": "K",
+   "band": 2,
+   "stratum": "unfaithful_only",
+   "watch": {
+    "corp_code": "00552859",
+    "company": "HLB테라퓨틱스",
+    "stock_code": "115450"
+   },
+   "controls": [
+    {
+     "corp_code": "00191287",
+     "company": "대동금속",
+     "stock_code": "020400"
+    },
+    {
+     "corp_code": "00357430",
+     "company": "쎌바이오텍",
+     "stock_code": "049960"
+    },
+    {
+     "corp_code": "00528515",
+     "company": "한라IMS",
+     "stock_code": "092460"
+    },
+    {
+     "corp_code": "01032583",
+     "company": "강동씨앤엘",
+     "stock_code": "198440"
+    }
+   ]
+  },
+  {
+   "cut_off": "2021-06-30",
+   "window_start": "2019-07-01",
+   "market": "K",
+   "band": 4,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00564562",
+    "company": "엠씨넥스",
+    "stock_code": "097520"
+   },
+   "controls": [
+    {
+     "corp_code": "00253985",
+     "company": "국보디자인",
+     "stock_code": "066620"
+    },
+    {
+     "corp_code": "00838005",
+     "company": "서진시스템",
+     "stock_code": "178320"
+    },
+    {
+     "corp_code": "01038693",
+     "company": "드림시큐리티",
+     "stock_code": "203650"
+    },
+    {
+     "corp_code": "01074862",
+     "company": "메가스터디교육",
+     "stock_code": "215200"
+    }
+   ]
+  },
+  {
+   "cut_off": "2021-07-01",
+   "window_start": "2019-07-02",
+   "market": "K",
+   "band": 3,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00625942",
+    "company": "한솔아이원스",
+    "stock_code": "114810"
+   },
+   "controls": [
+    {
+     "corp_code": "00223434",
+     "company": "에프에스티",
+     "stock_code": "036810"
+    },
+    {
+     "corp_code": "00238001",
+     "company": "블루콤",
+     "stock_code": "033560"
+    },
+    {
+     "corp_code": "00492894",
+     "company": "젬백스",
+     "stock_code": "082270"
+    },
+    {
+     "corp_code": "00833064",
+     "company": "엠플러스",
+     "stock_code": "259630"
+    }
+   ]
+  },
+  {
+   "cut_off": "2021-07-02",
+   "window_start": "2019-07-03",
+   "market": "Y",
+   "band": 2,
+   "stratum": "unfaithful_only",
+   "watch": {
+    "corp_code": "00159971",
+    "company": "KC그린홀딩스",
+    "stock_code": "009440"
+   },
+   "controls": [
+    {
+     "corp_code": "00108038",
+     "company": "엔피씨",
+     "stock_code": "004250"
+    },
+    {
+     "corp_code": "00156354",
+     "company": "지엠비코리아",
+     "stock_code": "013870"
+    },
+    {
+     "corp_code": "00160418",
+     "company": "한국무브넥스",
+     "stock_code": "010100"
+    },
+    {
+     "corp_code": "01261893",
+     "company": "케이씨텍",
+     "stock_code": "281820"
+    }
+   ]
+  },
+  {
+   "cut_off": "2021-07-02",
+   "window_start": "2019-07-03",
+   "market": "Y",
+   "band": 2,
+   "stratum": "unfaithful_only",
+   "watch": {
+    "corp_code": "00357935",
+    "company": "HDC현대EP",
+    "stock_code": "089470"
+   },
+   "controls": [
+    {
+     "corp_code": "00117027",
+     "company": "알루코",
+     "stock_code": "001780"
+    },
+    {
+     "corp_code": "00172291",
+     "company": "더존비즈온",
+     "stock_code": "012510"
+    },
+    {
+     "corp_code": "00595191",
+     "company": "후성",
+     "stock_code": "093370"
+    },
+    {
+     "corp_code": "01262032",
+     "company": "롯데이노베이트",
+     "stock_code": "286940"
+    }
+   ]
+  },
+  {
+   "cut_off": "2021-07-02",
+   "window_start": "2019-07-03",
+   "market": "Y",
+   "band": 1,
+   "stratum": "unfaithful_only",
+   "watch": {
+    "corp_code": "00684802",
+    "company": "에이플러스에셋",
+    "stock_code": "244920"
+   },
+   "controls": [
+    {
+     "corp_code": "00106614",
+     "company": "기신정기",
+     "stock_code": "092440"
+    },
+    {
+     "corp_code": "00137207",
+     "company": "유니켐",
+     "stock_code": "011330"
+    },
+    {
+     "corp_code": "00173944",
+     "company": "우진",
+     "stock_code": "105840"
+    },
+    {
+     "corp_code": "01032413",
+     "company": "해성디에스",
+     "stock_code": "195870"
+    }
+   ]
+  },
+  {
+   "cut_off": "2021-07-16",
+   "window_start": "2019-07-17",
+   "market": "K",
+   "band": 1,
+   "stratum": "unfaithful_only",
+   "watch": {
+    "corp_code": "00609634",
+    "company": "아이엠",
+    "stock_code": "101390"
+   },
+   "controls": [
+    {
+     "corp_code": "00520610",
+     "company": "씨큐브",
+     "stock_code": "101240"
+    },
+    {
+     "corp_code": "00617998",
+     "company": "폴라리스세원",
+     "stock_code": "234100"
+    },
+    {
+     "corp_code": "01246034",
+     "company": "다이나믹솔루션",
+     "stock_code": "290660"
+    },
+    {
+     "corp_code": "01325429",
+     "company": "지아이에스",
+     "stock_code": "306620"
+    }
+   ]
+  },
+  {
+   "cut_off": "2021-07-29",
+   "window_start": "2019-07-30",
+   "market": "K",
+   "band": 2,
+   "stratum": "unfaithful_only",
+   "watch": {
+    "corp_code": "00828761",
+    "company": "레이",
+    "stock_code": "228670"
+   },
+   "controls": [
+    {
+     "corp_code": "00296263",
+     "company": "YW",
+     "stock_code": "051390"
+    },
+    {
+     "corp_code": "00323868",
+     "company": "웹케시",
+     "stock_code": "053580"
+    },
+    {
+     "corp_code": "00336817",
+     "company": "HLB제약",
+     "stock_code": "047920"
+    },
+    {
+     "corp_code": "00667425",
+     "company": "에이팩트",
+     "stock_code": "200470"
+    }
+   ]
+  },
+  {
+   "cut_off": "2021-07-29",
+   "window_start": "2019-07-30",
+   "market": "K",
+   "band": 0,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "01207761",
+    "company": "프로브잇",
+    "stock_code": "227100"
+   },
+   "controls": [
+    {
+     "corp_code": "00133557",
+     "company": "PN풍년",
+     "stock_code": "024940"
+    },
+    {
+     "corp_code": "01031229",
+     "company": "한국비티비",
+     "stock_code": "219750"
+    },
+    {
+     "corp_code": "01109955",
+     "company": "링크제니시스",
+     "stock_code": "219420"
+    },
+    {
+     "corp_code": "01328639",
+     "company": "윙입푸드",
+     "stock_code": "900340"
+    }
+   ]
+  },
+  {
+   "cut_off": "2021-08-02",
+   "window_start": "2019-08-03",
+   "market": "K",
+   "band": 4,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00767460",
+    "company": "PI첨단소재",
+    "stock_code": "178920"
+   },
+   "controls": [
+    {
+     "corp_code": "00141389",
+     "company": "KZ정밀",
+     "stock_code": "036560"
+    },
+    {
+     "corp_code": "00242378",
+     "company": "이지홀딩스",
+     "stock_code": "035810"
+    },
+    {
+     "corp_code": "00264547",
+     "company": "KG이니시스",
+     "stock_code": "035600"
+    },
+    {
+     "corp_code": "00759294",
+     "company": "와이솔",
+     "stock_code": "122990"
+    }
+   ]
+  },
+  {
+   "cut_off": "2021-08-06",
+   "window_start": "2019-08-07",
+   "market": "Y",
+   "band": 2,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00126089",
+    "company": "DH오토넥스",
+    "stock_code": "000300"
+   },
+   "controls": [
+    {
+     "corp_code": "00161046",
+     "company": "한독",
+     "stock_code": "002390"
+    },
+    {
+     "corp_code": "00480455",
+     "company": "STX엔진",
+     "stock_code": "077970"
+    },
+    {
+     "corp_code": "00650629",
+     "company": "SBS미디어홀딩스",
+     "stock_code": "101060"
+    },
+    {
+     "corp_code": "00653024",
+     "company": "진에어",
+     "stock_code": "272450"
+    }
+   ]
+  },
+  {
+   "cut_off": "2021-08-09",
+   "window_start": "2019-08-10",
+   "market": "K",
+   "band": 0,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00861720",
+    "company": "이즈미디어",
+    "stock_code": "181340"
+   },
+   "controls": [
+    {
+     "corp_code": "00407285",
+     "company": "아이컴포넌트",
+     "stock_code": "059100"
+    },
+    {
+     "corp_code": "00807397",
+     "company": "코이즈",
+     "stock_code": "121850"
+    },
+    {
+     "corp_code": "01101722",
+     "company": "시스네오텍",
+     "stock_code": "226440"
+    },
+    {
+     "corp_code": "01190124",
+     "company": "미디어젠",
+     "stock_code": "279600"
+    }
+   ]
+  },
+  {
+   "cut_off": "2021-08-09",
+   "window_start": "2019-08-10",
+   "market": "K",
+   "band": 3,
+   "stratum": "unfaithful_only",
+   "watch": {
+    "corp_code": "00927558",
+    "company": "유바이오로직스",
+    "stock_code": "206650"
+   },
+   "controls": [
+    {
+     "corp_code": "00147152",
+     "company": "유니크",
+     "stock_code": "011320"
+    },
+    {
+     "corp_code": "00384887",
+     "company": "에이테크솔루션",
+     "stock_code": "071670"
+    },
+    {
+     "corp_code": "00876865",
+     "company": "네오오토",
+     "stock_code": "212560"
+    },
+    {
+     "corp_code": "00965813",
+     "company": "미투온",
+     "stock_code": "201490"
+    }
+   ]
+  },
+  {
+   "cut_off": "2021-08-17",
+   "window_start": "2019-08-18",
+   "market": "K",
+   "band": 0,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "01031229",
+    "company": "한국비티비",
+    "stock_code": "219750"
+   },
+   "controls": [
+    {
+     "corp_code": "00303703",
+     "company": "CS",
+     "stock_code": "065770"
+    },
+    {
+     "corp_code": "00308896",
+     "company": "셀피글로벌",
+     "stock_code": "068940"
+    },
+    {
+     "corp_code": "00615723",
+     "company": "MSDI",
+     "stock_code": "123010"
+    },
+    {
+     "corp_code": "01042359",
+     "company": "지엘팜텍",
+     "stock_code": "204840"
+    }
+   ]
+  },
+  {
+   "cut_off": "2021-08-18",
+   "window_start": "2019-08-19",
+   "market": "K",
+   "band": 2,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00475976",
+    "company": "인콘",
+    "stock_code": "083640"
+   },
+   "controls": [
+    {
+     "corp_code": "00231044",
+     "company": "우리기술",
+     "stock_code": "032820"
+    },
+    {
+     "corp_code": "00569646",
+     "company": "영우디에스피",
+     "stock_code": "143540"
+    },
+    {
+     "corp_code": "00612489",
+     "company": "아이쓰리시스템",
+     "stock_code": "214430"
+    },
+    {
+     "corp_code": "00914040",
+     "company": "씨엠에스에듀",
+     "stock_code": "225330"
+    }
+   ]
+  },
+  {
+   "cut_off": "2021-08-18",
+   "window_start": "2019-08-19",
+   "market": "K",
+   "band": 0,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00814786",
+    "company": "티엔엔터테인먼트",
+    "stock_code": "131100"
+   },
+   "controls": [
+    {
+     "corp_code": "00977641",
+     "company": "하이로닉",
+     "stock_code": "149980"
+    },
+    {
+     "corp_code": "00988364",
+     "company": "SGA솔루션즈",
+     "stock_code": "184230"
+    },
+    {
+     "corp_code": "01174038",
+     "company": "자비스",
+     "stock_code": "254120"
+    },
+    {
+     "corp_code": "01251577",
+     "company": "휴네시온",
+     "stock_code": "290270"
+    }
+   ]
+  },
+  {
+   "cut_off": "2021-08-23",
+   "window_start": "2019-08-24",
+   "market": "K",
+   "band": 0,
+   "stratum": "unfaithful_only",
+   "watch": {
+    "corp_code": "00155586",
+    "company": "HLB이노베이션",
+    "stock_code": "024850"
+   },
+   "controls": [
+    {
+     "corp_code": "00142713",
+     "company": "형지I&C",
+     "stock_code": "011080"
+    },
+    {
+     "corp_code": "00535375",
+     "company": "키네마스터",
+     "stock_code": "139670"
+    },
+    {
+     "corp_code": "01063990",
+     "company": "로보로보",
+     "stock_code": "215100"
+    },
+    {
+     "corp_code": "01071944",
+     "company": "미래생명자원",
+     "stock_code": "218150"
+    }
+   ]
+  },
+  {
+   "cut_off": "2021-08-25",
+   "window_start": "2019-08-26",
+   "market": "Y",
+   "band": -1,
+   "stratum": "unfaithful_only",
+   "watch": {
+    "corp_code": "00115694",
+    "company": "DB증권",
+    "stock_code": "016610"
+   },
+   "controls": [
+    {
+     "corp_code": "00117601",
+     "company": "유안타증권",
+     "stock_code": "003470"
+    },
+    {
+     "corp_code": "00137997",
+     "company": "현대차증권",
+     "stock_code": "001500"
+    },
+    {
+     "corp_code": "00209443",
+     "company": "우리금융캐피탈",
+     "stock_code": "033660"
+    },
+    {
+     "corp_code": "00688996",
+     "company": "KB금융",
+     "stock_code": "105560"
+    }
+   ]
+  },
+  {
+   "cut_off": "2021-08-25",
+   "window_start": "2019-08-26",
+   "market": "Y",
+   "band": 1,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00681142",
+    "company": "쌍방울",
+    "stock_code": "102280"
+   },
+   "controls": [
+    {
+     "corp_code": "00120872",
+     "company": "MH머트리얼즈",
+     "stock_code": "001080"
+    },
+    {
+     "corp_code": "00129235",
+     "company": "삼화왕관",
+     "stock_code": "004450"
+    },
+    {
+     "corp_code": "00162586",
+     "company": "한올바이오파마",
+     "stock_code": "009420"
+    },
+    {
+     "corp_code": "00508274",
+     "company": "일진다이아",
+     "stock_code": "081000"
+    }
+   ]
+  },
+  {
+   "cut_off": "2021-09-01",
+   "window_start": "2019-09-02",
+   "market": "K",
+   "band": 0,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00205687",
+    "company": "더라미",
+    "stock_code": "032860"
+   },
+   "controls": [
+    {
+     "corp_code": "00260745",
+     "company": "서울평가정보",
+     "stock_code": "036120"
+    },
+    {
+     "corp_code": "00568188",
+     "company": "마이크로컨텍솔",
+     "stock_code": "098120"
+    },
+    {
+     "corp_code": "00599106",
+     "company": "네오리진",
+     "stock_code": "094860"
+    },
+    {
+     "corp_code": "01276901",
+     "company": "컴투스엔",
+     "stock_code": "291230"
+    }
+   ]
+  },
+  {
+   "cut_off": "2021-09-01",
+   "window_start": "2019-09-02",
+   "market": "K",
+   "band": 2,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00914040",
+    "company": "씨엠에스에듀",
+    "stock_code": "225330"
+   },
+   "controls": [
+    {
+     "corp_code": "00138367",
+     "company": "플레이위드",
+     "stock_code": "023770"
+    },
+    {
+     "corp_code": "00536286",
+     "company": "윈팩",
+     "stock_code": "097800"
+    },
+    {
+     "corp_code": "01188378",
+     "company": "시스웍",
+     "stock_code": "269620"
+    },
+    {
+     "corp_code": "01211232",
+     "company": "코윈로보틱스",
+     "stock_code": "282880"
+    }
+   ]
+  },
+  {
+   "cut_off": "2021-09-10",
+   "window_start": "2019-09-11",
+   "market": "K",
+   "band": 2,
+   "stratum": "unfaithful_only",
+   "watch": {
+    "corp_code": "00631837",
+    "company": "안트로젠",
+    "stock_code": "065660"
+   },
+   "controls": [
+    {
+     "corp_code": "00256502",
+     "company": "에이텍",
+     "stock_code": "045660"
+    },
+    {
+     "corp_code": "00336817",
+     "company": "HLB제약",
+     "stock_code": "047920"
+    },
+    {
+     "corp_code": "00531865",
+     "company": "유니테크노",
+     "stock_code": "241690"
+    },
+    {
+     "corp_code": "00612489",
+     "company": "아이쓰리시스템",
+     "stock_code": "214430"
+    }
+   ]
+  },
+  {
+   "cut_off": "2021-09-14",
+   "window_start": "2019-09-15",
+   "market": "K",
+   "band": 0,
+   "stratum": "unfaithful_only",
+   "watch": {
+    "corp_code": "01051092",
+    "company": "피씨엘",
+    "stock_code": "241820"
+   },
+   "controls": [
+    {
+     "corp_code": "00151605",
+     "company": "청보",
+     "stock_code": "013720"
+    },
+    {
+     "corp_code": "00356389",
+     "company": "프럼파스트",
+     "stock_code": "035200"
+    },
+    {
+     "corp_code": "00608316",
+     "company": "대한과학",
+     "stock_code": "131220"
+    },
+    {
+     "corp_code": "01344336",
+     "company": "신테카바이오",
+     "stock_code": "226330"
+    }
+   ]
+  },
+  {
+   "cut_off": "2021-10-01",
+   "window_start": "2019-10-02",
+   "market": "K",
+   "band": 1,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00542074",
+    "company": "LSK아이로봇",
+    "stock_code": "091970"
+   },
+   "controls": [
+    {
+     "corp_code": "00133751",
+     "company": "세명전기",
+     "stock_code": "017510"
+    },
+    {
+     "corp_code": "00297961",
+     "company": "케이맥",
+     "stock_code": "043290"
+    },
+    {
+     "corp_code": "01042979",
+     "company": "휴마시스",
+     "stock_code": "205470"
+    },
+    {
+     "corp_code": "01186404",
+     "company": "디앤씨미디어",
+     "stock_code": "263720"
+    }
+   ]
+  },
+  {
+   "cut_off": "2021-10-06",
+   "window_start": "2019-10-07",
+   "market": "Y",
+   "band": 3,
+   "stratum": "unfaithful_only",
+   "watch": {
+    "corp_code": "00107598",
+    "company": "남양유업",
+    "stock_code": "003920"
+   },
+   "controls": [
+    {
+     "corp_code": "00109286",
+     "company": "대동",
+     "stock_code": "000490"
+    },
+    {
+     "corp_code": "00132637",
+     "company": "동원시스템즈",
+     "stock_code": "014820"
+    },
+    {
+     "corp_code": "00161693",
+     "company": "한샘",
+     "stock_code": "009240"
+    },
+    {
+     "corp_code": "00260383",
+     "company": "대한유화",
+     "stock_code": "006650"
+    }
+   ]
+  },
+  {
+   "cut_off": "2021-10-08",
+   "window_start": "2019-10-09",
+   "market": "K",
+   "band": 0,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00763358",
+    "company": "스마트솔루션즈",
+    "stock_code": "136510"
+   },
+   "controls": [
+    {
+     "corp_code": "00145473",
+     "company": "이글벳",
+     "stock_code": "044960"
+    },
+    {
+     "corp_code": "00407771",
+     "company": "듀오백",
+     "stock_code": "073190"
+    },
+    {
+     "corp_code": "01101722",
+     "company": "시스네오텍",
+     "stock_code": "226440"
+    },
+    {
+     "corp_code": "01335453",
+     "company": "온길 넥스트",
+     "stock_code": "309930"
+    }
+   ]
+  },
+  {
+   "cut_off": "2021-10-08",
+   "window_start": "2019-10-09",
+   "market": "K",
+   "band": 0,
+   "stratum": "unfaithful_only",
+   "watch": {
+    "corp_code": "00959229",
+    "company": "세종메디칼",
+    "stock_code": "258830"
+   },
+   "controls": [
+    {
+     "corp_code": "00133557",
+     "company": "PN풍년",
+     "stock_code": "024940"
+    },
+    {
+     "corp_code": "00527491",
+     "company": "하이드로리튬",
+     "stock_code": "101670"
+    },
+    {
+     "corp_code": "00560982",
+     "company": "바이오솔루션",
+     "stock_code": "086820"
+    },
+    {
+     "corp_code": "00599106",
+     "company": "네오리진",
+     "stock_code": "094860"
+    }
+   ]
+  },
+  {
+   "cut_off": "2021-10-14",
+   "window_start": "2019-10-15",
+   "market": "K",
+   "band": 3,
+   "stratum": "unfaithful_only",
+   "watch": {
+    "corp_code": "00139685",
+    "company": "양지사",
+    "stock_code": "030960"
+   },
+   "controls": [
+    {
+     "corp_code": "00147082",
+     "company": "재영솔루텍",
+     "stock_code": "049630"
+    },
+    {
+     "corp_code": "00199988",
+     "company": "SY동아",
+     "stock_code": "041930"
+    },
+    {
+     "corp_code": "00228712",
+     "company": "동우팜투테이블",
+     "stock_code": "088910"
+    },
+    {
+     "corp_code": "00543204",
+     "company": "아이오케이이엔엠",
+     "stock_code": "078860"
+    }
+   ]
+  },
+  {
+   "cut_off": "2021-10-14",
+   "window_start": "2019-10-15",
+   "market": "K",
+   "band": 1,
+   "stratum": "unfaithful_only",
+   "watch": {
+    "corp_code": "00263654",
+    "company": "오스코텍",
+    "stock_code": "039200"
+   },
+   "controls": [
+    {
+     "corp_code": "00231707",
+     "company": "비트컴퓨터",
+     "stock_code": "032850"
+    },
+    {
+     "corp_code": "00390514",
+     "company": "이루온",
+     "stock_code": "065440"
+    },
+    {
+     "corp_code": "00411446",
+     "company": "큐에스아이",
+     "stock_code": "066310"
+    },
+    {
+     "corp_code": "01136348",
+     "company": "나무AX",
+     "stock_code": "242040"
+    }
+   ]
+  },
+  {
+   "cut_off": "2021-10-20",
+   "window_start": "2019-10-21",
+   "market": "K",
+   "band": 3,
+   "stratum": "unfaithful_only",
+   "watch": {
+    "corp_code": "00252269",
+    "company": "아이에이",
+    "stock_code": "038880"
+   },
+   "controls": [
+    {
+     "corp_code": "00150165",
+     "company": "브이티",
+     "stock_code": "018290"
+    },
+    {
+     "corp_code": "00335076",
+     "company": "오픈베이스",
+     "stock_code": "049480"
+    },
+    {
+     "corp_code": "00364467",
+     "company": "드림어스컴퍼니",
+     "stock_code": "060570"
+    },
+    {
+     "corp_code": "00665676",
+     "company": "아시아경제",
+     "stock_code": "127710"
+    }
+   ]
+  },
+  {
+   "cut_off": "2021-10-22",
+   "window_start": "2019-10-23",
+   "market": "K",
+   "band": 2,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00143226",
+    "company": "엠투엔",
+    "stock_code": "033310"
+   },
+   "controls": [
+    {
+     "corp_code": "00112457",
+     "company": "대주산업",
+     "stock_code": "003310"
+    },
+    {
+     "corp_code": "00363510",
+     "company": "제이케이시냅스",
+     "stock_code": "060230"
+    },
+    {
+     "corp_code": "00409964",
+     "company": "하이텍팜",
+     "stock_code": "106190"
+    },
+    {
+     "corp_code": "00533508",
+     "company": "제이엠티",
+     "stock_code": "094970"
+    }
+   ]
+  },
+  {
+   "cut_off": "2021-11-02",
+   "window_start": "2019-11-03",
+   "market": "Y",
+   "band": 1,
+   "stratum": "unfaithful_only",
+   "watch": {
+    "corp_code": "00248974",
+    "company": "하나제약",
+    "stock_code": "293480"
+   },
+   "controls": [
+    {
+     "corp_code": "00117726",
+     "company": "DYP",
+     "stock_code": "092780"
+    },
+    {
+     "corp_code": "00390055",
+     "company": "종근당바이오",
+     "stock_code": "063160"
+    },
+    {
+     "corp_code": "00413523",
+     "company": "한미글로벌",
+     "stock_code": "053690"
+    },
+    {
+     "corp_code": "00706715",
+     "company": "미원홀딩스",
+     "stock_code": "107590"
+    }
+   ]
+  },
+  {
+   "cut_off": "2021-11-03",
+   "window_start": "2019-11-04",
+   "market": "K",
+   "band": 1,
+   "stratum": "unfaithful_only",
+   "watch": {
+    "corp_code": "01110474",
+    "company": "풍전약품",
+    "stock_code": "298060"
+   },
+   "controls": [
+    {
+     "corp_code": "00104537",
+     "company": "국영지앤엠",
+     "stock_code": "006050"
+    },
+    {
+     "corp_code": "00491053",
+     "company": "진바이오텍",
+     "stock_code": "086060"
+    },
+    {
+     "corp_code": "00695969",
+     "company": "동운아나텍",
+     "stock_code": "094170"
+    },
+    {
+     "corp_code": "01182444",
+     "company": "셀리버리",
+     "stock_code": "268600"
+    }
+   ]
+  },
+  {
+   "cut_off": "2021-11-05",
+   "window_start": "2019-11-06",
+   "market": "K",
+   "band": 0,
+   "stratum": "unfaithful_only",
+   "watch": {
+    "corp_code": "00151605",
+    "company": "청보",
+    "stock_code": "013720"
+   },
+   "controls": [
+    {
+     "corp_code": "00355089",
+     "company": "토탈소프트",
+     "stock_code": "045340"
+    },
+    {
+     "corp_code": "01073678",
+     "company": "얼라인드",
+     "stock_code": "238120"
+    },
+    {
+     "corp_code": "01095704",
+     "company": "케이엠제약",
+     "stock_code": "225430"
+    },
+    {
+     "corp_code": "01190124",
+     "company": "미디어젠",
+     "stock_code": "279600"
+    }
+   ]
+  },
+  {
+   "cut_off": "2021-11-05",
+   "window_start": "2019-11-06",
+   "market": "K",
+   "band": 0,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "01338724",
+    "company": "에스앤케이",
+    "stock_code": "950180"
+   },
+   "controls": [
+    {
+     "corp_code": "00369569",
+     "company": "비케이홀딩스",
+     "stock_code": "050090"
+    },
+    {
+     "corp_code": "00445160",
+     "company": "APS이노베이션",
+     "stock_code": "079810"
+    },
+    {
+     "corp_code": "00535375",
+     "company": "키네마스터",
+     "stock_code": "139670"
+    },
+    {
+     "corp_code": "01267967",
+     "company": "마이크로디지탈",
+     "stock_code": "305090"
+    }
+   ]
+  },
+  {
+   "cut_off": "2021-11-10",
+   "window_start": "2019-11-11",
+   "market": "K",
+   "band": 4,
+   "stratum": "other",
+   "watch": {
+    "corp_code": "00888347",
+    "company": "휴젤",
+    "stock_code": "145020"
+   },
+   "controls": [
+    {
+     "corp_code": "00102353",
+     "company": "경창산업",
+     "stock_code": "024910"
+    },
+    {
+     "corp_code": "00121686",
+     "company": "엠케이전자",
+     "stock_code": "033160"
+    },
+    {
+     "corp_code": "00399694",
+     "company": "SOOP",
+     "stock_code": "067160"
+    },
+    {
+     "corp_code": "00490151",
+     "company": "파트론",
+     "stock_code": "091700"
+    }
+   ]
+  },
+  {
+   "cut_off": "2021-11-15",
+   "window_start": "2019-11-16",
+   "market": "K",
+   "band": 1,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00813389",
+    "company": "베셀",
+    "stock_code": "177350"
+   },
+   "controls": [
+    {
+     "corp_code": "00560122",
+     "company": "한울소재과학",
+     "stock_code": "091440"
+    },
+    {
+     "corp_code": "00632845",
+     "company": "노랑풍선",
+     "stock_code": "104620"
+    },
+    {
+     "corp_code": "00653103",
+     "company": "퓨처코어",
+     "stock_code": "151910"
+    },
+    {
+     "corp_code": "01053540",
+     "company": "퓨쳐켐",
+     "stock_code": "220100"
+    }
+   ]
+  },
+  {
+   "cut_off": "2021-11-17",
+   "window_start": "2019-11-18",
+   "market": "Y",
+   "band": 4,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00190321",
+    "company": "케이티",
+    "stock_code": "030200"
+   },
+   "controls": [
+    {
+     "corp_code": "00126937",
+     "company": "삼양홀딩스",
+     "stock_code": "000070"
+    },
+    {
+     "corp_code": "00159023",
+     "company": "SK텔레콤",
+     "stock_code": "017670"
+    },
+    {
+     "corp_code": "00583424",
+     "company": "아모레퍼시픽",
+     "stock_code": "090430"
+    },
+    {
+     "corp_code": "00776820",
+     "company": "영원무역",
+     "stock_code": "111770"
+    }
+   ]
+  },
+  {
+   "cut_off": "2021-11-23",
+   "window_start": "2019-11-24",
+   "market": "Y",
+   "band": 0,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00108065",
+    "company": "에코바이브",
+    "stock_code": "015540"
+   },
+   "controls": [
+    {
+     "corp_code": "00123107",
+     "company": "보락",
+     "stock_code": "002760"
+    },
+    {
+     "corp_code": "00166500",
+     "company": "화천기계",
+     "stock_code": "010660"
+    },
+    {
+     "corp_code": "00168331",
+     "company": "온타이드",
+     "stock_code": "005320"
+    },
+    {
+     "corp_code": "00796994",
+     "company": "조선선재",
+     "stock_code": "120030"
+    }
+   ]
+  },
+  {
+   "cut_off": "2021-11-23",
+   "window_start": "2019-11-24",
+   "market": "Y",
+   "band": 2,
+   "stratum": "unfaithful_only",
+   "watch": {
+    "corp_code": "00172291",
+    "company": "더존비즈온",
+    "stock_code": "012510"
+   },
+   "controls": [
+    {
+     "corp_code": "00104768",
+     "company": "가온전선",
+     "stock_code": "000500"
+    },
+    {
+     "corp_code": "00126955",
+     "company": "삼양식품",
+     "stock_code": "003230"
+    },
+    {
+     "corp_code": "00129387",
+     "company": "SP삼화",
+     "stock_code": "000390"
+    },
+    {
+     "corp_code": "00936787",
+     "company": "애경케미칼",
+     "stock_code": "161000"
+    }
+   ]
+  },
+  {
+   "cut_off": "2021-11-23",
+   "window_start": "2019-11-24",
+   "market": "K",
+   "band": 4,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00480367",
+    "company": "SK오션플랜트",
+    "stock_code": "100090"
+   },
+   "controls": [
+    {
+     "corp_code": "00132318",
+     "company": "성광벤드",
+     "stock_code": "014620"
+    },
+    {
+     "corp_code": "00378628",
+     "company": "KH바텍",
+     "stock_code": "060720"
+    },
+    {
+     "corp_code": "00545734",
+     "company": "아미코젠",
+     "stock_code": "092040"
+    },
+    {
+     "corp_code": "00897752",
+     "company": "천보",
+     "stock_code": "278280"
+    }
+   ]
+  },
+  {
+   "cut_off": "2021-11-25",
+   "window_start": "2019-11-26",
+   "market": "Y",
+   "band": 4,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00162993",
+    "company": "한일홀딩스",
+    "stock_code": "003300"
+   },
+   "controls": [
+    {
+     "corp_code": "00115977",
+     "company": "아이에스동서",
+     "stock_code": "010780"
+    },
+    {
+     "corp_code": "00140177",
+     "company": "GS리테일",
+     "stock_code": "007070"
+    },
+    {
+     "corp_code": "00258801",
+     "company": "카카오",
+     "stock_code": "035720"
+    },
+    {
+     "corp_code": "00303873",
+     "company": "CJ CGV",
+     "stock_code": "079160"
+    }
+   ]
+  },
+  {
+   "cut_off": "2021-11-25",
+   "window_start": "2019-11-26",
+   "market": "K",
+   "band": 1,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00681373",
+    "company": "디지캡",
+    "stock_code": "197140"
+   },
+   "controls": [
+    {
+     "corp_code": "00365758",
+     "company": "아이앤씨",
+     "stock_code": "052860"
+    },
+    {
+     "corp_code": "00405719",
+     "company": "아이크래프트",
+     "stock_code": "052460"
+    },
+    {
+     "corp_code": "00654175",
+     "company": "피엠티",
+     "stock_code": "147760"
+    },
+    {
+     "corp_code": "01186404",
+     "company": "디앤씨미디어",
+     "stock_code": "263720"
+    }
+   ]
+  },
+  {
+   "cut_off": "2021-12-01",
+   "window_start": "2019-12-02",
+   "market": "Y",
+   "band": 0,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00954242",
+    "company": "하이골드오션12호국제선박투자회사",
+    "stock_code": "172580"
+   },
+   "controls": [
+    {
+     "corp_code": "00118044",
+     "company": "동원수산",
+     "stock_code": "030720"
+    },
+    {
+     "corp_code": "00133618",
+     "company": "우양피앤엘",
+     "stock_code": "002420"
+    },
+    {
+     "corp_code": "00136457",
+     "company": "SH에너지화학",
+     "stock_code": "002360"
+    },
+    {
+     "corp_code": "00148948",
+     "company": "조비",
+     "stock_code": "001550"
+    }
+   ]
+  },
+  {
+   "cut_off": "2021-12-03",
+   "window_start": "2019-12-04",
+   "market": "K",
+   "band": 2,
+   "stratum": "unfaithful_only",
+   "watch": {
+    "corp_code": "01011395",
+    "company": "레몬",
+    "stock_code": "294140"
+   },
+   "controls": [
+    {
+     "corp_code": "00137915",
+     "company": "엠엑스로보틱스",
+     "stock_code": "007820"
+    },
+    {
+     "corp_code": "00596677",
+     "company": "매커스",
+     "stock_code": "093520"
+    },
+    {
+     "corp_code": "00664048",
+     "company": "우리넷",
+     "stock_code": "115440"
+    },
+    {
+     "corp_code": "01222432",
+     "company": "에스제이그룹",
+     "stock_code": "306040"
+    }
+   ]
+  },
+  {
+   "cut_off": "2021-12-13",
+   "window_start": "2019-12-14",
+   "market": "K",
+   "band": 0,
+   "stratum": "unfaithful_only",
+   "watch": {
+    "corp_code": "01328639",
+    "company": "윙입푸드",
+    "stock_code": "900340"
+   },
+   "controls": [
+    {
+     "corp_code": "00301112",
+     "company": "삼화네트웍스",
+     "stock_code": "046390"
+    },
+    {
+     "corp_code": "01041828",
+     "company": "JTC",
+     "stock_code": "950170"
+    },
+    {
+     "corp_code": "01169434",
+     "company": "오가닉티코스메틱",
+     "stock_code": "900300"
+    },
+    {
+     "corp_code": "01327092",
+     "company": "라닉스",
+     "stock_code": "317120"
+    }
+   ]
+  },
+  {
+   "cut_off": "2021-12-17",
+   "window_start": "2019-12-18",
+   "market": "N",
+   "band": -1,
+   "stratum": "unfaithful_only",
+   "watch": {
+    "corp_code": "01337017",
+    "company": "이앤에치",
+    "stock_code": "341310"
+   },
+   "controls": [
+    {
+     "corp_code": "00311216",
+     "company": "에이치엔에스하이텍",
+     "stock_code": "044990"
+    },
+    {
+     "corp_code": "00664288",
+     "company": "스페이스솔루션",
+     "stock_code": "245030"
+    },
+    {
+     "corp_code": "01063963",
+     "company": "유쎌",
+     "stock_code": "252370"
+    },
+    {
+     "corp_code": "01195828",
+     "company": "대원모방",
+     "stock_code": "311840"
+    }
+   ]
+  },
+  {
+   "cut_off": "2021-12-23",
+   "window_start": "2019-12-24",
+   "market": "N",
+   "band": -1,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "01344752",
+    "company": "케어룸의료산업",
+    "stock_code": "327970"
+   },
+   "controls": [
+    {
+     "corp_code": "00311270",
+     "company": "원텍",
+     "stock_code": "216280"
+    },
+    {
+     "corp_code": "00664288",
+     "company": "스페이스솔루션",
+     "stock_code": "245030"
+    },
+    {
+     "corp_code": "00921475",
+     "company": "자비스",
+     "stock_code": "230400"
+    },
+    {
+     "corp_code": "01113499",
+     "company": "아이티센피엔에스",
+     "stock_code": "232830"
+    }
+   ]
+  },
+  {
+   "cut_off": "2022-01-13",
+   "window_start": "2020-01-14",
+   "market": "K",
+   "band": 4,
+   "stratum": "unfaithful_only",
+   "watch": {
+    "corp_code": "00199252",
+    "company": "HLB",
+    "stock_code": "028300"
+   },
+   "controls": [
+    {
+     "corp_code": "00219440",
+     "company": "휴맥스홀딩스",
+     "stock_code": "028080"
+    },
+    {
+     "corp_code": "00358271",
+     "company": "SFA",
+     "stock_code": "056190"
+    },
+    {
+     "corp_code": "00545734",
+     "company": "아미코젠",
+     "stock_code": "092040"
+    },
+    {
+     "corp_code": "00871833",
+     "company": "에스티팜",
+     "stock_code": "237690"
+    }
+   ]
+  },
+  {
+   "cut_off": "2022-01-17",
+   "window_start": "2020-01-18",
+   "market": "K",
+   "band": 3,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00256380",
+    "company": "유아이엘",
+    "stock_code": "049520"
+   },
+   "controls": [
+    {
+     "corp_code": "00269922",
+     "company": "인바디",
+     "stock_code": "041830"
+    },
+    {
+     "corp_code": "00392691",
+     "company": "포니링크",
+     "stock_code": "064800"
+    },
+    {
+     "corp_code": "00536286",
+     "company": "윈팩",
+     "stock_code": "097800"
+    },
+    {
+     "corp_code": "01124653",
+     "company": "슈프리마",
+     "stock_code": "236200"
+    }
+   ]
+  },
+  {
+   "cut_off": "2022-01-19",
+   "window_start": "2020-01-20",
+   "market": "Y",
+   "band": 2,
+   "stratum": "unfaithful_only",
+   "watch": {
+    "corp_code": "00108977",
+    "company": "대구백화점",
+    "stock_code": "006370"
+   },
+   "controls": [
+    {
+     "corp_code": "00102113",
+     "company": "경인양행",
+     "stock_code": "012610"
+    },
+    {
+     "corp_code": "00140168",
+     "company": "HS애드",
+     "stock_code": "035000"
+    },
+    {
+     "corp_code": "00141477",
+     "company": "영흥",
+     "stock_code": "012160"
+    },
+    {
+     "corp_code": "00274933",
+     "company": "신세계푸드",
+     "stock_code": "031440"
+    }
+   ]
+  },
+  {
+   "cut_off": "2022-01-24",
+   "window_start": "2020-01-25",
+   "market": "K",
+   "band": 0,
+   "stratum": "unfaithful_only",
+   "watch": {
+    "corp_code": "01046391",
+    "company": "싸이토젠",
+    "stock_code": "217330"
+   },
+   "controls": [
+    {
+     "corp_code": "00351375",
+     "company": "뉴보텍",
+     "stock_code": "060260"
+    },
+    {
+     "corp_code": "00535375",
+     "company": "키네마스터",
+     "stock_code": "139670"
+    },
+    {
+     "corp_code": "01128622",
+     "company": "이스트에이드",
+     "stock_code": "239340"
+    },
+    {
+     "corp_code": "01153293",
+     "company": "제이엘케이",
+     "stock_code": "322510"
+    }
+   ]
+  },
+  {
+   "cut_off": "2022-01-28",
+   "window_start": "2020-01-29",
+   "market": "Y",
+   "band": 4,
+   "stratum": "unfaithful_only",
+   "watch": {
+    "corp_code": "00118026",
+    "company": "동원산업",
+    "stock_code": "006040"
+   },
+   "controls": [
+    {
+     "corp_code": "00108135",
+     "company": "녹십자홀딩스",
+     "stock_code": "005250"
+    },
+    {
+     "corp_code": "00121941",
+     "company": "대상",
+     "stock_code": "001680"
+    },
+    {
+     "corp_code": "00126566",
+     "company": "한화에어로스페이스",
+     "stock_code": "012450"
+    },
+    {
+     "corp_code": "00684714",
+     "company": "풍산",
+     "stock_code": "103140"
+    }
+   ]
+  },
+  {
+   "cut_off": "2022-01-28",
+   "window_start": "2020-01-29",
+   "market": "Y",
+   "band": 4,
+   "stratum": "unfaithful_only",
+   "watch": {
+    "corp_code": "00854997",
+    "company": "에스디바이오센서",
+    "stock_code": "137310"
+   },
+   "controls": [
+    {
+     "corp_code": "00105280",
+     "company": "현대지에프홀딩스",
+     "stock_code": "005440"
+    },
+    {
+     "corp_code": "00105952",
+     "company": "LS",
+     "stock_code": "006260"
+    },
+    {
+     "corp_code": "00302926",
+     "company": "현대로템",
+     "stock_code": "064350"
+    },
+    {
+     "corp_code": "01267170",
+     "company": "SK케미칼",
+     "stock_code": "285130"
+    }
+   ]
+  },
+  {
+   "cut_off": "2022-02-04",
+   "window_start": "2020-02-05",
+   "market": "K",
+   "band": 2,
+   "stratum": "unfaithful_only",
+   "watch": {
+    "corp_code": "00606886",
+    "company": "엔지켐생명과학",
+    "stock_code": "183490"
+   },
+   "controls": [
+    {
+     "corp_code": "00244747",
+     "company": "파크시스템스",
+     "stock_code": "140860"
+    },
+    {
+     "corp_code": "00577380",
+     "company": "신진에스엠",
+     "stock_code": "138070"
+    },
+    {
+     "corp_code": "00809429",
+     "company": "뉴온",
+     "stock_code": "123840"
+    },
+    {
+     "corp_code": "01096341",
+     "company": "넥슨게임즈",
+     "stock_code": "225570"
+    }
+   ]
+  },
+  {
+   "cut_off": "2022-02-10",
+   "window_start": "2020-02-11",
+   "market": "K",
+   "band": 2,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00180263",
+    "company": "리더스코스메틱",
+    "stock_code": "016100"
+   },
+   "controls": [
+    {
+     "corp_code": "00138303",
+     "company": "아이티센엔텍",
+     "stock_code": "010280"
+    },
+    {
+     "corp_code": "00220969",
+     "company": "오공",
+     "stock_code": "045060"
+    },
+    {
+     "corp_code": "00238153",
+     "company": "파세코",
+     "stock_code": "037070"
+    },
+    {
+     "corp_code": "00577380",
+     "company": "신진에스엠",
+     "stock_code": "138070"
+    }
+   ]
+  },
+  {
+   "cut_off": "2022-02-10",
+   "window_start": "2020-02-11",
+   "market": "K",
+   "band": 0,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00356927",
+    "company": "에이디칩스",
+    "stock_code": "054630"
+   },
+   "controls": [
+    {
+     "corp_code": "00956028",
+     "company": "엑세스바이오",
+     "stock_code": "950130"
+    },
+    {
+     "corp_code": "00964595",
+     "company": "엔바이오니아",
+     "stock_code": "317870"
+    },
+    {
+     "corp_code": "01109955",
+     "company": "링크제니시스",
+     "stock_code": "219420"
+    },
+    {
+     "corp_code": "01393721",
+     "company": "포커스에이아이",
+     "stock_code": "331380"
+    }
+   ]
+  },
+  {
+   "cut_off": "2022-02-14",
+   "window_start": "2020-02-15",
+   "market": "K",
+   "band": 0,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00144021",
+    "company": "원풍물산",
+    "stock_code": "008290"
+   },
+   "controls": [
+    {
+     "corp_code": "00260745",
+     "company": "서울평가정보",
+     "stock_code": "036120"
+    },
+    {
+     "corp_code": "00407771",
+     "company": "듀오백",
+     "stock_code": "073190"
+    },
+    {
+     "corp_code": "01020524",
+     "company": "자이글",
+     "stock_code": "234920"
+    },
+    {
+     "corp_code": "01041828",
+     "company": "JTC",
+     "stock_code": "950170"
+    }
+   ]
+  },
+  {
+   "cut_off": "2022-02-14",
+   "window_start": "2020-02-15",
+   "market": "Y",
+   "band": 4,
+   "stratum": "unfaithful_only",
+   "watch": {
+    "corp_code": "00356370",
+    "company": "LG생활건강",
+    "stock_code": "051900"
+   },
+   "controls": [
+    {
+     "corp_code": "00106368",
+     "company": "금호석유화학",
+     "stock_code": "011780"
+    },
+    {
+     "corp_code": "00126186",
+     "company": "삼성에스디에스",
+     "stock_code": "018260"
+    },
+    {
+     "corp_code": "00161125",
+     "company": "한온시스템",
+     "stock_code": "018880"
+    },
+    {
+     "corp_code": "00231363",
+     "company": "LG유플러스",
+     "stock_code": "032640"
+    }
+   ]
+  },
+  {
+   "cut_off": "2022-02-15",
+   "window_start": "2020-02-16",
+   "market": "Y",
+   "band": 1,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00102618",
+    "company": "계양전기",
+    "stock_code": "012200"
+   },
+   "controls": [
+    {
+     "corp_code": "00117300",
+     "company": "TCC스틸",
+     "stock_code": "002710"
+    },
+    {
+     "corp_code": "00167208",
+     "company": "흥아해운",
+     "stock_code": "003280"
+    },
+    {
+     "corp_code": "00372873",
+     "company": "KTis",
+     "stock_code": "058860"
+    },
+    {
+     "corp_code": "00815369",
+     "company": "에스제이엠",
+     "stock_code": "123700"
+    }
+   ]
+  },
+  {
+   "cut_off": "2022-02-24",
+   "window_start": "2020-02-25",
+   "market": "K",
+   "band": 0,
+   "stratum": "unfaithful_only",
+   "watch": {
+    "corp_code": "01267967",
+    "company": "마이크로디지탈",
+    "stock_code": "305090"
+   },
+   "controls": [
+    {
+     "corp_code": "00378363",
+     "company": "3S",
+     "stock_code": "060310"
+    },
+    {
+     "corp_code": "00552992",
+     "company": "진매트릭스",
+     "stock_code": "109820"
+    },
+    {
+     "corp_code": "01070149",
+     "company": "올리패스",
+     "stock_code": "244460"
+    },
+    {
+     "corp_code": "01327092",
+     "company": "라닉스",
+     "stock_code": "317120"
+    }
+   ]
+  },
+  {
+   "cut_off": "2022-03-02",
+   "window_start": "2020-03-02",
+   "market": "K",
+   "band": 3,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00259934",
+    "company": "예림당",
+    "stock_code": "036000"
+   },
+   "controls": [
+    {
+     "corp_code": "00137289",
+     "company": "이엘씨",
+     "stock_code": "041520"
+    },
+    {
+     "corp_code": "00165103",
+     "company": "푸드웰",
+     "stock_code": "005670"
+    },
+    {
+     "corp_code": "00335076",
+     "company": "오픈베이스",
+     "stock_code": "049480"
+    },
+    {
+     "corp_code": "00442154",
+     "company": "제이엔케이글로벌",
+     "stock_code": "126880"
+    }
+   ]
+  },
+  {
+   "cut_off": "2022-03-04",
+   "window_start": "2020-03-04",
+   "market": "K",
+   "band": 2,
+   "stratum": "unfaithful_only",
+   "watch": {
+    "corp_code": "01015160",
+    "company": "PS일렉트로닉스",
+    "stock_code": "332570"
+   },
+   "controls": [
+    {
+     "corp_code": "00140566",
+     "company": "한탑",
+     "stock_code": "002680"
+    },
+    {
+     "corp_code": "00173351",
+     "company": "삼진",
+     "stock_code": "032750"
+    },
+    {
+     "corp_code": "00364306",
+     "company": "성우전자",
+     "stock_code": "081580"
+    },
+    {
+     "corp_code": "00874803",
+     "company": "AP위성",
+     "stock_code": "211270"
+    }
+   ]
+  },
+  {
+   "cut_off": "2022-03-08",
+   "window_start": "2020-03-08",
+   "market": "K",
+   "band": 1,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00367871",
+    "company": "인바이오",
+    "stock_code": "352940"
+   },
+   "controls": [
+    {
+     "corp_code": "00336297",
+     "company": "고려신용정보",
+     "stock_code": "049720"
+    },
+    {
+     "corp_code": "00364847",
+     "company": "이글루",
+     "stock_code": "067920"
+    },
+    {
+     "corp_code": "00490179",
+     "company": "플랜티넷",
+     "stock_code": "075130"
+    },
+    {
+     "corp_code": "00915508",
+     "company": "스퀘어텍",
+     "stock_code": "148250"
+    }
+   ]
+  },
+  {
+   "cut_off": "2022-03-10",
+   "window_start": "2020-03-10",
+   "market": "K",
+   "band": 0,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "01250374",
+    "company": "에스에스알",
+    "stock_code": "275630"
+   },
+   "controls": [
+    {
+     "corp_code": "00385415",
+     "company": "일신바이오",
+     "stock_code": "068330"
+    },
+    {
+     "corp_code": "01109955",
+     "company": "링크제니시스",
+     "stock_code": "219420"
+    },
+    {
+     "corp_code": "01227039",
+     "company": "파라택시스코리아",
+     "stock_code": "288330"
+    },
+    {
+     "corp_code": "01228515",
+     "company": "앱튼",
+     "stock_code": "270520"
+    }
+   ]
+  },
+  {
+   "cut_off": "2022-03-11",
+   "window_start": "2020-03-11",
+   "market": "K",
+   "band": 4,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00554024",
+    "company": "셀트리온헬스케어",
+    "stock_code": "091990"
+   },
+   "controls": [
+    {
+     "corp_code": "00375931",
+     "company": "인선이엔티",
+     "stock_code": "060150"
+    },
+    {
+     "corp_code": "00390365",
+     "company": "토비스",
+     "stock_code": "051360"
+    },
+    {
+     "corp_code": "00541349",
+     "company": "셀트리온제약",
+     "stock_code": "068760"
+    },
+    {
+     "corp_code": "00585538",
+     "company": "에스에너지",
+     "stock_code": "095910"
+    }
+   ]
+  },
+  {
+   "cut_off": "2022-03-14",
+   "window_start": "2020-03-14",
+   "market": "Y",
+   "band": 0,
+   "stratum": "unfaithful_only",
+   "watch": {
+    "corp_code": "00163716",
+    "company": "한창",
+    "stock_code": "005110"
+   },
+   "controls": [
+    {
+     "corp_code": "00108746",
+     "company": "DKME",
+     "stock_code": "015590"
+    },
+    {
+     "corp_code": "00124027",
+     "company": "부산산업",
+     "stock_code": "011390"
+    },
+    {
+     "corp_code": "00143794",
+     "company": "원림",
+     "stock_code": "005820"
+    },
+    {
+     "corp_code": "00165343",
+     "company": "혜인",
+     "stock_code": "003010"
+    }
+   ]
+  },
+  {
+   "cut_off": "2022-03-16",
+   "window_start": "2020-03-16",
+   "market": "Y",
+   "band": 2,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00174527",
+    "company": "HS화성",
+    "stock_code": "002460"
+   },
+   "controls": [
+    {
+     "corp_code": "00149947",
+     "company": "JW중외제약",
+     "stock_code": "001060"
+    },
+    {
+     "corp_code": "00422895",
+     "company": "세이브존I&C",
+     "stock_code": "067830"
+    },
+    {
+     "corp_code": "00508274",
+     "company": "일진다이아",
+     "stock_code": "081000"
+    },
+    {
+     "corp_code": "01060814",
+     "company": "삼양패키징",
+     "stock_code": "272550"
+    }
+   ]
+  },
+  {
+   "cut_off": "2022-03-21",
+   "window_start": "2020-03-21",
+   "market": "K",
+   "band": 3,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00216434",
+    "company": "체리부로",
+    "stock_code": "066360"
+   },
+   "controls": [
+    {
+     "corp_code": "00231354",
+     "company": "파워넷",
+     "stock_code": "037030"
+    },
+    {
+     "corp_code": "00250997",
+     "company": "대정화금",
+     "stock_code": "120240"
+    },
+    {
+     "corp_code": "00580056",
+     "company": "스맥",
+     "stock_code": "099440"
+    },
+    {
+     "corp_code": "01061327",
+     "company": "클래시스",
+     "stock_code": "214150"
+    }
+   ]
+  },
+  {
+   "cut_off": "2022-03-21",
+   "window_start": "2020-03-21",
+   "market": "N",
+   "band": -1,
+   "stratum": "other",
+   "watch": {
+    "corp_code": "01187175",
+    "company": "라이프사이언스테크놀로지",
+    "stock_code": "285770"
+   },
+   "controls": [
+    {
+     "corp_code": "00921475",
+     "company": "자비스",
+     "stock_code": "230400"
+    },
+    {
+     "corp_code": "01026616",
+     "company": "지구홀딩스",
+     "stock_code": "221800"
+    },
+    {
+     "corp_code": "01072518",
+     "company": "디피코",
+     "stock_code": "163430"
+    },
+    {
+     "corp_code": "01181940",
+     "company": "아이엘사이언스",
+     "stock_code": "122050"
+    }
+   ]
+  },
+  {
+   "cut_off": "2022-03-22",
+   "window_start": "2020-03-22",
+   "market": "N",
+   "band": -1,
+   "stratum": "other",
+   "watch": {
+    "corp_code": "00311216",
+    "company": "에이치엔에스하이텍",
+    "stock_code": "044990"
+   },
+   "controls": [
+    {
+     "corp_code": "00599489",
+     "company": "청광건설",
+     "stock_code": "140290"
+    },
+    {
+     "corp_code": "00921475",
+     "company": "자비스",
+     "stock_code": "230400"
+    },
+    {
+     "corp_code": "01026616",
+     "company": "지구홀딩스",
+     "stock_code": "221800"
+    },
+    {
+     "corp_code": "01267958",
+     "company": "프로티아",
+     "stock_code": "303360"
+    }
+   ]
+  },
+  {
+   "cut_off": "2022-03-22",
+   "window_start": "2020-03-22",
+   "market": "K",
+   "band": 4,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00562360",
+    "company": "에코볼트",
+    "stock_code": "097780"
+   },
+   "controls": [
+    {
+     "corp_code": "00127954",
+     "company": "CJ프레시웨이",
+     "stock_code": "051500"
+    },
+    {
+     "corp_code": "00130383",
+     "company": "서부T&D",
+     "stock_code": "006730"
+    },
+    {
+     "corp_code": "00249894",
+     "company": "테라젠이텍스",
+     "stock_code": "066700"
+    },
+    {
+     "corp_code": "01137383",
+     "company": "카카오게임즈",
+     "stock_code": "293490"
+    }
+   ]
+  },
+  {
+   "cut_off": "2022-03-23",
+   "window_start": "2020-03-23",
+   "market": "K",
+   "band": 4,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00350048",
+    "company": "오성첨단소재",
+    "stock_code": "052420"
+   },
+   "controls": [
+    {
+     "corp_code": "00223434",
+     "company": "에프에스티",
+     "stock_code": "036810"
+    },
+    {
+     "corp_code": "00249894",
+     "company": "테라젠이텍스",
+     "stock_code": "066700"
+    },
+    {
+     "corp_code": "00369107",
+     "company": "우리바이오",
+     "stock_code": "082850"
+    },
+    {
+     "corp_code": "00997812",
+     "company": "코미코",
+     "stock_code": "183300"
+    }
+   ]
+  },
+  {
+   "cut_off": "2022-03-23",
+   "window_start": "2020-03-23",
+   "market": "K",
+   "band": 1,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00632845",
+    "company": "노랑풍선",
+    "stock_code": "104620"
+   },
+   "controls": [
+    {
+     "corp_code": "00185356",
+     "company": "제룡전기",
+     "stock_code": "033100"
+    },
+    {
+     "corp_code": "00877819",
+     "company": "데이타솔루션",
+     "stock_code": "263800"
+    },
+    {
+     "corp_code": "01003040",
+     "company": "케이사인",
+     "stock_code": "192250"
+    },
+    {
+     "corp_code": "01165155",
+     "company": "모비스",
+     "stock_code": "250060"
+    }
+   ]
+  },
+  {
+   "cut_off": "2022-03-23",
+   "window_start": "2020-03-23",
+   "market": "K",
+   "band": 1,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "01101722",
+    "company": "시스네오텍",
+    "stock_code": "226440"
+   },
+   "controls": [
+    {
+     "corp_code": "00137915",
+     "company": "엠엑스로보틱스",
+     "stock_code": "007820"
+    },
+    {
+     "corp_code": "00287812",
+     "company": "에코심플렉스",
+     "stock_code": "038870"
+    },
+    {
+     "corp_code": "00946030",
+     "company": "로보티즈",
+     "stock_code": "108490"
+    },
+    {
+     "corp_code": "01082348",
+     "company": "오스테오닉",
+     "stock_code": "226400"
+    }
+   ]
+  },
+  {
+   "cut_off": "2022-03-23",
+   "window_start": "2020-03-23",
+   "market": "K",
+   "band": 1,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "01188378",
+    "company": "시스웍",
+    "stock_code": "269620"
+   },
+   "controls": [
+    {
+     "corp_code": "00202839",
+     "company": "한창산업",
+     "stock_code": "079170"
+    },
+    {
+     "corp_code": "00357607",
+     "company": "케이피티유",
+     "stock_code": "054410"
+    },
+    {
+     "corp_code": "00367604",
+     "company": "SM Life Design",
+     "stock_code": "063440"
+    },
+    {
+     "corp_code": "01251595",
+     "company": "압타바이오",
+     "stock_code": "293780"
+    }
+   ]
+  },
+  {
+   "cut_off": "2022-03-29",
+   "window_start": "2020-03-29",
+   "market": "K",
+   "band": 1,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00962393",
+    "company": "포인트모바일",
+    "stock_code": "318020"
+   },
+   "controls": [
+    {
+     "corp_code": "00397058",
+     "company": "엠게임",
+     "stock_code": "058630"
+    },
+    {
+     "corp_code": "00415707",
+     "company": "엔텔스",
+     "stock_code": "069410"
+    },
+    {
+     "corp_code": "01275665",
+     "company": "리메드",
+     "stock_code": "302550"
+    },
+    {
+     "corp_code": "01353024",
+     "company": "TS트릴리온",
+     "stock_code": "317240"
+    }
+   ]
+  },
+  {
+   "cut_off": "2022-03-30",
+   "window_start": "2020-03-30",
+   "market": "N",
+   "band": -1,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "01072518",
+    "company": "디피코",
+    "stock_code": "163430"
+   },
+   "controls": [
+    {
+     "corp_code": "00531078",
+     "company": "유비온",
+     "stock_code": "084440"
+    },
+    {
+     "corp_code": "00867034",
+     "company": "듀켐바이오",
+     "stock_code": "176750"
+    },
+    {
+     "corp_code": "01113499",
+     "company": "아이티센피엔에스",
+     "stock_code": "232830"
+    },
+    {
+     "corp_code": "01181940",
+     "company": "아이엘사이언스",
+     "stock_code": "122050"
+    }
+   ]
+  },
+  {
+   "cut_off": "2022-04-06",
+   "window_start": "2020-04-06",
+   "market": "K",
+   "band": 3,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00325112",
+    "company": "프로텍",
+    "stock_code": "053610"
+   },
+   "controls": [
+    {
+     "corp_code": "00389998",
+     "company": "한성크린텍",
+     "stock_code": "066980"
+    },
+    {
+     "corp_code": "00480783",
+     "company": "상신이디피",
+     "stock_code": "091580"
+    },
+    {
+     "corp_code": "00526951",
+     "company": "신화프리텍",
+     "stock_code": "095190"
+    },
+    {
+     "corp_code": "00549925",
+     "company": "루트로닉",
+     "stock_code": "085370"
+    }
+   ]
+  },
+  {
+   "cut_off": "2022-04-06",
+   "window_start": "2020-04-06",
+   "market": "Y",
+   "band": 0,
+   "stratum": "unfaithful_only",
+   "watch": {
+    "corp_code": "00400857",
+    "company": "에이블씨엔씨",
+    "stock_code": "078520"
+   },
+   "controls": [
+    {
+     "corp_code": "00129013",
+     "company": "CJ씨푸드",
+     "stock_code": "011150"
+    },
+    {
+     "corp_code": "00134176",
+     "company": "세우글로벌",
+     "stock_code": "013000"
+    },
+    {
+     "corp_code": "00148522",
+     "company": "퍼스텍",
+     "stock_code": "010820"
+    },
+    {
+     "corp_code": "00823429",
+     "company": "한국화장품",
+     "stock_code": "123690"
+    }
+   ]
+  },
+  {
+   "cut_off": "2022-04-06",
+   "window_start": "2020-04-06",
+   "market": "N",
+   "band": -1,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "01169498",
+    "company": "젬",
+    "stock_code": "248020"
+   },
+   "controls": [
+    {
+     "corp_code": "01163050",
+     "company": "다이오진",
+     "stock_code": "271850"
+    },
+    {
+     "corp_code": "01186811",
+     "company": "티에스트릴리온",
+     "stock_code": "284610"
+    },
+    {
+     "corp_code": "01267958",
+     "company": "프로티아",
+     "stock_code": "303360"
+    },
+    {
+     "corp_code": "01353848",
+     "company": "이노벡스",
+     "stock_code": "279060"
+    }
+   ]
+  },
+  {
+   "cut_off": "2022-04-07",
+   "window_start": "2020-04-07",
+   "market": "K",
+   "band": 0,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00385415",
+    "company": "일신바이오",
+    "stock_code": "068330"
+   },
+   "controls": [
+    {
+     "corp_code": "00308896",
+     "company": "셀피글로벌",
+     "stock_code": "068940"
+    },
+    {
+     "corp_code": "00355089",
+     "company": "토탈소프트",
+     "stock_code": "045340"
+    },
+    {
+     "corp_code": "00560122",
+     "company": "한울소재과학",
+     "stock_code": "091440"
+    },
+    {
+     "corp_code": "00977377",
+     "company": "에이비온",
+     "stock_code": "203400"
+    }
+   ]
+  },
+  {
+   "cut_off": "2022-04-07",
+   "window_start": "2020-04-07",
+   "market": "N",
+   "band": -1,
+   "stratum": "other",
+   "watch": {
+    "corp_code": "01163050",
+    "company": "다이오진",
+    "stock_code": "271850"
+   },
+   "controls": [
+    {
+     "corp_code": "00814810",
+     "company": "엠에프엠코리아",
+     "stock_code": "251960"
+    },
+    {
+     "corp_code": "00867034",
+     "company": "듀켐바이오",
+     "stock_code": "176750"
+    },
+    {
+     "corp_code": "01018954",
+     "company": "제이에스피브이",
+     "stock_code": "250300"
+    },
+    {
+     "corp_code": "01113277",
+     "company": "인프라웨어테크놀러지",
+     "stock_code": "247300"
+    }
+   ]
+  },
+  {
+   "cut_off": "2022-04-15",
+   "window_start": "2020-04-15",
+   "market": "K",
+   "band": 0,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "01041828",
+    "company": "JTC",
+    "stock_code": "950170"
+   },
+   "controls": [
+    {
+     "corp_code": "00608699",
+     "company": "엔키AX",
+     "stock_code": "134580"
+    },
+    {
+     "corp_code": "00876166",
+     "company": "KBG",
+     "stock_code": "318000"
+    },
+    {
+     "corp_code": "01228515",
+     "company": "앱튼",
+     "stock_code": "270520"
+    },
+    {
+     "corp_code": "01267222",
+     "company": "에피소드컴퍼니",
+     "stock_code": "317530"
+    }
+   ]
+  },
+  {
+   "cut_off": "2022-05-11",
+   "window_start": "2020-05-11",
+   "market": "Y",
+   "band": 4,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00140964",
+    "company": "영원무역홀딩스",
+    "stock_code": "009970"
+   },
+   "controls": [
+    {
+     "corp_code": "00126566",
+     "company": "한화에어로스페이스",
+     "stock_code": "012450"
+    },
+    {
+     "corp_code": "00159698",
+     "company": "지역난방공사",
+     "stock_code": "071320"
+    },
+    {
+     "corp_code": "00231363",
+     "company": "LG유플러스",
+     "stock_code": "032640"
+    },
+    {
+     "corp_code": "00428251",
+     "company": "현대백화점",
+     "stock_code": "069960"
+    }
+   ]
+  },
+  {
+   "cut_off": "2022-05-11",
+   "window_start": "2020-05-11",
+   "market": "Y",
+   "band": 4,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00776820",
+    "company": "영원무역",
+    "stock_code": "111770"
+   },
+   "controls": [
+    {
+     "corp_code": "00109693",
+     "company": "DL",
+     "stock_code": "000210"
+    },
+    {
+     "corp_code": "00136378",
+     "company": "신세계",
+     "stock_code": "004170"
+    },
+    {
+     "corp_code": "00155319",
+     "company": "POSCO홀딩스",
+     "stock_code": "005490"
+    },
+    {
+     "corp_code": "01310269",
+     "company": "IPARK현대산업개발",
+     "stock_code": "294870"
+    }
+   ]
+  },
+  {
+   "cut_off": "2022-05-16",
+   "window_start": "2020-05-16",
+   "market": "K",
+   "band": 0,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00867478",
+    "company": "아시아종묘",
+    "stock_code": "154030"
+   },
+   "controls": [
+    {
+     "corp_code": "00273110",
+     "company": "에스티큐브",
+     "stock_code": "052020"
+    },
+    {
+     "corp_code": "01235296",
+     "company": "셀리드",
+     "stock_code": "299660"
+    },
+    {
+     "corp_code": "01263527",
+     "company": "카이노스메드",
+     "stock_code": "284620"
+    },
+    {
+     "corp_code": "01406618",
+     "company": "비올메디컬",
+     "stock_code": "335890"
+    }
+   ]
+  },
+  {
+   "cut_off": "2022-06-29",
+   "window_start": "2020-06-29",
+   "market": "Y",
+   "band": 2,
+   "stratum": "unfaithful_only",
+   "watch": {
+    "corp_code": "01475609",
+    "company": "디앤디플랫폼리츠",
+    "stock_code": "377190"
+   },
+   "controls": [
+    {
+     "corp_code": "00155124",
+     "company": "평화홀딩스",
+     "stock_code": "010770"
+    },
+    {
+     "corp_code": "00163691",
+     "company": "유수홀딩스",
+     "stock_code": "000700"
+    },
+    {
+     "corp_code": "00422895",
+     "company": "세이브존I&C",
+     "stock_code": "067830"
+    },
+    {
+     "corp_code": "00557508",
+     "company": "GKL",
+     "stock_code": "114090"
+    }
+   ]
+  },
+  {
+   "cut_off": "2022-07-06",
+   "window_start": "2020-07-06",
+   "market": "Y",
+   "band": 0,
+   "stratum": "unfaithful_only",
+   "watch": {
+    "corp_code": "01510489",
+    "company": "프레스티지바이오파마",
+    "stock_code": "950210"
+   },
+   "controls": [
+    {
+     "corp_code": "00122694",
+     "company": "범양건영",
+     "stock_code": "002410"
+    },
+    {
+     "corp_code": "00132628",
+     "company": "성문전자",
+     "stock_code": "014910"
+    },
+    {
+     "corp_code": "00133618",
+     "company": "우양피앤엘",
+     "stock_code": "002420"
+    },
+    {
+     "corp_code": "00135050",
+     "company": "팜젠사이언스",
+     "stock_code": "004720"
+    }
+   ]
+  },
+  {
+   "cut_off": "2022-07-14",
+   "window_start": "2020-07-14",
+   "market": "Y",
+   "band": 1,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00122472",
+    "company": "PKC",
+    "stock_code": "001340"
+   },
+   "controls": [
+    {
+     "corp_code": "00146861",
+     "company": "자화전자",
+     "stock_code": "033240"
+    },
+    {
+     "corp_code": "00156691",
+     "company": "한국공항",
+     "stock_code": "005430"
+    },
+    {
+     "corp_code": "00241005",
+     "company": "코오롱이앤피",
+     "stock_code": "138490"
+    },
+    {
+     "corp_code": "00797364",
+     "company": "KC코트렐",
+     "stock_code": "119650"
+    }
+   ]
+  },
+  {
+   "cut_off": "2022-07-14",
+   "window_start": "2020-07-14",
+   "market": "K",
+   "band": 2,
+   "stratum": "unfaithful_only",
+   "watch": {
+    "corp_code": "00138303",
+    "company": "아이티센엔텍",
+    "stock_code": "010280"
+   },
+   "controls": [
+    {
+     "corp_code": "00201131",
+     "company": "아즈텍WB",
+     "stock_code": "032080"
+    },
+    {
+     "corp_code": "00611912",
+     "company": "아모그린텍",
+     "stock_code": "125210"
+    },
+    {
+     "corp_code": "01047169",
+     "company": "지란지교시큐리티",
+     "stock_code": "208350"
+    },
+    {
+     "corp_code": "01158553",
+     "company": "켄코아에어로스페이스",
+     "stock_code": "274090"
+    }
+   ]
+  },
+  {
+   "cut_off": "2022-07-22",
+   "window_start": "2020-07-22",
+   "market": "K",
+   "band": 2,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00277736",
+    "company": "한일네트웍스",
+    "stock_code": "046110"
+   },
+   "controls": [
+    {
+     "corp_code": "00105475",
+     "company": "금강철강",
+     "stock_code": "053260"
+    },
+    {
+     "corp_code": "00352499",
+     "company": "링네트",
+     "stock_code": "042500"
+    },
+    {
+     "corp_code": "00537337",
+     "company": "앤씨앤",
+     "stock_code": "092600"
+    },
+    {
+     "corp_code": "00563837",
+     "company": "제로투세븐",
+     "stock_code": "159580"
+    }
+   ]
+  },
+  {
+   "cut_off": "2022-08-03",
+   "window_start": "2020-08-03",
+   "market": "Y",
+   "band": 3,
+   "stratum": "unfaithful_only",
+   "watch": {
+    "corp_code": "00231372",
+    "company": "롯데관광개발",
+    "stock_code": "032350"
+   },
+   "controls": [
+    {
+     "corp_code": "00105855",
+     "company": "엘에스일렉트릭",
+     "stock_code": "010120"
+    },
+    {
+     "corp_code": "00133858",
+     "company": "세방전지",
+     "stock_code": "004490"
+    },
+    {
+     "corp_code": "00855093",
+     "company": "선진",
+     "stock_code": "136490"
+    },
+    {
+     "corp_code": "00936787",
+     "company": "애경케미칼",
+     "stock_code": "161000"
+    }
+   ]
+  },
+  {
+   "cut_off": "2022-08-16",
+   "window_start": "2020-08-16",
+   "market": "K",
+   "band": 4,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00268002",
+    "company": "세종텔레콤",
+    "stock_code": "036630"
+   },
+   "controls": [
+    {
+     "corp_code": "00165060",
+     "company": "하이록코리아",
+     "stock_code": "013030"
+    },
+    {
+     "corp_code": "00177816",
+     "company": "대주전자재료",
+     "stock_code": "078600"
+    },
+    {
+     "corp_code": "00535746",
+     "company": "컴투스홀딩스",
+     "stock_code": "063080"
+    },
+    {
+     "corp_code": "01160363",
+     "company": "에코프로비엠",
+     "stock_code": "247540"
+    }
+   ]
+  },
+  {
+   "cut_off": "2022-08-16",
+   "window_start": "2020-08-16",
+   "market": "K",
+   "band": 2,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00605124",
+    "company": "알파칩스",
+    "stock_code": "117670"
+   },
+   "controls": [
+    {
+     "corp_code": "00173351",
+     "company": "삼진",
+     "stock_code": "032750"
+    },
+    {
+     "corp_code": "00364740",
+     "company": "머큐리",
+     "stock_code": "100590"
+    },
+    {
+     "corp_code": "00409371",
+     "company": "인베니아",
+     "stock_code": "079950"
+    },
+    {
+     "corp_code": "01391103",
+     "company": "젝시믹스",
+     "stock_code": "337930"
+    }
+   ]
+  },
+  {
+   "cut_off": "2022-08-22",
+   "window_start": "2020-08-22",
+   "market": "Y",
+   "band": 0,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00156150",
+    "company": "엑시큐어하이트론",
+    "stock_code": "019490"
+   },
+   "controls": [
+    {
+     "corp_code": "00116268",
+     "company": "동성제약",
+     "stock_code": "002210"
+    },
+    {
+     "corp_code": "00132725",
+     "company": "SB성보",
+     "stock_code": "003080"
+    },
+    {
+     "corp_code": "00159564",
+     "company": "한국주강",
+     "stock_code": "025890"
+    },
+    {
+     "corp_code": "00573579",
+     "company": "평화산업",
+     "stock_code": "090080"
+    }
+   ]
+  },
+  {
+   "cut_off": "2022-08-23",
+   "window_start": "2020-08-23",
+   "market": "K",
+   "band": 1,
+   "stratum": "unfaithful_only",
+   "watch": {
+    "corp_code": "00147772",
+    "company": "정원엔시스",
+    "stock_code": "045510"
+   },
+   "controls": [
+    {
+     "corp_code": "00149770",
+     "company": "중앙에너비스",
+     "stock_code": "000440"
+    },
+    {
+     "corp_code": "00273439",
+     "company": "메디아나",
+     "stock_code": "041920"
+    },
+    {
+     "corp_code": "00858124",
+     "company": "알에스오토메이션",
+     "stock_code": "140670"
+    },
+    {
+     "corp_code": "01170865",
+     "company": "네오셈",
+     "stock_code": "253590"
+    }
+   ]
+  },
+  {
+   "cut_off": "2022-08-25",
+   "window_start": "2020-08-25",
+   "market": "Y",
+   "band": 2,
+   "stratum": "unfaithful_only",
+   "watch": {
+    "corp_code": "00123143",
+    "company": "보령",
+    "stock_code": "003850"
+   },
+   "controls": [
+    {
+     "corp_code": "00138297",
+     "company": "STX",
+     "stock_code": "011810"
+    },
+    {
+     "corp_code": "00157399",
+     "company": "한솔테크닉스",
+     "stock_code": "004710"
+    },
+    {
+     "corp_code": "00160418",
+     "company": "한국무브넥스",
+     "stock_code": "010100"
+    },
+    {
+     "corp_code": "00365989",
+     "company": "모나용평",
+     "stock_code": "070960"
+    }
+   ]
+  },
+  {
+   "cut_off": "2022-09-20",
+   "window_start": "2020-09-20",
+   "market": "K",
+   "band": 2,
+   "stratum": "unfaithful_only",
+   "watch": {
+    "corp_code": "00148470",
+    "company": "제일일렉트릭",
+    "stock_code": "199820"
+   },
+   "controls": [
+    {
+     "corp_code": "00138598",
+     "company": "아비코전자",
+     "stock_code": "036010"
+    },
+    {
+     "corp_code": "00187415",
+     "company": "코미팜",
+     "stock_code": "041960"
+    },
+    {
+     "corp_code": "00945457",
+     "company": "아이진",
+     "stock_code": "185490"
+    },
+    {
+     "corp_code": "01222867",
+     "company": "제테마",
+     "stock_code": "216080"
+    }
+   ]
+  },
+  {
+   "cut_off": "2022-09-26",
+   "window_start": "2020-09-26",
+   "market": "N",
+   "band": -1,
+   "stratum": "unfaithful_only",
+   "watch": {
+    "corp_code": "01190513",
+    "company": "명진홀딩스",
+    "stock_code": "267060"
+   },
+   "controls": [
+    {
+     "corp_code": "00407036",
+     "company": "선바이오",
+     "stock_code": "067370"
+    },
+    {
+     "corp_code": "01063963",
+     "company": "유쎌",
+     "stock_code": "252370"
+    },
+    {
+     "corp_code": "01119387",
+     "company": "이에스산업",
+     "stock_code": "241510"
+    },
+    {
+     "corp_code": "01267958",
+     "company": "프로티아",
+     "stock_code": "303360"
+    }
+   ]
+  },
+  {
+   "cut_off": "2022-09-26",
+   "window_start": "2020-09-26",
+   "market": "N",
+   "band": -1,
+   "stratum": "unfaithful_only",
+   "watch": {
+    "corp_code": "01388631",
+    "company": "오션스톤",
+    "stock_code": "329020"
+   },
+   "controls": [
+    {
+     "corp_code": "00311270",
+     "company": "원텍",
+     "stock_code": "216280"
+    },
+    {
+     "corp_code": "00578130",
+     "company": "아퓨어스",
+     "stock_code": "149300"
+    },
+    {
+     "corp_code": "00990563",
+     "company": "피엔아이컴퍼니",
+     "stock_code": "242350"
+    },
+    {
+     "corp_code": "01418260",
+     "company": "폭스소프트",
+     "stock_code": "354230"
+    }
+   ]
+  },
+  {
+   "cut_off": "2022-09-27",
+   "window_start": "2020-09-27",
+   "market": "Y",
+   "band": 4,
+   "stratum": "unfaithful_only",
+   "watch": {
+    "corp_code": "01310269",
+    "company": "IPARK현대산업개발",
+    "stock_code": "294870"
+   },
+   "controls": [
+    {
+     "corp_code": "00126308",
+     "company": "삼성E&A",
+     "stock_code": "028050"
+    },
+    {
+     "corp_code": "00138279",
+     "company": "S-Oil",
+     "stock_code": "010950"
+    },
+    {
+     "corp_code": "00148896",
+     "company": "OCI홀딩스",
+     "stock_code": "010060"
+    },
+    {
+     "corp_code": "01386916",
+     "company": "SK아이이테크놀로지",
+     "stock_code": "361610"
+    }
+   ]
+  },
+  {
+   "cut_off": "2022-09-30",
+   "window_start": "2020-09-30",
+   "market": "Y",
+   "band": 0,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00131939",
+    "company": "선도전기",
+    "stock_code": "007610"
+   },
+   "controls": [
+    {
+     "corp_code": "00146542",
+     "company": "일정실업",
+     "stock_code": "008500"
+    },
+    {
+     "corp_code": "00148522",
+     "company": "퍼스텍",
+     "stock_code": "010820"
+    },
+    {
+     "corp_code": "00441243",
+     "company": "형지엘리트",
+     "stock_code": "093240"
+    },
+    {
+     "corp_code": "01035289",
+     "company": "제이케이리버스톤자기관리부동산투자회사",
+     "stock_code": "204210"
+    }
+   ]
+  },
+  {
+   "cut_off": "2022-09-30",
+   "window_start": "2020-09-30",
+   "market": "Y",
+   "band": -1,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00547583",
+    "company": "하나금융지주",
+    "stock_code": "086790"
+   },
+   "controls": [
+    {
+     "corp_code": "00111722",
+     "company": "미래에셋증권",
+     "stock_code": "006800"
+    },
+    {
+     "corp_code": "00113191",
+     "company": "코리안리",
+     "stock_code": "003690"
+    },
+    {
+     "corp_code": "00159102",
+     "company": "DB손해보험",
+     "stock_code": "005830"
+    },
+    {
+     "corp_code": "00600013",
+     "company": "맵스리얼티",
+     "stock_code": "094800"
+    }
+   ]
+  },
+  {
+   "cut_off": "2022-10-04",
+   "window_start": "2020-10-04",
+   "market": "K",
+   "band": 1,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00131018",
+    "company": "서울제약",
+    "stock_code": "018680"
+   },
+   "controls": [
+    {
+     "corp_code": "00203209",
+     "company": "에쎈테크",
+     "stock_code": "043340"
+    },
+    {
+     "corp_code": "00336297",
+     "company": "고려신용정보",
+     "stock_code": "049720"
+    },
+    {
+     "corp_code": "00985686",
+     "company": "큐브엔터",
+     "stock_code": "182360"
+    },
+    {
+     "corp_code": "00988364",
+     "company": "SGA솔루션즈",
+     "stock_code": "184230"
+    }
+   ]
+  },
+  {
+   "cut_off": "2022-10-05",
+   "window_start": "2020-10-05",
+   "market": "K",
+   "band": 2,
+   "stratum": "unfaithful_only",
+   "watch": {
+    "corp_code": "00614593",
+    "company": "넥스트아이",
+    "stock_code": "137940"
+   },
+   "controls": [
+    {
+     "corp_code": "00384948",
+     "company": "대유",
+     "stock_code": "290380"
+    },
+    {
+     "corp_code": "00876865",
+     "company": "네오오토",
+     "stock_code": "212560"
+    },
+    {
+     "corp_code": "01110678",
+     "company": "유틸렉스",
+     "stock_code": "263050"
+    },
+    {
+     "corp_code": "01179608",
+     "company": "포인트엔지니어링",
+     "stock_code": "256630"
+    }
+   ]
+  },
+  {
+   "cut_off": "2022-10-27",
+   "window_start": "2020-10-27",
+   "market": "K",
+   "band": 4,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00525934",
+    "company": "LX세미콘",
+    "stock_code": "108320"
+   },
+   "controls": [
+    {
+     "corp_code": "00128546",
+     "company": "삼천당제약",
+     "stock_code": "000250"
+    },
+    {
+     "corp_code": "00524421",
+     "company": "테스",
+     "stock_code": "095610"
+    },
+    {
+     "corp_code": "00623661",
+     "company": "원익머트리얼즈",
+     "stock_code": "104830"
+    },
+    {
+     "corp_code": "00803425",
+     "company": "코리아에프티",
+     "stock_code": "123410"
+    }
+   ]
+  },
+  {
+   "cut_off": "2022-10-27",
+   "window_start": "2020-10-27",
+   "market": "Y",
+   "band": 3,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "01562589",
+    "company": "LX홀딩스",
+    "stock_code": "383800"
+   },
+   "controls": [
+    {
+     "corp_code": "00138190",
+     "company": "GS글로벌",
+     "stock_code": "001250"
+    },
+    {
+     "corp_code": "00162063",
+     "company": "한신공영",
+     "stock_code": "004960"
+    },
+    {
+     "corp_code": "01036446",
+     "company": "서연이화",
+     "stock_code": "200880"
+    },
+    {
+     "corp_code": "01319808",
+     "company": "한일시멘트",
+     "stock_code": "300720"
+    }
+   ]
+  },
+  {
+   "cut_off": "2022-11-01",
+   "window_start": "2020-11-01",
+   "market": "K",
+   "band": 2,
+   "stratum": "other",
+   "watch": {
+    "corp_code": "01179617",
+    "company": "한국비엔씨",
+    "stock_code": "256840"
+   },
+   "controls": [
+    {
+     "corp_code": "00201742",
+     "company": "유라테크",
+     "stock_code": "048430"
+    },
+    {
+     "corp_code": "00409964",
+     "company": "하이텍팜",
+     "stock_code": "106190"
+    },
+    {
+     "corp_code": "00416414",
+     "company": "넥스턴앤롤코리아",
+     "stock_code": "089140"
+    },
+    {
+     "corp_code": "00573269",
+     "company": "에스코넥",
+     "stock_code": "096630"
+    }
+   ]
+  },
+  {
+   "cut_off": "2022-11-01",
+   "window_start": "2020-11-01",
+   "market": "K",
+   "band": 2,
+   "stratum": "other",
+   "watch": {
+    "corp_code": "01222867",
+    "company": "제테마",
+    "stock_code": "216080"
+   },
+   "controls": [
+    {
+     "corp_code": "00138747",
+     "company": "아세아텍",
+     "stock_code": "050860"
+    },
+    {
+     "corp_code": "00185222",
+     "company": "크린앤사이언스",
+     "stock_code": "045520"
+    },
+    {
+     "corp_code": "00259590",
+     "company": "바른손이앤에이",
+     "stock_code": "035620"
+    },
+    {
+     "corp_code": "00486875",
+     "company": "우양",
+     "stock_code": "103840"
+    }
+   ]
+  },
+  {
+   "cut_off": "2022-11-14",
+   "window_start": "2020-11-14",
+   "market": "K",
+   "band": 4,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00175623",
+    "company": "ES큐브",
+    "stock_code": "050120"
+   },
+   "controls": [
+    {
+     "corp_code": "00102353",
+     "company": "경창산업",
+     "stock_code": "024910"
+    },
+    {
+     "corp_code": "00261355",
+     "company": "레드캡투어",
+     "stock_code": "038390"
+    },
+    {
+     "corp_code": "00366137",
+     "company": "KG에코솔루션",
+     "stock_code": "151860"
+    },
+    {
+     "corp_code": "00579980",
+     "company": "아이티엠반도체",
+     "stock_code": "084850"
+    }
+   ]
+  },
+  {
+   "cut_off": "2022-11-15",
+   "window_start": "2020-11-15",
+   "market": "K",
+   "band": 4,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00442570",
+    "company": "제우스",
+    "stock_code": "079370"
+   },
+   "controls": [
+    {
+     "corp_code": "00120924",
+     "company": "매일홀딩스",
+     "stock_code": "005990"
+    },
+    {
+     "corp_code": "00178790",
+     "company": "동양이엔피",
+     "stock_code": "079960"
+    },
+    {
+     "corp_code": "00216762",
+     "company": "한양이엔지",
+     "stock_code": "045100"
+    },
+    {
+     "corp_code": "00249894",
+     "company": "테라젠이텍스",
+     "stock_code": "066700"
+    }
+   ]
+  },
+  {
+   "cut_off": "2022-12-28",
+   "window_start": "2020-12-28",
+   "market": "K",
+   "band": 0,
+   "stratum": "unfaithful_only",
+   "watch": {
+    "corp_code": "01168143",
+    "company": "케이만금세기차륜집단유한공사",
+    "stock_code": "900280"
+   },
+   "controls": [
+    {
+     "corp_code": "00145473",
+     "company": "이글벳",
+     "stock_code": "044960"
+    },
+    {
+     "corp_code": "00863038",
+     "company": "캐리",
+     "stock_code": "313760"
+    },
+    {
+     "corp_code": "01136001",
+     "company": "나노실리칸첨단소재",
+     "stock_code": "286750"
+    },
+    {
+     "corp_code": "01406618",
+     "company": "비올메디컬",
+     "stock_code": "335890"
+    }
+   ]
+  },
+  {
+   "cut_off": "2023-01-03",
+   "window_start": "2021-01-03",
+   "market": "Y",
+   "band": 1,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00137359",
+    "company": "신풍제약",
+    "stock_code": "019170"
+   },
+   "controls": [
+    {
+     "corp_code": "00112679",
+     "company": "대창단조",
+     "stock_code": "015230"
+    },
+    {
+     "corp_code": "00145464",
+     "company": "이구산업",
+     "stock_code": "025820"
+    },
+    {
+     "corp_code": "00163761",
+     "company": "한창제지",
+     "stock_code": "009460"
+    },
+    {
+     "corp_code": "00260392",
+     "company": "대원전선",
+     "stock_code": "006340"
+    }
+   ]
+  },
+  {
+   "cut_off": "2023-01-17",
+   "window_start": "2021-01-17",
+   "market": "Y",
+   "band": 3,
+   "stratum": "unfaithful_only",
+   "watch": {
+    "corp_code": "00203290",
+    "company": "콜마홀딩스",
+    "stock_code": "024720"
+   },
+   "controls": [
+    {
+     "corp_code": "00109286",
+     "company": "대동",
+     "stock_code": "000490"
+    },
+    {
+     "corp_code": "00111810",
+     "company": "대웅",
+     "stock_code": "003090"
+    },
+    {
+     "corp_code": "00113243",
+     "company": "대한제분",
+     "stock_code": "001130"
+    },
+    {
+     "corp_code": "01319899",
+     "company": "SK바이오사이언스",
+     "stock_code": "302440"
+    }
+   ]
+  },
+  {
+   "cut_off": "2023-01-27",
+   "window_start": "2021-01-27",
+   "market": "K",
+   "band": 0,
+   "stratum": "unfaithful_only",
+   "watch": {
+    "corp_code": "01318933",
+    "company": "지니틱스",
+    "stock_code": "303030"
+   },
+   "controls": [
+    {
+     "corp_code": "00110750",
+     "company": "GMI벤처",
+     "stock_code": "019570"
+    },
+    {
+     "corp_code": "00576789",
+     "company": "디젠스",
+     "stock_code": "113810"
+    },
+    {
+     "corp_code": "00876166",
+     "company": "KBG",
+     "stock_code": "318000"
+    },
+    {
+     "corp_code": "01182408",
+     "company": "소프트캠프",
+     "stock_code": "258790"
+    }
+   ]
+  },
+  {
+   "cut_off": "2023-02-07",
+   "window_start": "2021-02-07",
+   "market": "K",
+   "band": 0,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00308896",
+    "company": "셀피글로벌",
+    "stock_code": "068940"
+   },
+   "controls": [
+    {
+     "corp_code": "00441447",
+     "company": "케이씨티",
+     "stock_code": "089150"
+    },
+    {
+     "corp_code": "01251595",
+     "company": "압타바이오",
+     "stock_code": "293780"
+    },
+    {
+     "corp_code": "01359736",
+     "company": "프로이천",
+     "stock_code": "321260"
+    },
+    {
+     "corp_code": "01416642",
+     "company": "다보링크",
+     "stock_code": "340360"
+    }
+   ]
+  },
+  {
+   "cut_off": "2023-02-09",
+   "window_start": "2021-02-09",
+   "market": "K",
+   "band": 3,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00103635",
+    "company": "광림",
+    "stock_code": "014200"
+   },
+   "controls": [
+    {
+     "corp_code": "00228712",
+     "company": "동우팜투테이블",
+     "stock_code": "088910"
+    },
+    {
+     "corp_code": "00352499",
+     "company": "링네트",
+     "stock_code": "042500"
+    },
+    {
+     "corp_code": "01046708",
+     "company": "바디텍메드",
+     "stock_code": "206640"
+    },
+    {
+     "corp_code": "01108248",
+     "company": "지노믹트리",
+     "stock_code": "228760"
+    }
+   ]
+  },
+  {
+   "cut_off": "2023-02-09",
+   "window_start": "2021-02-09",
+   "market": "K",
+   "band": 2,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00653103",
+    "company": "퓨처코어",
+    "stock_code": "151910"
+   },
+   "controls": [
+    {
+     "corp_code": "00297448",
+     "company": "플래스크",
+     "stock_code": "041590"
+    },
+    {
+     "corp_code": "00513948",
+     "company": "녹십자엠에스",
+     "stock_code": "142280"
+    },
+    {
+     "corp_code": "00563837",
+     "company": "제로투세븐",
+     "stock_code": "159580"
+    },
+    {
+     "corp_code": "01267602",
+     "company": "제이시스메디칼",
+     "stock_code": "287410"
+    }
+   ]
+  },
+  {
+   "cut_off": "2023-02-10",
+   "window_start": "2021-02-10",
+   "market": "Y",
+   "band": 1,
+   "stratum": "unfaithful_only",
+   "watch": {
+    "corp_code": "00972503",
+    "company": "일진하이솔루스",
+    "stock_code": "271940"
+   },
+   "controls": [
+    {
+     "corp_code": "00167208",
+     "company": "흥아해운",
+     "stock_code": "003280"
+    },
+    {
+     "corp_code": "00540605",
+     "company": "이월드",
+     "stock_code": "084680"
+    },
+    {
+     "corp_code": "00648721",
+     "company": "SNT에너지",
+     "stock_code": "100840"
+    },
+    {
+     "corp_code": "00861076",
+     "company": "케이탑리츠",
+     "stock_code": "145270"
+    }
+   ]
+  },
+  {
+   "cut_off": "2023-02-14",
+   "window_start": "2021-02-14",
+   "market": "K",
+   "band": 0,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00820389",
+    "company": "한울비앤씨",
+    "stock_code": "214870"
+   },
+   "controls": [
+    {
+     "corp_code": "00374738",
+     "company": "위세아이텍",
+     "stock_code": "065370"
+    },
+    {
+     "corp_code": "00441650",
+     "company": "케이씨에스",
+     "stock_code": "115500"
+    },
+    {
+     "corp_code": "00876166",
+     "company": "KBG",
+     "stock_code": "318000"
+    },
+    {
+     "corp_code": "01235296",
+     "company": "셀리드",
+     "stock_code": "299660"
+    }
+   ]
+  },
+  {
+   "cut_off": "2023-02-28",
+   "window_start": "2021-02-28",
+   "market": "N",
+   "band": -1,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00599489",
+    "company": "청광건설",
+    "stock_code": "140290"
+   },
+   "controls": [
+    {
+     "corp_code": "00548519",
+     "company": "큐러블",
+     "stock_code": "086460"
+    },
+    {
+     "corp_code": "00578130",
+     "company": "아퓨어스",
+     "stock_code": "149300"
+    },
+    {
+     "corp_code": "01018954",
+     "company": "제이에스피브이",
+     "stock_code": "250300"
+    },
+    {
+     "corp_code": "01117918",
+     "company": "셀젠텍",
+     "stock_code": "258250"
+    }
+   ]
+  },
+  {
+   "cut_off": "2023-03-03",
+   "window_start": "2021-03-03",
+   "market": "K",
+   "band": 4,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00378220",
+    "company": "버킷스튜디오",
+    "stock_code": "066410"
+   },
+   "controls": [
+    {
+     "corp_code": "00105466",
+     "company": "KCC건설",
+     "stock_code": "021320"
+    },
+    {
+     "corp_code": "00444329",
+     "company": "위메이드",
+     "stock_code": "112040"
+    },
+    {
+     "corp_code": "00660750",
+     "company": "하나머티리얼즈",
+     "stock_code": "166090"
+    },
+    {
+     "corp_code": "01032404",
+     "company": "콜마비앤에이치",
+     "stock_code": "200130"
+    }
+   ]
+  },
+  {
+   "cut_off": "2023-03-08",
+   "window_start": "2021-03-08",
+   "market": "K",
+   "band": 1,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00255105",
+    "company": "케이바이오랩스",
+    "stock_code": "038530"
+   },
+   "controls": [
+    {
+     "corp_code": "00543107",
+     "company": "오킨스전자",
+     "stock_code": "080580"
+    },
+    {
+     "corp_code": "00605522",
+     "company": "아리바이오홀딩스",
+     "stock_code": "290690"
+    },
+    {
+     "corp_code": "00624749",
+     "company": "에스피시스템스",
+     "stock_code": "317830"
+    },
+    {
+     "corp_code": "01182444",
+     "company": "셀리버리",
+     "stock_code": "268600"
+    }
+   ]
+  },
+  {
+   "cut_off": "2023-03-08",
+   "window_start": "2021-03-08",
+   "market": "Y",
+   "band": 4,
+   "stratum": "unfaithful_only",
+   "watch": {
+    "corp_code": "01205842",
+    "company": "HD건설기계",
+    "stock_code": "267270"
+   },
+   "controls": [
+    {
+     "corp_code": "00120076",
+     "company": "LX인터내셔널",
+     "stock_code": "001120"
+    },
+    {
+     "corp_code": "00173874",
+     "company": "넥센타이어",
+     "stock_code": "002350"
+    },
+    {
+     "corp_code": "01316227",
+     "company": "효성티앤씨",
+     "stock_code": "298020"
+    },
+    {
+     "corp_code": "01386916",
+     "company": "SK아이이테크놀로지",
+     "stock_code": "361610"
+    }
+   ]
+  },
+  {
+   "cut_off": "2023-03-13",
+   "window_start": "2021-03-13",
+   "market": "K",
+   "band": 2,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00104573",
+    "company": "에스엠국일",
+    "stock_code": "078130"
+   },
+   "controls": [
+    {
+     "corp_code": "00108649",
+     "company": "TPC로보틱스",
+     "stock_code": "048770"
+    },
+    {
+     "corp_code": "00360577",
+     "company": "엑사이엔씨",
+     "stock_code": "054940"
+    },
+    {
+     "corp_code": "00363486",
+     "company": "로체시스템즈",
+     "stock_code": "071280"
+    },
+    {
+     "corp_code": "00532855",
+     "company": "한국유니온제약",
+     "stock_code": "080720"
+    }
+   ]
+  },
+  {
+   "cut_off": "2023-03-13",
+   "window_start": "2021-03-13",
+   "market": "Y",
+   "band": 3,
+   "stratum": "unfaithful_only",
+   "watch": {
+    "corp_code": "00111810",
+    "company": "대웅",
+    "stock_code": "003090"
+   },
+   "controls": [
+    {
+     "corp_code": "00109189",
+     "company": "대덕",
+     "stock_code": "008060"
+    },
+    {
+     "corp_code": "00144395",
+     "company": "동서",
+     "stock_code": "026960"
+    },
+    {
+     "corp_code": "00158501",
+     "company": "에스원",
+     "stock_code": "012750"
+    },
+    {
+     "corp_code": "00362441",
+     "company": "현대오토에버",
+     "stock_code": "307950"
+    }
+   ]
+  },
+  {
+   "cut_off": "2023-03-13",
+   "window_start": "2021-03-13",
+   "market": "Y",
+   "band": 3,
+   "stratum": "unfaithful_only",
+   "watch": {
+    "corp_code": "00427483",
+    "company": "대웅제약",
+    "stock_code": "069620"
+   },
+   "controls": [
+    {
+     "corp_code": "00130772",
+     "company": "SBS",
+     "stock_code": "034120"
+    },
+    {
+     "corp_code": "00145109",
+     "company": "유한양행",
+     "stock_code": "000100"
+    },
+    {
+     "corp_code": "00159786",
+     "company": "유니드",
+     "stock_code": "014830"
+    },
+    {
+     "corp_code": "01316254",
+     "company": "HS효성첨단소재",
+     "stock_code": "298050"
+    }
+   ]
+  },
+  {
+   "cut_off": "2023-03-16",
+   "window_start": "2021-03-16",
+   "market": "K",
+   "band": 1,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00261887",
+    "company": "티엘아이",
+    "stock_code": "062860"
+   },
+   "controls": [
+    {
+     "corp_code": "00108490",
+     "company": "엔피케이",
+     "stock_code": "048830"
+    },
+    {
+     "corp_code": "00203209",
+     "company": "에쎈테크",
+     "stock_code": "043340"
+    },
+    {
+     "corp_code": "00339072",
+     "company": "팬스타엔터프라이즈",
+     "stock_code": "054300"
+    },
+    {
+     "corp_code": "01053540",
+     "company": "퓨쳐켐",
+     "stock_code": "220100"
+    }
+   ]
+  },
+  {
+   "cut_off": "2023-03-17",
+   "window_start": "2021-03-17",
+   "market": "K",
+   "band": 2,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00458562",
+    "company": "에이티세미콘",
+    "stock_code": "089530"
+   },
+   "controls": [
+    {
+     "corp_code": "00110583",
+     "company": "DH오토웨어",
+     "stock_code": "025440"
+    },
+    {
+     "corp_code": "00287788",
+     "company": "정상제이엘에스",
+     "stock_code": "040420"
+    },
+    {
+     "corp_code": "00608802",
+     "company": "텔콘RF제약",
+     "stock_code": "200230"
+    },
+    {
+     "corp_code": "01101041",
+     "company": "패션플랫폼",
+     "stock_code": "225590"
+    }
+   ]
+  },
+  {
+   "cut_off": "2023-03-21",
+   "window_start": "2021-03-21",
+   "market": "K",
+   "band": 2,
+   "stratum": "unfaithful_only",
+   "watch": {
+    "corp_code": "00519252",
+    "company": "THE E&M",
+    "stock_code": "089230"
+   },
+   "controls": [
+    {
+     "corp_code": "00357430",
+     "company": "쎌바이오텍",
+     "stock_code": "049960"
+    },
+    {
+     "corp_code": "00409371",
+     "company": "인베니아",
+     "stock_code": "079950"
+    },
+    {
+     "corp_code": "00486875",
+     "company": "우양",
+     "stock_code": "103840"
+    },
+    {
+     "corp_code": "00620558",
+     "company": "루트K",
+     "stock_code": "195990"
+    }
+   ]
+  },
+  {
+   "cut_off": "2023-03-22",
+   "window_start": "2021-03-22",
+   "market": "K",
+   "band": 2,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "01099667",
+    "company": "에스디생명공학",
+    "stock_code": "217480"
+   },
+   "controls": [
+    {
+     "corp_code": "00178851",
+     "company": "동양에스텍",
+     "stock_code": "060380"
+    },
+    {
+     "corp_code": "00353610",
+     "company": "이니텍",
+     "stock_code": "053350"
+    },
+    {
+     "corp_code": "00529815",
+     "company": "오디텍",
+     "stock_code": "080520"
+    },
+    {
+     "corp_code": "01158553",
+     "company": "켄코아에어로스페이스",
+     "stock_code": "274090"
+    }
+   ]
+  },
+  {
+   "cut_off": "2023-03-23",
+   "window_start": "2021-03-23",
+   "market": "K",
+   "band": 1,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "01182444",
+    "company": "셀리버리",
+    "stock_code": "268600"
+   },
+   "controls": [
+    {
+     "corp_code": "00104120",
+     "company": "광진실업",
+     "stock_code": "026910"
+    },
+    {
+     "corp_code": "00359076",
+     "company": "브리지텍",
+     "stock_code": "064480"
+    },
+    {
+     "corp_code": "00615723",
+     "company": "MSDI",
+     "stock_code": "123010"
+    },
+    {
+     "corp_code": "00989664",
+     "company": "코아스템켐온",
+     "stock_code": "166480"
+    }
+   ]
+  },
+  {
+   "cut_off": "2023-03-24",
+   "window_start": "2021-03-24",
+   "market": "Y",
+   "band": 0,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00910947",
+    "company": "바다로19호선박투자회사",
+    "stock_code": "155900"
+   },
+   "controls": [
+    {
+     "corp_code": "00104722",
+     "company": "국제약품",
+     "stock_code": "002720"
+    },
+    {
+     "corp_code": "00130879",
+     "company": "서울식품공업",
+     "stock_code": "004410"
+    },
+    {
+     "corp_code": "00146296",
+     "company": "일신석재",
+     "stock_code": "007110"
+    },
+    {
+     "corp_code": "00157104",
+     "company": "대동전자",
+     "stock_code": "008110"
+    }
+   ]
+  },
+  {
+   "cut_off": "2023-04-04",
+   "window_start": "2021-04-04",
+   "market": "Y",
+   "band": 2,
+   "stratum": "unfaithful_only",
+   "watch": {
+    "corp_code": "00159795",
+    "company": "한국카본",
+    "stock_code": "017960"
+   },
+   "controls": [
+    {
+     "corp_code": "00102113",
+     "company": "경인양행",
+     "stock_code": "012610"
+    },
+    {
+     "corp_code": "00114552",
+     "company": "도화엔지니어링",
+     "stock_code": "002150"
+    },
+    {
+     "corp_code": "00220561",
+     "company": "광주신세계",
+     "stock_code": "037710"
+    },
+    {
+     "corp_code": "01262032",
+     "company": "롯데이노베이트",
+     "stock_code": "286940"
+    }
+   ]
+  },
+  {
+   "cut_off": "2023-04-06",
+   "window_start": "2021-04-06",
+   "market": "K",
+   "band": 3,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00125965",
+    "company": "케이에이치미래물산",
+    "stock_code": "111870"
+   },
+   "controls": [
+    {
+     "corp_code": "00171867",
+     "company": "에스씨디",
+     "stock_code": "042110"
+    },
+    {
+     "corp_code": "00249894",
+     "company": "테라젠이텍스",
+     "stock_code": "066700"
+    },
+    {
+     "corp_code": "00269922",
+     "company": "인바디",
+     "stock_code": "041830"
+    },
+    {
+     "corp_code": "00875237",
+     "company": "씨앤투스",
+     "stock_code": "352700"
+    }
+   ]
+  },
+  {
+   "cut_off": "2023-04-06",
+   "window_start": "2021-04-06",
+   "market": "K",
+   "band": 3,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "01097906",
+    "company": "케이에이치건설",
+    "stock_code": "226360"
+   },
+   "controls": [
+    {
+     "corp_code": "00144243",
+     "company": "유니슨",
+     "stock_code": "018000"
+    },
+    {
+     "corp_code": "00379229",
+     "company": "에스에이티",
+     "stock_code": "060540"
+    },
+    {
+     "corp_code": "00573269",
+     "company": "에스코넥",
+     "stock_code": "096630"
+    },
+    {
+     "corp_code": "00819073",
+     "company": "인크로스",
+     "stock_code": "216050"
+    }
+   ]
+  },
+  {
+   "cut_off": "2023-04-07",
+   "window_start": "2021-04-07",
+   "market": "Y",
+   "band": 3,
+   "stratum": "unfaithful_only",
+   "watch": {
+    "corp_code": "00365387",
+    "company": "AJ네트웍스",
+    "stock_code": "095570"
+   },
+   "controls": [
+    {
+     "corp_code": "00157070",
+     "company": "한국단자공업",
+     "stock_code": "025540"
+    },
+    {
+     "corp_code": "00162063",
+     "company": "한신공영",
+     "stock_code": "004960"
+    },
+    {
+     "corp_code": "01036446",
+     "company": "서연이화",
+     "stock_code": "200880"
+    },
+    {
+     "corp_code": "01276594",
+     "company": "신한알파리츠",
+     "stock_code": "293940"
+    }
+   ]
+  },
+  {
+   "cut_off": "2023-04-14",
+   "window_start": "2021-04-14",
+   "market": "Y",
+   "band": -1,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00162416",
+    "company": "한양증권",
+    "stock_code": "001750"
+   },
+   "controls": [
+    {
+     "corp_code": "00117744",
+     "company": "메리츠화재해상보험",
+     "stock_code": "000060"
+    },
+    {
+     "corp_code": "00135917",
+     "company": "한화손해보험",
+     "stock_code": "000370"
+    },
+    {
+     "corp_code": "00351418",
+     "company": "코리아오토글라스",
+     "stock_code": "152330"
+    },
+    {
+     "corp_code": "00600013",
+     "company": "맵스리얼티",
+     "stock_code": "094800"
+    }
+   ]
+  },
+  {
+   "cut_off": "2023-04-17",
+   "window_start": "2021-04-17",
+   "market": "K",
+   "band": 1,
+   "stratum": "unfaithful_only",
+   "watch": {
+    "corp_code": "00915508",
+    "company": "스퀘어텍",
+    "stock_code": "148250"
+   },
+   "controls": [
+    {
+     "corp_code": "00361169",
+     "company": "한국전자인증",
+     "stock_code": "041460"
+    },
+    {
+     "corp_code": "01037214",
+     "company": "킵스파마",
+     "stock_code": "256940"
+    },
+    {
+     "corp_code": "01196313",
+     "company": "유에스티",
+     "stock_code": "263770"
+    },
+    {
+     "corp_code": "01275665",
+     "company": "리메드",
+     "stock_code": "302550"
+    }
+   ]
+  },
+  {
+   "cut_off": "2023-04-21",
+   "window_start": "2021-04-21",
+   "market": "N",
+   "band": -1,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "01436479",
+    "company": "토마토시스템",
+    "stock_code": "393210"
+   },
+   "controls": [
+    {
+     "corp_code": "00990563",
+     "company": "피엔아이컴퍼니",
+     "stock_code": "242350"
+    },
+    {
+     "corp_code": "01051339",
+     "company": "한국비엔씨",
+     "stock_code": "226610"
+    },
+    {
+     "corp_code": "01113499",
+     "company": "아이티센피엔에스",
+     "stock_code": "232830"
+    },
+    {
+     "corp_code": "01194892",
+     "company": "알로이스",
+     "stock_code": "271400"
+    }
+   ]
+  },
+  {
+   "cut_off": "2023-04-26",
+   "window_start": "2021-04-26",
+   "market": "K",
+   "band": 2,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00291860",
+    "company": "조광아이엘아이",
+    "stock_code": "044060"
+   },
+   "controls": [
+    {
+     "corp_code": "00155638",
+     "company": "피에스텍",
+     "stock_code": "002230"
+    },
+    {
+     "corp_code": "00608440",
+     "company": "티앤엘",
+     "stock_code": "340570"
+    },
+    {
+     "corp_code": "00910840",
+     "company": "윈하이텍",
+     "stock_code": "192390"
+    },
+    {
+     "corp_code": "01214248",
+     "company": "뉴트리",
+     "stock_code": "270870"
+    }
+   ]
+  },
+  {
+   "cut_off": "2023-04-26",
+   "window_start": "2021-04-26",
+   "market": "K",
+   "band": 2,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00384948",
+    "company": "대유",
+    "stock_code": "290380"
+   },
+   "controls": [
+    {
+     "corp_code": "00187415",
+     "company": "코미팜",
+     "stock_code": "041960"
+    },
+    {
+     "corp_code": "01158553",
+     "company": "켄코아에어로스페이스",
+     "stock_code": "274090"
+    },
+    {
+     "corp_code": "01181807",
+     "company": "형지글로벌",
+     "stock_code": "308100"
+    },
+    {
+     "corp_code": "01336443",
+     "company": "디와이씨",
+     "stock_code": "310870"
+    }
+   ]
+  },
+  {
+   "cut_off": "2023-04-27",
+   "window_start": "2021-04-27",
+   "market": "K",
+   "band": 3,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00942131",
+    "company": "앤디포스",
+    "stock_code": "238090"
+   },
+   "controls": [
+    {
+     "corp_code": "00111193",
+     "company": "대양전기공업",
+     "stock_code": "108380"
+    },
+    {
+     "corp_code": "00156956",
+     "company": "한국기업평가",
+     "stock_code": "034950"
+    },
+    {
+     "corp_code": "00157539",
+     "company": "KB오토시스",
+     "stock_code": "024120"
+    },
+    {
+     "corp_code": "00228712",
+     "company": "동우팜투테이블",
+     "stock_code": "088910"
+    }
+   ]
+  },
+  {
+   "cut_off": "2023-04-28",
+   "window_start": "2021-04-28",
+   "market": "Y",
+   "band": 1,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00585219",
+    "company": "세원이앤씨",
+    "stock_code": "091090"
+   },
+   "controls": [
+    {
+     "corp_code": "00135111",
+     "company": "수산세보틱스",
+     "stock_code": "017550"
+    },
+    {
+     "corp_code": "00156691",
+     "company": "한국공항",
+     "stock_code": "005430"
+    },
+    {
+     "corp_code": "00406046",
+     "company": "HD현대마린엔진",
+     "stock_code": "071970"
+    },
+    {
+     "corp_code": "00450010",
+     "company": "씨티알모빌리티",
+     "stock_code": "308170"
+    }
+   ]
+  },
+  {
+   "cut_off": "2023-05-08",
+   "window_start": "2021-05-08",
+   "market": "Y",
+   "band": 0,
+   "stratum": "unfaithful_only",
+   "watch": {
+    "corp_code": "00791209",
+    "company": "메타케어",
+    "stock_code": "118000"
+   },
+   "controls": [
+    {
+     "corp_code": "00141626",
+     "company": "오리엔트바이오",
+     "stock_code": "002630"
+    },
+    {
+     "corp_code": "00143262",
+     "company": "우진아이엔에스",
+     "stock_code": "010400"
+    },
+    {
+     "corp_code": "00168331",
+     "company": "온타이드",
+     "stock_code": "005320"
+    },
+    {
+     "corp_code": "00796994",
+     "company": "조선선재",
+     "stock_code": "120030"
+    }
+   ]
+  },
+  {
+   "cut_off": "2023-05-10",
+   "window_start": "2021-05-10",
+   "market": "K",
+   "band": 4,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00145738",
+    "company": "이화전기공업",
+    "stock_code": "024810"
+   },
+   "controls": [
+    {
+     "corp_code": "00219440",
+     "company": "휴맥스홀딩스",
+     "stock_code": "028080"
+    },
+    {
+     "corp_code": "00397289",
+     "company": "오텍",
+     "stock_code": "067170"
+    },
+    {
+     "corp_code": "00471068",
+     "company": "덕산하이메탈",
+     "stock_code": "077360"
+    },
+    {
+     "corp_code": "00803425",
+     "company": "코리아에프티",
+     "stock_code": "123410"
+    }
+   ]
+  },
+  {
+   "cut_off": "2023-05-10",
+   "window_start": "2021-05-10",
+   "market": "K",
+   "band": 3,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00480756",
+    "company": "이트론",
+    "stock_code": "096040"
+   },
+   "controls": [
+    {
+     "corp_code": "00228536",
+     "company": "현대에버다임",
+     "stock_code": "041440"
+    },
+    {
+     "corp_code": "01014055",
+     "company": "에스트래픽",
+     "stock_code": "234300"
+    },
+    {
+     "corp_code": "01222432",
+     "company": "에스제이그룹",
+     "stock_code": "306040"
+    },
+    {
+     "corp_code": "01256864",
+     "company": "에이비엘바이오",
+     "stock_code": "298380"
+    }
+   ]
+  },
+  {
+   "cut_off": "2023-05-11",
+   "window_start": "2021-05-11",
+   "market": "Y",
+   "band": 4,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00258801",
+    "company": "카카오",
+    "stock_code": "035720"
+   },
+   "controls": [
+    {
+     "corp_code": "00101220",
+     "company": "KG케미칼",
+     "stock_code": "001390"
+    },
+    {
+     "corp_code": "00106623",
+     "company": "현대위아",
+     "stock_code": "011210"
+    },
+    {
+     "corp_code": "00173874",
+     "company": "넥센타이어",
+     "stock_code": "002350"
+    },
+    {
+     "corp_code": "00413046",
+     "company": "셀트리온",
+     "stock_code": "068270"
+    }
+   ]
+  },
+  {
+   "cut_off": "2023-05-16",
+   "window_start": "2021-05-16",
+   "market": "Y",
+   "band": 1,
+   "stratum": "unfaithful_only",
+   "watch": {
+    "corp_code": "00106119",
+    "company": "금양",
+    "stock_code": "001570"
+   },
+   "controls": [
+    {
+     "corp_code": "00109806",
+     "company": "삼일씨엔에스",
+     "stock_code": "004440"
+    },
+    {
+     "corp_code": "00116301",
+     "company": "NI스틸",
+     "stock_code": "008260"
+    },
+    {
+     "corp_code": "00350312",
+     "company": "HDC랩스",
+     "stock_code": "039570"
+    },
+    {
+     "corp_code": "01108099",
+     "company": "현대코퍼레이션홀딩스",
+     "stock_code": "227840"
+    }
+   ]
+  },
+  {
+   "cut_off": "2023-05-17",
+   "window_start": "2021-05-17",
+   "market": "Y",
+   "band": 0,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00164706",
+    "company": "현대약품",
+    "stock_code": "004310"
+   },
+   "controls": [
+    {
+     "corp_code": "00103662",
+     "company": "광명전기",
+     "stock_code": "017040"
+    },
+    {
+     "corp_code": "00109161",
+     "company": "태경케미컬",
+     "stock_code": "006890"
+    },
+    {
+     "corp_code": "00115384",
+     "company": "동방아그로",
+     "stock_code": "007590"
+    },
+    {
+     "corp_code": "00122825",
+     "company": "프리티",
+     "stock_code": "006490"
+    }
+   ]
+  },
+  {
+   "cut_off": "2023-05-18",
+   "window_start": "2021-05-18",
+   "market": "K",
+   "band": 2,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00660121",
+    "company": "디에이테크놀로지",
+    "stock_code": "196490"
+   },
+   "controls": [
+    {
+     "corp_code": "00454937",
+     "company": "덕신이피씨",
+     "stock_code": "090410"
+    },
+    {
+     "corp_code": "00491415",
+     "company": "인포바인",
+     "stock_code": "115310"
+    },
+    {
+     "corp_code": "00533924",
+     "company": "이브이첨단소재",
+     "stock_code": "131400"
+    },
+    {
+     "corp_code": "01136348",
+     "company": "나무AX",
+     "stock_code": "242040"
+    }
+   ]
+  },
+  {
+   "cut_off": "2023-06-02",
+   "window_start": "2021-06-02",
+   "market": "Y",
+   "band": 2,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00480950",
+    "company": "이아이디",
+    "stock_code": "093230"
+   },
+   "controls": [
+    {
+     "corp_code": "00122898",
+     "company": "벽산",
+     "stock_code": "007210"
+    },
+    {
+     "corp_code": "00125743",
+     "company": "현대비앤지스틸",
+     "stock_code": "004560"
+    },
+    {
+     "corp_code": "00153339",
+     "company": "태경산업",
+     "stock_code": "015890"
+    },
+    {
+     "corp_code": "00583442",
+     "company": "노루페인트",
+     "stock_code": "090350"
+    }
+   ]
+  },
+  {
+   "cut_off": "2023-06-07",
+   "window_start": "2021-06-07",
+   "market": "K",
+   "band": 0,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00185505",
+    "company": "제일바이오",
+    "stock_code": "052670"
+   },
+   "controls": [
+    {
+     "corp_code": "00305570",
+     "company": "코스리거글로벌",
+     "stock_code": "043710"
+    },
+    {
+     "corp_code": "00351375",
+     "company": "뉴보텍",
+     "stock_code": "060260"
+    },
+    {
+     "corp_code": "00490090",
+     "company": "이지케어텍",
+     "stock_code": "099750"
+    },
+    {
+     "corp_code": "01174038",
+     "company": "자비스",
+     "stock_code": "254120"
+    }
+   ]
+  },
+  {
+   "cut_off": "2023-06-07",
+   "window_start": "2021-06-07",
+   "market": "N",
+   "band": -1,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "01343735",
+    "company": "데이드림엔터테인먼트",
+    "stock_code": "348840"
+   },
+   "controls": [
+    {
+     "corp_code": "00878517",
+     "company": "에스케이씨에스",
+     "stock_code": "224020"
+    },
+    {
+     "corp_code": "01267958",
+     "company": "프로티아",
+     "stock_code": "303360"
+    },
+    {
+     "corp_code": "01336735",
+     "company": "펨토바이오메드",
+     "stock_code": "327610"
+    },
+    {
+     "corp_code": "01344363",
+     "company": "다원넥스뷰",
+     "stock_code": "323350"
+    }
+   ]
+  },
+  {
+   "cut_off": "2023-06-08",
+   "window_start": "2021-06-08",
+   "market": "Y",
+   "band": 0,
+   "stratum": "unfaithful_only",
+   "watch": {
+    "corp_code": "00652423",
+    "company": "인바이오젠",
+    "stock_code": "101140"
+   },
+   "controls": [
+    {
+     "corp_code": "00121288",
+     "company": "모나미",
+     "stock_code": "005360"
+    },
+    {
+     "corp_code": "00126414",
+     "company": "삼성제약",
+     "stock_code": "001360"
+    },
+    {
+     "corp_code": "00129271",
+     "company": "삼화전기",
+     "stock_code": "009470"
+    },
+    {
+     "corp_code": "00138057",
+     "company": "써니전자",
+     "stock_code": "004770"
+    }
+   ]
+  },
+  {
+   "cut_off": "2023-06-13",
+   "window_start": "2021-06-13",
+   "market": "K",
+   "band": 4,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00447609",
+    "company": "비에이치",
+    "stock_code": "090460"
+   },
+   "controls": [
+    {
+     "corp_code": "00172680",
+     "company": "동국산업",
+     "stock_code": "005160"
+    },
+    {
+     "corp_code": "00531014",
+     "company": "유진테크",
+     "stock_code": "084370"
+    },
+    {
+     "corp_code": "01109539",
+     "company": "와이씨",
+     "stock_code": "232140"
+    },
+    {
+     "corp_code": "01135941",
+     "company": "원익IPS",
+     "stock_code": "240810"
+    }
+   ]
+  },
+  {
+   "cut_off": "2023-06-23",
+   "window_start": "2021-06-23",
+   "market": "Y",
+   "band": 4,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00159023",
+    "company": "SK텔레콤",
+    "stock_code": "017670"
+   },
+   "controls": [
+    {
+     "corp_code": "00120076",
+     "company": "LX인터내셔널",
+     "stock_code": "001120"
+    },
+    {
+     "corp_code": "00141529",
+     "company": "오뚜기",
+     "stock_code": "007310"
+    },
+    {
+     "corp_code": "00164609",
+     "company": "에이치디현대미포",
+     "stock_code": "010620"
+    },
+    {
+     "corp_code": "00164788",
+     "company": "현대모비스",
+     "stock_code": "012330"
+    }
+   ]
+  },
+  {
+   "cut_off": "2023-06-23",
+   "window_start": "2021-06-23",
+   "market": "Y",
+   "band": 4,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00181712",
+    "company": "SK",
+    "stock_code": "034730"
+   },
+   "controls": [
+    {
+     "corp_code": "00126186",
+     "company": "삼성에스디에스",
+     "stock_code": "018260"
+    },
+    {
+     "corp_code": "00126478",
+     "company": "삼성중공업",
+     "stock_code": "010140"
+    },
+    {
+     "corp_code": "00160588",
+     "company": "한화",
+     "stock_code": "000880"
+    },
+    {
+     "corp_code": "00303873",
+     "company": "CJ CGV",
+     "stock_code": "079160"
+    }
+   ]
+  },
+  {
+   "cut_off": "2023-06-28",
+   "window_start": "2021-06-28",
+   "market": "K",
+   "band": 4,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00299464",
+    "company": "초록뱀미디어",
+    "stock_code": "047820"
+   },
+   "controls": [
+    {
+     "corp_code": "00139719",
+     "company": "와이지-원",
+     "stock_code": "019210"
+    },
+    {
+     "corp_code": "00155212",
+     "company": "포스코DX",
+     "stock_code": "022100"
+    },
+    {
+     "corp_code": "00441304",
+     "company": "가온그룹",
+     "stock_code": "078890"
+    },
+    {
+     "corp_code": "00486097",
+     "company": "KT나스미디어",
+     "stock_code": "089600"
+    }
+   ]
+  },
+  {
+   "cut_off": "2023-06-30",
+   "window_start": "2021-06-30",
+   "market": "Y",
+   "band": 0,
+   "stratum": "unfaithful_only",
+   "watch": {
+    "corp_code": "00141626",
+    "company": "오리엔트바이오",
+    "stock_code": "002630"
+   },
+   "controls": [
+    {
+     "corp_code": "00127255",
+     "company": "삼영",
+     "stock_code": "003720"
+    },
+    {
+     "corp_code": "00132725",
+     "company": "SB성보",
+     "stock_code": "003080"
+    },
+    {
+     "corp_code": "00173795",
+     "company": "신흥",
+     "stock_code": "004080"
+    },
+    {
+     "corp_code": "00796994",
+     "company": "조선선재",
+     "stock_code": "120030"
+    }
+   ]
+  },
+  {
+   "cut_off": "2023-07-05",
+   "window_start": "2021-07-05",
+   "market": "Y",
+   "band": 0,
+   "stratum": "unfaithful_only",
+   "watch": {
+    "corp_code": "00134176",
+    "company": "세우글로벌",
+    "stock_code": "013000"
+   },
+   "controls": [
+    {
+     "corp_code": "00123781",
+     "company": "부국철강",
+     "stock_code": "026940"
+    },
+    {
+     "corp_code": "00129271",
+     "company": "삼화전기",
+     "stock_code": "009470"
+    },
+    {
+     "corp_code": "00162072",
+     "company": "한신기계공업",
+     "stock_code": "011700"
+    },
+    {
+     "corp_code": "01035289",
+     "company": "제이케이리버스톤자기관리부동산투자회사",
+     "stock_code": "204210"
+    }
+   ]
+  },
+  {
+   "cut_off": "2023-07-06",
+   "window_start": "2021-07-06",
+   "market": "K",
+   "band": 0,
+   "stratum": "unfaithful_only",
+   "watch": {
+    "corp_code": "01359815",
+    "company": "한울반도체",
+    "stock_code": "320000"
+   },
+   "controls": [
+    {
+     "corp_code": "00537832",
+     "company": "푸른로보틱스",
+     "stock_code": "094940"
+    },
+    {
+     "corp_code": "00783246",
+     "company": "글로벌에스엠",
+     "stock_code": "900070"
+    },
+    {
+     "corp_code": "00938688",
+     "company": "SBI핀테크솔루션즈",
+     "stock_code": "950110"
+    },
+    {
+     "corp_code": "01160512",
+     "company": "헝셩그룹",
+     "stock_code": "900270"
+    }
+   ]
+  },
+  {
+   "cut_off": "2023-07-10",
+   "window_start": "2021-07-10",
+   "market": "Y",
+   "band": 3,
+   "stratum": "unfaithful_only",
+   "watch": {
+    "corp_code": "01319899",
+    "company": "SK바이오사이언스",
+    "stock_code": "302440"
+   },
+   "controls": [
+    {
+     "corp_code": "00132637",
+     "company": "동원시스템즈",
+     "stock_code": "014820"
+    },
+    {
+     "corp_code": "00157070",
+     "company": "한국단자공업",
+     "stock_code": "025540"
+    },
+    {
+     "corp_code": "00160843",
+     "company": "DB하이텍",
+     "stock_code": "000990"
+    },
+    {
+     "corp_code": "01276594",
+     "company": "신한알파리츠",
+     "stock_code": "293940"
+    }
+   ]
+  },
+  {
+   "cut_off": "2023-07-19",
+   "window_start": "2021-07-19",
+   "market": "Y",
+   "band": 3,
+   "stratum": "unfaithful_only",
+   "watch": {
+    "corp_code": "00129679",
+    "company": "녹십자",
+    "stock_code": "006280"
+   },
+   "controls": [
+    {
+     "corp_code": "00103006",
+     "company": "고려제강",
+     "stock_code": "002240"
+    },
+    {
+     "corp_code": "00104388",
+     "company": "국도화학",
+     "stock_code": "007690"
+    },
+    {
+     "corp_code": "00108241",
+     "company": "농심",
+     "stock_code": "004370"
+    },
+    {
+     "corp_code": "00134963",
+     "company": "송원산업",
+     "stock_code": "004430"
+    }
+   ]
+  },
+  {
+   "cut_off": "2023-07-21",
+   "window_start": "2021-07-21",
+   "market": "N",
+   "band": -1,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "01203507",
+    "company": "에스엠비나",
+    "stock_code": "299670"
+   },
+   "controls": [
+    {
+     "corp_code": "01026616",
+     "company": "지구홀딩스",
+     "stock_code": "221800"
+    },
+    {
+     "corp_code": "01067242",
+     "company": "비엘사이언스",
+     "stock_code": "228180"
+    },
+    {
+     "corp_code": "01138993",
+     "company": "원바이오젠",
+     "stock_code": "278380"
+    },
+    {
+     "corp_code": "01181940",
+     "company": "아이엘사이언스",
+     "stock_code": "122050"
+    }
+   ]
+  },
+  {
+   "cut_off": "2023-08-01",
+   "window_start": "2021-08-01",
+   "market": "K",
+   "band": 4,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00158325",
+    "company": "NICE평가정보",
+    "stock_code": "030190"
+   },
+   "controls": [
+    {
+     "corp_code": "00176516",
+     "company": "금화피에스시",
+     "stock_code": "036190"
+    },
+    {
+     "corp_code": "00219848",
+     "company": "서희건설",
+     "stock_code": "035890"
+    },
+    {
+     "corp_code": "00271501",
+     "company": "코아시아",
+     "stock_code": "045970"
+    },
+    {
+     "corp_code": "00838005",
+     "company": "서진시스템",
+     "stock_code": "178320"
+    }
+   ]
+  },
+  {
+   "cut_off": "2023-08-16",
+   "window_start": "2021-08-16",
+   "market": "Y",
+   "band": 1,
+   "stratum": "unfaithful_only",
+   "watch": {
+    "corp_code": "00120872",
+    "company": "MH머트리얼즈",
+    "stock_code": "001080"
+   },
+   "controls": [
+    {
+     "corp_code": "00135111",
+     "company": "수산세보틱스",
+     "stock_code": "017550"
+    },
+    {
+     "corp_code": "00163196",
+     "company": "한일철강",
+     "stock_code": "002220"
+    },
+    {
+     "corp_code": "00390055",
+     "company": "종근당바이오",
+     "stock_code": "063160"
+    },
+    {
+     "corp_code": "00939687",
+     "company": "동일고무벨트",
+     "stock_code": "163560"
+    }
+   ]
+  },
+  {
+   "cut_off": "2023-08-16",
+   "window_start": "2021-08-16",
+   "market": "K",
+   "band": 3,
+   "stratum": "unfaithful_only",
+   "watch": {
+    "corp_code": "00164618",
+    "company": "현대사료",
+    "stock_code": "016790"
+   },
+   "controls": [
+    {
+     "corp_code": "00240857",
+     "company": "바이오스마트",
+     "stock_code": "038460"
+    },
+    {
+     "corp_code": "00364467",
+     "company": "드림어스컴퍼니",
+     "stock_code": "060570"
+    },
+    {
+     "corp_code": "00475985",
+     "company": "시너지이노베이션",
+     "stock_code": "048870"
+    },
+    {
+     "corp_code": "01139035",
+     "company": "티에스아이",
+     "stock_code": "277880"
+    }
+   ]
+  },
+  {
+   "cut_off": "2023-08-16",
+   "window_start": "2021-08-16",
+   "market": "K",
+   "band": 2,
+   "stratum": "unfaithful_only",
+   "watch": {
+    "corp_code": "00982023",
+    "company": "실리콘투",
+    "stock_code": "257720"
+   },
+   "controls": [
+    {
+     "corp_code": "00128175",
+     "company": "원익큐브",
+     "stock_code": "014190"
+    },
+    {
+     "corp_code": "00867849",
+     "company": "오파스넷",
+     "stock_code": "173130"
+    },
+    {
+     "corp_code": "01065679",
+     "company": "이노인스트루먼트",
+     "stock_code": "215790"
+    },
+    {
+     "corp_code": "01136348",
+     "company": "나무AX",
+     "stock_code": "242040"
+    }
+   ]
+  },
+  {
+   "cut_off": "2023-08-23",
+   "window_start": "2021-08-23",
+   "market": "Y",
+   "band": 3,
+   "stratum": "unfaithful_only",
+   "watch": {
+    "corp_code": "00161426",
+    "company": "한미사이언스",
+    "stock_code": "008930"
+   },
+   "controls": [
+    {
+     "corp_code": "00132354",
+     "company": "쿠쿠홀딩스",
+     "stock_code": "192400"
+    },
+    {
+     "corp_code": "00132637",
+     "company": "동원시스템즈",
+     "stock_code": "014820"
+    },
+    {
+     "corp_code": "00234412",
+     "company": "신세계인터내셔날",
+     "stock_code": "031430"
+    },
+    {
+     "corp_code": "00260408",
+     "company": "팜스코",
+     "stock_code": "036580"
+    }
+   ]
+  },
+  {
+   "cut_off": "2023-08-23",
+   "window_start": "2021-08-23",
+   "market": "Y",
+   "band": 3,
+   "stratum": "unfaithful_only",
+   "watch": {
+    "corp_code": "00828497",
+    "company": "한미약품",
+    "stock_code": "128940"
+   },
+   "controls": [
+    {
+     "corp_code": "00104388",
+     "company": "국도화학",
+     "stock_code": "007690"
+    },
+    {
+     "corp_code": "00113234",
+     "company": "대한제당",
+     "stock_code": "001790"
+    },
+    {
+     "corp_code": "00219097",
+     "company": "BGF",
+     "stock_code": "027410"
+    },
+    {
+     "corp_code": "00412597",
+     "company": "현대홈쇼핑",
+     "stock_code": "057050"
+    }
+   ]
+  },
+  {
+   "cut_off": "2023-08-23",
+   "window_start": "2021-08-23",
+   "market": "K",
+   "band": 1,
+   "stratum": "unfaithful_only",
+   "watch": {
+    "corp_code": "01068658",
+    "company": "선샤인푸드",
+    "stock_code": "217620"
+   },
+   "controls": [
+    {
+     "corp_code": "00339072",
+     "company": "팬스타엔터프라이즈",
+     "stock_code": "054300"
+    },
+    {
+     "corp_code": "00579971",
+     "company": "칩스앤미디어",
+     "stock_code": "094360"
+    },
+    {
+     "corp_code": "01014718",
+     "company": "제노코",
+     "stock_code": "361390"
+    },
+    {
+     "corp_code": "01230255",
+     "company": "한울앤제주",
+     "stock_code": "276730"
+    }
+   ]
+  },
+  {
+   "cut_off": "2023-08-23",
+   "window_start": "2021-08-23",
+   "market": "K",
+   "band": 0,
+   "stratum": "unfaithful_only",
+   "watch": {
+    "corp_code": "01139266",
+    "company": "로스웰",
+    "stock_code": "900260"
+   },
+   "controls": [
+    {
+     "corp_code": "00305570",
+     "company": "코스리거글로벌",
+     "stock_code": "043710"
+    },
+    {
+     "corp_code": "00788737",
+     "company": "이퓨쳐",
+     "stock_code": "134060"
+    },
+    {
+     "corp_code": "01109955",
+     "company": "링크제니시스",
+     "stock_code": "219420"
+    },
+    {
+     "corp_code": "01267222",
+     "company": "에피소드컴퍼니",
+     "stock_code": "317530"
+    }
+   ]
+  },
+  {
+   "cut_off": "2023-09-07",
+   "window_start": "2021-09-07",
+   "market": "K",
+   "band": 0,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00863038",
+    "company": "캐리",
+    "stock_code": "313760"
+   },
+   "controls": [
+    {
+     "corp_code": "00373571",
+     "company": "스타코링크",
+     "stock_code": "060240"
+    },
+    {
+     "corp_code": "00962922",
+     "company": "팬젠",
+     "stock_code": "222110"
+    },
+    {
+     "corp_code": "01118281",
+     "company": "타임X AI",
+     "stock_code": "304840"
+    },
+    {
+     "corp_code": "01336762",
+     "company": "스피어",
+     "stock_code": "347700"
+    }
+   ]
+  },
+  {
+   "cut_off": "2023-10-05",
+   "window_start": "2021-10-05",
+   "market": "Y",
+   "band": 3,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00149804",
+    "company": "디와이에이",
+    "stock_code": "002880"
+   },
+   "controls": [
+    {
+     "corp_code": "00115612",
+     "company": "동부건설",
+     "stock_code": "005960"
+    },
+    {
+     "corp_code": "00156488",
+     "company": "휴스틸",
+     "stock_code": "005010"
+    },
+    {
+     "corp_code": "00587466",
+     "company": "KPX홀딩스",
+     "stock_code": "092230"
+    },
+    {
+     "corp_code": "01009789",
+     "company": "코스맥스",
+     "stock_code": "192820"
+    }
+   ]
+  },
+  {
+   "cut_off": "2023-10-10",
+   "window_start": "2021-10-10",
+   "market": "K",
+   "band": 2,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "01274310",
+    "company": "이오플로우",
+    "stock_code": "294090"
+   },
+   "controls": [
+    {
+     "corp_code": "00153278",
+     "company": "서연탑메탈",
+     "stock_code": "019770"
+    },
+    {
+     "corp_code": "00265041",
+     "company": "삼양케이씨아이",
+     "stock_code": "036670"
+    },
+    {
+     "corp_code": "00532855",
+     "company": "한국유니온제약",
+     "stock_code": "080720"
+    },
+    {
+     "corp_code": "00975290",
+     "company": "에이스토리",
+     "stock_code": "241840"
+    }
+   ]
+  },
+  {
+   "cut_off": "2023-10-18",
+   "window_start": "2021-10-18",
+   "market": "K",
+   "band": -1,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00136642",
+    "company": "에스유앤피",
+    "stock_code": "019590"
+   },
+   "controls": [
+    {
+     "corp_code": "00176835",
+     "company": "NH농우바이오",
+     "stock_code": "054050"
+    },
+    {
+     "corp_code": "00304915",
+     "company": "코리아에셋투자증권",
+     "stock_code": "190650"
+    },
+    {
+     "corp_code": "00540340",
+     "company": "코리아센터",
+     "stock_code": "290510"
+    },
+    {
+     "corp_code": "01267958",
+     "company": "프로티아",
+     "stock_code": "303360"
+    }
+   ]
+  },
+  {
+   "cut_off": "2023-10-23",
+   "window_start": "2021-10-23",
+   "market": "Y",
+   "band": 2,
+   "stratum": "unfaithful_only",
+   "watch": {
+    "corp_code": "00103592",
+    "company": "광동제약",
+    "stock_code": "009290"
+   },
+   "controls": [
+    {
+     "corp_code": "00101488",
+     "company": "경동나비엔",
+     "stock_code": "009450"
+    },
+    {
+     "corp_code": "00117300",
+     "company": "TCC스틸",
+     "stock_code": "002710"
+    },
+    {
+     "corp_code": "00166315",
+     "company": "화신",
+     "stock_code": "010690"
+    },
+    {
+     "corp_code": "01168383",
+     "company": "일동제약",
+     "stock_code": "249420"
+    }
+   ]
+  },
+  {
+   "cut_off": "2023-10-26",
+   "window_start": "2021-10-26",
+   "market": "K",
+   "band": 4,
+   "stratum": "unfaithful_only",
+   "watch": {
+    "corp_code": "00541349",
+    "company": "셀트리온제약",
+    "stock_code": "068760"
+   },
+   "controls": [
+    {
+     "corp_code": "00125646",
+     "company": "삼목에스폼",
+     "stock_code": "018310"
+    },
+    {
+     "corp_code": "00131504",
+     "company": "서한",
+     "stock_code": "011370"
+    },
+    {
+     "corp_code": "00153375",
+     "company": "태광",
+     "stock_code": "023160"
+    },
+    {
+     "corp_code": "00309831",
+     "company": "알에프텍",
+     "stock_code": "061040"
+    }
+   ]
+  },
+  {
+   "cut_off": "2023-10-26",
+   "window_start": "2021-10-26",
+   "market": "K",
+   "band": 4,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "01175499",
+    "company": "큐에이드",
+    "stock_code": "377460"
+   },
+   "controls": [
+    {
+     "corp_code": "00130763",
+     "company": "서울반도체",
+     "stock_code": "046890"
+    },
+    {
+     "corp_code": "00200275",
+     "company": "YTN",
+     "stock_code": "040300"
+    },
+    {
+     "corp_code": "00364403",
+     "company": "쏠리드",
+     "stock_code": "050890"
+    },
+    {
+     "corp_code": "00883980",
+     "company": "아이디스",
+     "stock_code": "143160"
+    }
+   ]
+  },
+  {
+   "cut_off": "2023-10-30",
+   "window_start": "2021-10-30",
+   "market": "Y",
+   "band": 2,
+   "stratum": "unfaithful_only",
+   "watch": {
+    "corp_code": "00103042",
+    "company": "케이씨티시",
+    "stock_code": "009070"
+   },
+   "controls": [
+    {
+     "corp_code": "00127167",
+     "company": "삼영무역",
+     "stock_code": "002810"
+    },
+    {
+     "corp_code": "00361008",
+     "company": "한화엔진",
+     "stock_code": "082740"
+    },
+    {
+     "corp_code": "00414601",
+     "company": "유니퀘스트",
+     "stock_code": "077500"
+    },
+    {
+     "corp_code": "00415628",
+     "company": "세진중공업",
+     "stock_code": "075580"
+    }
+   ]
+  },
+  {
+   "cut_off": "2023-11-02",
+   "window_start": "2021-11-02",
+   "market": "K",
+   "band": 0,
+   "stratum": "unfaithful_only",
+   "watch": {
+    "corp_code": "00972293",
+    "company": "파멥신",
+    "stock_code": "208340"
+   },
+   "controls": [
+    {
+     "corp_code": "00373571",
+     "company": "스타코링크",
+     "stock_code": "060240"
+    },
+    {
+     "corp_code": "00956028",
+     "company": "엑세스바이오",
+     "stock_code": "950130"
+    },
+    {
+     "corp_code": "01359736",
+     "company": "프로이천",
+     "stock_code": "321260"
+    },
+    {
+     "corp_code": "01366000",
+     "company": "태성",
+     "stock_code": "323280"
+    }
+   ]
+  },
+  {
+   "cut_off": "2023-11-06",
+   "window_start": "2021-11-06",
+   "market": "K",
+   "band": 1,
+   "stratum": "unfaithful_only",
+   "watch": {
+    "corp_code": "01230255",
+    "company": "한울앤제주",
+    "stock_code": "276730"
+   },
+   "controls": [
+    {
+     "corp_code": "00405719",
+     "company": "아이크래프트",
+     "stock_code": "052460"
+    },
+    {
+     "corp_code": "00629212",
+     "company": "딜리",
+     "stock_code": "131180"
+    },
+    {
+     "corp_code": "01310773",
+     "company": "엔시스",
+     "stock_code": "333620"
+    },
+    {
+     "corp_code": "01394669",
+     "company": "누보",
+     "stock_code": "332290"
+    }
+   ]
+  },
+  {
+   "cut_off": "2023-11-20",
+   "window_start": "2021-11-20",
+   "market": "N",
+   "band": -1,
+   "stratum": "unfaithful_only",
+   "watch": {
+    "corp_code": "01695498",
+    "company": "이브이파킹서비스",
+    "stock_code": "419700"
+   },
+   "controls": [
+    {
+     "corp_code": "00580180",
+     "company": "포인트엔지니어링",
+     "stock_code": "176560"
+    },
+    {
+     "corp_code": "01026616",
+     "company": "지구홀딩스",
+     "stock_code": "221800"
+    },
+    {
+     "corp_code": "01113277",
+     "company": "인프라웨어테크놀러지",
+     "stock_code": "247300"
+    },
+    {
+     "corp_code": "01119387",
+     "company": "이에스산업",
+     "stock_code": "241510"
+    }
+   ]
+  },
+  {
+   "cut_off": "2023-11-28",
+   "window_start": "2021-11-28",
+   "market": "Y",
+   "band": 3,
+   "stratum": "unfaithful_only",
+   "watch": {
+    "corp_code": "01316254",
+    "company": "HS효성첨단소재",
+    "stock_code": "298050"
+   },
+   "controls": [
+    {
+     "corp_code": "00128971",
+     "company": "디엘건설",
+     "stock_code": "001880"
+    },
+    {
+     "corp_code": "00166227",
+     "company": "화승인더스트리",
+     "stock_code": "006060"
+    },
+    {
+     "corp_code": "00367844",
+     "company": "자이에스앤디",
+     "stock_code": "317400"
+    },
+    {
+     "corp_code": "01415892",
+     "company": "제이알글로벌리츠",
+     "stock_code": "348950"
+    }
+   ]
+  },
+  {
+   "cut_off": "2023-11-30",
+   "window_start": "2021-11-30",
+   "market": "K",
+   "band": 1,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "01036367",
+    "company": "아크솔루션스",
+    "stock_code": "203690"
+   },
+   "controls": [
+    {
+     "corp_code": "01165155",
+     "company": "모비스",
+     "stock_code": "250060"
+    },
+    {
+     "corp_code": "01166109",
+     "company": "예선테크",
+     "stock_code": "250930"
+    },
+    {
+     "corp_code": "01261644",
+     "company": "레인보우로보틱스",
+     "stock_code": "277810"
+    },
+    {
+     "corp_code": "01311310",
+     "company": "지아이텍",
+     "stock_code": "382480"
+    }
+   ]
+  },
+  {
+   "cut_off": "2023-12-13",
+   "window_start": "2021-12-13",
+   "market": "K",
+   "band": 4,
+   "stratum": "severe",
+   "watch": {
+    "corp_code": "00155212",
+    "company": "포스코DX",
+    "stock_code": "022100"
+   },
+   "controls": [
+    {
+     "corp_code": "00178790",
+     "company": "동양이엔피",
+     "stock_code": "079960"
+    },
+    {
+     "corp_code": "00220686",
+     "company": "에스피지",
+     "stock_code": "058610"
+    },
+    {
+     "corp_code": "00563545",
+     "company": "두산테스나",
+     "stock_code": "131970"
+    },
+    {
+     "corp_code": "01078178",
+     "company": "RFHIC",
+     "stock_code": "218410"
+    }
+   ]
+  },
+  {
+   "cut_off": "2023-12-26",
+   "window_start": "2021-12-26",
+   "market": "Y",
+   "band": 0,
+   "stratum": "unfaithful_only",
+   "watch": {
+    "corp_code": "00118521",
+    "company": "진원생명과학",
+    "stock_code": "011000"
+   },
+   "controls": [
+    {
+     "corp_code": "00136457",
+     "company": "SH에너지화학",
+     "stock_code": "002360"
+    },
+    {
+     "corp_code": "00146542",
+     "company": "일정실업",
+     "stock_code": "008500"
+    },
+    {
+     "corp_code": "00173795",
+     "company": "신흥",
+     "stock_code": "004080"
+    },
+    {
+     "corp_code": "00469799",
+     "company": "이엔플러스",
+     "stock_code": "074610"
+    }
+   ]
+  }
+ ]
+}

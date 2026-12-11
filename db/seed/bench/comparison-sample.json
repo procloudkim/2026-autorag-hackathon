@@ -1,0 +1,397 @@
+{
+ "seed": 4002,
+ "earliest": "2023-01-01",
+ "look_back_days": 730,
+ "pairs": [
+  {
+   "cut_off": "2023-12-13",
+   "watch": {
+    "corp_code": "00155212",
+    "company": "포스코DX",
+    "stock_code": "022100"
+   },
+   "control": {
+    "corp_code": "01267684",
+    "company": "쿠쿠홈시스",
+    "stock_code": "284740"
+   }
+  },
+  {
+   "cut_off": "2023-06-08",
+   "watch": {
+    "corp_code": "00652423",
+    "company": "인바이오젠",
+    "stock_code": "101140"
+   },
+   "control": {
+    "corp_code": "00171265",
+    "company": "파라다이스",
+    "stock_code": "034230"
+   }
+  },
+  {
+   "cut_off": "2023-06-23",
+   "watch": {
+    "corp_code": "00159023",
+    "company": "SK텔레콤",
+    "stock_code": "017670"
+   },
+   "control": {
+    "corp_code": "00255619",
+    "company": "강원랜드",
+    "stock_code": "035250"
+   }
+  },
+  {
+   "cut_off": "2023-10-05",
+   "watch": {
+    "corp_code": "00149804",
+    "company": "디와이에이",
+    "stock_code": "002880"
+   },
+   "control": {
+    "corp_code": "00113508",
+    "company": "노루홀딩스",
+    "stock_code": "000320"
+   }
+  },
+  {
+   "cut_off": "2023-08-16",
+   "watch": {
+    "corp_code": "00120872",
+    "company": "MH머트리얼즈",
+    "stock_code": "001080"
+   },
+   "control": {
+    "corp_code": "00105271",
+    "company": "케이씨씨",
+    "stock_code": "002380"
+   }
+  },
+  {
+   "cut_off": "2023-05-10",
+   "watch": {
+    "corp_code": "00145738",
+    "company": "이화전기공업",
+    "stock_code": "024810"
+   },
+   "control": {
+    "corp_code": "00136341",
+    "company": "신성통상",
+    "stock_code": "005390"
+   }
+  },
+  {
+   "cut_off": "2023-03-24",
+   "watch": {
+    "corp_code": "00910947",
+    "company": "바다로19호선박투자회사",
+    "stock_code": "155900"
+   },
+   "control": {
+    "corp_code": "00219440",
+    "company": "휴맥스홀딩스",
+    "stock_code": "028080"
+   }
+  },
+  {
+   "cut_off": "2023-11-02",
+   "watch": {
+    "corp_code": "00972293",
+    "company": "파멥신",
+    "stock_code": "208340"
+   },
+   "control": {
+    "corp_code": "00109453",
+    "company": "케이조선",
+    "stock_code": "067250"
+   }
+  },
+  {
+   "cut_off": "2023-08-23",
+   "watch": {
+    "corp_code": "00161426",
+    "company": "한미사이언스",
+    "stock_code": "008930"
+   },
+   "control": {
+    "corp_code": "00135962",
+    "company": "신라교역",
+    "stock_code": "004970"
+   }
+  },
+  {
+   "cut_off": "2023-07-21",
+   "watch": {
+    "corp_code": "01203507",
+    "company": "에스엠비나",
+    "stock_code": "299670"
+   },
+   "control": {
+    "corp_code": "01712485",
+    "company": "코오롱모빌리티그룹",
+    "stock_code": "450140"
+   }
+  },
+  {
+   "cut_off": "2023-08-23",
+   "watch": {
+    "corp_code": "01139266",
+    "company": "로스웰",
+    "stock_code": "900260"
+   },
+   "control": {
+    "corp_code": "00297448",
+    "company": "플래스크",
+    "stock_code": "041590"
+   }
+  },
+  {
+   "cut_off": "2023-08-16",
+   "watch": {
+    "corp_code": "00104519",
+    "company": "국보",
+    "stock_code": "001140"
+   },
+   "control": {
+    "corp_code": "00165361",
+    "company": "휴코드홀딩스",
+    "stock_code": "036840"
+   }
+  },
+  {
+   "cut_off": "2023-06-02",
+   "watch": {
+    "corp_code": "00480950",
+    "company": "이아이디",
+    "stock_code": "093230"
+   },
+   "control": {
+    "corp_code": "00104102",
+    "company": "우리종합금융",
+    "stock_code": "010050"
+   }
+  },
+  {
+   "cut_off": "2023-01-17",
+   "watch": {
+    "corp_code": "00203290",
+    "company": "콜마홀딩스",
+    "stock_code": "024720"
+   },
+   "control": {
+    "corp_code": "00816544",
+    "company": "토니모리",
+    "stock_code": "214420"
+   }
+  },
+  {
+   "cut_off": "2023-10-17",
+   "watch": {
+    "corp_code": "00945208",
+    "company": "더미동",
+    "stock_code": "161570"
+   },
+   "control": {
+    "corp_code": "01276327",
+    "company": "위지윅스튜디오",
+    "stock_code": "299900"
+   }
+  },
+  {
+   "cut_off": "2023-03-08",
+   "watch": {
+    "corp_code": "00255105",
+    "company": "케이바이오랩스",
+    "stock_code": "038530"
+   },
+   "control": {
+    "corp_code": "00808022",
+    "company": "메지온",
+    "stock_code": "140410"
+   }
+  },
+  {
+   "cut_off": "2023-08-01",
+   "watch": {
+    "corp_code": "00158325",
+    "company": "NICE평가정보",
+    "stock_code": "030190"
+   },
+   "control": {
+    "corp_code": "00107987",
+    "company": "남해화학",
+    "stock_code": "025860"
+   }
+  },
+  {
+   "cut_off": "2023-03-31",
+   "watch": {
+    "corp_code": "00161781",
+    "company": "아난티",
+    "stock_code": "025980"
+   },
+   "control": {
+    "corp_code": "01566248",
+    "company": "에코프로에이치엔",
+    "stock_code": "383310"
+   }
+  },
+  {
+   "cut_off": "2023-08-16",
+   "watch": {
+    "corp_code": "00164618",
+    "company": "현대사료",
+    "stock_code": "016790"
+   },
+   "control": {
+    "corp_code": "00523936",
+    "company": "HB솔루션",
+    "stock_code": "297890"
+   }
+  },
+  {
+   "cut_off": "2023-04-07",
+   "watch": {
+    "corp_code": "00365387",
+    "company": "AJ네트웍스",
+    "stock_code": "095570"
+   },
+   "control": {
+    "corp_code": "00111111",
+    "company": "대양금속",
+    "stock_code": "009190"
+   }
+  },
+  {
+   "cut_off": "2023-03-03",
+   "watch": {
+    "corp_code": "00378220",
+    "company": "버킷스튜디오",
+    "stock_code": "066410"
+   },
+   "control": {
+    "corp_code": "00989664",
+    "company": "코아스템켐온",
+    "stock_code": "166480"
+   }
+  },
+  {
+   "cut_off": "2023-08-23",
+   "watch": {
+    "corp_code": "01068658",
+    "company": "선샤인푸드",
+    "stock_code": "217620"
+   },
+   "control": {
+    "corp_code": "00232317",
+    "company": "지오엠씨",
+    "stock_code": "033030"
+   }
+  },
+  {
+   "cut_off": "2023-04-06",
+   "watch": {
+    "corp_code": "01097906",
+    "company": "케이에이치건설",
+    "stock_code": "226360"
+   },
+   "control": {
+    "corp_code": "00516246",
+    "company": "알에프세미",
+    "stock_code": "096610"
+   }
+  },
+  {
+   "cut_off": "2023-03-13",
+   "watch": {
+    "corp_code": "00111810",
+    "company": "대웅",
+    "stock_code": "003090"
+   },
+   "control": {
+    "corp_code": "00144818",
+    "company": "유유제약",
+    "stock_code": "000220"
+   }
+  },
+  {
+   "cut_off": "2023-09-11",
+   "watch": {
+    "corp_code": "00111218",
+    "company": "KD",
+    "stock_code": "044180"
+   },
+   "control": {
+    "corp_code": "00874803",
+    "company": "AP위성",
+    "stock_code": "211270"
+   }
+  },
+  {
+   "cut_off": "2023-06-22",
+   "watch": {
+    "corp_code": "00111704",
+    "company": "한화오션",
+    "stock_code": "042660"
+   },
+   "control": {
+    "corp_code": "00983271",
+    "company": "NHN",
+    "stock_code": "181710"
+   }
+  },
+  {
+   "cut_off": "2023-06-07",
+   "watch": {
+    "corp_code": "01343735",
+    "company": "데이드림엔터테인먼트",
+    "stock_code": "348840"
+   },
+   "control": {
+    "corp_code": "00807397",
+    "company": "코이즈",
+    "stock_code": "121850"
+   }
+  },
+  {
+   "cut_off": "2023-12-08",
+   "watch": {
+    "corp_code": "00156859",
+    "company": "다올투자증권",
+    "stock_code": "030210"
+   },
+   "control": {
+    "corp_code": "00305668",
+    "company": "새론오토모티브",
+    "stock_code": "075180"
+   }
+  },
+  {
+   "cut_off": "2023-03-13",
+   "watch": {
+    "corp_code": "00427483",
+    "company": "대웅제약",
+    "stock_code": "069620"
+   },
+   "control": {
+    "corp_code": "00107613",
+    "company": "이수페타시스",
+    "stock_code": "007660"
+   }
+  },
+  {
+   "cut_off": "2023-01-27",
+   "watch": {
+    "corp_code": "01318933",
+    "company": "지니틱스",
+    "stock_code": "303030"
+   },
+   "control": {
+    "corp_code": "01201590",
+    "company": "에브리봇",
+    "stock_code": "270660"
+   }
+  }
+ ]
+}

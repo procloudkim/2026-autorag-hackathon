@@ -1,0 +1,111 @@
+{
+  "snapshot": "3e82bb99f9cb3b5a57f3591c446d08801bca58638f09e1532559c5180ab0cbac",
+  "utc": "2026-12-10T06:50:08.562035+00:00",
+  "budget": 4,
+  "cases": [
+    {
+      "company": "신라젠",
+      "cutoff": "2019-07-10",
+      "documents": 9,
+      "allowed_spans": 41,
+      "gold": [
+        "KIND-20190319002301-20C",
+        "KIND-20190319002301-4"
+      ],
+      "b0": [
+        "DART-20190319000619-e2-86764b68d17a-6300",
+        "KIND-20190319002301-20C",
+        "DART-20190319000619-e2-86764b68d17a-900",
+        "DART-20190621900608-e0-5bdec35e3289-0"
+      ],
+      "e1": [
+        "DART-20190321901014-SETTLEMENT",
+        "KIND-20190319002301-20C",
+        "KIND-20190319002301-4",
+        "DART-20190319000619-INDEX-TITLE"
+      ],
+      "seeds": [
+        "DART-20190319000619-e2-86764b68d17a-6300",
+        "DART-20190319000619-e2-86764b68d17a-900",
+        "KIND-20190319002301-20C",
+        "DART-20190321901014-e0-3df06e526596-0"
+      ],
+      "method": [
+        "minsync-bm25"
+      ],
+      "b0_gold": 1,
+      "e1_gold": 2,
+      "b0_complete": false,
+      "e1_complete": true
+    },
+    {
+      "company": "태영건설",
+      "cutoff": "2023-06-30",
+      "documents": 9,
+      "allowed_spans": 56,
+      "gold": [
+        "KIS-rs20230616-39-p2"
+      ],
+      "b0": [
+        "DART-20230515001380-e44-621b69f4a7fd-3600",
+        "DART-20230515001380-e44-621b69f4a7fd-8100",
+        "KIS-rs20230616-39-p2",
+        "DART-20230515001380-e44-621b69f4a7fd-2700"
+      ],
+      "e1": [
+        "DART-20230515001380-INDEX-TITLE",
+        "DART-20230515001380-e44-621b69f4a7fd-15300",
+        "DART-20230515001380-e44-621b69f4a7fd-3600",
+        "DART-20230628800056-INDEX-TITLE"
+      ],
+      "seeds": [
+        "DART-20230515001380-e44-621b69f4a7fd-15300",
+        "DART-20230515001380-e44-621b69f4a7fd-3600",
+        "DART-20230628800056-e0-25577afc6717-0",
+        "DART-20230530800498-e0-40f0329c7535-0"
+      ],
+      "method": [
+        "minsync-bm25"
+      ],
+      "b0_gold": 1,
+      "e1_gold": 0,
+      "b0_complete": true,
+      "e1_complete": false
+    },
+    {
+      "company": "영풍제지",
+      "cutoff": "2023-08-31",
+      "documents": 9,
+      "allowed_spans": 38,
+      "gold": [
+        "DART-20230818000424-COVER",
+        "DART-20230818000424-PLEDGE"
+      ],
+      "b0": [
+        "DART-20230810800824-e0-8061ecf681f3-0",
+        "DART-20230511800711-e0-113f65bf3648-0",
+        "DART-20230515002891-e18-f5397117729c-0",
+        "DART-20230712000492-e20-f5397117729c-0"
+      ],
+      "e1": [
+        "DART-20230818000424-COVER",
+        "DART-20230818000424-PLEDGE",
+        "DART-20230810800824-INDEX-TITLE",
+        "DART-20230810800824-e0-8061ecf681f3-0"
+      ],
+      "seeds": [
+        "DART-20230810800824-e0-8061ecf681f3-0",
+        "DART-20230810800824-LOAN-MITIGATION",
+        "DART-20230818000424-PLEDGE",
+        "DART-20230511800711-e0-113f65bf3648-0"
+      ],
+      "method": [
+        "minsync-bm25"
+      ],
+      "b0_gold": 0,
+      "e1_gold": 2,
+      "b0_complete": false,
+      "e1_complete": true
+    }
+  ]
+}

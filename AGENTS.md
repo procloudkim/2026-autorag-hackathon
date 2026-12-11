@@ -6,7 +6,7 @@ AX-BASE WSL의 `~/autorag-hackathon`에서 기능별 TDD와 [환경 체크리스
 
 사용자가 GitHub 저장소, GitHub Pages 데모와 Vercel 분석 앱의 공개 및 갱신을 승인했습니다. 공개 앱의 분석 서버는 WSL에서 실행해요. 공개 대상, 실제 모델 역할과 화면별 범위는 [공개 아키텍처 결정](docs/adr/0008-vercel-public-analysis.md)과 [공개 안내 기준](docs/adr/0009-public-entry-points-and-evidence.md)을 따릅니다. 감사 캔버스는 로컬에 보관합니다.
 
-Git 발행 담당자 한 명이 `procloudkim/2026-autorag-hackathon`의 승인된 소스를 커밋하고, CI 검증 후 병합해요. 개발자는 담당 파일만 편집합니다. GitHub 및 파일 삭제 커밋과 강제 푸시는 금지합니다. 키와 개인정보를 보호하고, 공식 폼 작성과 제출은 사용자가 맡습니다.
+Git 발행 담당자 한 명이 `procloudkim/2026-autorag-hackathon`의 승인된 소스를 커밋하고, CI 검증 후 병합해요. 개발자는 담당 파일만 편집합니다. 개발자와 스킬은 작업 브랜치에 로컬 커밋까지 할 수 있고, 푸시와 병합은 발행 담당자만 합니다. GitHub 및 파일 삭제 커밋과 강제 푸시는 금지합니다. 키와 개인정보를 보호하고, 공식 폼 작성과 제출은 사용자가 맡습니다.
 
 **Product=RiskGraph.** 사용자의 최종 결정에 따라 `PRD.md`의 금융 사례, 사례별 분석 기준일, 시연과 평가 지표를 유지합니다. 1억 건은 MVP 필수 제약에서 해제됐습니다. Windows 브라우저에서 확인한 공유 대화는 웹 ChatGPT의 ChangeLens 추천으로 끝났고, 채택 답변과 RiskGraph 언급은 없습니다. 사용자가 별도로 제공한 RiskGraph PRD와 ChangeLens 참고 원문(`.scratch/control/changelens-original.txt`)의 적용 범위는 `.scratch/control/context-applied.md`에 기록합니다.
 

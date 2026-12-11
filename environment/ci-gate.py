@@ -40,9 +40,18 @@ def main():
             findings.extend(violations(path))
     if findings:
         raise SystemExit("\n".join(findings))
+    if "--static" in sys.argv[1:]:
+        return
     for args in [["-m", "pytest", "-q", "-p", "no:cacheprovider"],
                  ["db/scripts/smoke.py", "duckdb"], ["db/scripts/smoke.py", "neo4j"]]:
-        subprocess.run([sys.executable, "-B", *args], cwd=ROOT, check=True)
+        try:
+            subprocess.run([sys.executable, "-B", *args], cwd=ROOT, check=True)
+        except subprocess.CalledProcessError:
+            if args[-1] == "neo4j":
+                # A stopped container looks the same as a missing one, and it does not come back when Docker restarts.
+                print("Neo4j did not answer. Start it with `docker compose up -d neo4j`, wait for it to be healthy, and rerun.",
+                      file=sys.stderr)
+            raise
 
 
 if __name__ == "__main__":

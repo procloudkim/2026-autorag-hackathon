@@ -1,0 +1,73 @@
+{
+  "run": "fact-eval",
+  "generated": {
+    "questions": 300,
+    "top1": 267,
+    "top3": 287,
+    "value_correct": 267,
+    "single_value": 165,
+    "unanswered": 0
+  },
+  "over_time": {
+    "pairs": 357,
+    "before_correct": 357,
+    "after_correct": 357
+  },
+  "set_a": [
+    {
+      "id": "A11",
+      "values": [
+        13256667
+      ],
+      "source": [
+        "DART-20230818000424"
+      ],
+      "passed": true
+    },
+    {
+      "id": "A12",
+      "values": [
+        12791667
+      ],
+      "source": [
+        "DART-20230706000443"
+      ],
+      "passed": true
+    },
+    {
+      "id": "A16",
+      "values": [
+        5089947
+      ],
+      "source": [
+        "DART-20230725000371"
+      ],
+      "passed": true
+    },
+    {
+      "id": "A17",
+      "values": [
+        5089957
+      ],
+      "source": [
+        "DART-20230822000285"
+      ],
+      "passed": true
+    }
+  ],
+  "reworded": {
+    "questions": 100,
+    "top1": 38,
+    "top3": 62,
+    "value_correct": 38,
+    "single_value": 24,
+    "unanswered": 0
+  },
+  "reworded_examples": [
+    "NHN KCP가 다른 회사의 채무를 보증하기로 한 기간은 언제 시작하나요?",
+    "동국제강(주) 공개매수 신고서에 나온 해당 임원의 임기는 언제 끝나나요?",
+    "인포마크가 매도하는 전환사채의 액면 금액은 얼마인가요?",
+    "(주)아이윈의 기존 미상환 전환사채를 주식으로 바꾸면 발행 가능한 주식은 몇 주인가요?",
+    "동국씨엠(주) 공개매수설명서에 나온 토지·건물·설비 등 유형 자산의 장부 금액은 얼마인가요?"
+  ]
+}

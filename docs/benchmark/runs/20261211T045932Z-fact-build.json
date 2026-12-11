@@ -1,0 +1,105 @@
+{
+  "run": "fact-build",
+  "commit_base": "94dbb92",
+  "corpus": "corpus-b (2023-08-11..2023-08-24, ownership forms excluded)",
+  "documents": 1148,
+  "not_fetched": 8,
+  "tables": 6061,
+  "rows": 40071,
+  "unread_rows": 4252,
+  "row_coverage": 0.8939,
+  "facts": 49378,
+  "numeric_facts": 12773,
+  "dated_facts": 4995,
+  "documents_without_facts": 8,
+  "check_failures": {
+    "correction": 12
+  },
+  "seconds": 48,
+  "forms": [
+    {
+      "form": "주요사항보고서",
+      "documents": 166,
+      "facts": 14934,
+      "unread_rows": 1951,
+      "rows": 14180
+    },
+    {
+      "form": "단일판매ㆍ공급계약체결",
+      "documents": 155,
+      "facts": 3930,
+      "unread_rows": 0,
+      "rows": 3841
+    },
+    {
+      "form": "기업설명회개최",
+      "documents": 125,
+      "facts": 1615,
+      "unread_rows": 0,
+      "rows": 1629
+    },
+    {
+      "form": "타인에대한채무보증결정",
+      "documents": 74,
+      "facts": 8789,
+      "unread_rows": 0,
+      "rows": 3471
+    },
+    {
+      "form": "주주총회소집결의",
+      "documents": 37,
+      "facts": 767,
+      "unread_rows": 0,
+      "rows": 590
+    },
+    {
+      "form": "전환가액의조정",
+      "documents": 35,
+      "facts": 394,
+      "unread_rows": 36,
+      "rows": 463
+    },
+    {
+      "form": "임시주주총회결과",
+      "documents": 31,
+      "facts": 545,
+      "unread_rows": 6,
+      "rows": 295
+    },
+    {
+      "form": "전환청구권행사",
+      "documents": 28,
+      "facts": 186,
+      "unread_rows": 75,
+      "rows": 345
+    },
+    {
+      "form": "타법인주식및출자증권취득결정",
+      "documents": 25,
+      "facts": 1658,
+      "unread_rows": 0,
+      "rows": 1007
+    },
+    {
+      "form": "투자판단관련주요경영사항",
+      "documents": 23,
+      "facts": 203,
+      "unread_rows": 0,
+      "rows": 203
+    },
+    {
+      "form": "전환사채발행후만기전사채취득",
+      "documents": 22,
+      "facts": 336,
+      "unread_rows": 0,
+      "rows": 358
+    },
+    {
+      "form": "최대주주변경을수반하는주식담보제공계약체결",
+      "documents": 20,
+      "facts": 1294,
+      "unread_rows": 101,
+      "rows": 1018
+    }
+  ]
+}
