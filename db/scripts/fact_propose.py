@@ -13,7 +13,7 @@ import fact_build  # noqa: E402
 from riskgraph.adapters.openai_proposal import propose  # noqa: E402
 from riskgraph.adapters.qwen import read_private  # noqa: E402
 from riskgraph.domain.fact_proposal import offered  # noqa: E402
-from riskgraph.domain.table_facts import unread_rows  # noqa: E402
+from riskgraph.domain.table_facts import personal, unread_rows  # noqa: E402
 
 CACHE = ROOT / ".scratch/bench/proposals"
 # Assumed upper-bound prices in USD per million tokens (input, output). The real bill is on the provider's
@@ -34,7 +34,7 @@ def main():
     key = read_private(Path.home() / ".config/riskgraph/openai.key").strip()
     CACHE.mkdir(parents=True, exist_ok=True)
     usages = [table["usage"] for path in CACHE.glob("*.json") for table in json.loads(path.read_text(encoding="utf-8")).values()]
-    asked = failed = skipped = 0
+    asked = failed = skipped = withheld = 0
     raw = bench_corpus.WORK / "raw"
     for row in bench_corpus.selected(bench_corpus.index_rows()):
         archive, target = raw / f"{row['receipt_no']}.zip", CACHE / f"{row['receipt_no']}.json"
@@ -46,11 +46,14 @@ def main():
             if not unread or str(number) in saved:
                 continue
             cells = offered(table)
+            if any(personal(cell["text"], cell["text"]) for cell in cells.values()):
+                withheld += 1  # a table that names or could reach a person is not sent to an outside service
+                continue
             if len(cells) > LARGEST:
                 skipped += 1
                 continue
             if spent(usages) >= args.budget or (args.limit is not None and asked >= args.limit):
-                print(json.dumps({"asked": asked, "failed": failed, "skipped_large": skipped, "assumed_usd": round(spent(usages), 2),
+                print(json.dumps({"asked": asked, "failed": failed, "skipped_large": skipped, "withheld_personal": withheld, "assumed_usd": round(spent(usages), 2),
                                   "stopped": True}))
                 return
             proposals, usage = propose(key, cells, unread)
@@ -61,7 +64,7 @@ def main():
                 continue  # not cached, so the next run asks again
             saved[str(number)] = {"proposals": proposals, "usage": usage}
             target.write_text(json.dumps(saved, ensure_ascii=False), encoding="utf-8")
-    print(json.dumps({"asked": asked, "failed": failed, "skipped_large": skipped, "assumed_usd": round(spent(usages), 2), "stopped": False}))
+    print(json.dumps({"asked": asked, "failed": failed, "skipped_large": skipped, "withheld_personal": withheld, "assumed_usd": round(spent(usages), 2), "stopped": False}))
 
 
 if __name__ == "__main__":

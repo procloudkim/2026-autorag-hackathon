@@ -17,6 +17,7 @@ def test_generated_questions_and_corrections_are_scored_from_the_database(tmp_pa
     scored = fact_eval.generated(tmp_path / "facts.duckdb", 3)
     assert scored["questions"] == 3 and scored["top3"] == 3 and scored["unanswered"] == 0
     assert fact_eval.over_time(tmp_path / "facts.duckdb") == {"pairs": 1, "before_correct": 1, "after_correct": 1}
+    assert fact_eval.links(tmp_path / "facts.duckdb") == {"comparable": 1, "agree": 1}
 
 
 def test_set_a_number_questions_are_answered_by_lookup(tmp_path):

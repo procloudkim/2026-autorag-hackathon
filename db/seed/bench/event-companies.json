@@ -1,13 +1,14 @@
 {
- "01277928": {
-  "company": "한국제7호기업인수목적",
-  "stock_code": "291210",
+ "00125725": {
+  "company": "디모아",
+  "stock_code": "016670",
   "first_event_day": "2021-01-04",
+  "left_censored": false,
   "events": {
    "delisting_cause": {
     "day": "2021-01-04",
-    "receipt_no": "20210104900778",
-    "title": "주권매매거래정지(상장폐지 사유발생)"
+    "receipt_no": "20210104900043",
+    "title": "주권매매거래정지(상장적격성 실질심사 대상 (사유발생))"
    }
   }
  },
@@ -15,21 +16,22 @@
   "company": "코원플레이",
   "stock_code": "056000",
   "first_event_day": "2021-01-04",
+  "left_censored": false,
   "events": {
    "rumour_halt": {
     "day": "2021-01-04",
     "receipt_no": "20210104900108",
     "title": "주권매매거래정지(풍문 또는 보도 관련)"
    },
+   "delisting_cause": {
+    "day": "2021-01-04",
+    "receipt_no": "20210104900649",
+    "title": "주권매매거래정지기간변경(상장적격성 실질심사 대상(사유발생))"
+   },
    "unfaithful_disclosure": {
     "day": "2021-01-05",
     "receipt_no": "20210105900775",
     "title": "불성실공시법인지정(공시변경 2건)"
-   },
-   "delisting_cause": {
-    "day": "2021-01-05",
-    "receipt_no": "20210105900490",
-    "title": "기타시장안내(상장적격성 실질심사 대상결정 기한 안내)"
    },
    "rehabilitation": {
     "day": "2021-10-21",
@@ -40,18 +42,11 @@
     "day": "2022-12-30",
     "receipt_no": "20221230900655",
     "title": "주권매매거래정지(투자자 보호)"
-   }
-  }
- },
- "00125725": {
-  "company": "디모아",
-  "stock_code": "016670",
-  "first_event_day": "2021-01-04",
-  "events": {
-   "delisting_cause": {
-    "day": "2021-01-04",
-    "receipt_no": "20210104900664",
-    "title": "기타시장안내(상장적격성 실질심사 대상결정 기한 안내)"
+   },
+   "delisting_decision": {
+    "day": "2022-12-30",
+    "receipt_no": "20221230900656",
+    "title": "기타경영사항(자율공시)(상장폐지결정 효력정지 가처분 신청)"
    }
   }
  },
@@ -59,6 +54,7 @@
   "company": "상보",
   "stock_code": "027580",
   "first_event_day": "2021-01-05",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2021-01-05",
@@ -71,6 +67,7 @@
   "company": "화신테크",
   "stock_code": "086250",
   "first_event_day": "2021-01-06",
+  "left_censored": false,
   "events": {
    "embezzlement": {
     "day": "2021-01-06",
@@ -84,8 +81,13 @@
    },
    "rehabilitation": {
     "day": "2021-04-30",
-    "receipt_no": "20210430900827",
-    "title": "주권매매거래정지기간변경(파산신청)"
+    "receipt_no": "20210430900432",
+    "title": "파산신청"
+   },
+   "delisting_decision": {
+    "day": "2021-06-02",
+    "receipt_no": "20210602900537",
+    "title": "기타경영사항(자율공시)(상장폐지결정 효력정지 가처분신청)"
    },
    "investor_protection_halt": {
     "day": "2021-06-02",
@@ -98,16 +100,17 @@
   "company": "티티씨디펜스",
   "stock_code": "309900",
   "first_event_day": "2021-01-08",
+  "left_censored": false,
   "events": {
-   "delisting_cause": {
-    "day": "2021-01-08",
-    "receipt_no": "20210108600927",
-    "title": "기타시장안내(상장적격성 실질심사 사유 발생 안내)"
-   },
    "rehabilitation": {
     "day": "2021-01-08",
-    "receipt_no": "20210108600928",
-    "title": "주권매매거래정지기간변경(회생절차 개시신청)"
+    "receipt_no": "20210108000934",
+    "title": "주요사항보고서(회생절차개시신청)"
+   },
+   "delisting_decision": {
+    "day": "2022-02-25",
+    "receipt_no": "20220225601263",
+    "title": "기타주요경영사항(자율공시)(상장폐지결정 효력정지 가처분신청)"
    },
    "investor_protection_halt": {
     "day": "2022-02-25",
@@ -116,23 +119,17 @@
    }
   }
  },
- "00122339": {
-  "company": "이매진아시아",
-  "stock_code": "036260",
-  "first_event_day": "2021-01-08",
-  "events": {
-   "investor_protection_halt": {
-    "day": "2021-01-08",
-    "receipt_no": "20210108900870",
-    "title": "주권매매거래정지(투자자 보호)"
-   }
-  }
- },
  "00235147": {
   "company": "에이팸",
   "stock_code": "073070",
   "first_event_day": "2021-01-08",
+  "left_censored": false,
   "events": {
+   "delisting_decision": {
+    "day": "2021-01-08",
+    "receipt_no": "20210108900604",
+    "title": "기타경영사항(자율공시)(상장폐지결정 등 효력정지 가처분신청)"
+   },
    "investor_protection_halt": {
     "day": "2021-01-08",
     "receipt_no": "20210108900616",
@@ -140,15 +137,477 @@
    }
   }
  },
+ "00122339": {
+  "company": "이매진아시아",
+  "stock_code": "036260",
+  "first_event_day": "2021-01-08",
+  "left_censored": false,
+  "events": {
+   "delisting_decision": {
+    "day": "2021-01-08",
+    "receipt_no": "20210108900863",
+    "title": "기타경영사항(자율공시)(상장폐지결정등 효력정지 가처분신청)"
+   },
+   "investor_protection_halt": {
+    "day": "2021-01-08",
+    "receipt_no": "20210108900870",
+    "title": "주권매매거래정지(투자자 보호)"
+   }
+  }
+ },
+ "00116426": {
+  "company": "이렘",
+  "stock_code": "009730",
+  "first_event_day": "2021-01-12",
+  "left_censored": true,
+  "events": {
+   "delisting_cause": {
+    "day": "2021-01-12",
+    "receipt_no": "20210112900529",
+    "title": "주권매매거래정지기간변경(상장폐지 사유 발생)"
+   },
+   "rehabilitation": {
+    "day": "2021-09-02",
+    "receipt_no": "20210902900446",
+    "title": "주권매매거래정지기간변경(회생절차 개시신청)"
+   }
+  }
+ },
+ "00923899": {
+  "company": "참존글로벌",
+  "stock_code": "158310",
+  "first_event_day": "2021-01-13",
+  "left_censored": false,
+  "events": {
+   "rehabilitation": {
+    "day": "2021-01-13",
+    "receipt_no": "20210113900243",
+    "title": "[기재정정]회생절차개시결정"
+   },
+   "delisting_cause": {
+    "day": "2021-02-15",
+    "receipt_no": "20210215901248",
+    "title": "내부결산시점관리종목지정ㆍ형식적상장폐지ㆍ상장적격성실질심사사유발생"
+   },
+   "embezzlement": {
+    "day": "2021-05-13",
+    "receipt_no": "20210513900750",
+    "title": "횡령ㆍ배임혐의진행사항"
+   },
+   "delisting_decision": {
+    "day": "2022-08-23",
+    "receipt_no": "20220823900381",
+    "title": "기타경영사항(자율공시)(상장폐지결정 등 효력정지 가처분 신청)"
+   },
+   "investor_protection_halt": {
+    "day": "2022-08-23",
+    "receipt_no": "20220823900393",
+    "title": "주권매매거래정지(투자자 보호)"
+   }
+  }
+ },
+ "00201432": {
+  "company": "비츠로시스",
+  "stock_code": "054220",
+  "first_event_day": "2021-01-18",
+  "left_censored": true,
+  "events": {
+   "embezzlement": {
+    "day": "2021-01-18",
+    "receipt_no": "20210118900428",
+    "title": "[기재정정]횡령ㆍ배임혐의진행사항(재기수사명령)"
+   },
+   "delisting_cause": {
+    "day": "2021-02-16",
+    "receipt_no": "20210216900986",
+    "title": "주권매매거래정지기간변경(상장폐지 사유 발생)"
+   }
+  }
+ },
+ "00806972": {
+  "company": "매직마이크로",
+  "stock_code": "127160",
+  "first_event_day": "2021-01-18",
+  "left_censored": false,
+  "events": {
+   "rehabilitation": {
+    "day": "2021-01-18",
+    "receipt_no": "20210118900676",
+    "title": "파산신청"
+   },
+   "delisting_cause": {
+    "day": "2021-01-28",
+    "receipt_no": "20210128900805",
+    "title": "주권매매거래정지기간변경(상장적격성 실질심사 대상(사유발생))"
+   },
+   "unfaithful_disclosure": {
+    "day": "2021-06-25",
+    "receipt_no": "20210625900531",
+    "title": "불성실공시법인지정(공시불이행 2건, 공시번복 1건)"
+   },
+   "delisting_decision": {
+    "day": "2022-06-08",
+    "receipt_no": "20220608900452",
+    "title": "기타경영사항(자율공시)(상장폐지결정 효력정지 가처분 신청)"
+   },
+   "investor_protection_halt": {
+    "day": "2022-06-08",
+    "receipt_no": "20220608900461",
+    "title": "주권매매거래정지(투자자보호)"
+   }
+  }
+ },
+ "00670085": {
+  "company": "엘아이에스",
+  "stock_code": "138690",
+  "first_event_day": "2021-01-19",
+  "left_censored": false,
+  "events": {
+   "unfaithful_disclosure": {
+    "day": "2021-01-19",
+    "receipt_no": "20210119900579",
+    "title": "불성실공시법인지정(공시불이행)"
+   },
+   "rumour_halt": {
+    "day": "2022-06-16",
+    "receipt_no": "20220616900515",
+    "title": "주권매매거래정지(풍문 또는 보도 관련)"
+   },
+   "rehabilitation": {
+    "day": "2022-06-21",
+    "receipt_no": "20220621000508",
+    "title": "주요사항보고서(회생절차개시신청)"
+   },
+   "delisting_cause": {
+    "day": "2022-09-06",
+    "receipt_no": "20220906900551",
+    "title": "주권매매거래정지기간변경(상장적격성 실질심사 대상(사유발생))"
+   },
+   "embezzlement": {
+    "day": "2023-01-10",
+    "receipt_no": "20230110900201",
+    "title": "횡령ㆍ배임사실확인"
+   }
+  }
+ },
+ "00126380": {
+  "company": "삼성전자",
+  "stock_code": "005930",
+  "first_event_day": "2021-01-20",
+  "left_censored": false,
+  "events": {
+   "embezzlement": {
+    "day": "2021-01-20",
+    "receipt_no": "20210120800650",
+    "title": "횡령ㆍ배임사실확인"
+   }
+  }
+ },
+ "01075126": {
+  "company": "한국첨단솔루션",
+  "stock_code": "223310",
+  "first_event_day": "2021-01-20",
+  "left_censored": false,
+  "events": {
+   "unfaithful_disclosure": {
+    "day": "2021-01-20",
+    "receipt_no": "20210120900554",
+    "title": "불성실공시법인지정(공시번복)"
+   },
+   "embezzlement": {
+    "day": "2021-04-20",
+    "receipt_no": "20210420900257",
+    "title": "횡령ㆍ배임혐의진행사항"
+   },
+   "delisting_cause": {
+    "day": "2021-06-08",
+    "receipt_no": "20210608900493",
+    "title": "주권매매거래정지기간변경(상장폐지 사유 발생)"
+   }
+  }
+ },
+ "00496225": {
+  "company": "이엠네트웍스",
+  "stock_code": "087730",
+  "first_event_day": "2021-01-20",
+  "left_censored": true,
+  "events": {
+   "rehabilitation": {
+    "day": "2021-01-20",
+    "receipt_no": "20210120900700",
+    "title": "주권매매거래정지기간변경(회생절차 개시결정)"
+   },
+   "delisting_cause": {
+    "day": "2021-02-16",
+    "receipt_no": "20210216900955",
+    "title": "내부결산시점관리종목지정ㆍ형식적상장폐지ㆍ상장적격성실질심사사유발생"
+   },
+   "delisting_decision": {
+    "day": "2021-06-29",
+    "receipt_no": "20210629900719",
+    "title": "기타경영사항(자율공시)(상장폐지결정효력정지 가처분신청)"
+   },
+   "investor_protection_halt": {
+    "day": "2021-06-29",
+    "receipt_no": "20210629900727",
+    "title": "주권매매거래정지(투자자 보호)"
+   },
+   "embezzlement": {
+    "day": "2021-09-28",
+    "receipt_no": "20210928900145",
+    "title": "횡령ㆍ배임혐의발생"
+   }
+  }
+ },
+ "00531917": {
+  "company": "톱텍",
+  "stock_code": "108230",
+  "first_event_day": "2021-01-22",
+  "left_censored": true,
+  "events": {
+   "embezzlement": {
+    "day": "2021-01-22",
+    "receipt_no": "20210122900478",
+    "title": "횡령ㆍ배임혐의진행사항"
+   }
+  }
+ },
+ "00660033": {
+  "company": "씨엔플러스",
+  "stock_code": "115530",
+  "first_event_day": "2021-01-22",
+  "left_censored": false,
+  "events": {
+   "unfaithful_disclosure": {
+    "day": "2021-01-22",
+    "receipt_no": "20210122900573",
+    "title": "불성실공시법인지정(공시불이행 2건)"
+   },
+   "delisting_cause": {
+    "day": "2021-03-30",
+    "receipt_no": "20210330902453",
+    "title": "주권매매거래정지기간변경(상장폐지 사유 발생)"
+   },
+   "report_not_filed": {
+    "day": "2021-04-07",
+    "receipt_no": "20210407900838",
+    "title": "주권매매거래정지기간변경(사업보고서 미제출)"
+   }
+  }
+ },
+ "00136448": {
+  "company": "신신제약",
+  "stock_code": "002800",
+  "first_event_day": "2021-01-22",
+  "left_censored": false,
+  "events": {
+   "unfaithful_disclosure": {
+    "day": "2021-01-22",
+    "receipt_no": "20210122900643",
+    "title": "불성실공시법인지정(공시번복)"
+   }
+  }
+ },
+ "00766106": {
+  "company": "엣지파운드리",
+  "stock_code": "105550",
+  "first_event_day": "2021-01-22",
+  "left_censored": false,
+  "events": {
+   "unfaithful_disclosure": {
+    "day": "2021-01-22",
+    "receipt_no": "20210122900694",
+    "title": "불성실공시법인지정(공시번복)"
+   }
+  }
+ },
+ "01091382": {
+  "company": "세토피아",
+  "stock_code": "222810",
+  "first_event_day": "2021-01-25",
+  "left_censored": false,
+  "events": {
+   "delisting_cause": {
+    "day": "2021-01-25",
+    "receipt_no": "20210125900941",
+    "title": "내부결산시점관리종목지정ㆍ형식적상장폐지ㆍ상장적격성실질심사사유발생"
+   },
+   "unfaithful_disclosure": {
+    "day": "2023-08-14",
+    "receipt_no": "20230814902847",
+    "title": "불성실공시법인지정(공시번복)"
+   }
+  }
+ },
+ "00194275": {
+  "company": "코너스톤네트웍스",
+  "stock_code": "033110",
+  "first_event_day": "2021-01-26",
+  "left_censored": false,
+  "events": {
+   "rehabilitation": {
+    "day": "2021-01-26",
+    "receipt_no": "20210126000365",
+    "title": "주요사항보고서(회생절차개시신청)"
+   },
+   "delisting_cause": {
+    "day": "2021-03-16",
+    "receipt_no": "20210316902181",
+    "title": "내부결산시점관리종목지정ㆍ형식적상장폐지ㆍ상장적격성실질심사사유발생"
+   },
+   "delisting_decision": {
+    "day": "2021-05-31",
+    "receipt_no": "20210531900527",
+    "title": "기타경영사항(자율공시)(상장폐지결정등 효력정지 가처분신청)"
+   },
+   "investor_protection_halt": {
+    "day": "2021-05-31",
+    "receipt_no": "20210531900562",
+    "title": "주권매매거래정지(투자자 보호)"
+   }
+  }
+ },
+ "00145437": {
+  "company": "아센디오",
+  "stock_code": "012170",
+  "first_event_day": "2021-01-26",
+  "left_censored": false,
+  "events": {
+   "unfaithful_disclosure": {
+    "day": "2021-01-26",
+    "receipt_no": "20210126800537",
+    "title": "불성실공시법인지정"
+   }
+  }
+ },
+ "00249441": {
+  "company": "씨씨에스",
+  "stock_code": "066790",
+  "first_event_day": "2021-01-26",
+  "left_censored": true,
+  "events": {
+   "embezzlement": {
+    "day": "2021-01-26",
+    "receipt_no": "20210126900486",
+    "title": "횡령ㆍ배임혐의진행사항"
+   }
+  }
+ },
+ "00657987": {
+  "company": "KX",
+  "stock_code": "122450",
+  "first_event_day": "2021-01-26",
+  "left_censored": false,
+  "events": {
+   "unfaithful_disclosure": {
+    "day": "2021-01-26",
+    "receipt_no": "20210126900705",
+    "title": "불성실공시법인지정(공시불이행)"
+   }
+  }
+ },
+ "01148909": {
+  "company": "휴럼",
+  "stock_code": "284420",
+  "first_event_day": "2021-01-27",
+  "left_censored": false,
+  "events": {
+   "investor_protection_halt": {
+    "day": "2021-01-27",
+    "receipt_no": "20210127600074",
+    "title": "주권매매거래정지(투자자 보호)"
+   }
+  }
+ },
+ "00300557": {
+  "company": "위니아",
+  "stock_code": "071460",
+  "first_event_day": "2021-01-27",
+  "left_censored": false,
+  "events": {
+   "rumour_halt": {
+    "day": "2021-01-27",
+    "receipt_no": "20210127900016",
+    "title": "주권매매거래정지(풍문 또는 보도 관련)"
+   },
+   "accounting_violation": {
+    "day": "2021-01-27",
+    "receipt_no": "20210127900578",
+    "title": "회계처리기준위반행위로인한증권선물위원회의검찰고발등"
+   },
+   "delisting_cause": {
+    "day": "2021-01-27",
+    "receipt_no": "20210127900621",
+    "title": "주권매매거래정지기간변경(상장적격성 실질심사 대상(사유발생))"
+   },
+   "rehabilitation": {
+    "day": "2023-10-05",
+    "receipt_no": "20231005000002",
+    "title": "주요사항보고서(회생절차개시신청)"
+   },
+   "unfaithful_disclosure": {
+    "day": "2023-12-26",
+    "receipt_no": "20231226900799",
+    "title": "불성실공시법인지정(공시불이행)"
+   }
+  }
+ },
+ "00402110": {
+  "company": "시큐브",
+  "stock_code": "131090",
+  "first_event_day": "2021-01-27",
+  "left_censored": false,
+  "events": {
+   "rumour_halt": {
+    "day": "2021-01-27",
+    "receipt_no": "20210127900017",
+    "title": "주권매매거래정지(풍문 또는 보도 관련)"
+   },
+   "accounting_violation": {
+    "day": "2021-01-27",
+    "receipt_no": "20210127900480",
+    "title": "회계처리기준위반행위로인한증권선물위원회의검찰고발등"
+   },
+   "delisting_cause": {
+    "day": "2021-01-27",
+    "receipt_no": "20210127900486",
+    "title": "주권매매거래정지기간변경(상장적격성 실질심사 대상(사유발생))"
+   }
+  }
+ },
+ "01144569": {
+  "company": "피엔티엠에스",
+  "stock_code": "257370",
+  "first_event_day": "2021-01-27",
+  "left_censored": true,
+  "events": {
+   "delisting_cause": {
+    "day": "2021-01-27",
+    "receipt_no": "20210127900782",
+    "title": "주권매매거래정지기간변경(상장적격성 실질심사 대상 결정)"
+   },
+   "unfaithful_disclosure": {
+    "day": "2021-03-08",
+    "receipt_no": "20210308901044",
+    "title": "불성실공시법인지정(공시번복)"
+   },
+   "embezzlement": {
+    "day": "2021-09-09",
+    "receipt_no": "20210909900492",
+    "title": "횡령ㆍ배임혐의발생"
+   }
+  }
+ },
  "00455112": {
   "company": "금빛",
   "stock_code": "045890",
-  "first_event_day": "2021-01-11",
+  "first_event_day": "2021-01-28",
+  "left_censored": false,
   "events": {
    "rehabilitation": {
-    "day": "2021-01-11",
-    "receipt_no": "20210111900615",
-    "title": "파산신청기각"
+    "day": "2021-01-28",
+    "receipt_no": "20210128900021",
+    "title": "파산신청"
    },
    "delisting_cause": {
     "day": "2021-02-15",
@@ -172,422 +631,11 @@
    }
   }
  },
- "00116426": {
-  "company": "이렘",
-  "stock_code": "009730",
-  "first_event_day": "2021-01-12",
-  "events": {
-   "delisting_cause": {
-    "day": "2021-01-12",
-    "receipt_no": "20210112900529",
-    "title": "주권매매거래정지기간변경(상장폐지 사유 발생)"
-   },
-   "rehabilitation": {
-    "day": "2021-09-02",
-    "receipt_no": "20210902900446",
-    "title": "주권매매거래정지기간변경(회생절차 개시신청)"
-   }
-  }
- },
- "00923899": {
-  "company": "참존글로벌",
-  "stock_code": "158310",
-  "first_event_day": "2021-01-13",
-  "events": {
-   "rehabilitation": {
-    "day": "2021-01-13",
-    "receipt_no": "20210113900243",
-    "title": "[기재정정]회생절차개시결정"
-   },
-   "managed_issue": {
-    "day": "2021-02-15",
-    "receipt_no": "20210215901254",
-    "title": "기타시장안내(상장적격성 실질심사 및 관리종목 지정 사유 추가 관련 안내)"
-   },
-   "delisting_cause": {
-    "day": "2021-02-15",
-    "receipt_no": "20210215901248",
-    "title": "내부결산시점관리종목지정ㆍ형식적상장폐지ㆍ상장적격성실질심사사유발생"
-   },
-   "investor_protection_halt": {
-    "day": "2022-08-23",
-    "receipt_no": "20220823900393",
-    "title": "주권매매거래정지(투자자 보호)"
-   }
-  }
- },
- "00806972": {
-  "company": "매직마이크로",
-  "stock_code": "127160",
-  "first_event_day": "2021-01-18",
-  "events": {
-   "rehabilitation": {
-    "day": "2021-01-18",
-    "receipt_no": "20210118900693",
-    "title": "주권매매거래정지(파산신청(발행 ELW 포함))"
-   },
-   "delisting_cause": {
-    "day": "2021-01-29",
-    "receipt_no": "20210129900101",
-    "title": "기타시장안내(상장적격성 실질심사 대상결정 기한 안내)"
-   },
-   "unfaithful_disclosure": {
-    "day": "2021-06-25",
-    "receipt_no": "20210625900531",
-    "title": "불성실공시법인지정(공시불이행 2건, 공시번복 1건)"
-   },
-   "investor_protection_halt": {
-    "day": "2022-06-08",
-    "receipt_no": "20220608900461",
-    "title": "주권매매거래정지(투자자보호)"
-   }
-  }
- },
- "00670085": {
-  "company": "엘아이에스",
-  "stock_code": "138690",
-  "first_event_day": "2021-01-19",
-  "events": {
-   "unfaithful_disclosure": {
-    "day": "2021-01-19",
-    "receipt_no": "20210119900580",
-    "title": "주권매매거래정지(불성실공시법인 지정)"
-   },
-   "rumour_halt": {
-    "day": "2022-06-16",
-    "receipt_no": "20220616900515",
-    "title": "주권매매거래정지(풍문 또는 보도 관련)"
-   },
-   "rehabilitation": {
-    "day": "2022-06-21",
-    "receipt_no": "20220621900509",
-    "title": "주권매매거래정지(회생절차개시신청)"
-   },
-   "delisting_cause": {
-    "day": "2022-09-07",
-    "receipt_no": "20220907900419",
-    "title": "기타시장안내(상장적격성 실질심사 대상결정 기한 안내)"
-   },
-   "embezzlement": {
-    "day": "2023-01-10",
-    "receipt_no": "20230110900201",
-    "title": "횡령ㆍ배임사실확인"
-   }
-  }
- },
- "00496225": {
-  "company": "이엠네트웍스",
-  "stock_code": "087730",
-  "first_event_day": "2021-01-20",
-  "events": {
-   "rehabilitation": {
-    "day": "2021-01-20",
-    "receipt_no": "20210120900703",
-    "title": "[기재정정]주권매매거래정지기간변경(회생절차 개시신청)"
-   },
-   "managed_issue": {
-    "day": "2021-02-16",
-    "receipt_no": "20210216900966",
-    "title": "기타시장안내(상장폐지 우려 및 관리종목 지정사유 추가 우려 관련 안내)"
-   },
-   "delisting_cause": {
-    "day": "2021-02-16",
-    "receipt_no": "20210216900955",
-    "title": "내부결산시점관리종목지정ㆍ형식적상장폐지ㆍ상장적격성실질심사사유발생"
-   },
-   "investor_protection_halt": {
-    "day": "2021-06-29",
-    "receipt_no": "20210629900727",
-    "title": "주권매매거래정지(투자자 보호)"
-   },
-   "embezzlement": {
-    "day": "2021-09-28",
-    "receipt_no": "20210928900145",
-    "title": "횡령ㆍ배임혐의발생"
-   }
-  }
- },
- "00126380": {
-  "company": "삼성전자",
-  "stock_code": "005930",
-  "first_event_day": "2021-01-20",
-  "events": {
-   "embezzlement": {
-    "day": "2021-01-20",
-    "receipt_no": "20210120800650",
-    "title": "횡령ㆍ배임사실확인"
-   }
-  }
- },
- "01075126": {
-  "company": "한국첨단솔루션",
-  "stock_code": "223310",
-  "first_event_day": "2021-01-20",
-  "events": {
-   "unfaithful_disclosure": {
-    "day": "2021-01-20",
-    "receipt_no": "20210120900554",
-    "title": "불성실공시법인지정(공시번복)"
-   },
-   "delisting_cause": {
-    "day": "2021-06-08",
-    "receipt_no": "20210608900493",
-    "title": "주권매매거래정지기간변경(상장폐지 사유 발생)"
-   }
-  }
- },
- "00201432": {
-  "company": "비츠로시스",
-  "stock_code": "054220",
-  "first_event_day": "2021-01-22",
-  "events": {
-   "embezzlement": {
-    "day": "2021-01-22",
-    "receipt_no": "20210122900198",
-    "title": "횡령ㆍ배임혐의발생"
-   },
-   "delisting_cause": {
-    "day": "2021-02-16",
-    "receipt_no": "20210216900986",
-    "title": "주권매매거래정지기간변경(상장폐지 사유 발생)"
-   },
-   "managed_issue": {
-    "day": "2021-05-03",
-    "receipt_no": "20210503900425",
-    "title": "기타시장안내(상장폐지 우려 및 관리종목 지정사유 추가 우려 관련)"
-   }
-  }
- },
- "00660033": {
-  "company": "씨엔플러스",
-  "stock_code": "115530",
-  "first_event_day": "2021-01-22",
-  "events": {
-   "unfaithful_disclosure": {
-    "day": "2021-01-22",
-    "receipt_no": "20210122900573",
-    "title": "불성실공시법인지정(공시불이행 2건)"
-   },
-   "delisting_cause": {
-    "day": "2021-03-30",
-    "receipt_no": "20210330902453",
-    "title": "주권매매거래정지기간변경(상장폐지 사유 발생)"
-   },
-   "report_not_filed": {
-    "day": "2021-04-07",
-    "receipt_no": "20210407900838",
-    "title": "주권매매거래정지기간변경(사업보고서 미제출)"
-   }
-  }
- },
- "00136448": {
-  "company": "신신제약",
-  "stock_code": "002800",
-  "first_event_day": "2021-01-22",
-  "events": {
-   "unfaithful_disclosure": {
-    "day": "2021-01-22",
-    "receipt_no": "20210122900643",
-    "title": "불성실공시법인지정(공시번복)"
-   }
-  }
- },
- "00766106": {
-  "company": "엣지파운드리",
-  "stock_code": "105550",
-  "first_event_day": "2021-01-22",
-  "events": {
-   "unfaithful_disclosure": {
-    "day": "2021-01-22",
-    "receipt_no": "20210122900694",
-    "title": "불성실공시법인지정(공시번복)"
-   }
-  }
- },
- "01091382": {
-  "company": "세토피아",
-  "stock_code": "222810",
-  "first_event_day": "2021-01-25",
-  "events": {
-   "delisting_cause": {
-    "day": "2021-01-25",
-    "receipt_no": "20210125900941",
-    "title": "내부결산시점관리종목지정ㆍ형식적상장폐지ㆍ상장적격성실질심사사유발생"
-   },
-   "unfaithful_disclosure": {
-    "day": "2023-08-14",
-    "receipt_no": "20230814902847",
-    "title": "불성실공시법인지정(공시번복)"
-   }
-  }
- },
- "00673301": {
-  "company": "전우정밀",
-  "stock_code": "120780",
-  "first_event_day": "2021-01-25",
-  "events": {
-   "delisting_cause": {
-    "day": "2021-01-25",
-    "receipt_no": "20210125600587",
-    "title": "기타시장안내(상장폐지 사유 발생 우려 안내)"
-   }
-  }
- },
- "00194275": {
-  "company": "코너스톤네트웍스",
-  "stock_code": "033110",
-  "first_event_day": "2021-01-26",
-  "events": {
-   "rehabilitation": {
-    "day": "2021-01-26",
-    "receipt_no": "20210126900666",
-    "title": "주권매매거래정지기간변경(회생절차 개시신청)"
-   },
-   "managed_issue": {
-    "day": "2021-03-16",
-    "receipt_no": "20210316902182",
-    "title": "기타시장안내(상장폐지우려 및 관리종목 지정사유 추가 우려 관련 안내)"
-   },
-   "delisting_cause": {
-    "day": "2021-03-16",
-    "receipt_no": "20210316902181",
-    "title": "내부결산시점관리종목지정ㆍ형식적상장폐지ㆍ상장적격성실질심사사유발생"
-   },
-   "investor_protection_halt": {
-    "day": "2021-05-31",
-    "receipt_no": "20210531900562",
-    "title": "주권매매거래정지(투자자 보호)"
-   }
-  }
- },
- "00145437": {
-  "company": "아센디오",
-  "stock_code": "012170",
-  "first_event_day": "2021-01-26",
-  "events": {
-   "unfaithful_disclosure": {
-    "day": "2021-01-26",
-    "receipt_no": "20210126800537",
-    "title": "불성실공시법인지정"
-   }
-  }
- },
- "00657987": {
-  "company": "KX",
-  "stock_code": "122450",
-  "first_event_day": "2021-01-26",
-  "events": {
-   "unfaithful_disclosure": {
-    "day": "2021-01-26",
-    "receipt_no": "20210126900705",
-    "title": "불성실공시법인지정(공시불이행)"
-   }
-  }
- },
- "00300557": {
-  "company": "위니아",
-  "stock_code": "071460",
-  "first_event_day": "2021-01-27",
-  "events": {
-   "delisting_cause": {
-    "day": "2021-01-27",
-    "receipt_no": "20210127900770",
-    "title": "기타시장안내(상장적격성 실질심사 대상결정 기한 안내 )"
-   },
-   "accounting_violation": {
-    "day": "2021-01-27",
-    "receipt_no": "20210127900578",
-    "title": "회계처리기준위반행위로인한증권선물위원회의검찰고발등"
-   },
-   "rumour_halt": {
-    "day": "2021-01-27",
-    "receipt_no": "20210127900016",
-    "title": "주권매매거래정지(풍문 또는 보도 관련)"
-   },
-   "rehabilitation": {
-    "day": "2023-10-05",
-    "receipt_no": "20231005900057",
-    "title": "주권매매거래정지기간변경(회생절차 개시신청)"
-   },
-   "unfaithful_disclosure": {
-    "day": "2023-12-26",
-    "receipt_no": "20231226900799",
-    "title": "불성실공시법인지정(공시불이행)"
-   }
-  }
- },
- "01137897": {
-  "company": "에스지에이클라우드서비스",
-  "stock_code": "224880",
-  "first_event_day": "2021-01-27",
-  "events": {
-   "delisting_cause": {
-    "day": "2021-01-27",
-    "receipt_no": "20210127600610",
-    "title": "기타시장안내(상장폐지 사유 발생 우려 안내)"
-   }
-  }
- },
- "01148909": {
-  "company": "휴럼",
-  "stock_code": "284420",
-  "first_event_day": "2021-01-27",
-  "events": {
-   "investor_protection_halt": {
-    "day": "2021-01-27",
-    "receipt_no": "20210127600074",
-    "title": "주권매매거래정지(투자자 보호)"
-   }
-  }
- },
- "00402110": {
-  "company": "시큐브",
-  "stock_code": "131090",
-  "first_event_day": "2021-01-27",
-  "events": {
-   "accounting_violation": {
-    "day": "2021-01-27",
-    "receipt_no": "20210127900014",
-    "title": "조회공시요구(풍문또는보도)(회계처리기준 위반행위로 인한 증권선물위원회의 검찰통보설)"
-   },
-   "rumour_halt": {
-    "day": "2021-01-27",
-    "receipt_no": "20210127900017",
-    "title": "주권매매거래정지(풍문 또는 보도 관련)"
-   },
-   "delisting_cause": {
-    "day": "2021-01-27",
-    "receipt_no": "20210127900734",
-    "title": "기타시장안내(상장적격성 실질심사 대상결정 기한 안내)"
-   }
-  }
- },
- "01144569": {
-  "company": "피엔티엠에스",
-  "stock_code": "257370",
-  "first_event_day": "2021-01-27",
-  "events": {
-   "delisting_cause": {
-    "day": "2021-01-27",
-    "receipt_no": "20210127900634",
-    "title": "기타시장안내(상장적격성 실질심사 대상 결정)"
-   },
-   "unfaithful_disclosure": {
-    "day": "2021-03-08",
-    "receipt_no": "20210308901044",
-    "title": "불성실공시법인지정(공시번복)"
-   },
-   "embezzlement": {
-    "day": "2021-09-09",
-    "receipt_no": "20210909900492",
-    "title": "횡령ㆍ배임혐의발생"
-   }
-  }
- },
  "00525642": {
   "company": "코오롱생명과학",
   "stock_code": "102940",
   "first_event_day": "2021-01-28",
+  "left_censored": false,
   "events": {
    "delisting_cause": {
     "day": "2021-01-28",
@@ -606,10 +654,34 @@
    }
   }
  },
+ "01337114": {
+  "company": "구스앤홈",
+  "stock_code": "329050",
+  "first_event_day": "2021-01-29",
+  "left_censored": false,
+  "events": {
+   "rehabilitation": {
+    "day": "2021-01-29",
+    "receipt_no": "20210129000519",
+    "title": "[첨부추가]주요사항보고서(회생절차개시신청)"
+   },
+   "unfaithful_disclosure": {
+    "day": "2021-02-18",
+    "receipt_no": "20210218600596",
+    "title": "불성실공시법인지정(공시불이행 2건)"
+   },
+   "delisting_cause": {
+    "day": "2021-03-23",
+    "receipt_no": "20210323600211",
+    "title": "주권매매거래정지기간변경(상장폐지 사유발생)"
+   }
+  }
+ },
  "00610490": {
   "company": "비디아이",
   "stock_code": "148140",
   "first_event_day": "2021-01-29",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2021-01-29",
@@ -621,15 +693,15 @@
     "receipt_no": "20210621900002",
     "title": "주권매매거래정지(투자자 보호)"
    },
-   "managed_issue": {
-    "day": "2021-08-17",
-    "receipt_no": "20210817900970",
-    "title": "주권매매거래정지기간변경(관리종목지정사유발생)"
-   },
    "rumour_halt": {
     "day": "2021-08-17",
     "receipt_no": "20210817900141",
     "title": "주권매매거래정지(풍문 또는 보도 관련)"
+   },
+   "managed_issue": {
+    "day": "2021-08-17",
+    "receipt_no": "20210817900970",
+    "title": "주권매매거래정지기간변경(관리종목지정사유발생)"
    },
    "delisting_cause": {
     "day": "2022-03-02",
@@ -638,30 +710,8 @@
    },
    "rehabilitation": {
     "day": "2022-06-03",
-    "receipt_no": "20220603900540",
-    "title": "주권매매거래정지기간변경(회생절차 개시신청)"
-   }
-  }
- },
- "01337114": {
-  "company": "구스앤홈",
-  "stock_code": "329050",
-  "first_event_day": "2021-01-29",
-  "events": {
-   "delisting_cause": {
-    "day": "2021-01-29",
-    "receipt_no": "20210129600707",
-    "title": "기타시장안내(상장적격성 실질심사 사유 발생 안내)"
-   },
-   "rehabilitation": {
-    "day": "2021-01-29",
-    "receipt_no": "20210129600694",
-    "title": "주권매매거래정지기간변경(회생절차 개시신청)"
-   },
-   "unfaithful_disclosure": {
-    "day": "2021-02-18",
-    "receipt_no": "20210218600596",
-    "title": "불성실공시법인지정(공시불이행 2건)"
+    "receipt_no": "20220603000499",
+    "title": "주요사항보고서(회생절차개시신청)"
    }
   }
  },
@@ -669,6 +719,7 @@
   "company": "퀀텀레일",
   "stock_code": "070300",
   "first_event_day": "2021-01-29",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2021-01-29",
@@ -681,6 +732,7 @@
   "company": "휴림로봇",
   "stock_code": "090710",
   "first_event_day": "2021-01-29",
+  "left_censored": false,
   "events": {
    "rumour_halt": {
     "day": "2021-01-29",
@@ -698,6 +750,7 @@
   "company": "맥스로텍",
   "stock_code": "141070",
   "first_event_day": "2021-02-01",
+  "left_censored": false,
   "events": {
    "rumour_halt": {
     "day": "2021-02-01",
@@ -718,11 +771,6 @@
     "day": "2021-05-04",
     "receipt_no": "20210504900294",
     "title": "주권매매거래정지(투자자 보호)"
-   },
-   "managed_issue": {
-    "day": "2021-08-17",
-    "receipt_no": "20210817902761",
-    "title": "기타시장안내(관리종목 지정사유 추가 관련 시장조치사항 안내)"
    }
   }
  },
@@ -730,6 +778,7 @@
   "company": "에코글로우",
   "stock_code": "159910",
   "first_event_day": "2021-02-01",
+  "left_censored": false,
   "events": {
    "delisting_cause": {
     "day": "2021-02-01",
@@ -737,9 +786,9 @@
     "title": "내부결산시점관리종목지정ㆍ형식적상장폐지ㆍ상장적격성실질심사사유발생"
    },
    "embezzlement": {
-    "day": "2021-10-18",
-    "receipt_no": "20211018900335",
-    "title": "횡령ㆍ배임혐의발생"
+    "day": "2021-04-19",
+    "receipt_no": "20210419900338",
+    "title": "횡령ㆍ배임혐의진행사항"
    },
    "rehabilitation": {
     "day": "2022-01-06",
@@ -753,42 +802,11 @@
    }
   }
  },
- "00402989": {
-  "company": "유한코스메틱",
-  "stock_code": "069110",
-  "first_event_day": "2021-02-02",
-  "events": {
-   "unfaithful_disclosure": {
-    "day": "2021-02-02",
-    "receipt_no": "20210202900797",
-    "title": "불성실공시법인지정(공시불이행)"
-   },
-   "delisting_cause": {
-    "day": "2021-03-23",
-    "receipt_no": "20210323901854",
-    "title": "주권매매거래정지기간변경(상장폐지 사유 발생)"
-   },
-   "rumour_halt": {
-    "day": "2021-03-23",
-    "receipt_no": "20210323901391",
-    "title": "주권매매거래정지(풍문 또는 보도 관련(감사의견 비적정설))"
-   },
-   "rehabilitation": {
-    "day": "2022-03-15",
-    "receipt_no": "20220315902111",
-    "title": "주권매매거래정지기간변경(회생절차 개시신청)"
-   },
-   "investor_protection_halt": {
-    "day": "2022-12-30",
-    "receipt_no": "20221230900605",
-    "title": "주권매매거래정지(투자자 보호)"
-   }
-  }
- },
  "00352718": {
   "company": "소리바다",
   "stock_code": "053110",
   "first_event_day": "2021-02-02",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2021-02-02",
@@ -802,8 +820,13 @@
    },
    "rehabilitation": {
     "day": "2022-04-04",
-    "receipt_no": "20220404900550",
-    "title": "주권매매거래정지기간변경(회생절차 개시신청)"
+    "receipt_no": "20220404002389",
+    "title": "주요사항보고서(회생절차개시신청)"
+   },
+   "delisting_decision": {
+    "day": "2022-06-02",
+    "receipt_no": "20220602900581",
+    "title": "기타경영사항(자율공시)(상장폐지결정등효력정지 가처분 신청)"
    },
    "investor_protection_halt": {
     "day": "2022-06-02",
@@ -812,94 +835,41 @@
    }
   }
  },
- "00359474": {
-  "company": "제이웨이",
-  "stock_code": "058420",
-  "first_event_day": "2021-02-03",
+ "00402989": {
+  "company": "유한코스메틱",
+  "stock_code": "069110",
+  "first_event_day": "2021-02-02",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
-    "day": "2021-02-03",
-    "receipt_no": "20210203900903",
-    "title": "불성실공시법인지정(공시번복 3건)"
+    "day": "2021-02-02",
+    "receipt_no": "20210202900797",
+    "title": "불성실공시법인지정(공시불이행)"
+   },
+   "rumour_halt": {
+    "day": "2021-03-23",
+    "receipt_no": "20210323901391",
+    "title": "주권매매거래정지(풍문 또는 보도 관련(감사의견 비적정설))"
    },
    "delisting_cause": {
-    "day": "2021-02-04",
-    "receipt_no": "20210204900196",
-    "title": "기타시장안내(상장적격성 실질심사 대상결정 기한 안내)"
-   },
-   "rehabilitation": {
-    "day": "2021-08-13",
-    "receipt_no": "20210813901336",
-    "title": "파산신청기각"
-   },
-   "managed_issue": {
-    "day": "2022-03-16",
-    "receipt_no": "20220316902377",
-    "title": "기타시장안내(상장폐지, 상장적격성 실질심사 사유 추가 및 관리종목 지정사유 추가 우려 안내)"
-   },
-   "report_not_filed": {
-    "day": "2022-03-31",
-    "receipt_no": "20220331903160",
-    "title": "주권매매거래정지기간변경(사업보고서 미제출)"
-   },
-   "investor_protection_halt": {
-    "day": "2022-12-30",
-    "receipt_no": "20221230900515",
-    "title": "주권매매거래정지(투자자보호)"
-   }
-  }
- },
- "00245898": {
-  "company": "에스에이치엔엘",
-  "stock_code": "050320",
-  "first_event_day": "2021-02-03",
-  "events": {
-   "unfaithful_disclosure": {
-    "day": "2021-02-03",
-    "receipt_no": "20210203900906",
-    "title": "불성실공시법인지정(공시번복 및 공시불이행)"
-   },
-   "delisting_cause": {
-    "day": "2021-03-30",
-    "receipt_no": "20210330902441",
+    "day": "2021-03-23",
+    "receipt_no": "20210323901854",
     "title": "주권매매거래정지기간변경(상장폐지 사유 발생)"
    },
    "rehabilitation": {
-    "day": "2021-11-29",
-    "receipt_no": "20211129900718",
-    "title": "주권매매거래정지기간변경(회생절차 개시신청)"
+    "day": "2022-03-15",
+    "receipt_no": "20220315001259",
+    "title": "주요사항보고서(회생절차개시신청)"
+   },
+   "delisting_decision": {
+    "day": "2022-12-30",
+    "receipt_no": "20221230900601",
+    "title": "기타경영사항(자율공시)(상장폐지결정 등 효력정지 가처분 신청)"
    },
    "investor_protection_halt": {
-    "day": "2021-12-10",
-    "receipt_no": "20211210900752",
+    "day": "2022-12-30",
+    "receipt_no": "20221230900605",
     "title": "주권매매거래정지(투자자 보호)"
-   }
-  }
- },
- "00408956": {
-  "company": "제넨바이오",
-  "stock_code": "072520",
-  "first_event_day": "2021-02-03",
-  "events": {
-   "unfaithful_disclosure": {
-    "day": "2021-02-03",
-    "receipt_no": "20210203900898",
-    "title": "불성실공시법인지정(공시번복)"
-   },
-   "delisting_cause": {
-    "day": "2022-02-09",
-    "receipt_no": "20220209900406",
-    "title": "내부결산시점관리종목지정ㆍ형식적상장폐지ㆍ상장적격성실질심사사유발생"
-   },
-   "investor_protection_halt": {
-    "day": "2022-02-09",
-    "receipt_no": "20220209900091",
-    "title": "주권매매거래정지(투자자보호)"
-   },
-   "managed_issue": {
-    "day": "2022-03-21",
-    "receipt_no": "20220321901713",
-    "title": "주권매매거래정지(관리종목지정사유발생)"
    }
   }
  },
@@ -907,6 +877,7 @@
   "company": "동방선기",
   "stock_code": "099410",
   "first_event_day": "2021-02-03",
+  "left_censored": false,
   "events": {
    "delisting_cause": {
     "day": "2021-02-03",
@@ -920,29 +891,101 @@
    }
   }
  },
- "00334624": {
-  "company": "팍스넷",
-  "stock_code": "038160",
-  "first_event_day": "2021-02-05",
+ "00408956": {
+  "company": "제넨바이오",
+  "stock_code": "072520",
+  "first_event_day": "2021-02-03",
+  "left_censored": false,
   "events": {
-   "rehabilitation": {
-    "day": "2021-02-05",
-    "receipt_no": "20210205901199",
-    "title": "주권매매거래정지기간변경(파산신청)"
-   },
-   "managed_issue": {
-    "day": "2021-03-02",
-    "receipt_no": "20210302901116",
-    "title": "기타시장안내(상장폐지 우려 및 관리종목 지정사유 추가 우려 관련 안내)"
-   },
-   "delisting_cause": {
-    "day": "2021-03-02",
-    "receipt_no": "20210302901117",
-    "title": "내부결산시점관리종목지정ㆍ형식적상장폐지ㆍ상장적격성실질심사사유발생"
+   "unfaithful_disclosure": {
+    "day": "2021-02-03",
+    "receipt_no": "20210203900898",
+    "title": "불성실공시법인지정(공시번복)"
    },
    "investor_protection_halt": {
-    "day": "2021-05-25",
-    "receipt_no": "20210525900595",
+    "day": "2022-02-09",
+    "receipt_no": "20220209900091",
+    "title": "주권매매거래정지(투자자보호)"
+   },
+   "delisting_cause": {
+    "day": "2022-02-09",
+    "receipt_no": "20220209900406",
+    "title": "내부결산시점관리종목지정ㆍ형식적상장폐지ㆍ상장적격성실질심사사유발생"
+   },
+   "managed_issue": {
+    "day": "2022-03-21",
+    "receipt_no": "20220321901713",
+    "title": "주권매매거래정지(관리종목지정사유발생)"
+   }
+  }
+ },
+ "00359474": {
+  "company": "제이웨이",
+  "stock_code": "058420",
+  "first_event_day": "2021-02-03",
+  "left_censored": false,
+  "events": {
+   "unfaithful_disclosure": {
+    "day": "2021-02-03",
+    "receipt_no": "20210203900903",
+    "title": "불성실공시법인지정(공시번복 3건)"
+   },
+   "delisting_cause": {
+    "day": "2021-02-03",
+    "receipt_no": "20210203900904",
+    "title": "주권매매거래정지(상장적격성 실질심사 대상(사유발생))"
+   },
+   "report_not_filed": {
+    "day": "2022-03-31",
+    "receipt_no": "20220331903160",
+    "title": "주권매매거래정지기간변경(사업보고서 미제출)"
+   },
+   "rehabilitation": {
+    "day": "2022-05-02",
+    "receipt_no": "20220502000784",
+    "title": "주요사항보고서(회생절차개시신청)"
+   },
+   "investor_protection_halt": {
+    "day": "2022-12-30",
+    "receipt_no": "20221230900515",
+    "title": "주권매매거래정지(투자자보호)"
+   },
+   "delisting_decision": {
+    "day": "2022-12-30",
+    "receipt_no": "20221230900532",
+    "title": "기타경영사항(자율공시)(상장폐지결정 효력정지 가처분신청)"
+   }
+  }
+ },
+ "00245898": {
+  "company": "에스에이치엔엘",
+  "stock_code": "050320",
+  "first_event_day": "2021-02-03",
+  "left_censored": false,
+  "events": {
+   "unfaithful_disclosure": {
+    "day": "2021-02-03",
+    "receipt_no": "20210203900906",
+    "title": "불성실공시법인지정(공시번복 및 공시불이행)"
+   },
+   "delisting_cause": {
+    "day": "2021-03-30",
+    "receipt_no": "20210330902441",
+    "title": "주권매매거래정지기간변경(상장폐지 사유 발생)"
+   },
+   "rehabilitation": {
+    "day": "2021-11-29",
+    "receipt_no": "20211129001204",
+    "title": "주요사항보고서(회생절차개시신청)"
+   },
+   "delisting_decision": {
+    "day": "2021-12-10",
+    "receipt_no": "20211210900749",
+    "title": "기타경영사항(자율공시)(주권상장폐지결정 효력정지 가처분 신청)"
+   },
+   "investor_protection_halt": {
+    "day": "2021-12-10",
+    "receipt_no": "20211210900752",
     "title": "주권매매거래정지(투자자 보호)"
    }
   }
@@ -951,6 +994,7 @@
   "company": "한국정밀기계",
   "stock_code": "101680",
   "first_event_day": "2021-02-05",
+  "left_censored": false,
   "events": {
    "delisting_cause": {
     "day": "2021-02-05",
@@ -968,6 +1012,7 @@
   "company": "한주에이알티",
   "stock_code": "058450",
   "first_event_day": "2021-02-05",
+  "left_censored": false,
   "events": {
    "delisting_cause": {
     "day": "2021-02-05",
@@ -981,10 +1026,39 @@
    }
   }
  },
+ "00334624": {
+  "company": "팍스넷",
+  "stock_code": "038160",
+  "first_event_day": "2021-02-05",
+  "left_censored": false,
+  "events": {
+   "rehabilitation": {
+    "day": "2021-02-05",
+    "receipt_no": "20210205901158",
+    "title": "파산신청"
+   },
+   "delisting_cause": {
+    "day": "2021-03-02",
+    "receipt_no": "20210302901117",
+    "title": "내부결산시점관리종목지정ㆍ형식적상장폐지ㆍ상장적격성실질심사사유발생"
+   },
+   "investor_protection_halt": {
+    "day": "2021-05-25",
+    "receipt_no": "20210525900595",
+    "title": "주권매매거래정지(투자자 보호)"
+   },
+   "delisting_decision": {
+    "day": "2021-05-25",
+    "receipt_no": "20210525900619",
+    "title": "기타경영사항(자율공시)(상장폐지결정 등 효력정지 가처분신청)"
+   }
+  }
+ },
  "00111227": {
   "company": "대양제지공업",
   "stock_code": "006580",
   "first_event_day": "2021-02-08",
+  "left_censored": false,
   "events": {
    "investor_protection_halt": {
     "day": "2021-02-08",
@@ -993,13 +1067,8 @@
    },
    "delisting_cause": {
     "day": "2021-02-09",
-    "receipt_no": "20210209901270",
-    "title": "기타시장안내(상장적격성 실질심사 대상결정 기한 안내)"
-   },
-   "managed_issue": {
-    "day": "2023-03-31",
-    "receipt_no": "20230331903719",
-    "title": "기타시장안내(관리종목 지정사유 추가 우려)"
+    "receipt_no": "20210209900739",
+    "title": "주권매매거래정지기간변경(상장적격성 실질심사 대상(사유발생))"
    }
   }
  },
@@ -1007,6 +1076,7 @@
   "company": "에이전트AI",
   "stock_code": "060900",
   "first_event_day": "2021-02-08",
+  "left_censored": false,
   "events": {
    "delisting_cause": {
     "day": "2021-02-08",
@@ -1019,6 +1089,7 @@
   "company": "이미지스",
   "stock_code": "115610",
   "first_event_day": "2021-02-08",
+  "left_censored": false,
   "events": {
    "delisting_cause": {
     "day": "2021-02-08",
@@ -1031,6 +1102,7 @@
   "company": "한국항공우주",
   "stock_code": "047810",
   "first_event_day": "2021-02-09",
+  "left_censored": false,
   "events": {
    "accounting_violation": {
     "day": "2021-02-09",
@@ -1048,6 +1120,7 @@
   "company": "씨젠",
   "stock_code": "096530",
   "first_event_day": "2021-02-09",
+  "left_censored": false,
   "events": {
    "accounting_violation": {
     "day": "2021-02-09",
@@ -1056,32 +1129,11 @@
    }
   }
  },
- "00441128": {
-  "company": "아리온테크놀로지",
-  "stock_code": "058220",
-  "first_event_day": "2021-02-10",
-  "events": {
-   "managed_issue": {
-    "day": "2021-02-10",
-    "receipt_no": "20210210901520",
-    "title": "기타시장안내(상장적격성 실질심사 및 관리종목 지정 사유 추가 관련 안내)"
-   },
-   "delisting_cause": {
-    "day": "2021-02-10",
-    "receipt_no": "20210210901509",
-    "title": "내부결산시점관리종목지정ㆍ형식적상장폐지ㆍ상장적격성실질심사사유발생"
-   },
-   "unfaithful_disclosure": {
-    "day": "2021-05-13",
-    "receipt_no": "20210513900707",
-    "title": "불성실공시법인지정(공시번복 2건)"
-   }
-  }
- },
  "00244419": {
   "company": "디에스티",
   "stock_code": "033430",
   "first_event_day": "2021-02-10",
+  "left_censored": false,
   "events": {
    "delisting_cause": {
     "day": "2021-02-10",
@@ -1092,6 +1144,11 @@
     "day": "2021-04-07",
     "receipt_no": "20210407900192",
     "title": "주권매매거래정지기간변경(투자자 보호)"
+   },
+   "delisting_decision": {
+    "day": "2021-06-08",
+    "receipt_no": "20210608900432",
+    "title": "기타경영사항(자율공시)(상장폐지결정 효력정지 가처분신청)"
    },
    "embezzlement": {
     "day": "2021-06-17",
@@ -1104,6 +1161,7 @@
   "company": "유아이디",
   "stock_code": "069330",
   "first_event_day": "2021-02-10",
+  "left_censored": false,
   "events": {
    "delisting_cause": {
     "day": "2021-02-10",
@@ -1112,10 +1170,29 @@
    }
   }
  },
+ "00441128": {
+  "company": "아리온테크놀로지",
+  "stock_code": "058220",
+  "first_event_day": "2021-02-10",
+  "left_censored": false,
+  "events": {
+   "delisting_cause": {
+    "day": "2021-02-10",
+    "receipt_no": "20210210901509",
+    "title": "내부결산시점관리종목지정ㆍ형식적상장폐지ㆍ상장적격성실질심사사유발생"
+   },
+   "unfaithful_disclosure": {
+    "day": "2021-05-13",
+    "receipt_no": "20210513900707",
+    "title": "불성실공시법인지정(공시번복 2건)"
+   }
+  }
+ },
  "00137012": {
   "company": "에스앤더블류",
   "stock_code": "103230",
   "first_event_day": "2021-02-15",
+  "left_censored": false,
   "events": {
    "delisting_cause": {
     "day": "2021-02-15",
@@ -1133,6 +1210,7 @@
   "company": "테크엘",
   "stock_code": "064520",
   "first_event_day": "2021-02-15",
+  "left_censored": false,
   "events": {
    "delisting_cause": {
     "day": "2021-02-15",
@@ -1150,6 +1228,7 @@
   "company": "썸에이지",
   "stock_code": "208640",
   "first_event_day": "2021-02-15",
+  "left_censored": false,
   "events": {
    "delisting_cause": {
     "day": "2021-02-15",
@@ -1167,6 +1246,7 @@
   "company": "파루",
   "stock_code": "043200",
   "first_event_day": "2021-02-15",
+  "left_censored": false,
   "events": {
    "delisting_cause": {
     "day": "2021-02-15",
@@ -1179,16 +1259,97 @@
   "company": "CNT85",
   "stock_code": "056730",
   "first_event_day": "2021-02-15",
+  "left_censored": false,
   "events": {
    "delisting_cause": {
     "day": "2021-02-15",
     "receipt_no": "20210215901247",
     "title": "내부결산시점관리종목지정ㆍ형식적상장폐지ㆍ상장적격성실질심사사유발생"
+   }
+  }
+ },
+ "00604815": {
+  "company": "에스디시스템",
+  "stock_code": "121890",
+  "first_event_day": "2021-02-16",
+  "left_censored": false,
+  "events": {
+   "delisting_cause": {
+    "day": "2021-02-16",
+    "receipt_no": "20210216900538",
+    "title": "내부결산시점관리종목지정ㆍ형식적상장폐지ㆍ상장적격성실질심사사유발생"
    },
-   "managed_issue": {
-    "day": "2021-02-15",
-    "receipt_no": "20210215901250",
-    "title": "기타시장안내(상장적격성 실질심사 및 관리종목 지정 사유 추가 관련 안내)"
+   "unfaithful_disclosure": {
+    "day": "2021-06-17",
+    "receipt_no": "20210617900464",
+    "title": "불성실공시법인지정(공시번복)"
+   }
+  }
+ },
+ "00641393": {
+  "company": "엔시트론",
+  "stock_code": "101400",
+  "first_event_day": "2021-02-16",
+  "left_censored": false,
+  "events": {
+   "delisting_cause": {
+    "day": "2021-02-16",
+    "receipt_no": "20210216900553",
+    "title": "내부결산시점관리종목지정ㆍ형식적상장폐지ㆍ상장적격성실질심사사유발생"
+   }
+  }
+ },
+ "00347877": {
+  "company": "세영디앤씨",
+  "stock_code": "052190",
+  "first_event_day": "2021-02-16",
+  "left_censored": false,
+  "events": {
+   "delisting_cause": {
+    "day": "2021-02-16",
+    "receipt_no": "20210216900822",
+    "title": "내부결산시점관리종목지정ㆍ형식적상장폐지ㆍ상장적격성실질심사사유발생"
+   },
+   "embezzlement": {
+    "day": "2022-01-19",
+    "receipt_no": "20220119900004",
+    "title": "횡령ㆍ배임혐의발생"
+   },
+   "delisting_decision": {
+    "day": "2022-01-24",
+    "receipt_no": "20220124900315",
+    "title": "기타경영사항(자율공시)(상장폐지결정 등 효력정지 가처분)"
+   },
+   "investor_protection_halt": {
+    "day": "2022-01-24",
+    "receipt_no": "20220124900320",
+    "title": "주권매매거래정지(투자자 보호)"
+   }
+  }
+ },
+ "00164362": {
+  "company": "행남사",
+  "stock_code": "008800",
+  "first_event_day": "2021-02-16",
+  "left_censored": false,
+  "events": {
+   "delisting_cause": {
+    "day": "2021-02-16",
+    "receipt_no": "20210216900845",
+    "title": "내부결산시점관리종목지정ㆍ형식적상장폐지ㆍ상장적격성실질심사사유발생"
+   }
+  }
+ },
+ "01113949": {
+  "company": "퓨전",
+  "stock_code": "195440",
+  "first_event_day": "2021-02-16",
+  "left_censored": false,
+  "events": {
+   "delisting_cause": {
+    "day": "2021-02-16",
+    "receipt_no": "20210216900883",
+    "title": "내부결산시점관리종목지정ㆍ형식적상장폐지ㆍ상장적격성실질심사사유발생"
    }
   }
  },
@@ -1196,6 +1357,7 @@
   "company": "장원테크",
   "stock_code": "174880",
   "first_event_day": "2021-02-16",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2021-02-16",
@@ -1214,85 +1376,11 @@
    }
   }
  },
- "01113949": {
-  "company": "퓨전",
-  "stock_code": "195440",
-  "first_event_day": "2021-02-16",
-  "events": {
-   "delisting_cause": {
-    "day": "2021-02-16",
-    "receipt_no": "20210216900883",
-    "title": "내부결산시점관리종목지정ㆍ형식적상장폐지ㆍ상장적격성실질심사사유발생"
-   }
-  }
- },
- "00164362": {
-  "company": "행남사",
-  "stock_code": "008800",
-  "first_event_day": "2021-02-16",
-  "events": {
-   "delisting_cause": {
-    "day": "2021-02-16",
-    "receipt_no": "20210216900845",
-    "title": "내부결산시점관리종목지정ㆍ형식적상장폐지ㆍ상장적격성실질심사사유발생"
-   }
-  }
- },
- "00347877": {
-  "company": "세영디앤씨",
-  "stock_code": "052190",
-  "first_event_day": "2021-02-16",
-  "events": {
-   "delisting_cause": {
-    "day": "2021-02-16",
-    "receipt_no": "20210216900822",
-    "title": "내부결산시점관리종목지정ㆍ형식적상장폐지ㆍ상장적격성실질심사사유발생"
-   },
-   "embezzlement": {
-    "day": "2022-01-19",
-    "receipt_no": "20220119900393",
-    "title": "[기재정정]횡령ㆍ배임혐의발생"
-   },
-   "investor_protection_halt": {
-    "day": "2022-01-24",
-    "receipt_no": "20220124900320",
-    "title": "주권매매거래정지(투자자 보호)"
-   }
-  }
- },
- "00604815": {
-  "company": "에스디시스템",
-  "stock_code": "121890",
-  "first_event_day": "2021-02-16",
-  "events": {
-   "delisting_cause": {
-    "day": "2021-02-16",
-    "receipt_no": "20210216900538",
-    "title": "내부결산시점관리종목지정ㆍ형식적상장폐지ㆍ상장적격성실질심사사유발생"
-   },
-   "unfaithful_disclosure": {
-    "day": "2021-06-17",
-    "receipt_no": "20210617900464",
-    "title": "불성실공시법인지정(공시번복)"
-   }
-  }
- },
- "00641393": {
-  "company": "엔시트론",
-  "stock_code": "101400",
-  "first_event_day": "2021-02-16",
-  "events": {
-   "delisting_cause": {
-    "day": "2021-02-16",
-    "receipt_no": "20210216900553",
-    "title": "내부결산시점관리종목지정ㆍ형식적상장폐지ㆍ상장적격성실질심사사유발생"
-   }
-  }
- },
  "00475718": {
   "company": "이엠앤아이",
   "stock_code": "083470",
   "first_event_day": "2021-02-16",
+  "left_censored": false,
   "events": {
    "delisting_cause": {
     "day": "2021-02-16",
@@ -1320,6 +1408,7 @@
   "company": "대산F&B",
   "stock_code": "065150",
   "first_event_day": "2021-02-17",
+  "left_censored": false,
   "events": {
    "delisting_cause": {
     "day": "2021-02-17",
@@ -1335,18 +1424,11 @@
     "day": "2021-09-06",
     "receipt_no": "20210906900592",
     "title": "불성실공시법인지정(공시번복)"
-   }
-  }
- },
- "01116274": {
-  "company": "엠앤씨생명과학",
-  "stock_code": "225860",
-  "first_event_day": "2021-02-18",
-  "events": {
-   "unfaithful_disclosure": {
-    "day": "2021-02-18",
-    "receipt_no": "20210218600594",
-    "title": "불성실공시법인지정(공시불이행)"
+   },
+   "embezzlement": {
+    "day": "2022-09-16",
+    "receipt_no": "20220916900555",
+    "title": "횡령ㆍ배임혐의진행사항"
    }
   }
  },
@@ -1354,6 +1436,7 @@
   "company": "미애부",
   "stock_code": "225850",
   "first_event_day": "2021-02-18",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2021-02-18",
@@ -1377,10 +1460,24 @@
    }
   }
  },
+ "01116274": {
+  "company": "엠앤씨생명과학",
+  "stock_code": "225860",
+  "first_event_day": "2021-02-18",
+  "left_censored": false,
+  "events": {
+   "unfaithful_disclosure": {
+    "day": "2021-02-18",
+    "receipt_no": "20210218600594",
+    "title": "불성실공시법인지정(공시불이행)"
+   }
+  }
+ },
  "00858364": {
   "company": "BNK금융지주",
   "stock_code": "138930",
   "first_event_day": "2021-02-18",
+  "left_censored": false,
   "events": {
    "embezzlement": {
     "day": "2021-02-18",
@@ -1393,6 +1490,7 @@
   "company": "웨이브일렉트로",
   "stock_code": "095270",
   "first_event_day": "2021-02-23",
+  "left_censored": false,
   "events": {
    "delisting_cause": {
     "day": "2021-02-23",
@@ -1406,10 +1504,34 @@
    }
   }
  },
+ "00689418": {
+  "company": "지유온",
+  "stock_code": "111820",
+  "first_event_day": "2021-02-24",
+  "left_censored": false,
+  "events": {
+   "accounting_violation": {
+    "day": "2021-02-24",
+    "receipt_no": "20210224900648",
+    "title": "[기재정정]회계처리기준위반행위로인한증권선물위원회의검찰고발등"
+   },
+   "delisting_decision": {
+    "day": "2021-04-12",
+    "receipt_no": "20210412900710",
+    "title": "기타경영사항(자율공시)(상장폐지결정등효력정지 가처분신청)"
+   },
+   "investor_protection_halt": {
+    "day": "2021-04-12",
+    "receipt_no": "20210412900725",
+    "title": "주권매매거래정지(투자자 보호)"
+   }
+  }
+ },
  "00536329": {
   "company": "노블엠앤비",
   "stock_code": "106520",
   "first_event_day": "2021-02-24",
+  "left_censored": false,
   "events": {
    "delisting_cause": {
     "day": "2021-02-24",
@@ -1428,25 +1550,8 @@
    },
    "rumour_halt": {
     "day": "2023-04-07",
-    "receipt_no": "20230407901054",
-    "title": "[기재정정]주권매매거래정지(풍문 또는 보도 관련)"
-   }
-  }
- },
- "00689418": {
-  "company": "지유온",
-  "stock_code": "111820",
-  "first_event_day": "2021-02-24",
-  "events": {
-   "accounting_violation": {
-    "day": "2021-02-24",
-    "receipt_no": "20210224900648",
-    "title": "[기재정정]회계처리기준위반행위로인한증권선물위원회의검찰고발등"
-   },
-   "investor_protection_halt": {
-    "day": "2021-04-12",
-    "receipt_no": "20210412900725",
-    "title": "주권매매거래정지(투자자 보호)"
+    "receipt_no": "20230407900968",
+    "title": "주권매매거래정지(풍문 또는 보도 관련)"
    }
   }
  },
@@ -1454,6 +1559,7 @@
   "company": "애닉",
   "stock_code": "299910",
   "first_event_day": "2021-02-25",
+  "left_censored": false,
   "events": {
    "delisting_cause": {
     "day": "2021-02-25",
@@ -1472,8 +1578,8 @@
    },
    "rehabilitation": {
     "day": "2022-07-06",
-    "receipt_no": "20220706900491",
-    "title": "주권매매거래정지기간변경(회생절차 개시신청)"
+    "receipt_no": "20220706000431",
+    "title": "주요사항보고서(회생절차개시신청)"
    }
   }
  },
@@ -1481,11 +1587,35 @@
   "company": "알서포트",
   "stock_code": "131370",
   "first_event_day": "2021-02-25",
+  "left_censored": false,
   "events": {
    "accounting_violation": {
     "day": "2021-02-25",
-    "receipt_no": "20210225900073",
-    "title": "조회공시요구(풍문또는보도)(회계처리기준 위반 관련 증권선물위원회의 담당임원 해임권고 보도)"
+    "receipt_no": "20210225900612",
+    "title": "회계처리기준위반에따른임원의해임권고조치"
+   }
+  }
+ },
+ "00618401": {
+  "company": "크루셜텍",
+  "stock_code": "114120",
+  "first_event_day": "2021-03-02",
+  "left_censored": false,
+  "events": {
+   "delisting_cause": {
+    "day": "2021-03-02",
+    "receipt_no": "20210302900548",
+    "title": "내부결산시점관리종목지정ㆍ형식적상장폐지ㆍ상장적격성실질심사사유발생"
+   },
+   "investor_protection_halt": {
+    "day": "2022-03-16",
+    "receipt_no": "20220316902365",
+    "title": "주권매매거래정지(투자자 보호)"
+   },
+   "delisting_decision": {
+    "day": "2023-12-18",
+    "receipt_no": "20231218900405",
+    "title": "기타경영사항(자율공시)(상장폐지결정 효력정지 가처분 신청)"
    }
   }
  },
@@ -1493,12 +1623,8 @@
   "company": "현진소재",
   "stock_code": "053660",
   "first_event_day": "2021-03-02",
+  "left_censored": false,
   "events": {
-   "managed_issue": {
-    "day": "2021-03-02",
-    "receipt_no": "20210302901016",
-    "title": "기타시장안내(상장폐지 및 관리종목지정 관련)"
-   },
    "delisting_cause": {
     "day": "2021-03-02",
     "receipt_no": "20210302901010",
@@ -1506,8 +1632,13 @@
    },
    "rehabilitation": {
     "day": "2021-12-03",
-    "receipt_no": "20211203900623",
-    "title": "주권매매거래정지기간변경(회생절차 개시신청)"
+    "receipt_no": "20211203000540",
+    "title": "주요사항보고서(회생절차개시신청)"
+   },
+   "delisting_decision": {
+    "day": "2021-12-10",
+    "receipt_no": "20211210900331",
+    "title": "기타경영사항(자율공시)(상장폐지결정 등 효력정지가처분신청)"
    },
    "investor_protection_halt": {
     "day": "2021-12-10",
@@ -1516,25 +1647,36 @@
    }
   }
  },
- "00618401": {
-  "company": "크루셜텍",
-  "stock_code": "114120",
-  "first_event_day": "2021-03-02",
+ "00501970": {
+  "company": "퀀타피아",
+  "stock_code": "078940",
+  "first_event_day": "2021-03-04",
+  "left_censored": true,
   "events": {
+   "embezzlement": {
+    "day": "2021-03-04",
+    "receipt_no": "20210304900538",
+    "title": "횡령ㆍ배임혐의진행사항"
+   },
+   "unfaithful_disclosure": {
+    "day": "2021-10-28",
+    "receipt_no": "20211028900755",
+    "title": "불성실공시법인지정(공시불이행)"
+   },
+   "rumour_halt": {
+    "day": "2023-12-06",
+    "receipt_no": "20231206900578",
+    "title": "주권매매거래정지(풍문 또는 보도 관련)"
+   },
+   "accounting_violation": {
+    "day": "2023-12-07",
+    "receipt_no": "20231207900175",
+    "title": "회계처리기준위반행위로인한증권선물위원회의검찰고발등"
+   },
    "delisting_cause": {
-    "day": "2021-03-02",
-    "receipt_no": "20210302900548",
-    "title": "내부결산시점관리종목지정ㆍ형식적상장폐지ㆍ상장적격성실질심사사유발생"
-   },
-   "managed_issue": {
-    "day": "2022-03-16",
-    "receipt_no": "20220316902362",
-    "title": "기타시장안내(상장적격성 실질심사 관련 상장폐지 우려 및 관리종목 지정사유 추가 우려 안내)"
-   },
-   "investor_protection_halt": {
-    "day": "2022-03-16",
-    "receipt_no": "20220316902365",
-    "title": "주권매매거래정지(투자자 보호)"
+    "day": "2023-12-07",
+    "receipt_no": "20231207900176",
+    "title": "주권매매거래정지기간변경(상장적격성 실질심사 대상(사유발생))"
    }
   }
  },
@@ -1542,31 +1684,27 @@
   "company": "한프",
   "stock_code": "066110",
   "first_event_day": "2021-03-04",
+  "left_censored": false,
   "events": {
-   "managed_issue": {
-    "day": "2021-03-04",
-    "receipt_no": "20210304900977",
-    "title": "기타시장안내(상장폐지 우려, 상장적격성 실질심사 및 관리종목 지정사유 추가 우려 관련 안내)"
-   },
    "delisting_cause": {
     "day": "2021-03-04",
     "receipt_no": "20210304900907",
     "title": "내부결산시점관리종목지정ㆍ형식적상장폐지ㆍ상장적격성실질심사사유발생"
    },
-   "rehabilitation": {
-    "day": "2021-06-10",
-    "receipt_no": "20210610900087",
-    "title": "파산신청기각"
+   "embezzlement": {
+    "day": "2021-10-20",
+    "receipt_no": "20211020900562",
+    "title": "횡령ㆍ배임혐의진행사항"
+   },
+   "delisting_decision": {
+    "day": "2022-01-21",
+    "receipt_no": "20220121900147",
+    "title": "기타경영사항(자율공시)(상장폐지결정 등 효력정지 가처분 신청)"
    },
    "investor_protection_halt": {
     "day": "2022-01-21",
     "receipt_no": "20220121900149",
     "title": "주권매매거래정지(투자자 보호)"
-   },
-   "embezzlement": {
-    "day": "2022-03-04",
-    "receipt_no": "20220304900404",
-    "title": "횡령ㆍ배임혐의발생"
    }
   }
  },
@@ -1574,11 +1712,17 @@
   "company": "제낙스",
   "stock_code": "065620",
   "first_event_day": "2021-03-05",
+  "left_censored": false,
   "events": {
    "delisting_cause": {
     "day": "2021-03-05",
     "receipt_no": "20210305900987",
     "title": "내부결산시점관리종목지정ㆍ형식적상장폐지ㆍ상장적격성실질심사사유발생"
+   },
+   "delisting_decision": {
+    "day": "2021-05-26",
+    "receipt_no": "20210526900391",
+    "title": "기타경영사항(자율공시)(상장폐지결정등 효력정지 가처분신청)"
    },
    "investor_protection_halt": {
     "day": "2021-05-26",
@@ -1591,6 +1735,7 @@
   "company": "휴림에이텍",
   "stock_code": "078590",
   "first_event_day": "2021-03-05",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2021-03-05",
@@ -1604,10 +1749,50 @@
    }
   }
  },
+ "00131780": {
+  "company": "SK네트웍스",
+  "stock_code": "001740",
+  "first_event_day": "2021-03-08",
+  "left_censored": false,
+  "events": {
+   "embezzlement": {
+    "day": "2021-03-08",
+    "receipt_no": "20210308800094",
+    "title": "횡령ㆍ배임혐의발생"
+   }
+  }
+ },
+ "00139889": {
+  "company": "SKC",
+  "stock_code": "011790",
+  "first_event_day": "2021-03-08",
+  "left_censored": false,
+  "events": {
+   "embezzlement": {
+    "day": "2021-03-08",
+    "receipt_no": "20210308800128",
+    "title": "횡령ㆍ배임혐의발생"
+   }
+  }
+ },
+ "01412725": {
+  "company": "두산퓨얼셀",
+  "stock_code": "336260",
+  "first_event_day": "2021-03-08",
+  "left_censored": false,
+  "events": {
+   "unfaithful_disclosure": {
+    "day": "2021-03-08",
+    "receipt_no": "20210308800353",
+    "title": "불성실공시법인지정"
+   }
+  }
+ },
  "00812362": {
   "company": "디에스앤엘",
   "stock_code": "141020",
   "first_event_day": "2021-03-08",
+  "left_censored": false,
   "events": {
    "delisting_cause": {
     "day": "2021-03-08",
@@ -1624,51 +1809,43 @@
     "receipt_no": "20220407900807",
     "title": "주권매매거래정지기간변경(사업보고서 미제출 )"
    },
-   "managed_issue": {
-    "day": "2023-03-31",
-    "receipt_no": "20230331903727",
-    "title": "기타시장안내(관리종목 지정사유 추가 우려)"
+   "embezzlement": {
+    "day": "2023-05-22",
+    "receipt_no": "20230522900468",
+    "title": "횡령ㆍ배임혐의진행사항"
    }
   }
  },
- "00131780": {
-  "company": "SK네트웍스",
-  "stock_code": "001740",
+ "00872452": {
+  "company": "미래오토스",
+  "stock_code": "176440",
   "first_event_day": "2021-03-08",
+  "left_censored": true,
   "events": {
    "embezzlement": {
     "day": "2021-03-08",
-    "receipt_no": "20210308800094",
-    "title": "횡령ㆍ배임혐의발생"
-   }
-  }
- },
- "00139889": {
-  "company": "SKC",
-  "stock_code": "011790",
-  "first_event_day": "2021-03-08",
-  "events": {
-   "embezzlement": {
-    "day": "2021-03-08",
-    "receipt_no": "20210308800128",
-    "title": "횡령ㆍ배임혐의발생"
+    "receipt_no": "20210308901007",
+    "title": "횡령ㆍ배임혐의진행사항"
+   },
+   "unfaithful_disclosure": {
+    "day": "2021-03-16",
+    "receipt_no": "20210316902128",
+    "title": "불성실공시법인지정(공시번복,공시변경)"
    },
    "delisting_cause": {
-    "day": "2021-03-08",
-    "receipt_no": "20210308800137",
-    "title": "기타시장안내(상장적격성 실질심사 사유 발생 안내)"
-   }
-  }
- },
- "01412725": {
-  "company": "두산퓨얼셀",
-  "stock_code": "336260",
-  "first_event_day": "2021-03-08",
-  "events": {
-   "unfaithful_disclosure": {
-    "day": "2021-03-08",
-    "receipt_no": "20210308800353",
-    "title": "불성실공시법인지정"
+    "day": "2021-03-23",
+    "receipt_no": "20210323901689",
+    "title": "주권매매거래정지기간변경(상장폐지 사유 발생)"
+   },
+   "delisting_decision": {
+    "day": "2022-04-05",
+    "receipt_no": "20220405900923",
+    "title": "기타경영사항(자율공시)(상장폐지결정 등 효력정지 가처분 신청)"
+   },
+   "investor_protection_halt": {
+    "day": "2022-04-05",
+    "receipt_no": "20220405900976",
+    "title": "주권매매거래정지(투자자 보호)"
    }
   }
  },
@@ -1676,6 +1853,7 @@
   "company": "HMM",
   "stock_code": "011200",
   "first_event_day": "2021-03-10",
+  "left_censored": false,
   "events": {
    "embezzlement": {
     "day": "2021-03-10",
@@ -1687,17 +1865,28 @@
  "00393469": {
   "company": "메티스",
   "stock_code": "065560",
-  "first_event_day": "2021-03-11",
+  "first_event_day": "2021-03-10",
+  "left_censored": false,
   "events": {
    "delisting_cause": {
-    "day": "2021-03-11",
-    "receipt_no": "20210311900367",
-    "title": "기타시장안내(상장적격성 실질심사 대상결정 기한 안내)"
+    "day": "2021-03-10",
+    "receipt_no": "20210310901587",
+    "title": "주권매매거래정지(상장적격성 실질심사 대상 (사유발생))"
    },
    "accounting_violation": {
     "day": "2021-03-23",
     "receipt_no": "20210323900447",
     "title": "회계처리기준위반행위로인한증권선물위원회의검찰고발등"
+   },
+   "embezzlement": {
+    "day": "2021-12-08",
+    "receipt_no": "20211208900267",
+    "title": "횡령ㆍ배임혐의진행사항"
+   },
+   "delisting_decision": {
+    "day": "2023-12-11",
+    "receipt_no": "20231211900703",
+    "title": "기타경영사항(자율공시)(상장폐지결정 효력정지 가처분 신청)"
    },
    "investor_protection_halt": {
     "day": "2023-12-11",
@@ -1710,6 +1899,7 @@
   "company": "파라텍",
   "stock_code": "033540",
   "first_event_day": "2021-03-11",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2021-03-11",
@@ -1722,6 +1912,7 @@
   "company": "좋은사람들",
   "stock_code": "033340",
   "first_event_day": "2021-03-11",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2021-03-11",
@@ -1754,6 +1945,7 @@
   "company": "제이앤케이인더스트리",
   "stock_code": "039230",
   "first_event_day": "2021-03-12",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2021-03-12",
@@ -1765,6 +1957,11 @@
     "receipt_no": "20210322901565",
     "title": "주권매매거래정지기간변경(상장폐지 사유 발생)"
    },
+   "delisting_decision": {
+    "day": "2021-06-03",
+    "receipt_no": "20210603900189",
+    "title": "기타경영사항(자율공시)(상장폐지결정 효력정지 가처분신청)"
+   },
    "investor_protection_halt": {
     "day": "2021-06-03",
     "receipt_no": "20210603900192",
@@ -1772,32 +1969,11 @@
    }
   }
  },
- "00673976": {
-  "company": "지스마트글로벌",
-  "stock_code": "114570",
-  "first_event_day": "2021-03-15",
-  "events": {
-   "delisting_cause": {
-    "day": "2021-03-15",
-    "receipt_no": "20210315901847",
-    "title": "[기재정정]주권매매거래정지기간변경(상장폐지 사유 발생, 상장적격성 실질심사대상(사유발생))"
-   },
-   "investor_protection_halt": {
-    "day": "2021-11-26",
-    "receipt_no": "20211126900530",
-    "title": "주권매매거래정지(투자자 보호)"
-   },
-   "rehabilitation": {
-    "day": "2022-01-17",
-    "receipt_no": "20220117900688",
-    "title": "기타시장안내(회생절차 개시신청 관련 시장조치사항 안내)"
-   }
-  }
- },
  "00295857": {
   "company": "코다코",
   "stock_code": "046070",
   "first_event_day": "2021-03-15",
+  "left_censored": false,
   "events": {
    "delisting_cause": {
     "day": "2021-03-15",
@@ -1811,67 +1987,36 @@
    },
    "rehabilitation": {
     "day": "2023-09-05",
-    "receipt_no": "20230905900593",
-    "title": "주권매매거래정지(회생절차개시신청)"
+    "receipt_no": "20230905000328",
+    "title": "주요사항보고서(회생절차개시신청)"
    }
   }
  },
- "00364795": {
-  "company": "레드로버",
-  "stock_code": "060300",
-  "first_event_day": "2021-03-16",
+ "00673976": {
+  "company": "지스마트글로벌",
+  "stock_code": "114570",
+  "first_event_day": "2021-03-15",
+  "left_censored": true,
   "events": {
-   "unfaithful_disclosure": {
-    "day": "2021-03-16",
-    "receipt_no": "20210316902178",
-    "title": "불성실공시법인지정"
+   "delisting_cause": {
+    "day": "2021-03-15",
+    "receipt_no": "20210315901838",
+    "title": "주권매매거래정지기간변경(상장폐지 사유 발생)"
+   },
+   "delisting_decision": {
+    "day": "2021-11-26",
+    "receipt_no": "20211126900494",
+    "title": "기타경영사항(자율공시)(상장폐지결정 등 효력정지가처분 신청서)"
+   },
+   "investor_protection_halt": {
+    "day": "2021-11-26",
+    "receipt_no": "20211126900530",
+    "title": "주권매매거래정지(투자자 보호)"
    },
    "rehabilitation": {
-    "day": "2022-03-02",
-    "receipt_no": "20220302900766",
-    "title": "파산신청"
-   },
-   "delisting_cause": {
-    "day": "2022-05-13",
-    "receipt_no": "20220513901503",
-    "title": "주권매매거래정지기간변경(상장폐지 사유 발생)"
-   },
-   "investor_protection_halt": {
-    "day": "2022-07-11",
-    "receipt_no": "20220711900245",
-    "title": "주권매매거래정지(투자자보호)"
-   }
-  }
- },
- "00872452": {
-  "company": "미래오토스",
-  "stock_code": "176440",
-  "first_event_day": "2021-03-16",
-  "events": {
-   "unfaithful_disclosure": {
-    "day": "2021-03-16",
-    "receipt_no": "20210316902128",
-    "title": "불성실공시법인지정(공시번복,공시변경)"
-   },
-   "delisting_cause": {
-    "day": "2021-03-23",
-    "receipt_no": "20210323901689",
-    "title": "주권매매거래정지기간변경(상장폐지 사유 발생)"
-   },
-   "embezzlement": {
-    "day": "2021-04-07",
-    "receipt_no": "20210407900812",
-    "title": "횡령ㆍ배임혐의발생"
-   },
-   "managed_issue": {
-    "day": "2022-02-15",
-    "receipt_no": "20220215900978",
-    "title": "기타시장안내(상장적격성 실질심사 및 관리종목 지정 사유 추가 우려 관련 안내)"
-   },
-   "investor_protection_halt": {
-    "day": "2022-04-05",
-    "receipt_no": "20220405900976",
-    "title": "주권매매거래정지(투자자 보호)"
+    "day": "2022-01-17",
+    "receipt_no": "20220117000200",
+    "title": "주요사항보고서(회생절차개시신청)"
    }
   }
  },
@@ -1879,11 +2024,38 @@
   "company": "에스제이케이",
   "stock_code": "080440",
   "first_event_day": "2021-03-16",
+  "left_censored": false,
   "events": {
    "rehabilitation": {
     "day": "2021-03-16",
-    "receipt_no": "20210316902109",
-    "title": "주권매매거래정지기간변경(회생절차 개시신청)"
+    "receipt_no": "20210316001178",
+    "title": "주요사항보고서(회생절차개시신청)"
+   }
+  }
+ },
+ "00542898": {
+  "company": "케이이엠텍",
+  "stock_code": "106080",
+  "first_event_day": "2021-03-16",
+  "left_censored": false,
+  "events": {
+   "delisting_cause": {
+    "day": "2021-03-16",
+    "receipt_no": "20210316900475",
+    "title": "내부결산시점관리종목지정ㆍ형식적상장폐지ㆍ상장적격성실질심사사유발생"
+   }
+  }
+ },
+ "00299358": {
+  "company": "트레스",
+  "stock_code": "102210",
+  "first_event_day": "2021-03-16",
+  "left_censored": false,
+  "events": {
+   "delisting_cause": {
+    "day": "2021-03-16",
+    "receipt_no": "20210316900580",
+    "title": "내부결산시점관리종목지정ㆍ형식적상장폐지ㆍ상장적격성실질심사사유발생"
    }
   }
  },
@@ -1891,6 +2063,7 @@
   "company": "더테크놀로지",
   "stock_code": "043090",
   "first_event_day": "2021-03-16",
+  "left_censored": false,
   "events": {
    "embezzlement": {
     "day": "2021-03-16",
@@ -1904,34 +2077,11 @@
    }
   }
  },
- "00299358": {
-  "company": "트레스",
-  "stock_code": "102210",
-  "first_event_day": "2021-03-16",
-  "events": {
-   "delisting_cause": {
-    "day": "2021-03-16",
-    "receipt_no": "20210316900580",
-    "title": "내부결산시점관리종목지정ㆍ형식적상장폐지ㆍ상장적격성실질심사사유발생"
-   }
-  }
- },
- "00542898": {
-  "company": "케이이엠텍",
-  "stock_code": "106080",
-  "first_event_day": "2021-03-16",
-  "events": {
-   "delisting_cause": {
-    "day": "2021-03-16",
-    "receipt_no": "20210316900475",
-    "title": "내부결산시점관리종목지정ㆍ형식적상장폐지ㆍ상장적격성실질심사사유발생"
-   }
-  }
- },
  "00808068": {
   "company": "앤로보틱스",
   "stock_code": "138360",
   "first_event_day": "2021-03-16",
+  "left_censored": false,
   "events": {
    "delisting_cause": {
     "day": "2021-03-16",
@@ -1944,6 +2094,7 @@
   "company": "판타지오",
   "stock_code": "032800",
   "first_event_day": "2021-03-16",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2021-03-16",
@@ -1966,6 +2117,7 @@
   "company": "일월지엠엘",
   "stock_code": "178780",
   "first_event_day": "2021-03-16",
+  "left_censored": false,
   "events": {
    "rumour_halt": {
     "day": "2021-03-16",
@@ -1989,10 +2141,44 @@
    }
   }
  },
+ "00364795": {
+  "company": "레드로버",
+  "stock_code": "060300",
+  "first_event_day": "2021-03-16",
+  "left_censored": false,
+  "events": {
+   "unfaithful_disclosure": {
+    "day": "2021-03-16",
+    "receipt_no": "20210316902178",
+    "title": "불성실공시법인지정"
+   },
+   "rehabilitation": {
+    "day": "2022-03-02",
+    "receipt_no": "20220302900766",
+    "title": "파산신청"
+   },
+   "delisting_cause": {
+    "day": "2022-05-13",
+    "receipt_no": "20220513901503",
+    "title": "주권매매거래정지기간변경(상장폐지 사유 발생)"
+   },
+   "delisting_decision": {
+    "day": "2022-07-11",
+    "receipt_no": "20220711900210",
+    "title": "기타경영사항(자율공시)(상장폐지결정등효력정지 가처분신청)"
+   },
+   "investor_protection_halt": {
+    "day": "2022-07-11",
+    "receipt_no": "20220711900245",
+    "title": "주권매매거래정지(투자자보호)"
+   }
+  }
+ },
  "00787057": {
   "company": "휴맥스",
   "stock_code": "115160",
   "first_event_day": "2021-03-17",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2021-03-17",
@@ -2005,6 +2191,7 @@
   "company": "세중",
   "stock_code": "039310",
   "first_event_day": "2021-03-19",
+  "left_censored": false,
   "events": {
    "managed_issue": {
     "day": "2021-03-19",
@@ -2017,6 +2204,7 @@
   "company": "부광약품",
   "stock_code": "003000",
   "first_event_day": "2021-03-22",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2021-03-22",
@@ -2029,6 +2217,7 @@
   "company": "우리로",
   "stock_code": "046970",
   "first_event_day": "2021-03-22",
+  "left_censored": false,
   "events": {
    "embezzlement": {
     "day": "2021-03-22",
@@ -2037,8 +2226,8 @@
    },
    "delisting_cause": {
     "day": "2021-03-22",
-    "receipt_no": "20210322901659",
-    "title": "기타시장안내(상장적격성 실질심사 대상결정 기한 안내)"
+    "receipt_no": "20210322900021",
+    "title": "주권매매거래정지(상장적격성 실질심사 대상 (사유발생))"
    }
   }
  },
@@ -2046,6 +2235,7 @@
   "company": "태웅",
   "stock_code": "044490",
   "first_event_day": "2021-03-22",
+  "left_censored": false,
   "events": {
    "rumour_halt": {
     "day": "2021-03-22",
@@ -2063,6 +2253,7 @@
   "company": "아고스",
   "stock_code": "175140",
   "first_event_day": "2021-03-22",
+  "left_censored": false,
   "events": {
    "managed_issue": {
     "day": "2021-03-22",
@@ -2071,135 +2262,11 @@
    }
   }
  },
- "00411905": {
-  "company": "테라셈",
-  "stock_code": "182690",
-  "first_event_day": "2021-03-23",
-  "events": {
-   "delisting_cause": {
-    "day": "2021-03-23",
-    "receipt_no": "20210323901855",
-    "title": "주권매매거래정지기간변경(상장폐지 사유 발생)"
-   },
-   "rumour_halt": {
-    "day": "2021-03-23",
-    "receipt_no": "20210323900796",
-    "title": "주권매매거래정지(풍문 또는 보도 관련(감사의견 비적정설))"
-   },
-   "unfaithful_disclosure": {
-    "day": "2021-05-20",
-    "receipt_no": "20210520900513",
-    "title": "불성실공시법인지정(공시불이행)"
-   },
-   "rehabilitation": {
-    "day": "2022-02-15",
-    "receipt_no": "20220215900504",
-    "title": "주권매매거래정지기간변경(회생절차 개시신청)"
-   },
-   "managed_issue": {
-    "day": "2022-02-16",
-    "receipt_no": "20220216900962",
-    "title": "기타시장안내(상장적격성 실질심사 및 관리종목 지정사유 추가 우려 관련 안내)"
-   },
-   "investor_protection_halt": {
-    "day": "2022-06-08",
-    "receipt_no": "20220608900399",
-    "title": "주권매매거래정지(투자자 보호)"
-   }
-  }
- },
- "00638539": {
-  "company": "앤에스",
-  "stock_code": "126870",
-  "first_event_day": "2021-03-23",
-  "events": {
-   "delisting_cause": {
-    "day": "2021-03-23",
-    "receipt_no": "20210323901831",
-    "title": "주권매매거래정지기간변경(상장폐지 사유 발생)"
-   },
-   "rumour_halt": {
-    "day": "2021-03-23",
-    "receipt_no": "20210323900415",
-    "title": "주권매매거래정지(풍문 또는 보도 관련)"
-   },
-   "unfaithful_disclosure": {
-    "day": "2021-09-27",
-    "receipt_no": "20210927900537",
-    "title": "불성실공시법인지정(공시번복)"
-   },
-   "investor_protection_halt": {
-    "day": "2022-06-03",
-    "receipt_no": "20220603900184",
-    "title": "주권매매거래정지(투자자 보호)"
-   }
-  }
- },
- "00971090": {
-  "company": "어스앤에어로스페이스",
-  "stock_code": "263540",
-  "first_event_day": "2021-03-23",
-  "events": {
-   "delisting_cause": {
-    "day": "2021-03-23",
-    "receipt_no": "20210323901698",
-    "title": "주권매매거래정지기간변경(상장폐지 사유 발생 및 상장적격성 실질심사 대상(사유발생))"
-   },
-   "managed_issue": {
-    "day": "2022-02-23",
-    "receipt_no": "20220223900185",
-    "title": "기타시장안내(상장폐지 및 관리종목지정 관련)"
-   },
-   "unfaithful_disclosure": {
-    "day": "2023-11-23",
-    "receipt_no": "20231123900746",
-    "title": "불성실공시법인지정(공시번복)"
-   }
-  }
- },
- "00353018": {
-  "company": "헬스커넥트",
-  "stock_code": "058530",
-  "first_event_day": "2021-03-23",
-  "events": {
-   "delisting_cause": {
-    "day": "2021-03-23",
-    "receipt_no": "20210323901401",
-    "title": "주권매매거래정지기간변경(상장폐지 사유 발생)"
-   }
-  }
- },
- "00264787": {
-  "company": "럭슬",
-  "stock_code": "033600",
-  "first_event_day": "2021-03-23",
-  "events": {
-   "delisting_cause": {
-    "day": "2021-03-23",
-    "receipt_no": "20210323901147",
-    "title": "주권매매거래정지기간변경(상장폐지 사유 발생)"
-   },
-   "unfaithful_disclosure": {
-    "day": "2021-04-14",
-    "receipt_no": "20210414900620",
-    "title": "불성실공시법인지정(공시번복 3건)"
-   },
-   "investor_protection_halt": {
-    "day": "2021-05-25",
-    "receipt_no": "20210525900292",
-    "title": "주권매매거래정지(투자자 보호)"
-   },
-   "embezzlement": {
-    "day": "2021-08-09",
-    "receipt_no": "20210809900243",
-    "title": "횡령ㆍ배임혐의발생"
-   }
-  }
- },
  "01117592": {
   "company": "인터코스",
   "stock_code": "240340",
   "first_event_day": "2021-03-23",
+  "left_censored": false,
   "events": {
    "rumour_halt": {
     "day": "2021-03-23",
@@ -2213,10 +2280,44 @@
    }
   }
  },
+ "00638539": {
+  "company": "앤에스",
+  "stock_code": "126870",
+  "first_event_day": "2021-03-23",
+  "left_censored": false,
+  "events": {
+   "rumour_halt": {
+    "day": "2021-03-23",
+    "receipt_no": "20210323900415",
+    "title": "주권매매거래정지(풍문 또는 보도 관련)"
+   },
+   "delisting_cause": {
+    "day": "2021-03-23",
+    "receipt_no": "20210323901831",
+    "title": "주권매매거래정지기간변경(상장폐지 사유 발생)"
+   },
+   "unfaithful_disclosure": {
+    "day": "2021-09-27",
+    "receipt_no": "20210927900537",
+    "title": "불성실공시법인지정(공시번복)"
+   },
+   "delisting_decision": {
+    "day": "2022-06-03",
+    "receipt_no": "20220603900182",
+    "title": "기타경영사항(자율공시)(상장폐지결정 효력정지 가처분 신청)"
+   },
+   "investor_protection_halt": {
+    "day": "2022-06-03",
+    "receipt_no": "20220603900184",
+    "title": "주권매매거래정지(투자자 보호)"
+   }
+  }
+ },
  "00267854": {
   "company": "메디앙스",
   "stock_code": "014100",
   "first_event_day": "2021-03-23",
+  "left_censored": false,
   "events": {
    "rumour_halt": {
     "day": "2021-03-23",
@@ -2230,15 +2331,123 @@
    }
   }
  },
+ "00411905": {
+  "company": "테라셈",
+  "stock_code": "182690",
+  "first_event_day": "2021-03-23",
+  "left_censored": false,
+  "events": {
+   "rumour_halt": {
+    "day": "2021-03-23",
+    "receipt_no": "20210323900796",
+    "title": "주권매매거래정지(풍문 또는 보도 관련(감사의견 비적정설))"
+   },
+   "delisting_cause": {
+    "day": "2021-03-23",
+    "receipt_no": "20210323901855",
+    "title": "주권매매거래정지기간변경(상장폐지 사유 발생)"
+   },
+   "unfaithful_disclosure": {
+    "day": "2021-05-20",
+    "receipt_no": "20210520900513",
+    "title": "불성실공시법인지정(공시불이행)"
+   },
+   "rehabilitation": {
+    "day": "2022-02-15",
+    "receipt_no": "20220215000679",
+    "title": "주요사항보고서(회생절차개시신청)"
+   },
+   "delisting_decision": {
+    "day": "2022-06-08",
+    "receipt_no": "20220608900383",
+    "title": "기타경영사항(자율공시)(상장폐지결정 등 효력정지가처분 신청서)"
+   },
+   "investor_protection_halt": {
+    "day": "2022-06-08",
+    "receipt_no": "20220608900399",
+    "title": "주권매매거래정지(투자자 보호)"
+   }
+  }
+ },
+ "00264787": {
+  "company": "럭슬",
+  "stock_code": "033600",
+  "first_event_day": "2021-03-23",
+  "left_censored": true,
+  "events": {
+   "delisting_cause": {
+    "day": "2021-03-23",
+    "receipt_no": "20210323901147",
+    "title": "주권매매거래정지기간변경(상장폐지 사유 발생)"
+   },
+   "unfaithful_disclosure": {
+    "day": "2021-04-14",
+    "receipt_no": "20210414900620",
+    "title": "불성실공시법인지정(공시번복 3건)"
+   },
+   "delisting_decision": {
+    "day": "2021-05-25",
+    "receipt_no": "20210525900177",
+    "title": "기타경영사항(자율공시)(상장폐지결정등 효력 정지 가처분 신청)"
+   },
+   "investor_protection_halt": {
+    "day": "2021-05-25",
+    "receipt_no": "20210525900292",
+    "title": "주권매매거래정지(투자자 보호)"
+   },
+   "embezzlement": {
+    "day": "2021-08-09",
+    "receipt_no": "20210809900243",
+    "title": "횡령ㆍ배임혐의발생"
+   }
+  }
+ },
+ "00353018": {
+  "company": "헬스커넥트",
+  "stock_code": "058530",
+  "first_event_day": "2021-03-23",
+  "left_censored": true,
+  "events": {
+   "delisting_cause": {
+    "day": "2021-03-23",
+    "receipt_no": "20210323901401",
+    "title": "주권매매거래정지기간변경(상장폐지 사유 발생)"
+   }
+  }
+ },
  "00249502": {
   "company": "골드앤에스",
   "stock_code": "035290",
   "first_event_day": "2021-03-23",
+  "left_censored": true,
   "events": {
    "delisting_cause": {
     "day": "2021-03-23",
     "receipt_no": "20210323901667",
     "title": "주권매매거래정지기간변경(상장폐지 사유발생)"
+   },
+   "embezzlement": {
+    "day": "2021-07-02",
+    "receipt_no": "20210702900005",
+    "title": "횡령ㆍ배임혐의진행사항"
+   }
+  }
+ },
+ "00971090": {
+  "company": "어스앤에어로스페이스",
+  "stock_code": "263540",
+  "first_event_day": "2021-03-23",
+  "left_censored": true,
+  "events": {
+   "delisting_cause": {
+    "day": "2021-03-23",
+    "receipt_no": "20210323901698",
+    "title": "주권매매거래정지기간변경(상장폐지 사유 발생 및 상장적격성 실질심사 대상(사유발생))"
+   },
+   "unfaithful_disclosure": {
+    "day": "2023-11-23",
+    "receipt_no": "20231123900746",
+    "title": "불성실공시법인지정(공시번복)"
    }
   }
  },
@@ -2246,6 +2455,7 @@
   "company": "DGI",
   "stock_code": "099520",
   "first_event_day": "2021-03-25",
+  "left_censored": false,
   "events": {
    "delisting_cause": {
     "day": "2021-03-25",
@@ -2268,16 +2478,12 @@
   "company": "청호ICT",
   "stock_code": "012600",
   "first_event_day": "2021-03-29",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2021-03-29",
     "receipt_no": "20210329801774",
     "title": "불성실공시법인지정"
-   },
-   "delisting_cause": {
-    "day": "2021-04-05",
-    "receipt_no": "20210405800985",
-    "title": "기타시장안내(상장적격성 실질심사 사유 발생)"
    },
    "embezzlement": {
     "day": "2021-04-05",
@@ -2290,6 +2496,7 @@
   "company": "인크레더블버즈",
   "stock_code": "064090",
   "first_event_day": "2021-03-29",
+  "left_censored": false,
   "events": {
    "managed_issue": {
     "day": "2021-03-29",
@@ -2312,6 +2519,7 @@
   "company": "서진오토모티브",
   "stock_code": "122690",
   "first_event_day": "2021-03-29",
+  "left_censored": false,
   "events": {
    "managed_issue": {
     "day": "2021-03-29",
@@ -2320,49 +2528,11 @@
    }
   }
  },
- "00809517": {
-  "company": "아이엠텍",
-  "stock_code": "226350",
-  "first_event_day": "2021-03-30",
-  "events": {
-   "delisting_cause": {
-    "day": "2021-03-30",
-    "receipt_no": "20210330902448",
-    "title": "주권매매거래정지기간변경(상장폐지 사유 발생)"
-   }
-  }
- },
- "00215976": {
-  "company": "무궁화인포메이션테크놀로지",
-  "stock_code": "038340",
-  "first_event_day": "2021-03-30",
-  "events": {
-   "delisting_cause": {
-    "day": "2021-03-30",
-    "receipt_no": "20210330902446",
-    "title": "주권매매거래정지기간변경(상장폐지 사유 발생)"
-   },
-   "rumour_halt": {
-    "day": "2021-03-30",
-    "receipt_no": "20210330902272",
-    "title": "주권매매거래정지(풍문 또는 보도 관련)"
-   },
-   "rehabilitation": {
-    "day": "2022-03-30",
-    "receipt_no": "20220330902526",
-    "title": "주권매매거래정지기간변경(회생절차 개시신청)"
-   },
-   "embezzlement": {
-    "day": "2022-11-04",
-    "receipt_no": "20221104900628",
-    "title": "[기재정정]횡령ㆍ배임혐의발생"
-   }
-  }
- },
  "01267550": {
   "company": "나라소프트",
   "stock_code": "288490",
   "first_event_day": "2021-03-30",
+  "left_censored": false,
   "events": {
    "delisting_cause": {
     "day": "2021-03-30",
@@ -2371,10 +2541,39 @@
    }
   }
  },
+ "00215976": {
+  "company": "무궁화인포메이션테크놀로지",
+  "stock_code": "038340",
+  "first_event_day": "2021-03-30",
+  "left_censored": false,
+  "events": {
+   "rumour_halt": {
+    "day": "2021-03-30",
+    "receipt_no": "20210330902272",
+    "title": "주권매매거래정지(풍문 또는 보도 관련)"
+   },
+   "delisting_cause": {
+    "day": "2021-03-30",
+    "receipt_no": "20210330902446",
+    "title": "주권매매거래정지기간변경(상장폐지 사유 발생)"
+   },
+   "rehabilitation": {
+    "day": "2022-03-30",
+    "receipt_no": "20220330001706",
+    "title": "주요사항보고서(회생절차개시신청)"
+   },
+   "embezzlement": {
+    "day": "2022-11-04",
+    "receipt_no": "20221104900341",
+    "title": "횡령ㆍ배임혐의발생"
+   }
+  }
+ },
  "00351630": {
   "company": "세코닉스",
   "stock_code": "053450",
   "first_event_day": "2021-03-30",
+  "left_censored": false,
   "events": {
    "rumour_halt": {
     "day": "2021-03-30",
@@ -2388,15 +2587,16 @@
    }
   }
  },
- "01183407": {
-  "company": "이십일스토어",
-  "stock_code": "270020",
-  "first_event_day": "2021-03-31",
+ "00809517": {
+  "company": "아이엠텍",
+  "stock_code": "226350",
+  "first_event_day": "2021-03-30",
+  "left_censored": true,
   "events": {
    "delisting_cause": {
-    "day": "2021-03-31",
-    "receipt_no": "20210331603167",
-    "title": "주권매매거래정지(상장폐지 사유발생)"
+    "day": "2021-03-30",
+    "receipt_no": "20210330902448",
+    "title": "주권매매거래정지기간변경(상장폐지 사유 발생)"
    }
   }
  },
@@ -2404,6 +2604,7 @@
   "company": "씨엔티드림",
   "stock_code": "286000",
   "first_event_day": "2021-03-31",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2021-03-31",
@@ -2412,10 +2613,24 @@
    }
   }
  },
+ "01183407": {
+  "company": "이십일스토어",
+  "stock_code": "270020",
+  "first_event_day": "2021-03-31",
+  "left_censored": false,
+  "events": {
+   "delisting_cause": {
+    "day": "2021-03-31",
+    "receipt_no": "20210331603167",
+    "title": "주권매매거래정지(상장폐지 사유발생)"
+   }
+  }
+ },
  "00111865": {
   "company": "미래SCI",
   "stock_code": "028040",
   "first_event_day": "2021-03-31",
+  "left_censored": true,
   "events": {
    "delisting_cause": {
     "day": "2021-03-31",
@@ -2424,10 +2639,37 @@
    }
   }
  },
+ "00673301": {
+  "company": "전우정밀",
+  "stock_code": "120780",
+  "first_event_day": "2021-04-01",
+  "left_censored": true,
+  "events": {
+   "delisting_cause": {
+    "day": "2021-04-01",
+    "receipt_no": "20210401600347",
+    "title": "주권매매거래정지기간변경(상장폐지 사유 발생)"
+   }
+  }
+ },
+ "01137897": {
+  "company": "에스지에이클라우드서비스",
+  "stock_code": "224880",
+  "first_event_day": "2021-04-01",
+  "left_censored": true,
+  "events": {
+   "delisting_cause": {
+    "day": "2021-04-01",
+    "receipt_no": "20210401600350",
+    "title": "주권매매거래정지기간변경(상장폐지 사유 발생)"
+   }
+  }
+ },
  "00260611": {
   "company": "웰킵스하이텍",
   "stock_code": "043590",
   "first_event_day": "2021-04-05",
+  "left_censored": false,
   "events": {
    "delisting_cause": {
     "day": "2021-04-05",
@@ -2440,6 +2682,7 @@
   "company": "육일씨엔에쓰",
   "stock_code": "191410",
   "first_event_day": "2021-04-05",
+  "left_censored": false,
   "events": {
    "investor_protection_halt": {
     "day": "2021-04-05",
@@ -2452,6 +2695,7 @@
   "company": "헬릭스미스",
   "stock_code": "084990",
   "first_event_day": "2021-04-06",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2021-04-06",
@@ -2460,37 +2704,11 @@
    }
   }
  },
- "00302078": {
-  "company": "엠피씨플러스",
-  "stock_code": "050540",
-  "first_event_day": "2021-04-07",
-  "events": {
-   "delisting_cause": {
-    "day": "2021-04-07",
-    "receipt_no": "20210407900822",
-    "title": "주권매매거래정지기간변경(상장폐지 사유 발생)"
-   },
-   "investor_protection_halt": {
-    "day": "2022-01-25",
-    "receipt_no": "20220125900810",
-    "title": "주권매매거래정지(투자자 보호)"
-   },
-   "rehabilitation": {
-    "day": "2022-03-14",
-    "receipt_no": "20220314900223",
-    "title": "기타시장안내(회생절차 개시신청 관련 시장안내)"
-   },
-   "embezzlement": {
-    "day": "2023-04-20",
-    "receipt_no": "20230420900666",
-    "title": "횡령ㆍ배임사실확인"
-   }
-  }
- },
  "01042775": {
   "company": "HL만도",
   "stock_code": "204320",
   "first_event_day": "2021-04-07",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2021-04-07",
@@ -2503,6 +2721,7 @@
   "company": "루멘스바이오스",
   "stock_code": "038060",
   "first_event_day": "2021-04-07",
+  "left_censored": false,
   "events": {
    "managed_issue": {
     "day": "2021-04-07",
@@ -2516,10 +2735,29 @@
    }
   }
  },
+ "00406037": {
+  "company": "CSA 코스믹",
+  "stock_code": "083660",
+  "first_event_day": "2021-04-07",
+  "left_censored": false,
+  "events": {
+   "delisting_cause": {
+    "day": "2021-04-07",
+    "receipt_no": "20210407900512",
+    "title": "주권매매거래정지(상장적격성 실질심사 대상 (사유발생))"
+   },
+   "managed_issue": {
+    "day": "2023-03-22",
+    "receipt_no": "20230322901401",
+    "title": "주권매매거래정지(관리종목지정사유 발생)"
+   }
+  }
+ },
  "01084364": {
   "company": "다산디엠씨",
   "stock_code": "208860",
   "first_event_day": "2021-04-07",
+  "left_censored": false,
   "events": {
    "delisting_cause": {
     "day": "2021-04-07",
@@ -2538,20 +2776,49 @@
    }
   }
  },
+ "00302078": {
+  "company": "엠피씨플러스",
+  "stock_code": "050540",
+  "first_event_day": "2021-04-07",
+  "left_censored": true,
+  "events": {
+   "delisting_cause": {
+    "day": "2021-04-07",
+    "receipt_no": "20210407900822",
+    "title": "주권매매거래정지기간변경(상장폐지 사유 발생)"
+   },
+   "delisting_decision": {
+    "day": "2022-01-25",
+    "receipt_no": "20220125900804",
+    "title": "기타경영사항(자율공시)(상장폐지결정 효력정지 가처분신청)"
+   },
+   "investor_protection_halt": {
+    "day": "2022-01-25",
+    "receipt_no": "20220125900810",
+    "title": "주권매매거래정지(투자자 보호)"
+   },
+   "rehabilitation": {
+    "day": "2022-03-14",
+    "receipt_no": "20220314000104",
+    "title": "주요사항보고서(회생절차개시신청)"
+   },
+   "embezzlement": {
+    "day": "2023-04-20",
+    "receipt_no": "20230420900666",
+    "title": "횡령ㆍ배임사실확인"
+   }
+  }
+ },
  "00147860": {
   "company": "에스엠벡셀",
   "stock_code": "010580",
   "first_event_day": "2021-04-08",
+  "left_censored": false,
   "events": {
    "embezzlement": {
     "day": "2021-04-08",
     "receipt_no": "20210408800533",
     "title": "횡령ㆍ배임혐의발생"
-   },
-   "delisting_cause": {
-    "day": "2021-04-14",
-    "receipt_no": "20210414800592",
-    "title": "기타시장안내(상장적격성 실질심사 사유 발생)"
    }
   }
  },
@@ -2559,6 +2826,7 @@
   "company": "FSN",
   "stock_code": "214270",
   "first_event_day": "2021-04-14",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2021-04-14",
@@ -2571,6 +2839,7 @@
   "company": "이상네트웍스",
   "stock_code": "080010",
   "first_event_day": "2021-04-14",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2021-04-14",
@@ -2583,6 +2852,7 @@
   "company": "KG모빌리티",
   "stock_code": "003620",
   "first_event_day": "2021-04-15",
+  "left_censored": false,
   "events": {
    "rehabilitation": {
     "day": "2021-04-15",
@@ -2591,22 +2861,11 @@
    }
   }
  },
- "00818472": {
-  "company": "이큐셀",
-  "stock_code": "160600",
-  "first_event_day": "2021-04-21",
-  "events": {
-   "delisting_cause": {
-    "day": "2021-04-21",
-    "receipt_no": "20210421900683",
-    "title": "주권매매거래정지기간변경(상장적격성 실질심사 대상 결정)"
-   }
-  }
- },
  "00152260": {
   "company": "카스",
   "stock_code": "016920",
   "first_event_day": "2021-04-21",
+  "left_censored": false,
   "events": {
    "embezzlement": {
     "day": "2021-04-21",
@@ -2615,10 +2874,24 @@
    }
   }
  },
+ "00818472": {
+  "company": "이큐셀",
+  "stock_code": "160600",
+  "first_event_day": "2021-04-21",
+  "left_censored": true,
+  "events": {
+   "delisting_cause": {
+    "day": "2021-04-21",
+    "receipt_no": "20210421900683",
+    "title": "주권매매거래정지기간변경(상장적격성 실질심사 대상 결정)"
+   }
+  }
+ },
  "00257149": {
   "company": "지더블유바이텍",
   "stock_code": "036180",
   "first_event_day": "2021-04-27",
+  "left_censored": false,
   "events": {
    "embezzlement": {
     "day": "2021-04-27",
@@ -2632,8 +2905,8 @@
    },
    "unfaithful_disclosure": {
     "day": "2022-12-01",
-    "receipt_no": "20221201900560",
-    "title": "주권매매거래정지(불성실공시법인 지정)"
+    "receipt_no": "20221201900559",
+    "title": "불성실공시법인지정(공시불이행 3건 및 공시번복 2건)"
    }
   }
  },
@@ -2641,6 +2914,7 @@
   "company": "CG인바이츠",
   "stock_code": "083790",
   "first_event_day": "2021-04-29",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2021-04-29",
@@ -2653,6 +2927,7 @@
   "company": "에스앤씨엔진그룹리미티드",
   "stock_code": "900080",
   "first_event_day": "2021-05-03",
+  "left_censored": true,
   "events": {
    "report_not_filed": {
     "day": "2021-05-03",
@@ -2663,23 +2938,6 @@
     "day": "2021-05-12",
     "receipt_no": "20210512900599",
     "title": "주권매매거래정지(투자자 보호)"
-   },
-   "managed_issue": {
-    "day": "2021-05-31",
-    "receipt_no": "20210531901002",
-    "title": "기타시장안내(분기보고서 미제출에 따른 관리종목 지정 및 상장폐지 관련 시장조치사항 안내)"
-   }
-  }
- },
- "00249441": {
-  "company": "씨씨에스",
-  "stock_code": "066790",
-  "first_event_day": "2021-05-06",
-  "events": {
-   "embezzlement": {
-    "day": "2021-05-06",
-    "receipt_no": "20210506900351",
-    "title": "횡령ㆍ배임사실확인"
    }
   }
  },
@@ -2687,6 +2945,7 @@
   "company": "슈프리마에이치큐",
   "stock_code": "094840",
   "first_event_day": "2021-05-10",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2021-05-10",
@@ -2699,21 +2958,22 @@
   "company": "인트로메딕",
   "stock_code": "150840",
   "first_event_day": "2021-05-12",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2021-05-12",
     "receipt_no": "20210512900639",
     "title": "불성실공시법인지정(공시번복 2건)"
    },
-   "delisting_cause": {
-    "day": "2022-03-14",
-    "receipt_no": "20220314901878",
-    "title": "주권매매거래정지기간변경(상장폐지 사유 발생)"
-   },
    "rumour_halt": {
     "day": "2022-03-14",
     "receipt_no": "20220314900129",
     "title": "주권매매거래정지(풍문 또는 보도 관련)"
+   },
+   "delisting_cause": {
+    "day": "2022-03-14",
+    "receipt_no": "20220314901878",
+    "title": "주권매매거래정지기간변경(상장폐지 사유 발생)"
    }
   }
  },
@@ -2721,6 +2981,7 @@
   "company": "유네코",
   "stock_code": "064510",
   "first_event_day": "2021-05-13",
+  "left_censored": false,
   "events": {
    "delisting_cause": {
     "day": "2021-05-13",
@@ -2742,6 +3003,11 @@
     "receipt_no": "20220921900469",
     "title": "회계처리기준위반행위로인한증권선물위원회의검찰고발등"
    },
+   "delisting_decision": {
+    "day": "2022-09-30",
+    "receipt_no": "20220930900395",
+    "title": "기타경영사항(자율공시)(상장폐지결정 효력정지 가처분신청)"
+   },
    "investor_protection_halt": {
     "day": "2022-09-30",
     "receipt_no": "20220930900476",
@@ -2753,16 +3019,12 @@
   "company": "부산주공",
   "stock_code": "005030",
   "first_event_day": "2021-05-14",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2021-05-14",
     "receipt_no": "20210514801484",
     "title": "불성실공시법인지정"
-   },
-   "delisting_cause": {
-    "day": "2023-04-11",
-    "receipt_no": "20230411800238",
-    "title": "기타시장안내(상장적격성 실질심사 사유 발생 안내)"
    },
    "embezzlement": {
     "day": "2023-04-11",
@@ -2775,11 +3037,30 @@
   "company": "큐리언트",
   "stock_code": "115180",
   "first_event_day": "2021-05-14",
+  "left_censored": false,
   "events": {
    "delisting_cause": {
     "day": "2021-05-14",
-    "receipt_no": "20210514900945",
-    "title": "기타시장안내(상장적격성 실질심사 사유 발생)"
+    "receipt_no": "20210514900914",
+    "title": "주권매매거래정지(상장적격성 실질심사 대상(사유발생))"
+   }
+  }
+ },
+ "00479705": {
+  "company": "케스피온",
+  "stock_code": "079190",
+  "first_event_day": "2021-05-17",
+  "left_censored": true,
+  "events": {
+   "embezzlement": {
+    "day": "2021-05-17",
+    "receipt_no": "20210517902115",
+    "title": "횡령ㆍ배임혐의진행사항"
+   },
+   "unfaithful_disclosure": {
+    "day": "2023-01-19",
+    "receipt_no": "20230119900556",
+    "title": "불성실공시법인지정(공시번복)"
    }
   }
  },
@@ -2787,6 +3068,7 @@
   "company": "제이에스링크",
   "stock_code": "127120",
   "first_event_day": "2021-05-20",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2021-05-20",
@@ -2799,21 +3081,22 @@
   "company": "솔디펜스",
   "stock_code": "215090",
   "first_event_day": "2021-05-21",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2021-05-21",
     "receipt_no": "20210521900527",
     "title": "불성실공시법인지정(공시번복)"
    },
-   "rehabilitation": {
-    "day": "2021-11-04",
-    "receipt_no": "20211104900629",
-    "title": "조회공시요구(풍문또는보도)(채권자에 의한 파산신청설)"
-   },
    "rumour_halt": {
     "day": "2021-11-04",
     "receipt_no": "20211104900635",
     "title": "주권매매거래정지(풍문 또는 보도 관련)"
+   },
+   "rehabilitation": {
+    "day": "2021-11-05",
+    "receipt_no": "20211105900773",
+    "title": "파산신청"
    },
    "embezzlement": {
     "day": "2022-02-18",
@@ -2821,9 +3104,9 @@
     "title": "횡령ㆍ배임혐의발생"
    },
    "delisting_cause": {
-    "day": "2022-02-21",
-    "receipt_no": "20220221900938",
-    "title": "기타시장안내(상장적격성 실질심사 대상결정 기한 안내)"
+    "day": "2022-02-18",
+    "receipt_no": "20220218900976",
+    "title": "주권매매거래정지기간변경(상장적격성 실질심사 대상(사유발생))"
    }
   }
  },
@@ -2831,6 +3114,7 @@
   "company": "다이노나",
   "stock_code": "086080",
   "first_event_day": "2021-05-24",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2021-05-24",
@@ -2843,6 +3127,7 @@
   "company": "지나인제약",
   "stock_code": "078650",
   "first_event_day": "2021-05-25",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2021-05-25",
@@ -2866,8 +3151,13 @@
    },
    "rehabilitation": {
     "day": "2022-08-18",
-    "receipt_no": "20220818900359",
-    "title": "주권매매거래정지기간변경(회생절차 개시신청)"
+    "receipt_no": "20220818000140",
+    "title": "주요사항보고서(회생절차개시신청)"
+   },
+   "delisting_decision": {
+    "day": "2023-05-25",
+    "receipt_no": "20230525900371",
+    "title": "기타경영사항(자율공시)(상장폐지결정 등 효력정지 가처분 신청)"
    }
   }
  },
@@ -2875,6 +3165,7 @@
   "company": "에코캡",
   "stock_code": "128540",
   "first_event_day": "2021-05-26",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2021-05-26",
@@ -2887,16 +3178,12 @@
   "company": "아시아나항공",
   "stock_code": "020560",
   "first_event_day": "2021-05-27",
+  "left_censored": false,
   "events": {
    "embezzlement": {
     "day": "2021-05-27",
     "receipt_no": "20210527800152",
     "title": "횡령ㆍ배임혐의발생"
-   },
-   "delisting_cause": {
-    "day": "2021-05-27",
-    "receipt_no": "20210527800182",
-    "title": "기타시장안내(상장적격성 실질심사 사유 발생 안내)"
    }
   }
  },
@@ -2904,16 +3191,12 @@
   "company": "에어부산",
   "stock_code": "298690",
   "first_event_day": "2021-05-27",
+  "left_censored": false,
   "events": {
    "embezzlement": {
     "day": "2021-05-27",
     "receipt_no": "20210527800153",
     "title": "횡령ㆍ배임혐의발생"
-   },
-   "delisting_cause": {
-    "day": "2021-05-27",
-    "receipt_no": "20210527800191",
-    "title": "기타시장안내(상장적격성 실질심사 사유 발생 안내)"
    }
   }
  },
@@ -2921,16 +3204,12 @@
   "company": "아시아나IDT",
   "stock_code": "267850",
   "first_event_day": "2021-05-27",
+  "left_censored": false,
   "events": {
    "embezzlement": {
     "day": "2021-05-27",
     "receipt_no": "20210527800190",
     "title": "횡령ㆍ배임혐의발생"
-   },
-   "delisting_cause": {
-    "day": "2021-05-27",
-    "receipt_no": "20210527800206",
-    "title": "기타시장안내(상장적격성 실질심사 사유 발생 안내)"
    }
   }
  },
@@ -2938,6 +3217,7 @@
   "company": "한스바이오메드",
   "stock_code": "042520",
   "first_event_day": "2021-05-27",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2021-05-27",
@@ -2950,6 +3230,7 @@
   "company": "한국특강",
   "stock_code": "007280",
   "first_event_day": "2021-05-28",
+  "left_censored": false,
   "events": {
    "embezzlement": {
     "day": "2021-05-28",
@@ -2962,31 +3243,58 @@
   "company": "와이앤넥스트",
   "stock_code": "090740",
   "first_event_day": "2021-06-10",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2021-06-10",
-    "receipt_no": "20210610900484",
-    "title": "주권매매거래정지(불성실공시법인 지정)"
+    "receipt_no": "20210610900481",
+    "title": "불성실공시법인지정(공시불이행 및 공시번복)"
    },
    "delisting_cause": {
-    "day": "2021-09-02",
-    "receipt_no": "20210902900131",
-    "title": "기타시장안내(상장적격성 실질심사 대상결정 기한 안내)"
+    "day": "2021-09-01",
+    "receipt_no": "20210901900613",
+    "title": "주권매매거래정지(상장적격성 실질심사 대상 (사유발생))"
    },
    "embezzlement": {
     "day": "2022-07-01",
     "receipt_no": "20220701900585",
     "title": "횡령ㆍ배임혐의발생"
    },
+   "delisting_decision": {
+    "day": "2022-07-19",
+    "receipt_no": "20220719900416",
+    "title": "기타경영사항(자율공시)(상장폐지결정 등 효력정지 가처분신청)"
+   },
    "investor_protection_halt": {
     "day": "2022-07-19",
     "receipt_no": "20220719900437",
     "title": "주권매매거래정지(투자자 보호)"
-   },
-   "managed_issue": {
-    "day": "2022-08-12",
-    "receipt_no": "20220812901313",
-    "title": "기타시장안내(관리종목 지정사유 추가 관련 시장조치사항 안내)"
+   }
+  }
+ },
+ "00122737": {
+  "company": "팬오션",
+  "stock_code": "028670",
+  "first_event_day": "2021-06-14",
+  "left_censored": false,
+  "events": {
+   "delisting_decision": {
+    "day": "2021-06-14",
+    "receipt_no": "20210614000007",
+    "title": "주요사항보고서(해외증권시장주권등상장폐지결정)"
+   }
+  }
+ },
+ "00148364": {
+  "company": "하림지주",
+  "stock_code": "003380",
+  "first_event_day": "2021-06-14",
+  "left_censored": false,
+  "events": {
+   "delisting_decision": {
+    "day": "2021-06-14",
+    "receipt_no": "20210614900076",
+    "title": "주요사항보고서(해외증권시장주권등상장폐지결정)(자회사의 주요경영사항)"
    }
   }
  },
@@ -2994,6 +3302,7 @@
   "company": "HLB테라퓨틱스",
   "stock_code": "115450",
   "first_event_day": "2021-06-18",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2021-06-18",
@@ -3006,11 +3315,12 @@
   "company": "강원에너지",
   "stock_code": "114190",
   "first_event_day": "2021-06-22",
+  "left_censored": true,
   "events": {
    "delisting_cause": {
     "day": "2021-06-22",
-    "receipt_no": "20210622900404",
-    "title": "기타시장안내(상장적격성 실질심사 대상 결정)"
+    "receipt_no": "20210622900481",
+    "title": "주권매매거래정지기간변경(상장적격성 실질심사 대상 결정)"
    },
    "embezzlement": {
     "day": "2021-09-13",
@@ -3023,6 +3333,7 @@
   "company": "엠젠솔루션",
   "stock_code": "032790",
   "first_event_day": "2021-06-22",
+  "left_censored": true,
   "events": {
    "delisting_cause": {
     "day": "2021-06-22",
@@ -3031,22 +3342,11 @@
    }
   }
  },
- "01326260": {
-  "company": "하나머스트제6호기업인수목적",
-  "stock_code": "307160",
-  "first_event_day": "2021-06-25",
-  "events": {
-   "delisting_cause": {
-    "day": "2021-06-25",
-    "receipt_no": "20210625900588",
-    "title": "주권매매거래정지(상장폐지 사유발생)"
-   }
-  }
- },
  "00596260": {
   "company": "투비소프트",
   "stock_code": "079970",
   "first_event_day": "2021-06-28",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2021-06-28",
@@ -3055,15 +3355,34 @@
    }
   }
  },
- "01336285": {
-  "company": "에스케이에이씨피씨제4호기업인수목적",
-  "stock_code": "307070",
-  "first_event_day": "2021-06-30",
+ "01185566": {
+  "company": "휴엠앤씨",
+  "stock_code": "263920",
+  "first_event_day": "2021-06-29",
+  "left_censored": true,
   "events": {
+   "embezzlement": {
+    "day": "2021-06-29",
+    "receipt_no": "20210629900481",
+    "title": "횡령ㆍ배임혐의진행사항"
+   },
    "delisting_cause": {
+    "day": "2021-11-18",
+    "receipt_no": "20211118900480",
+    "title": "주권매매거래정지기간변경(상장폐지사유 발생)"
+   }
+  }
+ },
+ "00564562": {
+  "company": "엠씨넥스",
+  "stock_code": "097520",
+  "first_event_day": "2021-06-30",
+  "left_censored": false,
+  "events": {
+   "delisting_decision": {
     "day": "2021-06-30",
-    "receipt_no": "20210630901011",
-    "title": "주권매매거래정지(상장폐지 사유발생)"
+    "receipt_no": "20210630900512",
+    "title": "상장폐지결정"
    }
   }
  },
@@ -3071,6 +3390,7 @@
   "company": "엔투텍",
   "stock_code": "227950",
   "first_event_day": "2021-07-01",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2021-07-01",
@@ -3083,6 +3403,7 @@
   "company": "한솔아이원스",
   "stock_code": "114810",
   "first_event_day": "2021-07-01",
+  "left_censored": false,
   "events": {
    "embezzlement": {
     "day": "2021-07-01",
@@ -3090,9 +3411,9 @@
     "title": "횡령ㆍ배임혐의발생"
    },
    "delisting_cause": {
-    "day": "2021-07-05",
-    "receipt_no": "20210705900473",
-    "title": "기타시장안내(상장적격성 실질심사 대상결정 기한 안내)"
+    "day": "2021-07-01",
+    "receipt_no": "20210701900603",
+    "title": "주권매매거래정지(상장적격성 실질심사 대상 (사유발생))"
    },
    "unfaithful_disclosure": {
     "day": "2021-08-10",
@@ -3105,6 +3426,7 @@
   "company": "HDC현대EP",
   "stock_code": "089470",
   "first_event_day": "2021-07-02",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2021-07-02",
@@ -3117,6 +3439,7 @@
   "company": "KC그린홀딩스",
   "stock_code": "009440",
   "first_event_day": "2021-07-02",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2021-07-02",
@@ -3129,6 +3452,7 @@
   "company": "에이플러스에셋",
   "stock_code": "244920",
   "first_event_day": "2021-07-02",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2021-07-02",
@@ -3141,11 +3465,12 @@
   "company": "코오롱티슈진",
   "stock_code": "950160",
   "first_event_day": "2021-07-13",
+  "left_censored": true,
   "events": {
    "delisting_cause": {
     "day": "2021-07-13",
-    "receipt_no": "20210713900409",
-    "title": "기타시장안내(상장적격성 실질심사 대상 결정)"
+    "receipt_no": "20210713900426",
+    "title": "주권매매거래정지기간변경(상장적격성 실질심사 대상 결정)"
    }
   }
  },
@@ -3153,6 +3478,7 @@
   "company": "아이엠",
   "stock_code": "101390",
   "first_event_day": "2021-07-16",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2021-07-16",
@@ -3161,15 +3487,42 @@
    }
   }
  },
- "01337220": {
-  "company": "키움제5호기업인수목적",
-  "stock_code": "311270",
-  "first_event_day": "2021-07-20",
+ "00165413": {
+  "company": "롯데케미칼",
+  "stock_code": "011170",
+  "first_event_day": "2021-07-29",
+  "left_censored": false,
   "events": {
-   "delisting_cause": {
-    "day": "2021-07-20",
-    "receipt_no": "20210720900496",
-    "title": "주권매매거래정지(상장폐지 사유발생)"
+   "embezzlement": {
+    "day": "2021-07-29",
+    "receipt_no": "20210729800605",
+    "title": "횡령ㆍ배임사실확인"
+   }
+  }
+ },
+ "00120562": {
+  "company": "롯데지주",
+  "stock_code": "004990",
+  "first_event_day": "2021-07-29",
+  "left_censored": false,
+  "events": {
+   "embezzlement": {
+    "day": "2021-07-29",
+    "receipt_no": "20210729800611",
+    "title": "횡령ㆍ배임사실확인(자회사의 주요경영사항)"
+   }
+  }
+ },
+ "00828761": {
+  "company": "레이",
+  "stock_code": "228670",
+  "first_event_day": "2021-07-29",
+  "left_censored": false,
+  "events": {
+   "unfaithful_disclosure": {
+    "day": "2021-07-29",
+    "receipt_no": "20210729900552",
+    "title": "불성실공시법인지정(공시변경)"
    }
   }
  },
@@ -3177,6 +3530,7 @@
   "company": "프로브잇",
   "stock_code": "227100",
   "first_event_day": "2021-07-29",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2021-07-29",
@@ -3190,51 +3544,16 @@
    }
   }
  },
- "00167208": {
-  "company": "흥아해운",
-  "stock_code": "003280",
-  "first_event_day": "2021-07-29",
+ "00767460": {
+  "company": "PI첨단소재",
+  "stock_code": "178920",
+  "first_event_day": "2021-08-02",
+  "left_censored": false,
   "events": {
-   "delisting_cause": {
-    "day": "2021-07-29",
-    "receipt_no": "20210729800572",
-    "title": "기타시장안내(상장적격성 실질심사 사유 발생)"
-   }
-  }
- },
- "00165413": {
-  "company": "롯데케미칼",
-  "stock_code": "011170",
-  "first_event_day": "2021-07-29",
-  "events": {
-   "embezzlement": {
-    "day": "2021-07-29",
-    "receipt_no": "20210729800605",
-    "title": "횡령ㆍ배임사실확인"
-   }
-  }
- },
- "00120562": {
-  "company": "롯데지주",
-  "stock_code": "004990",
-  "first_event_day": "2021-07-29",
-  "events": {
-   "embezzlement": {
-    "day": "2021-07-29",
-    "receipt_no": "20210729800611",
-    "title": "횡령ㆍ배임사실확인(자회사의 주요경영사항)"
-   }
-  }
- },
- "00828761": {
-  "company": "레이",
-  "stock_code": "228670",
-  "first_event_day": "2021-07-29",
-  "events": {
-   "unfaithful_disclosure": {
-    "day": "2021-07-29",
-    "receipt_no": "20210729900552",
-    "title": "불성실공시법인지정(공시변경)"
+   "delisting_decision": {
+    "day": "2021-08-02",
+    "receipt_no": "20210802900149",
+    "title": "상장폐지결정"
    }
   }
  },
@@ -3242,6 +3561,7 @@
   "company": "케어젠",
   "stock_code": "214370",
   "first_event_day": "2021-08-05",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2021-08-05",
@@ -3254,6 +3574,7 @@
   "company": "DH오토넥스",
   "stock_code": "000300",
   "first_event_day": "2021-08-06",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2021-08-06",
@@ -3271,26 +3592,45 @@
   "company": "오스템임플란트",
   "stock_code": "048260",
   "first_event_day": "2021-08-09",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2021-08-09",
     "receipt_no": "20210809900560",
     "title": "불성실공시법인지정(공시번복 2건)"
    },
-   "delisting_cause": {
-    "day": "2022-01-03",
-    "receipt_no": "20220103900554",
-    "title": "기타시장안내(상장적격성 실질심사 대상결정 기한 안내)"
-   },
    "embezzlement": {
     "day": "2022-01-03",
     "receipt_no": "20220103900001",
     "title": "횡령ㆍ배임혐의발생"
    },
+   "delisting_cause": {
+    "day": "2022-01-03",
+    "receipt_no": "20220103900052",
+    "title": "주권매매거래정지(상장적격성 실질심사 대상 (사유발생))"
+   },
    "investor_protection_halt": {
     "day": "2023-02-27",
     "receipt_no": "20230227901180",
     "title": "주권매매거래정지(투자자 보호)"
+   },
+   "delisting_decision": {
+    "day": "2023-05-18",
+    "receipt_no": "20230518900495",
+    "title": "상장폐지결정"
+   }
+  }
+ },
+ "00927558": {
+  "company": "유바이오로직스",
+  "stock_code": "206650",
+  "first_event_day": "2021-08-09",
+  "left_censored": false,
+  "events": {
+   "unfaithful_disclosure": {
+    "day": "2021-08-09",
+    "receipt_no": "20210809900561",
+    "title": "불성실공시법인지정(공시불이행 2건)"
    }
   }
  },
@@ -3298,6 +3638,7 @@
   "company": "이즈미디어",
   "stock_code": "181340",
   "first_event_day": "2021-08-09",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2021-08-09",
@@ -3311,13 +3652,18 @@
    },
    "rehabilitation": {
     "day": "2023-01-10",
-    "receipt_no": "20230110900598",
-    "title": "주권매매거래정지기간변경(파산신청)"
+    "receipt_no": "20230110900465",
+    "title": "파산신청"
    },
    "embezzlement": {
     "day": "2023-07-28",
     "receipt_no": "20230728900362",
     "title": "횡령ㆍ배임혐의발생"
+   },
+   "delisting_decision": {
+    "day": "2023-10-26",
+    "receipt_no": "20231026900682",
+    "title": "기타경영사항(자율공시)(상장폐지결정 효력정지 가처분 신청)"
    },
    "investor_protection_halt": {
     "day": "2023-10-26",
@@ -3326,42 +3672,36 @@
    }
   }
  },
- "00927558": {
-  "company": "유바이오로직스",
-  "stock_code": "206650",
-  "first_event_day": "2021-08-09",
-  "events": {
-   "unfaithful_disclosure": {
-    "day": "2021-08-09",
-    "receipt_no": "20210809900561",
-    "title": "불성실공시법인지정(공시불이행 2건)"
-   }
-  }
- },
  "00493431": {
   "company": "자안바이오",
   "stock_code": "221610",
   "first_event_day": "2021-08-17",
+  "left_censored": false,
   "events": {
+   "rumour_halt": {
+    "day": "2021-08-17",
+    "receipt_no": "20210817900097",
+    "title": "주권매매거래정지(풍문 또는 보도 관련)"
+   },
    "managed_issue": {
     "day": "2021-08-17",
     "receipt_no": "20210817900271",
     "title": "주권매매거래정지기간변경(관리종목지정사유발생)"
    },
-   "rumour_halt": {
-    "day": "2021-08-17",
-    "receipt_no": "20210817900097",
-    "title": "주권매매거래정지(풍문 또는 보도 관련)"
+   "rehabilitation": {
+    "day": "2021-09-01",
+    "receipt_no": "20210901000478",
+    "title": "주요사항보고서(부도발생)"
    },
    "delisting_cause": {
     "day": "2021-09-01",
     "receipt_no": "20210901900632",
     "title": "주권매매거래정지기간변경(상장폐지 사유 발생)"
    },
-   "rehabilitation": {
-    "day": "2021-09-01",
-    "receipt_no": "20210901000478",
-    "title": "주요사항보고서(부도발생)"
+   "delisting_decision": {
+    "day": "2021-09-02",
+    "receipt_no": "20210902900384",
+    "title": "기타경영사항(자율공시)(상장폐지결정 등 효력정지 가처분신청))"
    },
    "investor_protection_halt": {
     "day": "2021-09-02",
@@ -3374,6 +3714,7 @@
   "company": "한국비티비",
   "stock_code": "219750",
   "first_event_day": "2021-08-17",
+  "left_censored": false,
   "events": {
    "rumour_halt": {
     "day": "2021-08-17",
@@ -3406,6 +3747,7 @@
   "company": "티엔엔터테인먼트",
   "stock_code": "131100",
   "first_event_day": "2021-08-18",
+  "left_censored": false,
   "events": {
    "delisting_cause": {
     "day": "2021-08-18",
@@ -3423,6 +3765,7 @@
   "company": "인콘",
   "stock_code": "083640",
   "first_event_day": "2021-08-18",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2021-08-18",
@@ -3440,6 +3783,7 @@
   "company": "롯데하이마트",
   "stock_code": "071840",
   "first_event_day": "2021-08-19",
+  "left_censored": false,
   "events": {
    "embezzlement": {
     "day": "2021-08-19",
@@ -3452,11 +3796,12 @@
   "company": "로아앤코홀딩스",
   "stock_code": "204630",
   "first_event_day": "2021-08-23",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2021-08-23",
-    "receipt_no": "20210823900575",
-    "title": "주권매매거래정지(불성실공시법인 지정)"
+    "receipt_no": "20210823900571",
+    "title": "불성실공시법인지정(공시번복)"
    }
   }
  },
@@ -3464,6 +3809,7 @@
   "company": "로아앤코",
   "stock_code": "214310",
   "first_event_day": "2021-08-23",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2021-08-23",
@@ -3481,6 +3827,7 @@
   "company": "HLB이노베이션",
   "stock_code": "024850",
   "first_event_day": "2021-08-23",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2021-08-23",
@@ -3493,6 +3840,7 @@
   "company": "씨아이테크",
   "stock_code": "004920",
   "first_event_day": "2021-08-24",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2021-08-24",
@@ -3505,6 +3853,7 @@
   "company": "쌍방울",
   "stock_code": "102280",
   "first_event_day": "2021-08-25",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2021-08-25",
@@ -3515,11 +3864,6 @@
     "day": "2023-02-09",
     "receipt_no": "20230209800910",
     "title": "횡령ㆍ배임혐의발생"
-   },
-   "delisting_cause": {
-    "day": "2023-07-07",
-    "receipt_no": "20230707800633",
-    "title": "기타시장안내(상장적격성 실질심사 사유 발생 안내)"
    }
   }
  },
@@ -3527,6 +3871,7 @@
   "company": "DB증권",
   "stock_code": "016610",
   "first_event_day": "2021-08-25",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2021-08-25",
@@ -3539,6 +3884,7 @@
   "company": "더라미",
   "stock_code": "032860",
   "first_event_day": "2021-09-01",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2021-09-01",
@@ -3565,12 +3911,13 @@
  "00914040": {
   "company": "씨엠에스에듀",
   "stock_code": "225330",
-  "first_event_day": "2021-09-02",
+  "first_event_day": "2021-09-01",
+  "left_censored": false,
   "events": {
    "delisting_cause": {
-    "day": "2021-09-02",
-    "receipt_no": "20210902900078",
-    "title": "기타시장안내(상장적격성 실질심사 대상결정 기한 안내)"
+    "day": "2021-09-01",
+    "receipt_no": "20210901900612",
+    "title": "주권매매거래정지(상장적격성 실질심사 대상 (사유발생))"
    },
    "accounting_violation": {
     "day": "2021-09-15",
@@ -3583,6 +3930,7 @@
   "company": "신라젠",
   "stock_code": "215600",
   "first_event_day": "2021-09-03",
+  "left_censored": false,
   "events": {
    "embezzlement": {
     "day": "2021-09-03",
@@ -3591,22 +3939,11 @@
    }
   }
  },
- "01336391": {
-  "company": "엔에이치기업인수목적13호",
-  "stock_code": "310840",
-  "first_event_day": "2021-09-07",
-  "events": {
-   "delisting_cause": {
-    "day": "2021-09-07",
-    "receipt_no": "20210907900507",
-    "title": "주권매매거래정지(상장폐지사유 발생)"
-   }
-  }
- },
  "00631837": {
   "company": "안트로젠",
   "stock_code": "065660",
   "first_event_day": "2021-09-10",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2021-09-10",
@@ -3615,27 +3952,11 @@
    }
   }
  },
- "01089855": {
-  "company": "맘스터치앤컴퍼니",
-  "stock_code": "220630",
-  "first_event_day": "2021-09-14",
-  "events": {
-   "embezzlement": {
-    "day": "2021-09-14",
-    "receipt_no": "20210914900394",
-    "title": "횡령ㆍ배임혐의발생"
-   },
-   "investor_protection_halt": {
-    "day": "2022-02-18",
-    "receipt_no": "20220218900651",
-    "title": "주권매매거래정지(투자자보호사유 : 자진 상장폐지 결정)"
-   }
-  }
- },
  "00139454": {
   "company": "애경산업",
   "stock_code": "018250",
   "first_event_day": "2021-09-14",
+  "left_censored": false,
   "events": {
    "embezzlement": {
     "day": "2021-09-14",
@@ -3648,6 +3969,7 @@
   "company": "AK홀딩스",
   "stock_code": "006840",
   "first_event_day": "2021-09-14",
+  "left_censored": false,
   "events": {
    "embezzlement": {
     "day": "2021-09-14",
@@ -3656,10 +3978,29 @@
    }
   }
  },
+ "01089855": {
+  "company": "맘스터치앤컴퍼니",
+  "stock_code": "220630",
+  "first_event_day": "2021-09-14",
+  "left_censored": false,
+  "events": {
+   "embezzlement": {
+    "day": "2021-09-14",
+    "receipt_no": "20210914900394",
+    "title": "횡령ㆍ배임혐의발생"
+   },
+   "delisting_decision": {
+    "day": "2022-02-18",
+    "receipt_no": "20220218900640",
+    "title": "상장폐지결정"
+   }
+  }
+ },
  "01051092": {
   "company": "피씨엘",
   "stock_code": "241820",
   "first_event_day": "2021-09-14",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2021-09-14",
@@ -3672,6 +4013,7 @@
   "company": "디와이디",
   "stock_code": "219550",
   "first_event_day": "2021-09-14",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2021-09-14",
@@ -3690,27 +4032,11 @@
    }
   }
  },
- "01185566": {
-  "company": "휴엠앤씨",
-  "stock_code": "263920",
-  "first_event_day": "2021-09-16",
-  "events": {
-   "embezzlement": {
-    "day": "2021-09-16",
-    "receipt_no": "20210916900547",
-    "title": "횡령ㆍ배임혐의발생"
-   },
-   "delisting_cause": {
-    "day": "2021-11-18",
-    "receipt_no": "20211118900480",
-    "title": "주권매매거래정지기간변경(상장폐지사유 발생)"
-   }
-  }
- },
  "00530413": {
   "company": "더코디",
   "stock_code": "224060",
   "first_event_day": "2021-09-17",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2021-09-17",
@@ -3723,6 +4049,7 @@
   "company": "아이톡시",
   "stock_code": "052770",
   "first_event_day": "2021-09-17",
+  "left_censored": true,
   "events": {
    "delisting_cause": {
     "day": "2021-09-17",
@@ -3731,10 +4058,29 @@
    }
   }
  },
+ "00542074": {
+  "company": "LSK아이로봇",
+  "stock_code": "091970",
+  "first_event_day": "2021-10-01",
+  "left_censored": false,
+  "events": {
+   "delisting_cause": {
+    "day": "2021-10-01",
+    "receipt_no": "20211001900627",
+    "title": "주권매매거래정지(상장적격성 실질심사 대상 (사유발생))"
+   },
+   "accounting_violation": {
+    "day": "2021-10-19",
+    "receipt_no": "20211019900179",
+    "title": "회계처리기준위반행위로인한증권선물위원회의검찰고발등"
+   }
+  }
+ },
  "00134316": {
   "company": "세원정공",
   "stock_code": "021820",
   "first_event_day": "2021-10-05",
+  "left_censored": false,
   "events": {
    "embezzlement": {
     "day": "2021-10-05",
@@ -3743,10 +4089,24 @@
    }
   }
  },
+ "00173591": {
+  "company": "세원물산",
+  "stock_code": "024830",
+  "first_event_day": "2021-10-05",
+  "left_censored": true,
+  "events": {
+   "embezzlement": {
+    "day": "2021-10-05",
+    "receipt_no": "20211005900468",
+    "title": "횡령ㆍ배임혐의진행사항"
+   }
+  }
+ },
  "00107598": {
   "company": "남양유업",
   "stock_code": "003920",
   "first_event_day": "2021-10-06",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2021-10-06",
@@ -3755,52 +4115,11 @@
    }
   }
  },
- "00763358": {
-  "company": "스마트솔루션즈",
-  "stock_code": "136510",
-  "first_event_day": "2021-10-08",
-  "events": {
-   "unfaithful_disclosure": {
-    "day": "2021-10-08",
-    "receipt_no": "20211008900687",
-    "title": "주권매매거래정지(불성실공시법인 지정)"
-   },
-   "delisting_cause": {
-    "day": "2022-03-22",
-    "receipt_no": "20220322901098",
-    "title": "내부결산시점관리종목지정ㆍ형식적상장폐지ㆍ상장적격성실질심사사유발생"
-   },
-   "investor_protection_halt": {
-    "day": "2022-03-29",
-    "receipt_no": "20220329902747",
-    "title": "주권매매거래정지기간변경(투자자보호)"
-   },
-   "rumour_halt": {
-    "day": "2022-03-29",
-    "receipt_no": "20220329902352",
-    "title": "주권매매거래정지(풍문 또는 보도 관련)"
-   },
-   "rehabilitation": {
-    "day": "2022-05-04",
-    "receipt_no": "20220504900723",
-    "title": "주권매매거래정지기간변경(파산신청)"
-   },
-   "embezzlement": {
-    "day": "2022-11-29",
-    "receipt_no": "20221129900660",
-    "title": "횡령ㆍ배임혐의발생"
-   },
-   "managed_issue": {
-    "day": "2023-02-14",
-    "receipt_no": "20230214901163",
-    "title": "기타시장안내(상장폐지사유 추가 우려 및 관리종목 지정사유 추가 우려 안내)"
-   }
-  }
- },
  "00959229": {
   "company": "세종메디칼",
   "stock_code": "258830",
   "first_event_day": "2021-10-08",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2021-10-08",
@@ -3809,20 +4128,59 @@
    }
   }
  },
+ "00763358": {
+  "company": "스마트솔루션즈",
+  "stock_code": "136510",
+  "first_event_day": "2021-10-08",
+  "left_censored": false,
+  "events": {
+   "unfaithful_disclosure": {
+    "day": "2021-10-08",
+    "receipt_no": "20211008900686",
+    "title": "불성실공시법인지정(공시번복 4건)"
+   },
+   "delisting_cause": {
+    "day": "2022-03-22",
+    "receipt_no": "20220322901098",
+    "title": "내부결산시점관리종목지정ㆍ형식적상장폐지ㆍ상장적격성실질심사사유발생"
+   },
+   "rumour_halt": {
+    "day": "2022-03-29",
+    "receipt_no": "20220329902352",
+    "title": "주권매매거래정지(풍문 또는 보도 관련)"
+   },
+   "investor_protection_halt": {
+    "day": "2022-03-29",
+    "receipt_no": "20220329902747",
+    "title": "주권매매거래정지기간변경(투자자보호)"
+   },
+   "rehabilitation": {
+    "day": "2022-05-04",
+    "receipt_no": "20220504900700",
+    "title": "파산신청"
+   },
+   "embezzlement": {
+    "day": "2022-11-29",
+    "receipt_no": "20221129900660",
+    "title": "횡령ㆍ배임혐의발생"
+   }
+  }
+ },
  "00609315": {
   "company": "멜파스",
   "stock_code": "096640",
   "first_event_day": "2021-10-12",
+  "left_censored": false,
   "events": {
-   "rehabilitation": {
-    "day": "2021-10-12",
-    "receipt_no": "20211012900732",
-    "title": "조회공시요구(풍문또는보도)(채권자에 의한 파산신청설)"
-   },
    "rumour_halt": {
     "day": "2021-10-12",
     "receipt_no": "20211012900731",
     "title": "주권매매거래정지(풍문 또는 보도 관련)"
+   },
+   "rehabilitation": {
+    "day": "2021-10-13",
+    "receipt_no": "20211013900575",
+    "title": "파산신청"
    },
    "unfaithful_disclosure": {
     "day": "2021-11-24",
@@ -3835,9 +4193,14 @@
     "title": "횡령ㆍ배임혐의발생"
    },
    "delisting_cause": {
-    "day": "2022-05-26",
-    "receipt_no": "20220526900142",
-    "title": "기타시장안내(상장적격성 실질심사 대상결정 기한 안내)"
+    "day": "2022-05-25",
+    "receipt_no": "20220525900512",
+    "title": "주권매매거래정지(상장적격성 실질심사 대상 (사유발생))"
+   },
+   "delisting_decision": {
+    "day": "2023-02-22",
+    "receipt_no": "20230222900517",
+    "title": "기타경영사항(자율공시)(상장폐지결정 등 효력정지 가처분 신청)"
    },
    "investor_protection_halt": {
     "day": "2023-02-22",
@@ -3850,6 +4213,7 @@
   "company": "양지사",
   "stock_code": "030960",
   "first_event_day": "2021-10-14",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2021-10-14",
@@ -3862,6 +4226,7 @@
   "company": "오스코텍",
   "stock_code": "039200",
   "first_event_day": "2021-10-14",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2021-10-14",
@@ -3870,10 +4235,24 @@
    }
   }
  },
+ "01031502": {
+  "company": "코아시아씨엠",
+  "stock_code": "196450",
+  "first_event_day": "2021-10-14",
+  "left_censored": true,
+  "events": {
+   "embezzlement": {
+    "day": "2021-10-14",
+    "receipt_no": "20211014900563",
+    "title": "횡령ㆍ배임혐의진행사항(자율공시)"
+   }
+  }
+ },
  "00124540": {
   "company": "대우건설",
   "stock_code": "047040",
   "first_event_day": "2021-10-15",
+  "left_censored": false,
   "events": {
    "embezzlement": {
     "day": "2021-10-15",
@@ -3882,27 +4261,11 @@
    }
   }
  },
- "00542074": {
-  "company": "LSK아이로봇",
-  "stock_code": "091970",
-  "first_event_day": "2021-10-19",
-  "events": {
-   "accounting_violation": {
-    "day": "2021-10-19",
-    "receipt_no": "20211019900179",
-    "title": "회계처리기준위반행위로인한증권선물위원회의검찰고발등"
-   },
-   "delisting_cause": {
-    "day": "2021-11-16",
-    "receipt_no": "20211116900468",
-    "title": "기타시장안내(상장적격성 실질심사 대상 결정)"
-   }
-  }
- },
  "00252269": {
   "company": "아이에이",
   "stock_code": "038880",
   "first_event_day": "2021-10-20",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2021-10-20",
@@ -3911,59 +4274,21 @@
    }
   }
  },
- "01351114": {
-  "company": "케이비제17호기업인수목적",
-  "stock_code": "317030",
-  "first_event_day": "2021-10-22",
-  "events": {
-   "delisting_cause": {
-    "day": "2021-10-22",
-    "receipt_no": "20211022900605",
-    "title": "주권매매거래정지(상장폐지 사유발생)"
-   }
-  }
- },
  "00143226": {
   "company": "엠투엔",
   "stock_code": "033310",
   "first_event_day": "2021-10-22",
+  "left_censored": false,
   "events": {
-   "rehabilitation": {
-    "day": "2021-10-22",
-    "receipt_no": "20211022900613",
-    "title": "조회공시요구(풍문또는보도)(채권자에 의한 파산신청설)"
-   },
    "rumour_halt": {
     "day": "2021-10-22",
     "receipt_no": "20211022900614",
     "title": "주권매매거래정지(풍문 또는 보도 관련)"
-   }
-  }
- },
- "00501970": {
-  "company": "퀀타피아",
-  "stock_code": "078940",
-  "first_event_day": "2021-10-28",
-  "events": {
-   "unfaithful_disclosure": {
-    "day": "2021-10-28",
-    "receipt_no": "20211028900755",
-    "title": "불성실공시법인지정(공시불이행)"
    },
-   "rumour_halt": {
-    "day": "2023-12-06",
-    "receipt_no": "20231206900578",
-    "title": "주권매매거래정지(풍문 또는 보도 관련)"
-   },
-   "accounting_violation": {
-    "day": "2023-12-06",
-    "receipt_no": "20231206900577",
-    "title": "조회공시요구(풍문또는보도)(회계처리기준 위반)"
-   },
-   "delisting_cause": {
-    "day": "2023-12-07",
-    "receipt_no": "20231207900509",
-    "title": "기타시장안내(상장적격성 실질심사 대상결정 기한 안내)"
+   "rehabilitation": {
+    "day": "2021-10-25",
+    "receipt_no": "20211025900502",
+    "title": "파산신청"
    }
   }
  },
@@ -3971,6 +4296,7 @@
   "company": "하나제약",
   "stock_code": "293480",
   "first_event_day": "2021-11-02",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2021-11-02",
@@ -3983,6 +4309,7 @@
   "company": "풍전약품",
   "stock_code": "298060",
   "first_event_day": "2021-11-03",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2021-11-03",
@@ -3995,6 +4322,7 @@
   "company": "디에이치엑스컴퍼니",
   "stock_code": "031860",
   "first_event_day": "2021-11-03",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2021-11-03",
@@ -4003,20 +4331,34 @@
    }
   }
  },
+ "00167280": {
+  "company": "폴루스바이오팜",
+  "stock_code": "007630",
+  "first_event_day": "2021-11-04",
+  "left_censored": false,
+  "events": {
+   "delisting_decision": {
+    "day": "2021-11-04",
+    "receipt_no": "20211104800173",
+    "title": "기타경영사항(자율공시)(상장폐지결정 등 효력정지 가처분 신청)"
+   }
+  }
+ },
  "01338724": {
   "company": "에스앤케이",
   "stock_code": "950180",
   "first_event_day": "2021-11-05",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2021-11-05",
     "receipt_no": "20211105900793",
     "title": "불성실공시법인지정(공시번복)"
    },
-   "investor_protection_halt": {
+   "delisting_decision": {
     "day": "2022-02-16",
-    "receipt_no": "20220216900869",
-    "title": "주권매매거래정지(투자자보호 : 자진상장폐지 결정)"
+    "receipt_no": "20220216900822",
+    "title": "상장폐지결정"
    }
   }
  },
@@ -4024,6 +4366,7 @@
   "company": "청보",
   "stock_code": "013720",
   "first_event_day": "2021-11-05",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2021-11-05",
@@ -4036,6 +4379,7 @@
   "company": "휴젤",
   "stock_code": "145020",
   "first_event_day": "2021-11-10",
+  "left_censored": false,
   "events": {
    "rumour_halt": {
     "day": "2021-11-10",
@@ -4048,11 +4392,12 @@
   "company": "베셀",
   "stock_code": "177350",
   "first_event_day": "2021-11-15",
+  "left_censored": false,
   "events": {
    "delisting_cause": {
     "day": "2021-11-15",
-    "receipt_no": "20211115902057",
-    "title": "기타시장안내(상장적격성 실질심사 사유 발생)"
+    "receipt_no": "20211115902027",
+    "title": "주권매매거래정지(상장적격성 실질심사 대상(사유발생))"
    },
    "unfaithful_disclosure": {
     "day": "2023-10-26",
@@ -4065,6 +4410,7 @@
   "company": "케이티",
   "stock_code": "030200",
   "first_event_day": "2021-11-17",
+  "left_censored": false,
   "events": {
    "embezzlement": {
     "day": "2021-11-17",
@@ -4073,20 +4419,26 @@
    }
   }
  },
- "00108065": {
-  "company": "에코바이브",
-  "stock_code": "015540",
-  "first_event_day": "2021-11-23",
+ "00618410": {
+  "company": "KS인더스트리",
+  "stock_code": "101000",
+  "first_event_day": "2021-11-18",
+  "left_censored": true,
   "events": {
-   "unfaithful_disclosure": {
-    "day": "2021-11-23",
-    "receipt_no": "20211123800504",
-    "title": "불성실공시법인지정"
+   "embezzlement": {
+    "day": "2021-11-18",
+    "receipt_no": "20211118900273",
+    "title": "횡령ㆍ배임혐의진행사항"
    },
    "delisting_cause": {
-    "day": "2023-07-11",
-    "receipt_no": "20230711800549",
-    "title": "기타시장안내(상장적격성 실질심사 사유 발생 관련 시장안내)"
+    "day": "2023-02-10",
+    "receipt_no": "20230210901192",
+    "title": "내부결산시점관리종목지정ㆍ형식적상장폐지ㆍ상장적격성실질심사사유발생"
+   },
+   "managed_issue": {
+    "day": "2023-03-06",
+    "receipt_no": "20230306900442",
+    "title": "주권매매거래정지(관리종목지정사유발생)"
    }
   }
  },
@@ -4094,6 +4446,7 @@
   "company": "더존비즈온",
   "stock_code": "012510",
   "first_event_day": "2021-11-23",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2021-11-23",
@@ -4102,39 +4455,39 @@
    }
   }
  },
+ "00108065": {
+  "company": "에코바이브",
+  "stock_code": "015540",
+  "first_event_day": "2021-11-23",
+  "left_censored": false,
+  "events": {
+   "unfaithful_disclosure": {
+    "day": "2021-11-23",
+    "receipt_no": "20211123800504",
+    "title": "불성실공시법인지정"
+   },
+   "delisting_decision": {
+    "day": "2023-03-14",
+    "receipt_no": "20230314800368",
+    "title": "기타경영사항(자율공시)(상장폐지결정 효력정지 등 가처분 신청)"
+   }
+  }
+ },
  "00480367": {
   "company": "SK오션플랜트",
   "stock_code": "100090",
   "first_event_day": "2021-11-23",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2021-11-23",
     "receipt_no": "20211123900521",
     "title": "불성실공시법인지정(공시번복 및 공시불이행)"
-   }
-  }
- },
- "01343920": {
-  "company": "유안타제4호기업인수목적",
-  "stock_code": "313750",
-  "first_event_day": "2021-11-24",
-  "events": {
-   "delisting_cause": {
-    "day": "2021-11-24",
-    "receipt_no": "20211124900637",
-    "title": "주권매매거래정지(상장폐지 사유발생)"
-   }
-  }
- },
- "01351822": {
-  "company": "한화에스비아이기업인수목적",
-  "stock_code": "317320",
-  "first_event_day": "2021-11-24",
-  "events": {
-   "delisting_cause": {
-    "day": "2021-11-24",
-    "receipt_no": "20211124900618",
-    "title": "주권매매거래정지(상장폐지 사유발생)"
+   },
+   "delisting_decision": {
+    "day": "2023-04-12",
+    "receipt_no": "20230412900317",
+    "title": "상장폐지결정"
    }
   }
  },
@@ -4142,6 +4495,7 @@
   "company": "한일홀딩스",
   "stock_code": "003300",
   "first_event_day": "2021-11-25",
+  "left_censored": false,
   "events": {
    "embezzlement": {
     "day": "2021-11-25",
@@ -4154,16 +4508,17 @@
   "company": "디지캡",
   "stock_code": "197140",
   "first_event_day": "2021-11-25",
+  "left_censored": false,
   "events": {
-   "rehabilitation": {
-    "day": "2021-11-25",
-    "receipt_no": "20211125900637",
-    "title": "조회공시요구(풍문또는보도)(채권자에 의한 파산신청설)"
-   },
    "rumour_halt": {
     "day": "2021-11-25",
     "receipt_no": "20211125900639",
     "title": "주권매매거래정지(풍문 또는 보도 관련)"
+   },
+   "rehabilitation": {
+    "day": "2021-11-26",
+    "receipt_no": "20211126900219",
+    "title": "주권매매거래정지기간변경(풍문사유(채권자에 의한 파산신청설) 미해소)"
    },
    "unfaithful_disclosure": {
     "day": "2022-01-13",
@@ -4172,10 +4527,24 @@
    }
   }
  },
+ "00954242": {
+  "company": "하이골드오션12호국제선박투자회사",
+  "stock_code": "172580",
+  "first_event_day": "2021-12-01",
+  "left_censored": false,
+  "events": {
+   "delisting_decision": {
+    "day": "2021-12-01",
+    "receipt_no": "20211201800761",
+    "title": "상장폐지결정"
+   }
+  }
+ },
  "01011395": {
   "company": "레몬",
   "stock_code": "294140",
   "first_event_day": "2021-12-03",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2021-12-03",
@@ -4188,6 +4557,7 @@
   "company": "iM금융지주",
   "stock_code": "139130",
   "first_event_day": "2021-12-08",
+  "left_censored": false,
   "events": {
    "embezzlement": {
     "day": "2021-12-08",
@@ -4200,6 +4570,7 @@
   "company": "윙입푸드",
   "stock_code": "900340",
   "first_event_day": "2021-12-13",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2021-12-13",
@@ -4212,6 +4583,7 @@
   "company": "이앤에치",
   "stock_code": "341310",
   "first_event_day": "2021-12-17",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2021-12-17",
@@ -4220,10 +4592,24 @@
    }
   }
  },
+ "01344752": {
+  "company": "케어룸의료산업",
+  "stock_code": "327970",
+  "first_event_day": "2021-12-23",
+  "left_censored": false,
+  "events": {
+   "delisting_decision": {
+    "day": "2021-12-23",
+    "receipt_no": "20211223600265",
+    "title": "상장폐지결정"
+   }
+  }
+ },
  "00799070": {
   "company": "딥커머스",
   "stock_code": "900110",
   "first_event_day": "2021-12-29",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2021-12-29",
@@ -4236,6 +4622,7 @@
   "company": "비케이탑스",
   "stock_code": "030790",
   "first_event_day": "2022-01-07",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2022-01-07",
@@ -4246,6 +4633,11 @@
     "day": "2022-06-03",
     "receipt_no": "20220603800575",
     "title": "횡령ㆍ배임혐의발생"
+   },
+   "delisting_decision": {
+    "day": "2023-12-04",
+    "receipt_no": "20231204800357",
+    "title": "기타경영사항(자율공시)(상장폐지결정 효력정지 가처분 신청)"
    }
   }
  },
@@ -4253,6 +4645,7 @@
   "company": "HLB",
   "stock_code": "028300",
   "first_event_day": "2022-01-13",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2022-01-13",
@@ -4265,6 +4658,7 @@
   "company": "유아이엘",
   "stock_code": "049520",
   "first_event_day": "2022-01-17",
+  "left_censored": false,
   "events": {
    "delisting_cause": {
     "day": "2022-01-17",
@@ -4278,22 +4672,11 @@
    }
   }
  },
- "01371312": {
-  "company": "케이비제18호기업인수목적",
-  "stock_code": "323940",
-  "first_event_day": "2022-01-19",
-  "events": {
-   "delisting_cause": {
-    "day": "2022-01-19",
-    "receipt_no": "20220119900629",
-    "title": "주권매매거래정지(상장폐지사유발생)"
-   }
-  }
- },
  "00108977": {
   "company": "대구백화점",
   "stock_code": "006370",
   "first_event_day": "2022-01-19",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2022-01-19",
@@ -4306,6 +4689,7 @@
   "company": "한화솔루션",
   "stock_code": "009830",
   "first_event_day": "2022-01-19",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2022-01-19",
@@ -4318,6 +4702,7 @@
   "company": "싸이토젠",
   "stock_code": "217330",
   "first_event_day": "2022-01-24",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2022-01-24",
@@ -4330,6 +4715,7 @@
   "company": "다이나믹디자인",
   "stock_code": "145210",
   "first_event_day": "2022-01-28",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2022-01-28",
@@ -4342,6 +4728,7 @@
   "company": "동원산업",
   "stock_code": "006040",
   "first_event_day": "2022-01-28",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2022-01-28",
@@ -4354,6 +4741,7 @@
   "company": "에스디바이오센서",
   "stock_code": "137310",
   "first_event_day": "2022-01-28",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2022-01-28",
@@ -4362,22 +4750,11 @@
    }
   }
  },
- "01366365": {
-  "company": "이베스트이안기업인수목적1호",
-  "stock_code": "323210",
-  "first_event_day": "2022-02-04",
-  "events": {
-   "delisting_cause": {
-    "day": "2022-02-04",
-    "receipt_no": "20220204901086",
-    "title": "주권매매거래정지(상장폐지 사유발생)"
-   }
-  }
- },
  "00606886": {
   "company": "엔지켐생명과학",
   "stock_code": "183490",
   "first_event_day": "2022-02-04",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2022-02-04",
@@ -4390,6 +4767,7 @@
   "company": "광무",
   "stock_code": "029480",
   "first_event_day": "2022-02-08",
+  "left_censored": false,
   "events": {
    "delisting_cause": {
     "day": "2022-02-08",
@@ -4412,6 +4790,7 @@
   "company": "에이디칩스",
   "stock_code": "054630",
   "first_event_day": "2022-02-10",
+  "left_censored": false,
   "events": {
    "delisting_cause": {
     "day": "2022-02-10",
@@ -4429,6 +4808,7 @@
   "company": "리더스코스메틱",
   "stock_code": "016100",
   "first_event_day": "2022-02-10",
+  "left_censored": false,
   "events": {
    "delisting_cause": {
     "day": "2022-02-10",
@@ -4442,22 +4822,11 @@
    }
   }
  },
- "00144021": {
-  "company": "원풍물산",
-  "stock_code": "008290",
-  "first_event_day": "2022-02-14",
-  "events": {
-   "delisting_cause": {
-    "day": "2022-02-14",
-    "receipt_no": "20220214901196",
-    "title": "내부결산시점관리종목지정ㆍ형식적상장폐지ㆍ상장적격성실질심사사유발생"
-   }
-  }
- },
  "00356370": {
   "company": "LG생활건강",
   "stock_code": "051900",
   "first_event_day": "2022-02-14",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2022-02-14",
@@ -4466,20 +4835,29 @@
    }
   }
  },
+ "00144021": {
+  "company": "원풍물산",
+  "stock_code": "008290",
+  "first_event_day": "2022-02-14",
+  "left_censored": false,
+  "events": {
+   "delisting_cause": {
+    "day": "2022-02-14",
+    "receipt_no": "20220214901196",
+    "title": "내부결산시점관리종목지정ㆍ형식적상장폐지ㆍ상장적격성실질심사사유발생"
+   }
+  }
+ },
  "00102618": {
   "company": "계양전기",
   "stock_code": "012200",
   "first_event_day": "2022-02-15",
+  "left_censored": false,
   "events": {
    "embezzlement": {
     "day": "2022-02-15",
     "receipt_no": "20220215800980",
     "title": "횡령ㆍ배임혐의발생"
-   },
-   "delisting_cause": {
-    "day": "2022-02-15",
-    "receipt_no": "20220215800982",
-    "title": "기타시장안내(상장적격성 실질심사 사유 발생 안내)"
    },
    "unfaithful_disclosure": {
     "day": "2023-06-30",
@@ -4488,22 +4866,11 @@
    }
   }
  },
- "00298687": {
-  "company": "스포츠서울",
-  "stock_code": "039670",
-  "first_event_day": "2022-02-16",
-  "events": {
-   "delisting_cause": {
-    "day": "2022-02-16",
-    "receipt_no": "20220216900996",
-    "title": "주권매매거래정지기간변경(상장폐지 사유 발생)"
-   }
-  }
- },
  "00347716": {
   "company": "중앙첨단소재",
   "stock_code": "051980",
   "first_event_day": "2022-02-16",
+  "left_censored": false,
   "events": {
    "delisting_cause": {
     "day": "2022-02-16",
@@ -4517,10 +4884,24 @@
    }
   }
  },
+ "00298687": {
+  "company": "스포츠서울",
+  "stock_code": "039670",
+  "first_event_day": "2022-02-16",
+  "left_censored": true,
+  "events": {
+   "delisting_cause": {
+    "day": "2022-02-16",
+    "receipt_no": "20220216900996",
+    "title": "주권매매거래정지기간변경(상장폐지 사유 발생)"
+   }
+  }
+ },
  "01267967": {
   "company": "마이크로디지탈",
   "stock_code": "305090",
   "first_event_day": "2022-02-24",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2022-02-24",
@@ -4533,6 +4914,7 @@
   "company": "일성건설",
   "stock_code": "013360",
   "first_event_day": "2022-02-25",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2022-02-25",
@@ -4545,6 +4927,7 @@
   "company": "예림당",
   "stock_code": "036000",
   "first_event_day": "2022-03-02",
+  "left_censored": false,
   "events": {
    "delisting_cause": {
     "day": "2022-03-02",
@@ -4557,6 +4940,7 @@
   "company": "PS일렉트로닉스",
   "stock_code": "332570",
   "first_event_day": "2022-03-04",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2022-03-04",
@@ -4569,6 +4953,7 @@
   "company": "인바이오",
   "stock_code": "352940",
   "first_event_day": "2022-03-08",
+  "left_censored": false,
   "events": {
    "embezzlement": {
     "day": "2022-03-08",
@@ -4577,27 +4962,16 @@
    }
   }
  },
- "00554024": {
-  "company": "셀트리온헬스케어",
-  "stock_code": "091990",
-  "first_event_day": "2022-03-11",
-  "events": {
-   "accounting_violation": {
-    "day": "2022-03-11",
-    "receipt_no": "20220311901620",
-    "title": "[첨부추가]회계처리기준위반에따른임원의해임권고조치"
-   }
-  }
- },
  "01250374": {
   "company": "에스에스알",
   "stock_code": "275630",
-  "first_event_day": "2022-03-11",
+  "first_event_day": "2022-03-10",
+  "left_censored": false,
   "events": {
    "delisting_cause": {
-    "day": "2022-03-11",
-    "receipt_no": "20220311900259",
-    "title": "기타시장안내(상장적격성 실질심사 대상결정 기한 안내)"
+    "day": "2022-03-10",
+    "receipt_no": "20220310902138",
+    "title": "주권매매거래정지(상장적격성 실질심사 대상(사유발생))"
    },
    "accounting_violation": {
     "day": "2022-10-04",
@@ -4606,10 +4980,24 @@
    }
   }
  },
+ "00554024": {
+  "company": "셀트리온헬스케어",
+  "stock_code": "091990",
+  "first_event_day": "2022-03-11",
+  "left_censored": false,
+  "events": {
+   "accounting_violation": {
+    "day": "2022-03-11",
+    "receipt_no": "20220311901620",
+    "title": "[첨부추가]회계처리기준위반에따른임원의해임권고조치"
+   }
+  }
+ },
  "00163716": {
   "company": "한창",
   "stock_code": "005110",
   "first_event_day": "2022-03-14",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2022-03-14",
@@ -4622,6 +5010,7 @@
   "company": "HS화성",
   "stock_code": "002460",
   "first_event_day": "2022-03-16",
+  "left_censored": false,
   "events": {
    "embezzlement": {
     "day": "2022-03-16",
@@ -4634,6 +5023,7 @@
   "company": "라이프사이언스테크놀로지",
   "stock_code": "285770",
   "first_event_day": "2022-03-21",
+  "left_censored": false,
   "events": {
    "rumour_halt": {
     "day": "2022-03-21",
@@ -4646,6 +5036,7 @@
   "company": "체리부로",
   "stock_code": "066360",
   "first_event_day": "2022-03-21",
+  "left_censored": false,
   "events": {
    "managed_issue": {
     "day": "2022-03-21",
@@ -4654,20 +5045,34 @@
    }
   }
  },
+ "00311216": {
+  "company": "에이치엔에스하이텍",
+  "stock_code": "044990",
+  "first_event_day": "2022-03-22",
+  "left_censored": false,
+  "events": {
+   "rumour_halt": {
+    "day": "2022-03-22",
+    "receipt_no": "20220322600294",
+    "title": "주권매매거래정지(풍문 또는 보도 관련)"
+   }
+  }
+ },
  "00410739": {
   "company": "푸른소나무",
   "stock_code": "057880",
   "first_event_day": "2022-03-22",
+  "left_censored": false,
   "events": {
-   "delisting_cause": {
-    "day": "2022-03-22",
-    "receipt_no": "20220322901691",
-    "title": "주권매매거래정지기간변경(상장폐지 사유 발생)"
-   },
    "rumour_halt": {
     "day": "2022-03-22",
     "receipt_no": "20220322901521",
     "title": "주권매매거래정지(풍문 또는 보도 관련)"
+   },
+   "delisting_cause": {
+    "day": "2022-03-22",
+    "receipt_no": "20220322901691",
+    "title": "주권매매거래정지기간변경(상장폐지 사유 발생)"
    },
    "unfaithful_disclosure": {
     "day": "2022-11-08",
@@ -4685,6 +5090,7 @@
   "company": "에코볼트",
   "stock_code": "097780",
   "first_event_day": "2022-03-22",
+  "left_censored": false,
   "events": {
    "delisting_cause": {
     "day": "2022-03-22",
@@ -4693,88 +5099,11 @@
    }
   }
  },
- "01390876": {
-  "company": "상상인이안제2호기업인수목적",
-  "stock_code": "329560",
-  "first_event_day": "2022-03-22",
-  "events": {
-   "delisting_cause": {
-    "day": "2022-03-22",
-    "receipt_no": "20220322901606",
-    "title": "주권매매거래정지(상장폐지 사유발생)"
-   }
-  }
- },
- "00311216": {
-  "company": "에이치엔에스하이텍",
-  "stock_code": "044990",
-  "first_event_day": "2022-03-22",
-  "events": {
-   "rumour_halt": {
-    "day": "2022-03-22",
-    "receipt_no": "20220322600294",
-    "title": "주권매매거래정지(풍문 또는 보도 관련)"
-   }
-  }
- },
- "01188378": {
-  "company": "시스웍",
-  "stock_code": "269620",
-  "first_event_day": "2022-03-23",
-  "events": {
-   "delisting_cause": {
-    "day": "2022-03-23",
-    "receipt_no": "20220323902045",
-    "title": "주권매매거래정지기간변경(상장폐지 사유 발생)"
-   },
-   "rumour_halt": {
-    "day": "2022-03-23",
-    "receipt_no": "20220323900006",
-    "title": "주권매매거래정지(풍문 또는 보도 관련)"
-   },
-   "rehabilitation": {
-    "day": "2022-06-03",
-    "receipt_no": "20220603000534",
-    "title": "주요사항보고서(회생절차개시신청)"
-   },
-   "embezzlement": {
-    "day": "2023-01-31",
-    "receipt_no": "20230131900888",
-    "title": "횡령ㆍ배임혐의발생"
-   }
-  }
- },
- "01101722": {
-  "company": "시스네오텍",
-  "stock_code": "226440",
-  "first_event_day": "2022-03-23",
-  "events": {
-   "delisting_cause": {
-    "day": "2022-03-23",
-    "receipt_no": "20220323902033",
-    "title": "주권매매거래정지기간변경(상장폐지 사유 발생)"
-   },
-   "rumour_halt": {
-    "day": "2022-03-23",
-    "receipt_no": "20220323901674",
-    "title": "주권매매거래정지(풍문 또는 보도 관련)"
-   },
-   "unfaithful_disclosure": {
-    "day": "2022-07-21",
-    "receipt_no": "20220721900561",
-    "title": "불성실공시법인지정(공시번복)"
-   },
-   "report_not_filed": {
-    "day": "2023-04-07",
-    "receipt_no": "20230407901279",
-    "title": "주권매매거래정지기간변경(사업보고서 미제출)"
-   }
-  }
- },
  "01055317": {
   "company": "비엔디생활건강",
   "stock_code": "215050",
   "first_event_day": "2022-03-23",
+  "left_censored": false,
   "events": {
    "rumour_halt": {
     "day": "2022-03-23",
@@ -4793,10 +5122,39 @@
    }
   }
  },
+ "01188378": {
+  "company": "시스웍",
+  "stock_code": "269620",
+  "first_event_day": "2022-03-23",
+  "left_censored": false,
+  "events": {
+   "rumour_halt": {
+    "day": "2022-03-23",
+    "receipt_no": "20220323900006",
+    "title": "주권매매거래정지(풍문 또는 보도 관련)"
+   },
+   "delisting_cause": {
+    "day": "2022-03-23",
+    "receipt_no": "20220323902045",
+    "title": "주권매매거래정지기간변경(상장폐지 사유 발생)"
+   },
+   "rehabilitation": {
+    "day": "2022-06-03",
+    "receipt_no": "20220603000534",
+    "title": "주요사항보고서(회생절차개시신청)"
+   },
+   "embezzlement": {
+    "day": "2023-01-31",
+    "receipt_no": "20230131900888",
+    "title": "횡령ㆍ배임혐의발생"
+   }
+  }
+ },
  "00350048": {
   "company": "오성첨단소재",
   "stock_code": "052420",
   "first_event_day": "2022-03-23",
+  "left_censored": false,
   "events": {
    "rumour_halt": {
     "day": "2022-03-23",
@@ -4814,6 +5172,7 @@
   "company": "노랑풍선",
   "stock_code": "104620",
   "first_event_day": "2022-03-23",
+  "left_censored": false,
   "events": {
    "managed_issue": {
     "day": "2022-03-23",
@@ -4822,10 +5181,39 @@
    }
   }
  },
+ "01101722": {
+  "company": "시스네오텍",
+  "stock_code": "226440",
+  "first_event_day": "2022-03-23",
+  "left_censored": false,
+  "events": {
+   "rumour_halt": {
+    "day": "2022-03-23",
+    "receipt_no": "20220323901674",
+    "title": "주권매매거래정지(풍문 또는 보도 관련)"
+   },
+   "delisting_cause": {
+    "day": "2022-03-23",
+    "receipt_no": "20220323902033",
+    "title": "주권매매거래정지기간변경(상장폐지 사유 발생)"
+   },
+   "unfaithful_disclosure": {
+    "day": "2022-07-21",
+    "receipt_no": "20220721900561",
+    "title": "불성실공시법인지정(공시번복)"
+   },
+   "report_not_filed": {
+    "day": "2023-04-07",
+    "receipt_no": "20230407901279",
+    "title": "주권매매거래정지기간변경(사업보고서 미제출)"
+   }
+  }
+ },
  "00962393": {
   "company": "포인트모바일",
   "stock_code": "318020",
   "first_event_day": "2022-03-29",
+  "left_censored": false,
   "events": {
    "rumour_halt": {
     "day": "2022-03-29",
@@ -4853,6 +5241,7 @@
   "company": "디피코",
   "stock_code": "163430",
   "first_event_day": "2022-03-30",
+  "left_censored": false,
   "events": {
    "rumour_halt": {
     "day": "2022-03-30",
@@ -4861,13 +5250,8 @@
    },
    "rehabilitation": {
     "day": "2023-08-31",
-    "receipt_no": "20230831600599",
-    "title": "주권매매거래정지기간변경(회생절차 개시신청)"
-   },
-   "delisting_cause": {
-    "day": "2023-08-31",
-    "receipt_no": "20230831600595",
-    "title": "기타시장안내(상장적격성 실질심사 사유 발생 안내)"
+    "receipt_no": "20230831001557",
+    "title": "주요사항보고서(회생절차개시신청)"
    }
   }
  },
@@ -4875,6 +5259,7 @@
   "company": "참엔지니어링",
   "stock_code": "009310",
   "first_event_day": "2022-03-31",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2022-03-31",
@@ -4887,16 +5272,12 @@
   "company": "젬",
   "stock_code": "248020",
   "first_event_day": "2022-04-06",
+  "left_censored": false,
   "events": {
    "rumour_halt": {
     "day": "2022-04-06",
     "receipt_no": "20220406600276",
     "title": "주권매매거래정지(풍문 또는 보도 관련)"
-   },
-   "delisting_cause": {
-    "day": "2023-11-14",
-    "receipt_no": "20231114602347",
-    "title": "기타시장안내(상장적격성 실질심사 사유 발생)"
    },
    "rehabilitation": {
     "day": "2023-11-14",
@@ -4914,6 +5295,7 @@
   "company": "에이블씨엔씨",
   "stock_code": "078520",
   "first_event_day": "2022-04-06",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2022-04-06",
@@ -4926,6 +5308,7 @@
   "company": "프로텍",
   "stock_code": "053610",
   "first_event_day": "2022-04-06",
+  "left_censored": false,
   "events": {
    "rumour_halt": {
     "day": "2022-04-06",
@@ -4934,13 +5317,13 @@
    },
    "accounting_violation": {
     "day": "2022-04-06",
-    "receipt_no": "20220406900584",
-    "title": "조회공시요구(풍문또는보도)(회계처리기준 위반 관련 증권선물위원회의 검찰 통보설)"
+    "receipt_no": "20220406900760",
+    "title": "회계처리기준위반행위로인한증권선물위원회의검찰고발등"
    },
    "delisting_cause": {
-    "day": "2022-04-07",
-    "receipt_no": "20220407900618",
-    "title": "기타시장안내(상장적격성 실질심사 대상결정 기한 안내)"
+    "day": "2022-04-06",
+    "receipt_no": "20220406900764",
+    "title": "주권매매거래정지기간변경(상장적격성 실질심사 대상(사유발생))"
    }
   }
  },
@@ -4948,6 +5331,7 @@
   "company": "다이오진",
   "stock_code": "271850",
   "first_event_day": "2022-04-07",
+  "left_censored": false,
   "events": {
    "rumour_halt": {
     "day": "2022-04-07",
@@ -4960,6 +5344,7 @@
   "company": "일신바이오",
   "stock_code": "068330",
   "first_event_day": "2022-04-07",
+  "left_censored": false,
   "events": {
    "rumour_halt": {
     "day": "2022-04-07",
@@ -4977,6 +5362,7 @@
   "company": "바이오시네틱스",
   "stock_code": "281310",
   "first_event_day": "2022-04-15",
+  "left_censored": true,
   "events": {
    "delisting_cause": {
     "day": "2022-04-15",
@@ -4989,6 +5375,7 @@
   "company": "JTC",
   "stock_code": "950170",
   "first_event_day": "2022-04-15",
+  "left_censored": false,
   "events": {
    "delisting_cause": {
     "day": "2022-04-15",
@@ -5002,15 +5389,47 @@
    }
   }
  },
- "01393299": {
-  "company": "케이비제19호기업인수목적",
-  "stock_code": "330990",
-  "first_event_day": "2022-04-25",
+ "00776820": {
+  "company": "영원무역",
+  "stock_code": "111770",
+  "first_event_day": "2022-05-11",
+  "left_censored": false,
+  "events": {
+   "delisting_decision": {
+    "day": "2022-05-11",
+    "receipt_no": "20220511000882",
+    "title": "주요사항보고서(해외증권시장주권등상장폐지결정)"
+   }
+  }
+ },
+ "00140964": {
+  "company": "영원무역홀딩스",
+  "stock_code": "009970",
+  "first_event_day": "2022-05-11",
+  "left_censored": false,
+  "events": {
+   "delisting_decision": {
+    "day": "2022-05-11",
+    "receipt_no": "20220511800616",
+    "title": "주요사항보고서(해외증권시장주권등상장폐지결정)(자회사의 주요경영사항)"
+   },
+   "unfaithful_disclosure": {
+    "day": "2022-10-27",
+    "receipt_no": "20221027800486",
+    "title": "불성실공시법인지정"
+   }
+  }
+ },
+ "00258421": {
+  "company": "기산텔레콤",
+  "stock_code": "035460",
+  "first_event_day": "2022-05-16",
+  "left_censored": false,
   "events": {
    "delisting_cause": {
-    "day": "2022-04-25",
-    "receipt_no": "20220425900599",
-    "title": "주권매매거래정지(상장폐지 사유발생)"
+    "day": "2022-05-16",
+    "receipt_no": "20220516901573",
+    "title": "주권매매거래정지(상장적격성 실질심사 대상 (사유발생))"
    }
   }
  },
@@ -5018,6 +5437,7 @@
   "company": "아시아종묘",
   "stock_code": "154030",
   "first_event_day": "2022-05-16",
+  "left_censored": false,
   "events": {
    "rumour_halt": {
     "day": "2022-05-16",
@@ -5031,22 +5451,11 @@
    }
   }
  },
- "00258421": {
-  "company": "기산텔레콤",
-  "stock_code": "035460",
-  "first_event_day": "2022-05-18",
-  "events": {
-   "delisting_cause": {
-    "day": "2022-05-18",
-    "receipt_no": "20220518900407",
-    "title": "기타시장안내(상장적격성 실질심사 대상결정 기한 안내)"
-   }
-  }
- },
  "00276083": {
   "company": "피노",
   "stock_code": "033790",
   "first_event_day": "2022-05-23",
+  "left_censored": true,
   "events": {
    "delisting_cause": {
     "day": "2022-05-23",
@@ -5059,6 +5468,7 @@
   "company": "멤레이비티",
   "stock_code": "072770",
   "first_event_day": "2022-06-10",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2022-06-10",
@@ -5071,6 +5481,7 @@
   "company": "디앤디플랫폼리츠",
   "stock_code": "377190",
   "first_event_day": "2022-06-29",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2022-06-29",
@@ -5083,6 +5494,7 @@
   "company": "프레스티지바이오파마",
   "stock_code": "950210",
   "first_event_day": "2022-07-06",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2022-07-06",
@@ -5095,6 +5507,7 @@
   "company": "PKC",
   "stock_code": "001340",
   "first_event_day": "2022-07-14",
+  "left_censored": false,
   "events": {
    "accounting_violation": {
     "day": "2022-07-14",
@@ -5105,11 +5518,6 @@
     "day": "2023-08-11",
     "receipt_no": "20230811800177",
     "title": "횡령ㆍ배임혐의발생"
-   },
-   "delisting_cause": {
-    "day": "2023-08-11",
-    "receipt_no": "20230811800184",
-    "title": "기타시장안내(상장적격성 실질심사 사유 발생 안내)"
    }
   }
  },
@@ -5117,6 +5525,7 @@
   "company": "아이티센엔텍",
   "stock_code": "010280",
   "first_event_day": "2022-07-14",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2022-07-14",
@@ -5125,27 +5534,16 @@
    }
   }
  },
- "01414370": {
-  "company": "하이제5호기업인수목적",
-  "stock_code": "340120",
-  "first_event_day": "2022-07-15",
-  "events": {
-   "delisting_cause": {
-    "day": "2022-07-15",
-    "receipt_no": "20220715900592",
-    "title": "주권매매거래정지(상장폐지 사유발생)"
-   }
-  }
- },
  "00277736": {
   "company": "한일네트웍스",
   "stock_code": "046110",
   "first_event_day": "2022-07-22",
+  "left_censored": false,
   "events": {
-   "investor_protection_halt": {
+   "delisting_decision": {
     "day": "2022-07-22",
-    "receipt_no": "20220722900469",
-    "title": "주권매매거래정지(투자자보호사유 : 자진 상장폐지 결정)"
+    "receipt_no": "20220722900465",
+    "title": "상장폐지결정"
    }
   }
  },
@@ -5153,6 +5551,7 @@
   "company": "아우딘퓨쳐스",
   "stock_code": "227610",
   "first_event_day": "2022-07-29",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2022-07-29",
@@ -5165,6 +5564,7 @@
   "company": "롯데관광개발",
   "stock_code": "032350",
   "first_event_day": "2022-08-03",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2022-08-03",
@@ -5177,6 +5577,7 @@
   "company": "글로본",
   "stock_code": "019660",
   "first_event_day": "2022-08-08",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2022-08-08",
@@ -5189,6 +5590,7 @@
   "company": "비보존 제약",
   "stock_code": "082800",
   "first_event_day": "2022-08-16",
+  "left_censored": false,
   "events": {
    "rumour_halt": {
     "day": "2022-08-16",
@@ -5206,6 +5608,7 @@
   "company": "알파칩스",
   "stock_code": "117670",
   "first_event_day": "2022-08-16",
+  "left_censored": false,
   "events": {
    "rumour_halt": {
     "day": "2022-08-16",
@@ -5233,6 +5636,7 @@
   "company": "세종텔레콤",
   "stock_code": "036630",
   "first_event_day": "2022-08-16",
+  "left_censored": false,
   "events": {
    "managed_issue": {
     "day": "2022-08-16",
@@ -5245,6 +5649,7 @@
   "company": "비에프랩스",
   "stock_code": "139050",
   "first_event_day": "2022-08-17",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2022-08-17",
@@ -5257,6 +5662,7 @@
   "company": "엑시큐어하이트론",
   "stock_code": "019490",
   "first_event_day": "2022-08-22",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2022-08-22",
@@ -5274,6 +5680,7 @@
   "company": "정원엔시스",
   "stock_code": "045510",
   "first_event_day": "2022-08-23",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2022-08-23",
@@ -5286,6 +5693,7 @@
   "company": "보령",
   "stock_code": "003850",
   "first_event_day": "2022-08-25",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2022-08-25",
@@ -5294,22 +5702,11 @@
    }
   }
  },
- "01395279": {
-  "company": "하나금융14호기업인수목적",
-  "stock_code": "332710",
-  "first_event_day": "2022-09-13",
-  "events": {
-   "delisting_cause": {
-    "day": "2022-09-13",
-    "receipt_no": "20220913900430",
-    "title": "주권매매거래정지(상장폐지 사유발생)"
-   }
-  }
- },
  "00148470": {
   "company": "제일일렉트릭",
   "stock_code": "199820",
   "first_event_day": "2022-09-20",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2022-09-20",
@@ -5322,6 +5719,7 @@
   "company": "명진홀딩스",
   "stock_code": "267060",
   "first_event_day": "2022-09-26",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2022-09-26",
@@ -5334,6 +5732,7 @@
   "company": "오션스톤",
   "stock_code": "329020",
   "first_event_day": "2022-09-26",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2022-09-26",
@@ -5346,6 +5745,7 @@
   "company": "IPARK현대산업개발",
   "stock_code": "294870",
   "first_event_day": "2022-09-27",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2022-09-27",
@@ -5358,16 +5758,12 @@
   "company": "선도전기",
   "stock_code": "007610",
   "first_event_day": "2022-09-30",
+  "left_censored": false,
   "events": {
    "embezzlement": {
     "day": "2022-09-30",
     "receipt_no": "20220930800989",
     "title": "횡령ㆍ배임혐의발생"
-   },
-   "delisting_cause": {
-    "day": "2022-09-30",
-    "receipt_no": "20220930801028",
-    "title": "기타시장안내(상장적격성 실질심사 사유 발생)"
    }
   }
  },
@@ -5375,6 +5771,7 @@
   "company": "하나금융지주",
   "stock_code": "086790",
   "first_event_day": "2022-09-30",
+  "left_censored": false,
   "events": {
    "embezzlement": {
     "day": "2022-09-30",
@@ -5383,22 +5780,11 @@
    }
   }
  },
- "01414936": {
-  "company": "에스케이제6호기업인수목적",
-  "stock_code": "340350",
-  "first_event_day": "2022-10-04",
-  "events": {
-   "delisting_cause": {
-    "day": "2022-10-04",
-    "receipt_no": "20221004900676",
-    "title": "주권매매거래정지(상장폐지 사유발생)"
-   }
-  }
- },
  "00131018": {
   "company": "서울제약",
   "stock_code": "018680",
   "first_event_day": "2022-10-04",
+  "left_censored": false,
   "events": {
    "accounting_violation": {
     "day": "2022-10-04",
@@ -5406,9 +5792,9 @@
     "title": "회계처리기준위반행위로인한증권선물위원회의검찰고발등"
    },
    "delisting_cause": {
-    "day": "2022-10-05",
-    "receipt_no": "20221005900700",
-    "title": "기타시장안내(상장적격성 실질심사 대상결정 기한 안내)"
+    "day": "2022-10-04",
+    "receipt_no": "20221004900665",
+    "title": "주권매매거래정지(상장적격성 실질심사 대상 (사유발생))"
    }
   }
  },
@@ -5416,6 +5802,7 @@
   "company": "넥스트아이",
   "stock_code": "137940",
   "first_event_day": "2022-10-05",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2022-10-05",
@@ -5424,27 +5811,29 @@
    }
   }
  },
- "01428249": {
-  "company": "케이프이에스제4호기업인수목적",
-  "stock_code": "347140",
-  "first_event_day": "2022-10-18",
+ "01562589": {
+  "company": "LX홀딩스",
+  "stock_code": "383800",
+  "first_event_day": "2022-10-27",
+  "left_censored": false,
   "events": {
-   "delisting_cause": {
-    "day": "2022-10-18",
-    "receipt_no": "20221018900603",
-    "title": "주권매매거래정지(상장폐지 사유발생)"
+   "delisting_decision": {
+    "day": "2022-10-27",
+    "receipt_no": "20221027800543",
+    "title": "상장폐지결정(자회사의 주요경영사항)"
    }
   }
  },
- "00140964": {
-  "company": "영원무역홀딩스",
-  "stock_code": "009970",
+ "00525934": {
+  "company": "LX세미콘",
+  "stock_code": "108320",
   "first_event_day": "2022-10-27",
+  "left_censored": false,
   "events": {
-   "unfaithful_disclosure": {
+   "delisting_decision": {
     "day": "2022-10-27",
-    "receipt_no": "20221027800486",
-    "title": "불성실공시법인지정"
+    "receipt_no": "20221027900534",
+    "title": "상장폐지결정"
    }
   }
  },
@@ -5452,6 +5841,7 @@
   "company": "한국비엔씨",
   "stock_code": "256840",
   "first_event_day": "2022-11-01",
+  "left_censored": false,
   "events": {
    "rumour_halt": {
     "day": "2022-11-01",
@@ -5464,6 +5854,7 @@
   "company": "제테마",
   "stock_code": "216080",
   "first_event_day": "2022-11-01",
+  "left_censored": false,
   "events": {
    "rumour_halt": {
     "day": "2022-11-01",
@@ -5476,6 +5867,7 @@
   "company": "ES큐브",
   "stock_code": "050120",
   "first_event_day": "2022-11-14",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2022-11-14",
@@ -5489,10 +5881,24 @@
    }
   }
  },
+ "00442570": {
+  "company": "제우스",
+  "stock_code": "079370",
+  "first_event_day": "2022-11-15",
+  "left_censored": false,
+  "events": {
+   "delisting_decision": {
+    "day": "2022-11-15",
+    "receipt_no": "20221115900356",
+    "title": "해외증권시장주권등상장폐지결정(종속회사의주요경영사항)"
+   }
+  }
+ },
  "00346610": {
   "company": "시지메드텍",
   "stock_code": "056090",
   "first_event_day": "2022-12-09",
+  "left_censored": false,
   "events": {
    "rumour_halt": {
     "day": "2022-12-09",
@@ -5500,9 +5906,14 @@
     "title": "주권매매거래정지(풍문 또는 보도 관련)"
    },
    "delisting_cause": {
-    "day": "2023-01-17",
-    "receipt_no": "20230117900464",
-    "title": "기타시장안내(상장적격성 실질심사 대상결정 기한 안내)"
+    "day": "2023-01-13",
+    "receipt_no": "20230113900599",
+    "title": "주권매매거래정지기간변경(상장적격성 실질심사 대상(사유발생))"
+   },
+   "embezzlement": {
+    "day": "2023-01-16",
+    "receipt_no": "20230116900761",
+    "title": "횡령ㆍ배임혐의진행사항"
    },
    "unfaithful_disclosure": {
     "day": "2023-02-07",
@@ -5511,37 +5922,26 @@
    }
   }
  },
- "01436336": {
-  "company": "이베스트기업인수목적5호",
-  "stock_code": "349720",
-  "first_event_day": "2022-12-13",
-  "events": {
-   "delisting_cause": {
-    "day": "2022-12-13",
-    "receipt_no": "20221213900760",
-    "title": "주권매매거래정지(상장폐지 사유발생)"
-   }
-  }
- },
  "00355548": {
   "company": "한국테크놀로지",
   "stock_code": "053590",
   "first_event_day": "2022-12-26",
+  "left_censored": false,
   "events": {
    "rehabilitation": {
     "day": "2022-12-26",
     "receipt_no": "20221226900945",
     "title": "회생절차개시신청(종속회사의주요경영사항)"
    },
-   "investor_protection_halt": {
-    "day": "2023-02-16",
-    "receipt_no": "20230216900967",
-    "title": "주권매매거래정지(투자자 보호)"
-   },
    "delisting_cause": {
     "day": "2023-02-16",
     "receipt_no": "20230216900965",
     "title": "내부결산시점관리종목지정ㆍ형식적상장폐지ㆍ상장적격성실질심사사유발생"
+   },
+   "investor_protection_halt": {
+    "day": "2023-02-16",
+    "receipt_no": "20230216900967",
+    "title": "주권매매거래정지(투자자 보호)"
    },
    "unfaithful_disclosure": {
     "day": "2023-04-07",
@@ -5559,6 +5959,7 @@
   "company": "케이만금세기차륜집단유한공사",
   "stock_code": "900280",
   "first_event_day": "2022-12-28",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2022-12-28",
@@ -5567,22 +5968,11 @@
    }
   }
  },
- "01343735": {
-  "company": "데이드림엔터테인먼트",
-  "stock_code": "348840",
-  "first_event_day": "2023-01-02",
-  "events": {
-   "delisting_cause": {
-    "day": "2023-01-02",
-    "receipt_no": "20230102600190",
-    "title": "기타시장안내(상장폐지 사유 발생 우려 안내)"
-   }
-  }
- },
  "00137359": {
   "company": "신풍제약",
   "stock_code": "019170",
   "first_event_day": "2023-01-03",
+  "left_censored": false,
   "events": {
    "accounting_violation": {
     "day": "2023-01-03",
@@ -5600,6 +5990,7 @@
   "company": "콜마홀딩스",
   "stock_code": "024720",
   "first_event_day": "2023-01-17",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2023-01-17",
@@ -5608,22 +5999,11 @@
    }
   }
  },
- "00479705": {
-  "company": "케스피온",
-  "stock_code": "079190",
-  "first_event_day": "2023-01-19",
-  "events": {
-   "unfaithful_disclosure": {
-    "day": "2023-01-19",
-    "receipt_no": "20230119900556",
-    "title": "불성실공시법인지정(공시번복)"
-   }
-  }
- },
  "00428729": {
   "company": "대호에이엘",
   "stock_code": "069460",
   "first_event_day": "2023-01-27",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2023-01-27",
@@ -5636,6 +6016,7 @@
   "company": "라이온켐텍",
   "stock_code": "171120",
   "first_event_day": "2023-01-27",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2023-01-27",
@@ -5648,6 +6029,7 @@
   "company": "지니틱스",
   "stock_code": "303030",
   "first_event_day": "2023-01-27",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2023-01-27",
@@ -5659,12 +6041,13 @@
  "00442455": {
   "company": "코스나인",
   "stock_code": "082660",
-  "first_event_day": "2023-01-31",
+  "first_event_day": "2023-01-30",
+  "left_censored": false,
   "events": {
    "delisting_cause": {
-    "day": "2023-01-31",
-    "receipt_no": "20230131900840",
-    "title": "기타시장안내(상장적격성 실질심사 대상결정 기한 안내)"
+    "day": "2023-01-30",
+    "receipt_no": "20230130900929",
+    "title": "주권매매거래정지(상장적격성 실질심사 대상(사유발생))"
    },
    "unfaithful_disclosure": {
     "day": "2023-02-16",
@@ -5677,6 +6060,7 @@
   "company": "셀피글로벌",
   "stock_code": "068940",
   "first_event_day": "2023-02-07",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2023-02-07",
@@ -5700,34 +6084,11 @@
    }
   }
  },
- "01440481": {
-  "company": "아이비케이에스제13호기업인수목적",
-  "stock_code": "351340",
-  "first_event_day": "2023-02-08",
-  "events": {
-   "delisting_cause": {
-    "day": "2023-02-08",
-    "receipt_no": "20230208901121",
-    "title": "주권매매거래정지(상장폐지 사유발생)"
-   }
-  }
- },
- "00653103": {
-  "company": "퓨처코어",
-  "stock_code": "151910",
-  "first_event_day": "2023-02-09",
-  "events": {
-   "embezzlement": {
-    "day": "2023-02-09",
-    "receipt_no": "20230209901017",
-    "title": "횡령ㆍ배임사실확인"
-   }
-  }
- },
  "00103635": {
   "company": "광림",
   "stock_code": "014200",
   "first_event_day": "2023-02-09",
+  "left_censored": false,
   "events": {
    "embezzlement": {
     "day": "2023-02-09",
@@ -5735,9 +6096,9 @@
     "title": "횡령ㆍ배임사실확인"
    },
    "delisting_cause": {
-    "day": "2023-02-10",
-    "receipt_no": "20230210900160",
-    "title": "기타시장안내(상장적격성 실질심사 대상결정 기한 안내)"
+    "day": "2023-02-09",
+    "receipt_no": "20230209900596",
+    "title": "주권매매거래정지(상장적격성 실질심사 대상 (사유발생))"
    },
    "accounting_violation": {
     "day": "2023-10-11",
@@ -5746,10 +6107,24 @@
    }
   }
  },
+ "00653103": {
+  "company": "퓨처코어",
+  "stock_code": "151910",
+  "first_event_day": "2023-02-09",
+  "left_censored": false,
+  "events": {
+   "embezzlement": {
+    "day": "2023-02-09",
+    "receipt_no": "20230209901017",
+    "title": "횡령ㆍ배임사실확인"
+   }
+  }
+ },
  "00972503": {
   "company": "일진하이솔루스",
   "stock_code": "271940",
   "first_event_day": "2023-02-10",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2023-02-10",
@@ -5758,27 +6133,11 @@
    }
   }
  },
- "00618410": {
-  "company": "KS인더스트리",
-  "stock_code": "101000",
-  "first_event_day": "2023-02-10",
-  "events": {
-   "delisting_cause": {
-    "day": "2023-02-10",
-    "receipt_no": "20230210901192",
-    "title": "내부결산시점관리종목지정ㆍ형식적상장폐지ㆍ상장적격성실질심사사유발생"
-   },
-   "managed_issue": {
-    "day": "2023-03-06",
-    "receipt_no": "20230306900442",
-    "title": "주권매매거래정지(관리종목지정사유발생)"
-   }
-  }
- },
  "00820389": {
   "company": "한울비앤씨",
   "stock_code": "214870",
   "first_event_day": "2023-02-14",
+  "left_censored": false,
   "events": {
    "rumour_halt": {
     "day": "2023-02-14",
@@ -5786,9 +6145,9 @@
     "title": "주권매매거래정지(풍문 또는 보도 관련)"
    },
    "rehabilitation": {
-    "day": "2023-02-14",
-    "receipt_no": "20230214901300",
-    "title": "조회공시요구(풍문또는보도)(채권자에 의한 파산신청설)"
+    "day": "2023-02-15",
+    "receipt_no": "20230215901115",
+    "title": "주권매매거래정지기간변경(풍문사유(채권자에 의한 파산신청설) 미해소)"
    },
    "delisting_cause": {
     "day": "2023-03-02",
@@ -5807,44 +6166,16 @@
    }
   }
  },
- "01419384": {
-  "company": "하나금융16호기업인수목적",
-  "stock_code": "343510",
-  "first_event_day": "2023-02-16",
+ "00599489": {
+  "company": "청광건설",
+  "stock_code": "140290",
+  "first_event_day": "2023-02-28",
+  "left_censored": false,
   "events": {
-   "delisting_cause": {
-    "day": "2023-02-16",
-    "receipt_no": "20230216900949",
-    "title": "주권매매거래정지(상장폐지 사유발생)"
-   }
-  }
- },
- "00406037": {
-  "company": "CSA 코스믹",
-  "stock_code": "083660",
-  "first_event_day": "2023-02-17",
-  "events": {
-   "delisting_cause": {
-    "day": "2023-02-17",
-    "receipt_no": "20230217900768",
-    "title": "내부결산시점관리종목지정ㆍ형식적상장폐지ㆍ상장적격성실질심사사유발생"
-   },
-   "managed_issue": {
-    "day": "2023-03-22",
-    "receipt_no": "20230322901401",
-    "title": "주권매매거래정지(관리종목지정사유 발생)"
-   }
-  }
- },
- "01447217": {
-  "company": "에이치엠씨아이비제4호기업인수목적",
-  "stock_code": "353070",
-  "first_event_day": "2023-02-24",
-  "events": {
-   "delisting_cause": {
-    "day": "2023-02-24",
-    "receipt_no": "20230224901110",
-    "title": "주권매매거래정지(상장폐지 사유발생)"
+   "delisting_decision": {
+    "day": "2023-02-28",
+    "receipt_no": "20230228600715",
+    "title": "상장폐지결정"
    }
   }
  },
@@ -5852,6 +6183,7 @@
   "company": "한국가스공사",
   "stock_code": "036460",
   "first_event_day": "2023-03-03",
+  "left_censored": false,
   "events": {
    "embezzlement": {
     "day": "2023-03-03",
@@ -5864,6 +6196,7 @@
   "company": "버킷스튜디오",
   "stock_code": "066410",
   "first_event_day": "2023-03-03",
+  "left_censored": false,
   "events": {
    "embezzlement": {
     "day": "2023-03-03",
@@ -5872,8 +6205,8 @@
    },
    "delisting_cause": {
     "day": "2023-03-03",
-    "receipt_no": "20230303900950",
-    "title": "기타시장안내(상장적격성 실질심사 대상결정 기한 안내)"
+    "receipt_no": "20230303900482",
+    "title": "주권매매거래정지(상장적격성 실질심사 대상 (사유발생))"
    },
    "unfaithful_disclosure": {
     "day": "2023-05-18",
@@ -5886,6 +6219,7 @@
   "company": "HD건설기계",
   "stock_code": "267270",
   "first_event_day": "2023-03-08",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2023-03-08",
@@ -5898,16 +6232,17 @@
   "company": "케이바이오랩스",
   "stock_code": "038530",
   "first_event_day": "2023-03-08",
+  "left_censored": false,
   "events": {
+   "delisting_cause": {
+    "day": "2023-03-08",
+    "receipt_no": "20230308901269",
+    "title": "주권매매거래정지(상장적격성 실질심사 대상(사유발생))"
+   },
    "accounting_violation": {
     "day": "2023-03-08",
     "receipt_no": "20230308901271",
     "title": "회계처리기준위반행위로인한증권선물위원회의검찰고발등"
-   },
-   "delisting_cause": {
-    "day": "2023-03-09",
-    "receipt_no": "20230309901463",
-    "title": "기타시장안내(상장적격성 실질심사 대상결정 기한 안내)"
    },
    "rumour_halt": {
     "day": "2023-04-27",
@@ -5925,6 +6260,7 @@
   "company": "대웅제약",
   "stock_code": "069620",
   "first_event_day": "2023-03-13",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2023-03-13",
@@ -5937,6 +6273,7 @@
   "company": "대웅",
   "stock_code": "003090",
   "first_event_day": "2023-03-13",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2023-03-13",
@@ -5949,6 +6286,7 @@
   "company": "에스엠국일",
   "stock_code": "078130",
   "first_event_day": "2023-03-13",
+  "left_censored": false,
   "events": {
    "rehabilitation": {
     "day": "2023-03-13",
@@ -5976,6 +6314,7 @@
   "company": "오늘이엔엠",
   "stock_code": "192410",
   "first_event_day": "2023-03-15",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2023-03-15",
@@ -5988,6 +6327,7 @@
   "company": "티엘아이",
   "stock_code": "062860",
   "first_event_day": "2023-03-16",
+  "left_censored": false,
   "events": {
    "embezzlement": {
     "day": "2023-03-16",
@@ -5995,9 +6335,9 @@
     "title": "횡령ㆍ배임혐의발생"
    },
    "delisting_cause": {
-    "day": "2023-03-17",
-    "receipt_no": "20230317901134",
-    "title": "기타시장안내(상장적격성 실질심사 대상결정 기한 안내)"
+    "day": "2023-03-16",
+    "receipt_no": "20230316902273",
+    "title": "주권매매거래정지(상장적격성 실질심사 대상 (사유발생))"
    }
   }
  },
@@ -6005,6 +6345,7 @@
   "company": "에이티세미콘",
   "stock_code": "089530",
   "first_event_day": "2023-03-17",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2023-03-17",
@@ -6017,14 +6358,19 @@
     "title": "주권매매거래정지(풍문 또는 보도 관련)"
    },
    "delisting_cause": {
-    "day": "2023-05-12",
-    "receipt_no": "20230512901264",
-    "title": "기타시장안내(상장적격성 실질심사 대상결정 기한 안내)"
+    "day": "2023-05-11",
+    "receipt_no": "20230511900752",
+    "title": "주권매매거래정지기간변경(상장적격성 실질심사 대상(사유발생))"
    },
    "embezzlement": {
     "day": "2023-09-05",
     "receipt_no": "20230905900693",
     "title": "횡령ㆍ배임혐의발생"
+   },
+   "delisting_decision": {
+    "day": "2023-12-06",
+    "receipt_no": "20231206900573",
+    "title": "기타경영사항(자율공시)(상장폐지결정 효력정지 가처분 신청)"
    },
    "investor_protection_halt": {
     "day": "2023-12-06",
@@ -6037,6 +6383,7 @@
   "company": "THE E&M",
   "stock_code": "089230",
   "first_event_day": "2023-03-21",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2023-03-21",
@@ -6049,6 +6396,7 @@
   "company": "에스디생명공학",
   "stock_code": "217480",
   "first_event_day": "2023-03-22",
+  "left_censored": false,
   "events": {
    "rumour_halt": {
     "day": "2023-03-22",
@@ -6071,16 +6419,17 @@
   "company": "셀리버리",
   "stock_code": "268600",
   "first_event_day": "2023-03-23",
+  "left_censored": false,
   "events": {
-   "delisting_cause": {
-    "day": "2023-03-23",
-    "receipt_no": "20230323902230",
-    "title": "주권매매거래정지기간변경(상장폐지 사유 발생)"
-   },
    "rumour_halt": {
     "day": "2023-03-23",
     "receipt_no": "20230323902015",
     "title": "주권매매거래정지(풍문 또는 보도 관련)"
+   },
+   "delisting_cause": {
+    "day": "2023-03-23",
+    "receipt_no": "20230323902230",
+    "title": "주권매매거래정지기간변경(상장폐지 사유 발생)"
    },
    "unfaithful_disclosure": {
     "day": "2023-10-06",
@@ -6089,22 +6438,11 @@
    }
   }
  },
- "00910947": {
-  "company": "바다로19호선박투자회사",
-  "stock_code": "155900",
-  "first_event_day": "2023-03-24",
-  "events": {
-   "unfaithful_disclosure": {
-    "day": "2023-03-24",
-    "receipt_no": "20230324801629",
-    "title": "불성실공시법인지정"
-   }
-  }
- },
  "00657756": {
   "company": "무송지오씨",
   "stock_code": "135160",
   "first_event_day": "2023-03-24",
+  "left_censored": false,
   "events": {
    "rumour_halt": {
     "day": "2023-03-24",
@@ -6118,10 +6456,29 @@
    }
   }
  },
+ "00910947": {
+  "company": "바다로19호선박투자회사",
+  "stock_code": "155900",
+  "first_event_day": "2023-03-24",
+  "left_censored": false,
+  "events": {
+   "unfaithful_disclosure": {
+    "day": "2023-03-24",
+    "receipt_no": "20230324801629",
+    "title": "불성실공시법인지정"
+   },
+   "delisting_decision": {
+    "day": "2023-10-17",
+    "receipt_no": "20231017800368",
+    "title": "상장폐지결정"
+   }
+  }
+ },
  "00937324": {
   "company": "한국타이어앤테크놀로지",
   "stock_code": "161390",
   "first_event_day": "2023-03-31",
+  "left_censored": false,
   "events": {
    "embezzlement": {
     "day": "2023-03-31",
@@ -6134,6 +6491,7 @@
   "company": "한국앤컴퍼니",
   "stock_code": "000240",
   "first_event_day": "2023-03-31",
+  "left_censored": false,
   "events": {
    "embezzlement": {
     "day": "2023-03-31",
@@ -6146,6 +6504,7 @@
   "company": "비덴트",
   "stock_code": "121800",
   "first_event_day": "2023-03-31",
+  "left_censored": false,
   "events": {
    "rumour_halt": {
     "day": "2023-03-31",
@@ -6173,6 +6532,7 @@
   "company": "아난티",
   "stock_code": "025980",
   "first_event_day": "2023-03-31",
+  "left_censored": false,
   "events": {
    "accounting_violation": {
     "day": "2023-03-31",
@@ -6185,6 +6545,7 @@
   "company": "태광산업",
   "stock_code": "003240",
   "first_event_day": "2023-04-04",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2023-04-04",
@@ -6197,6 +6558,7 @@
   "company": "한국카본",
   "stock_code": "017960",
   "first_event_day": "2023-04-04",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2023-04-04",
@@ -6209,16 +6571,17 @@
   "company": "케이에이치건설",
   "stock_code": "226360",
   "first_event_day": "2023-04-06",
+  "left_censored": false,
   "events": {
-   "delisting_cause": {
-    "day": "2023-04-06",
-    "receipt_no": "20230406900862",
-    "title": "주권매매거래정지기간변경(상장폐지 사유 발생)"
-   },
    "rumour_halt": {
     "day": "2023-04-06",
     "receipt_no": "20230406900009",
     "title": "주권매매거래정지(풍문 또는 보도 관련)"
+   },
+   "delisting_cause": {
+    "day": "2023-04-06",
+    "receipt_no": "20230406900862",
+    "title": "주권매매거래정지기간변경(상장폐지 사유 발생)"
    }
   }
  },
@@ -6226,6 +6589,7 @@
   "company": "케이에이치미래물산",
   "stock_code": "111870",
   "first_event_day": "2023-04-06",
+  "left_censored": false,
   "events": {
    "rumour_halt": {
     "day": "2023-04-06",
@@ -6243,6 +6607,7 @@
   "company": "AJ네트웍스",
   "stock_code": "095570",
   "first_event_day": "2023-04-07",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2023-04-07",
@@ -6255,6 +6620,7 @@
   "company": "한양증권",
   "stock_code": "001750",
   "first_event_day": "2023-04-14",
+  "left_censored": false,
   "events": {
    "embezzlement": {
     "day": "2023-04-14",
@@ -6267,6 +6633,7 @@
   "company": "스퀘어텍",
   "stock_code": "148250",
   "first_event_day": "2023-04-17",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2023-04-17",
@@ -6275,25 +6642,39 @@
    }
   }
  },
+ "01436479": {
+  "company": "토마토시스템",
+  "stock_code": "393210",
+  "first_event_day": "2023-04-21",
+  "left_censored": false,
+  "events": {
+   "delisting_decision": {
+    "day": "2023-04-21",
+    "receipt_no": "20230421600255",
+    "title": "상장폐지결정"
+   }
+  }
+ },
  "00384948": {
   "company": "대유",
   "stock_code": "290380",
   "first_event_day": "2023-04-26",
+  "left_censored": false,
   "events": {
-   "embezzlement": {
-    "day": "2023-04-26",
-    "receipt_no": "20230426901058",
-    "title": "횡령ㆍ배임사실확인"
-   },
    "rumour_halt": {
     "day": "2023-04-26",
     "receipt_no": "20230426900303",
     "title": "주권매매거래정지(풍문 또는 보도 관련)"
    },
+   "embezzlement": {
+    "day": "2023-04-26",
+    "receipt_no": "20230426901058",
+    "title": "횡령ㆍ배임사실확인"
+   },
    "delisting_cause": {
-    "day": "2023-04-27",
-    "receipt_no": "20230427900838",
-    "title": "기타시장안내(상장적격성 실질심사 대상결정 기한 안내)"
+    "day": "2023-04-26",
+    "receipt_no": "20230426901062",
+    "title": "주권매매거래정지기간변경(상장적격성 실질심사 대상(사유발생))"
    }
   }
  },
@@ -6301,21 +6682,22 @@
   "company": "조광아이엘아이",
   "stock_code": "044060",
   "first_event_day": "2023-04-26",
+  "left_censored": false,
   "events": {
-   "embezzlement": {
-    "day": "2023-04-26",
-    "receipt_no": "20230426901034",
-    "title": "횡령ㆍ배임사실확인"
-   },
    "rumour_halt": {
     "day": "2023-04-26",
     "receipt_no": "20230426900305",
     "title": "주권매매거래정지(풍문 또는 보도 관련)"
    },
+   "embezzlement": {
+    "day": "2023-04-26",
+    "receipt_no": "20230426901034",
+    "title": "횡령ㆍ배임사실확인"
+   },
    "delisting_cause": {
-    "day": "2023-04-27",
-    "receipt_no": "20230427900837",
-    "title": "기타시장안내(상장적격성 실질심사 대상결정 기한 안내)"
+    "day": "2023-04-26",
+    "receipt_no": "20230426901055",
+    "title": "주권매매거래정지기간변경(상장적격성 실질심사 대상(사유발생))"
    }
   }
  },
@@ -6323,6 +6705,7 @@
   "company": "앤디포스",
   "stock_code": "238090",
   "first_event_day": "2023-04-27",
+  "left_censored": false,
   "events": {
    "rumour_halt": {
     "day": "2023-04-27",
@@ -6330,9 +6713,9 @@
     "title": "주권매매거래정지(풍문 또는 보도 관련)"
    },
    "delisting_cause": {
-    "day": "2023-05-02",
-    "receipt_no": "20230502900374",
-    "title": "기타시장안내(상장적격성 실질심사 대상결정 기한 안내)"
+    "day": "2023-04-28",
+    "receipt_no": "20230428901351",
+    "title": "주권매매거래정지기간변경(상장적격성 실질심사 대상(사유발생))"
    }
   }
  },
@@ -6340,10 +6723,11 @@
   "company": "세원이앤씨",
   "stock_code": "091090",
   "first_event_day": "2023-04-28",
+  "left_censored": false,
   "events": {
    "embezzlement": {
     "day": "2023-04-28",
-    "receipt_no": "20230428800880",
+    "receipt_no": "20230428800871",
     "title": "횡령ㆍ배임혐의발생"
    },
    "unfaithful_disclosure": {
@@ -6353,22 +6737,11 @@
    }
   }
  },
- "01450105": {
-  "company": "미래에셋대우기업인수목적5호",
-  "stock_code": "353490",
-  "first_event_day": "2023-05-03",
-  "events": {
-   "delisting_cause": {
-    "day": "2023-05-03",
-    "receipt_no": "20230503900784",
-    "title": "주권매매거래정지(상장폐지 사유발생)"
-   }
-  }
- },
  "00791209": {
   "company": "메타케어",
   "stock_code": "118000",
   "first_event_day": "2023-05-08",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2023-05-08",
@@ -6377,37 +6750,11 @@
    }
   }
  },
- "00480756": {
-  "company": "이트론",
-  "stock_code": "096040",
-  "first_event_day": "2023-05-10",
-  "events": {
-   "rumour_halt": {
-    "day": "2023-05-10",
-    "receipt_no": "20230510900592",
-    "title": "주권매매거래정지(풍문 또는 보도 관련)"
-   },
-   "delisting_cause": {
-    "day": "2023-05-31",
-    "receipt_no": "20230531900953",
-    "title": "기타시장안내(상장적격성 실질심사 대상결정 기한 안내)"
-   },
-   "embezzlement": {
-    "day": "2023-06-02",
-    "receipt_no": "20230602900636",
-    "title": "횡령ㆍ배임혐의발생"
-   },
-   "unfaithful_disclosure": {
-    "day": "2023-06-09",
-    "receipt_no": "20230609900487",
-    "title": "불성실공시법인지정(공시불이행)"
-   }
-  }
- },
  "00145738": {
   "company": "이화전기공업",
   "stock_code": "024810",
   "first_event_day": "2023-05-10",
+  "left_censored": false,
   "events": {
    "rumour_halt": {
     "day": "2023-05-10",
@@ -6416,8 +6763,8 @@
    },
    "delisting_cause": {
     "day": "2023-05-31",
-    "receipt_no": "20230531900955",
-    "title": "기타시장안내(상장적격성 실질심사 대상결정 기한 안내)"
+    "receipt_no": "20230531900486",
+    "title": "주권매매거래정지기간변경(상장적격성 실질심사 대상(사유발생))"
    },
    "embezzlement": {
     "day": "2023-06-02",
@@ -6431,10 +6778,52 @@
    }
   }
  },
+ "00480756": {
+  "company": "이트론",
+  "stock_code": "096040",
+  "first_event_day": "2023-05-10",
+  "left_censored": false,
+  "events": {
+   "rumour_halt": {
+    "day": "2023-05-10",
+    "receipt_no": "20230510900592",
+    "title": "주권매매거래정지(풍문 또는 보도 관련)"
+   },
+   "delisting_cause": {
+    "day": "2023-05-31",
+    "receipt_no": "20230531900471",
+    "title": "주권매매거래정지기간변경(상장적격성 실질심사 대상(사유발생))"
+   },
+   "embezzlement": {
+    "day": "2023-06-02",
+    "receipt_no": "20230602900636",
+    "title": "횡령ㆍ배임혐의발생"
+   },
+   "unfaithful_disclosure": {
+    "day": "2023-06-09",
+    "receipt_no": "20230609900487",
+    "title": "불성실공시법인지정(공시불이행)"
+   }
+  }
+ },
+ "00258801": {
+  "company": "카카오",
+  "stock_code": "035720",
+  "first_event_day": "2023-05-11",
+  "left_censored": false,
+  "events": {
+   "delisting_decision": {
+    "day": "2023-05-11",
+    "receipt_no": "20230511000691",
+    "title": "주요사항보고서(해외증권시장주권등상장폐지결정)"
+   }
+  }
+ },
  "00106119": {
   "company": "금양",
   "stock_code": "001570",
   "first_event_day": "2023-05-16",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2023-05-16",
@@ -6447,16 +6836,12 @@
   "company": "현대약품",
   "stock_code": "004310",
   "first_event_day": "2023-05-17",
+  "left_censored": false,
   "events": {
    "accounting_violation": {
     "day": "2023-05-17",
     "receipt_no": "20230517800420",
     "title": "회계처리기준위반에따른검찰고발등조치"
-   },
-   "delisting_cause": {
-    "day": "2023-05-17",
-    "receipt_no": "20230517800424",
-    "title": "기타시장안내(상장적격성 실질심사 사유 발생 안내)"
    }
   }
  },
@@ -6464,6 +6849,7 @@
   "company": "디에이테크놀로지",
   "stock_code": "196490",
   "first_event_day": "2023-05-18",
+  "left_censored": false,
   "events": {
    "accounting_violation": {
     "day": "2023-05-18",
@@ -6475,13 +6861,9 @@
  "00480950": {
   "company": "이아이디",
   "stock_code": "093230",
-  "first_event_day": "2023-05-31",
+  "first_event_day": "2023-06-02",
+  "left_censored": false,
   "events": {
-   "delisting_cause": {
-    "day": "2023-05-31",
-    "receipt_no": "20230531800512",
-    "title": "기타시장안내(상장적격성 실질심사 사유 발생 안내)"
-   },
    "embezzlement": {
     "day": "2023-06-02",
     "receipt_no": "20230602800639",
@@ -6494,10 +6876,24 @@
    }
   }
  },
+ "01343735": {
+  "company": "데이드림엔터테인먼트",
+  "stock_code": "348840",
+  "first_event_day": "2023-06-07",
+  "left_censored": false,
+  "events": {
+   "delisting_decision": {
+    "day": "2023-06-07",
+    "receipt_no": "20230607600057",
+    "title": "상장폐지결정"
+   }
+  }
+ },
  "00185505": {
   "company": "제일바이오",
   "stock_code": "052670",
   "first_event_day": "2023-06-07",
+  "left_censored": false,
   "events": {
    "embezzlement": {
     "day": "2023-06-07",
@@ -6510,9 +6906,9 @@
     "title": "불성실공시법인지정(공시불이행 1건, 공시번복 1건)"
    },
    "delisting_cause": {
-    "day": "2023-07-21",
-    "receipt_no": "20230721900336",
-    "title": "기타시장안내(상장적격성 실질심사 대상결정 기한 안내)"
+    "day": "2023-07-20",
+    "receipt_no": "20230720900168",
+    "title": "주권매매거래정지(상장적격성 실질심사 대상 (사유발생))"
    }
   }
  },
@@ -6520,6 +6916,7 @@
   "company": "인바이오젠",
   "stock_code": "101140",
   "first_event_day": "2023-06-08",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2023-06-08",
@@ -6528,10 +6925,24 @@
    }
   }
  },
+ "00447609": {
+  "company": "비에이치",
+  "stock_code": "090460",
+  "first_event_day": "2023-06-13",
+  "left_censored": false,
+  "events": {
+   "delisting_decision": {
+    "day": "2023-06-13",
+    "receipt_no": "20230613900131",
+    "title": "상장폐지결정"
+   }
+  }
+ },
  "01110076": {
   "company": "비유테크놀러지",
   "stock_code": "230980",
   "first_event_day": "2023-06-14",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2023-06-14",
@@ -6544,6 +6955,7 @@
   "company": "한화오션",
   "stock_code": "042660",
   "first_event_day": "2023-06-22",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2023-06-22",
@@ -6552,10 +6964,37 @@
    }
   }
  },
+ "00159023": {
+  "company": "SK텔레콤",
+  "stock_code": "017670",
+  "first_event_day": "2023-06-23",
+  "left_censored": false,
+  "events": {
+   "delisting_decision": {
+    "day": "2023-06-23",
+    "receipt_no": "20230623000001",
+    "title": "주요사항보고서(해외증권시장주권등상장폐지결정)"
+   }
+  }
+ },
+ "00181712": {
+  "company": "SK",
+  "stock_code": "034730",
+  "first_event_day": "2023-06-23",
+  "left_censored": false,
+  "events": {
+   "delisting_decision": {
+    "day": "2023-06-23",
+    "receipt_no": "20230623800003",
+    "title": "주요사항보고서(해외증권시장주권등상장폐지결정)(자회사의 주요경영사항)"
+   }
+  }
+ },
  "00145914": {
   "company": "인터엠",
   "stock_code": "017250",
   "first_event_day": "2023-06-23",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2023-06-23",
@@ -6568,6 +7007,7 @@
   "company": "초록뱀미디어",
   "stock_code": "047820",
   "first_event_day": "2023-06-28",
+  "left_censored": false,
   "events": {
    "rumour_halt": {
     "day": "2023-06-28",
@@ -6581,8 +7021,8 @@
    },
    "delisting_cause": {
     "day": "2023-07-18",
-    "receipt_no": "20230718900483",
-    "title": "기타시장안내(상장적격성 실질심사 대상결정 기한 안내)"
+    "receipt_no": "20230718900202",
+    "title": "주권매매거래정지기간변경(상장적격성 실질심사 대상(사유발생))"
    }
   }
  },
@@ -6590,6 +7030,7 @@
   "company": "오리엔트바이오",
   "stock_code": "002630",
   "first_event_day": "2023-06-30",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2023-06-30",
@@ -6598,22 +7039,11 @@
    }
   }
  },
- "01505450": {
-  "company": "디비금융제8호기업인수목적",
-  "stock_code": "367340",
-  "first_event_day": "2023-07-04",
-  "events": {
-   "delisting_cause": {
-    "day": "2023-07-04",
-    "receipt_no": "20230704900826",
-    "title": "주권매매거래정지(상장폐지사유 발생)"
-   }
-  }
- },
  "00134176": {
   "company": "세우글로벌",
   "stock_code": "013000",
   "first_event_day": "2023-07-05",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2023-07-05",
@@ -6626,6 +7056,7 @@
   "company": "한울반도체",
   "stock_code": "320000",
   "first_event_day": "2023-07-06",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2023-07-06",
@@ -6638,6 +7069,7 @@
   "company": "SK바이오사이언스",
   "stock_code": "302440",
   "first_event_day": "2023-07-10",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2023-07-10",
@@ -6650,6 +7082,7 @@
   "company": "녹십자",
   "stock_code": "006280",
   "first_event_day": "2023-07-19",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2023-07-19",
@@ -6662,23 +7095,25 @@
   "company": "에스엠비나",
   "stock_code": "299670",
   "first_event_day": "2023-07-21",
+  "left_censored": false,
   "events": {
    "delisting_cause": {
     "day": "2023-07-21",
-    "receipt_no": "20230721600118",
-    "title": "기타시장안내(상장적격성 실질심사 사유 발생)"
+    "receipt_no": "20230721600120",
+    "title": "주권매매거래정지(상장적격성 실질심사 사유 발생)"
    }
   }
  },
- "00104519": {
-  "company": "국보",
-  "stock_code": "001140",
-  "first_event_day": "2023-08-16",
+ "00158325": {
+  "company": "NICE평가정보",
+  "stock_code": "030190",
+  "first_event_day": "2023-08-01",
+  "left_censored": false,
   "events": {
-   "unfaithful_disclosure": {
-    "day": "2023-08-16",
-    "receipt_no": "20230816800276",
-    "title": "불성실공시법인지정"
+   "delisting_decision": {
+    "day": "2023-08-01",
+    "receipt_no": "20230801900171",
+    "title": "상장폐지결정"
    }
   }
  },
@@ -6686,6 +7121,7 @@
   "company": "MH머트리얼즈",
   "stock_code": "001080",
   "first_event_day": "2023-08-16",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2023-08-16",
@@ -6694,10 +7130,24 @@
    }
   }
  },
+ "00104519": {
+  "company": "국보",
+  "stock_code": "001140",
+  "first_event_day": "2023-08-16",
+  "left_censored": false,
+  "events": {
+   "unfaithful_disclosure": {
+    "day": "2023-08-16",
+    "receipt_no": "20230816800276",
+    "title": "불성실공시법인지정"
+   }
+  }
+ },
  "00982023": {
   "company": "실리콘투",
   "stock_code": "257720",
   "first_event_day": "2023-08-16",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2023-08-16",
@@ -6710,6 +7160,7 @@
   "company": "현대사료",
   "stock_code": "016790",
   "first_event_day": "2023-08-16",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2023-08-16",
@@ -6718,22 +7169,11 @@
    }
   }
  },
- "01068658": {
-  "company": "선샤인푸드",
-  "stock_code": "217620",
-  "first_event_day": "2023-08-23",
-  "events": {
-   "unfaithful_disclosure": {
-    "day": "2023-08-23",
-    "receipt_no": "20230823900485",
-    "title": "불성실공시법인지정(공시번복)"
-   }
-  }
- },
  "00828497": {
   "company": "한미약품",
   "stock_code": "128940",
   "first_event_day": "2023-08-23",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2023-08-23",
@@ -6746,6 +7186,7 @@
   "company": "한미사이언스",
   "stock_code": "008930",
   "first_event_day": "2023-08-23",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2023-08-23",
@@ -6754,10 +7195,24 @@
    }
   }
  },
+ "01068658": {
+  "company": "선샤인푸드",
+  "stock_code": "217620",
+  "first_event_day": "2023-08-23",
+  "left_censored": false,
+  "events": {
+   "unfaithful_disclosure": {
+    "day": "2023-08-23",
+    "receipt_no": "20230823900485",
+    "title": "불성실공시법인지정(공시번복)"
+   }
+  }
+ },
  "01139266": {
   "company": "로스웰",
   "stock_code": "900260",
   "first_event_day": "2023-08-23",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2023-08-23",
@@ -6766,10 +7221,24 @@
    }
   }
  },
+ "00231442": {
+  "company": "디지틀조선",
+  "stock_code": "033130",
+  "first_event_day": "2023-09-07",
+  "left_censored": true,
+  "events": {
+   "embezzlement": {
+    "day": "2023-09-07",
+    "receipt_no": "20230907900233",
+    "title": "횡령ㆍ배임혐의진행사항"
+   }
+  }
+ },
  "00863038": {
   "company": "캐리",
   "stock_code": "313760",
   "first_event_day": "2023-09-07",
+  "left_censored": false,
   "events": {
    "rumour_halt": {
     "day": "2023-09-07",
@@ -6777,21 +7246,9 @@
     "title": "주권매매거래정지(풍문 또는 보도 관련)"
    },
    "rehabilitation": {
-    "day": "2023-09-07",
-    "receipt_no": "20230907900432",
-    "title": "조회공시요구(풍문또는보도)(채권자에 의한 파산신청설)"
-   }
-  }
- },
- "01447244": {
-  "company": "에이치엠씨아이비제5호기업인수목적",
-  "stock_code": "353060",
-  "first_event_day": "2023-09-11",
-  "events": {
-   "delisting_cause": {
-    "day": "2023-09-11",
-    "receipt_no": "20230911900588",
-    "title": "주권매매거래정지(상장폐지 사유발생)"
+    "day": "2023-09-08",
+    "receipt_no": "20230908900754",
+    "title": "파산신청"
    }
   }
  },
@@ -6799,6 +7256,7 @@
   "company": "KD",
   "stock_code": "044180",
   "first_event_day": "2023-09-11",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2023-09-11",
@@ -6811,6 +7269,7 @@
   "company": "디와이에이",
   "stock_code": "002880",
   "first_event_day": "2023-10-05",
+  "left_censored": false,
   "events": {
    "rehabilitation": {
     "day": "2023-10-05",
@@ -6823,6 +7282,7 @@
   "company": "중앙오션",
   "stock_code": "054180",
   "first_event_day": "2023-10-05",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2023-10-05",
@@ -6835,6 +7295,7 @@
   "company": "이오플로우",
   "stock_code": "294090",
   "first_event_day": "2023-10-10",
+  "left_censored": false,
   "events": {
    "investor_protection_halt": {
     "day": "2023-10-10",
@@ -6842,9 +7303,9 @@
     "title": "주권매매거래정지(투자자 보호)"
    },
    "delisting_cause": {
-    "day": "2023-10-12",
-    "receipt_no": "20231012900112",
-    "title": "기타시장안내(상장적격성 실질심사 대상결정 기한 안내)"
+    "day": "2023-10-11",
+    "receipt_no": "20231011900494",
+    "title": "주권매매거래정지기간변경(상장적격성 실질심사 대상(사유발생))"
    }
   }
  },
@@ -6852,16 +7313,17 @@
   "company": "더미동",
   "stock_code": "161570",
   "first_event_day": "2023-10-17",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2023-10-17",
-    "receipt_no": "20231017900512",
-    "title": "주권매매거래정지(불성실공시법인 지정)"
+    "receipt_no": "20231017900511",
+    "title": "불성실공시법인지정(공시불이행 1건 및 공시번복 3건)"
    },
    "delisting_cause": {
-    "day": "2023-12-15",
-    "receipt_no": "20231215901932",
-    "title": "기타시장안내(상장적격성 실질심사 대상결정 기한 안내)"
+    "day": "2023-12-14",
+    "receipt_no": "20231214901511",
+    "title": "주권매매거래정지(상장적격성 실질심사 대상 (사유발생))"
    }
   }
  },
@@ -6869,6 +7331,7 @@
   "company": "에스유앤피",
   "stock_code": "019590",
   "first_event_day": "2023-10-18",
+  "left_censored": false,
   "events": {
    "embezzlement": {
     "day": "2023-10-18",
@@ -6881,6 +7344,7 @@
   "company": "파워풀엑스",
   "stock_code": "266870",
   "first_event_day": "2023-10-23",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2023-10-23",
@@ -6893,6 +7357,7 @@
   "company": "광동제약",
   "stock_code": "009290",
   "first_event_day": "2023-10-23",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2023-10-23",
@@ -6905,6 +7370,7 @@
   "company": "셀트리온제약",
   "stock_code": "068760",
   "first_event_day": "2023-10-26",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2023-10-26",
@@ -6917,6 +7383,7 @@
   "company": "큐에이드",
   "stock_code": "377460",
   "first_event_day": "2023-10-26",
+  "left_censored": false,
   "events": {
    "rehabilitation": {
     "day": "2023-10-26",
@@ -6924,9 +7391,9 @@
     "title": "주권매매거래정지(회생절차 개시신청)"
    },
    "delisting_cause": {
-    "day": "2023-11-28",
-    "receipt_no": "20231128900110",
-    "title": "기타시장안내(상장적격성 실질심사 대상결정 기한 안내)"
+    "day": "2023-11-27",
+    "receipt_no": "20231127900588",
+    "title": "주권매매거래정지(상장적격성 실질심사 대상 (사유발생))"
    }
   }
  },
@@ -6934,6 +7401,7 @@
   "company": "케이씨티시",
   "stock_code": "009070",
   "first_event_day": "2023-10-30",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2023-10-30",
@@ -6946,6 +7414,7 @@
   "company": "파멥신",
   "stock_code": "208340",
   "first_event_day": "2023-11-02",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2023-11-02",
@@ -6958,6 +7427,7 @@
   "company": "한울앤제주",
   "stock_code": "276730",
   "first_event_day": "2023-11-06",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2023-11-06",
@@ -6970,6 +7440,7 @@
   "company": "한전기술",
   "stock_code": "052690",
   "first_event_day": "2023-11-10",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2023-11-10",
@@ -6982,6 +7453,7 @@
   "company": "테라사이언스",
   "stock_code": "073640",
   "first_event_day": "2023-11-14",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2023-11-14",
@@ -6994,6 +7466,7 @@
   "company": "이브이파킹서비스",
   "stock_code": "419700",
   "first_event_day": "2023-11-20",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2023-11-20",
@@ -7006,6 +7479,7 @@
   "company": "HS효성첨단소재",
   "stock_code": "298050",
   "first_event_day": "2023-11-28",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2023-11-28",
@@ -7018,6 +7492,7 @@
   "company": "아크솔루션스",
   "stock_code": "203690",
   "first_event_day": "2023-11-30",
+  "left_censored": false,
   "events": {
    "rumour_halt": {
     "day": "2023-11-30",
@@ -7025,21 +7500,9 @@
     "title": "주권매매거래정지(풍문 또는 보도 관련)"
    },
    "rehabilitation": {
-    "day": "2023-11-30",
-    "receipt_no": "20231130900795",
-    "title": "조회공시요구(풍문또는보도)(채권자에 의한 파산신청설)"
-   }
-  }
- },
- "01514519": {
-  "company": "유진기업인수목적6호",
-  "stock_code": "373340",
-  "first_event_day": "2023-11-30",
-  "events": {
-   "delisting_cause": {
-    "day": "2023-11-30",
-    "receipt_no": "20231130900749",
-    "title": "주권매매거래정지(상장폐지 사유발생)"
+    "day": "2023-12-01",
+    "receipt_no": "20231201900724",
+    "title": "파산신청"
    }
   }
  },
@@ -7047,6 +7510,7 @@
   "company": "엔케이",
   "stock_code": "085310",
   "first_event_day": "2023-12-04",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2023-12-04",
@@ -7059,6 +7523,7 @@
   "company": "다올투자증권",
   "stock_code": "030210",
   "first_event_day": "2023-12-08",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2023-12-08",
@@ -7067,15 +7532,16 @@
    }
   }
  },
- "01528530": {
-  "company": "삼성기업인수목적4호",
-  "stock_code": "377630",
+ "00155212": {
+  "company": "포스코DX",
+  "stock_code": "022100",
   "first_event_day": "2023-12-13",
+  "left_censored": false,
   "events": {
-   "delisting_cause": {
+   "delisting_decision": {
     "day": "2023-12-13",
-    "receipt_no": "20231213900936",
-    "title": "주권매매거래정지(상장폐지 사유발생)"
+    "receipt_no": "20231213900857",
+    "title": "상장폐지결정"
    }
   }
  },
@@ -7083,6 +7549,7 @@
   "company": "진원생명과학",
   "stock_code": "011000",
   "first_event_day": "2023-12-26",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2023-12-26",
@@ -7095,6 +7562,7 @@
   "company": "빛과전자",
   "stock_code": "069540",
   "first_event_day": "2023-12-29",
+  "left_censored": false,
   "events": {
    "unfaithful_disclosure": {
     "day": "2023-12-29",

@@ -16,7 +16,8 @@ def git(*args: str) -> str:
 def main() -> int:
     if not git("rev-parse", "--abbrev-ref", "HEAD").startswith("work/"):
         return 0  # other branches belong to the release publisher, which has its own checks
-    deleted = git("diff", "--cached", "--name-only", "--diff-filter=D")
+    # --no-renames: a rename is a deletion to the release publisher, so it is one here too
+    deleted = git("diff", "--cached", "--no-renames", "--name-only", "--diff-filter=D")
     if deleted:
         print("This commit deletes files, which the repository forbids:\n" + deleted, file=sys.stderr)
         return 1

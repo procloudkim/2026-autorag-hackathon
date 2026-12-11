@@ -8,7 +8,8 @@ from typing import Sequence
 
 RawCell = tuple[str, int, int]  # text, rowspan, colspan
 
-NUMBER = re.compile(r"^[\d,]*\d(\.\d+)?$")
+# Commas must group by three: a mistyped amount such as 30,1000,000,000 stays text instead of becoming a number.
+NUMBER = re.compile(r"^(\d{1,3}(,\d{3})+|\d+)(\.\d+)?$")
 DAY = re.compile(r"^(\d{4})\s*[-.년]\s*(\d{1,2})\s*[-.월]\s*(\d{1,2})\s*[.일]?$")
 UNIT = re.compile(r"\((원|주|%|명|백만원|천원|억원|건|개|배|회)\)")
 TOTAL = re.compile(r"^(?:합계|총계)\((.+)\)$")
@@ -131,8 +132,8 @@ def unread_rows(table: Sequence[Sequence[RawCell]]) -> list[int]:
     return [row for row, facts in _read(table, 0) if facts is None]
 
 
-def sum_failures(facts: Sequence[Fact]) -> list[str]:
-    """A written total must equal the sum of the rows of its column; ratios may differ by rounding."""
+def sum_failures(facts: Sequence[Fact]) -> list[tuple[str, str]]:
+    """(item path, what differs) where a written total is not the sum of its column; ratios may differ by rounding."""
     failures = []
     for total in facts:
         label = TOTAL.match(total.path[-1]) if total.path and total.key is None else None
@@ -144,5 +145,37 @@ def sum_failures(facts: Sequence[Fact]) -> list[str]:
             continue
         allowed = Decimal("0.01") * len(rows) if total.number != total.number.to_integral_value() else 0
         if abs(sum(rows) - total.number) > allowed:
-            failures.append(f"{total.path[-1]}: 행의 합 {sum(rows)}, 기재 {total.number}")
+            failures.append((" > ".join(total.path), f"{total.path[-1]}: 행의 합 {sum(rows)}, 기재 {total.number}"))
     return failures
+
+
+def correction_failures(facts: Sequence[Fact]) -> list[tuple[str, str]]:
+    """(item path, what differs) where the value under 정정후 is not the value the corrected form states."""
+    squash = lambda text: "".join(text.split())  # noqa: E731
+    body: dict[str, list[Fact]] = {}
+    for fact in facts:
+        if fact.key is None and fact.path:
+            body.setdefault(squash(fact.path[-1]), []).append(fact)
+    failures = []
+    for fact in facts:
+        stated = body.get(squash(fact.key or ""), [])
+        if not fact.column or squash(fact.column) != "정정후" or len(stated) != 1:
+            continue
+        # typed values compare by value so notation does not matter; text may quote only the changed part
+        agrees = ((fact.number, fact.day) == (stated[0].number, stated[0].day) if fact.number is not None or fact.day is not None
+                  else squash(fact.text) in squash(stated[0].text))
+        if not agrees:
+            failures.append((" > ".join(stated[0].path), f"{fact.key}: 정정후 '{fact.text}', 본문 '{stated[0].text}'"))
+    return failures
+
+
+PERSONAL_LABEL = ("생년월일", "출생", "주민등록", "주소", "소재지", "연락처", "전화", "이메일", "권유자")
+PERSONAL_VALUE = re.compile(r"\d{6}\s*-\s*[1-4]\d{6}|0\d{1,2}\s*[-)]\s*\d{3,4}\s*-\s*\d{4}")  # resident number, phone
+
+
+def personal(label: str, value: str = "") -> bool:
+    """What can identify or reach a person (birth date, address, contact, resident number) is never stored.
+
+    Labels are compared without spaces because forms write them spaced out. Company addresses and phones are
+    dropped along with personal ones: nothing here needs them."""
+    return any(word in "".join(label.split()) for word in PERSONAL_LABEL) or bool(PERSONAL_VALUE.search(value))

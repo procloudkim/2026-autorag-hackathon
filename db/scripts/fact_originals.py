@@ -14,13 +14,14 @@ sys.path.insert(0, str(ROOT / "src"))
 import bench_corpus  # noqa: E402
 import fact_build  # noqa: E402
 from riskgraph.adapters.fact_store import reader  # noqa: E402
+from riskgraph.domain.filing import base_form as base_form_of  # noqa: E402
 
 SEED = ROOT / "db/seed/bench/corpus-b-originals.json"
 
 
 def original(listed: list[dict], base_form: str) -> dict | None:
     """The filing of that day with the same form; a plain filing is preferred over an earlier correction."""
-    same = [row for row in listed if fact_build.BRACKETS.sub("", row["report_nm"]).strip() == base_form]
+    same = [row for row in listed if base_form_of(row["report_nm"]) == base_form]
     plain = [row for row in same if not row["report_nm"].lstrip().startswith("[")]
     return (plain or same or [None])[0]
 
@@ -43,10 +44,12 @@ def main():
     found = {row["receipt_no"]: row for row in json.loads(SEED.read_text(encoding="utf-8"))} if SEED.is_file() else {}
     wanted = reader(fact_build.DATABASE, "fact_missing_originals")()
     for want in wanted:
-        source = corporation[want["document_id"]]
+        source = corporation.get(want["document_id"])
+        if source is None:
+            continue  # a fetched original that is itself a correction: its company code is not in the index
         match = original(listed_on(key, source["dart_corp_code"], f"{want['corrects_day']:%Y%m%d}"), want["base_form"])
         time.sleep(0.2)
-        if match and not any(form in match["report_nm"] for form in bench_corpus.OWNERSHIP):
+        if match and not any(form in match["report_nm"] for form in bench_corpus.PERSONAL_FORMS):
             found[match["rcept_no"]] = {"receipt_no": match["rcept_no"], "company": source["company"], "title": match["report_nm"].strip(),
                                         "published_at": f"{match['rcept_dt'][:4]}-{match['rcept_dt'][4:6]}-{match['rcept_dt'][6:]}"}
     rows = sorted(found.values(), key=lambda row: row["receipt_no"])

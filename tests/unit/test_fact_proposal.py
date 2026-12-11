@@ -47,3 +47,21 @@ def test_a_row_number_or_a_year_may_name_a_value():
     table = [[("회차", 1, 1), ("2023", 1, 1)], [("1", 1, 1), ("1,200", 1, 1)]]
     facts, rejected = accepted(table, 0, [1], [{"value": "r1c1", "labels": ["r1c0", "r0c1"]}])
     assert rejected == {} and (facts[0].key, facts[0].column) == ("1", "2023")
+
+
+def test_a_header_from_another_block_stacked_above_does_not_name_the_value():
+    stacked = [[("구분", 1, 1), ("전기 금액", 1, 1)], [("매출", 1, 1), ("900", 1, 1)],
+               [("구분", 1, 1), ("당기 금액", 1, 1)], [("매출", 1, 1), ("1,200", 1, 1)]]
+    facts, rejected = accepted(stacked, 0, [3], [{"value": "r3c1", "labels": ["r3c0", "r0c1"]}, {"value": "r3c1", "labels": ["r3c0", "r2c1"]}])
+    assert rejected == {"label_not_aligned": 1} and [(fact.key, fact.column) for fact in facts] == [("매출", "당기 금액")]
+
+
+def test_an_amount_written_with_its_unit_cannot_name_a_value():
+    table = [[("구분", 1, 1), ("금액", 1, 1), ("단가", 1, 1)], [("매출", 1, 1), ("1,000원", 1, 1), ("5,000", 1, 1)]]
+    assert accepted(table, 0, [1], [{"value": "r1c2", "labels": ["r1c1", "r0c2"]}])[1] == {"label_is_a_value": 1}
+
+
+def test_a_row_named_only_by_its_column_takes_the_cell_that_starts_the_row():
+    table = [[("조기상환일", 1, 1), ("조기상환율", 1, 1)], [("2025-01-12", 1, 1), ("104.5", 1, 1)]]
+    facts, _ = accepted(table, 0, [1], [{"value": "r1c1", "labels": ["r0c1"]}])
+    assert (facts[0].key, facts[0].column) == ("2025-01-12", "조기상환율")

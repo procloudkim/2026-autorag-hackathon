@@ -20,11 +20,16 @@ def reader(database: Path, name: str):
     return read
 
 
-def live_facts(database: Path):
-    """(company, item, day, form, row_key, column) -> facts still standing on that day, newest filing first."""
+def standing_facts(database: Path):
+    """(company, item, day, form, row_key, column) -> facts from the filings standing on that day, newest first."""
     return reader(database, "fact_asof")
 
 
 def catalog(database: Path):
     """(company, day) -> the items a question about that company may be connected to."""
     return reader(database, "fact_catalog")
+
+
+def behavior_cases(database: Path):
+    """(day) -> the 행동 사례 that could be known on that day."""
+    return reader(database, "fact_cases_asof")

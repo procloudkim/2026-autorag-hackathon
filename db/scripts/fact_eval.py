@@ -9,7 +9,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 
-from riskgraph.adapters.fact_store import catalog, live_facts, reader  # noqa: E402
+from riskgraph.adapters.fact_store import catalog, reader, standing_facts  # noqa: E402
 from riskgraph.application.fact_lookup import answer, as_of  # noqa: E402
 
 DATABASE = ROOT / ".scratch/bench/facts.duckdb"
@@ -23,7 +23,7 @@ def identity(fact: dict) -> str:
 
 def generated(database: Path, size: int, reworded: dict[str, str] | None = None) -> dict:
     """Ask for sampled facts on their own day: by their own labels (a ceiling), or in reworded questions."""
-    items, facts = catalog(database), live_facts(database)
+    items, facts = catalog(database), standing_facts(database)
     counts = dict.fromkeys(("questions", "top1", "top3", "value_correct", "single_value", "unanswered"), 0)
     for fact in reader(database, "fact_eval_sample")(size=size):
         parts = [fact["item_path"].split(" > ")[-1], fact["row_key"], fact["column_name"]]
@@ -47,7 +47,7 @@ def generated(database: Path, size: int, reworded: dict[str, str] | None = None)
 
 def over_time(database: Path) -> dict:
     """The day before a correction the original value answers; from its day on, only the corrected one."""
-    facts, counts = live_facts(database), {"pairs": 0, "before_correct": 0, "after_correct": 0}
+    facts, counts = standing_facts(database), {"pairs": 0, "before_correct": 0, "after_correct": 0}
     for pair in reader(database, "fact_eval_pairs")():
         def standing(day):
             return {(value["document_id"], value["value_text"]) for value in
@@ -60,9 +60,24 @@ def over_time(database: Path) -> dict:
     return counts
 
 
+def links(database: Path) -> dict:
+    """Are the right filings linked? A correction's 정정전 should be what the version before it states.
+
+    This does not use the as-of query, so it can disagree with it: a miss means a wrong link or a version in
+    between that was not collected."""
+    squash = lambda text: "".join(text.split())  # noqa: E731
+    counts = {"comparable": 0, "agree": 0}
+    for row in reader(database, "fact_eval_links")():
+        typed = row["stated_number"] is not None or row["stated_day"] is not None
+        counts["comparable"] += 1
+        counts["agree"] += ((row["stated_number"], row["stated_day"]) == (row["earlier_number"], row["earlier_day"]) if typed
+                            else squash(row["stated_before"]) in squash(row["earlier_text"]))
+    return counts
+
+
 def set_a(database: Path, expected: list[dict]) -> list[dict]:
     """Set A number questions the database can answer, checked against the written answer."""
-    facts, results = live_facts(database), []
+    facts, results = standing_facts(database), []
     for item in expected:
         found = as_of(facts, item["company"], item["item"], item["as_of"])
         values = [int(value["value_number"]) for value in found]
@@ -100,6 +115,7 @@ def main():
     parser.add_argument("--record", action="store_true", help="keep this run under docs/benchmark/runs/")
     args = parser.parse_args()
     report = {"run": "fact-eval", "generated": generated(DATABASE, args.size), "over_time": over_time(DATABASE),
+              "links": links(DATABASE),
               "set_a": set_a(DATABASE, json.loads(SET_A.read_text(encoding="utf-8")))}
     if args.reworded:
         questions = reword(DATABASE, args.reworded, ROOT / ".scratch/bench/reworded-questions.json")

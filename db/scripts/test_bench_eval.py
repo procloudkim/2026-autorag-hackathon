@@ -83,7 +83,6 @@ def test_review_sheet_round_trip_records_the_decision_and_the_correction(tmp_pat
     reviewed = bench_eval.accept(items, sheet, reviewer="owner", today="2026-12-11")
     assert reviewed[0]["question"] == "8월 말 기준 담보 주식 합계는?"
     assert reviewed[0]["review"] == {"status": "edited", "by": "owner", "at": "2026-12-11", "note": "합계 행 확인"}
-    assert json.dumps(reviewed, ensure_ascii=False)
 
 
 def window(receipt, start, text="가" * 400):

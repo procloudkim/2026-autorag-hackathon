@@ -19,8 +19,9 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from riskgraph.application.analysis import Evidence  # noqa: E402
 
-# Ownership reports list individuals with birth dates; retrieval questions never need them.
-OWNERSHIP = ("임원ㆍ주요주주특정증권등소유상황보고서", "주식등의대량보유상황보고서", "최대주주등소유주식변동신고서")
+# Forms that are mostly about individuals (birth dates, addresses, phone numbers): never collected.
+PERSONAL_FORMS = ("임원ㆍ주요주주특정증권등소유상황보고서", "주식등의대량보유상황보고서", "최대주주등소유주식변동신고서",
+                  "의결권대리행사권유")
 EXCHANGE_HEADING = re.compile(r"^([^/]{1,40})/[^/]{1,80}/\(\d{4}\.\d{2}\.\d{2}\)")
 API_STATUS = re.compile(rb"<status>(\d{3})</status>")
 DAILY_LIMIT = "020"
@@ -28,11 +29,11 @@ WORK = ROOT / ".scratch/bench/corpus-b"
 
 
 def selected(rows):
-    return [row for row in rows if not any(form in row["title"] for form in OWNERSHIP)]
+    return [row for row in rows if not any(form in row["title"] for form in PERSONAL_FORMS)]
 
 
-def body_text(archive: bytes) -> tuple[str, str | None]:
-    """Flat text of the filing and the company name as the filing itself writes it."""
+def parsed(archive: bytes):
+    """The filing body as a parsed tree; exchange filings are cp949 HTML and DART reports are utf-8 XML."""
     from bs4 import BeautifulSoup, XMLParsedAsHTMLWarning
 
     with zipfile.ZipFile(io.BytesIO(archive)) as bundle:
@@ -43,7 +44,12 @@ def body_text(archive: bytes) -> tuple[str, str | None]:
         markup = raw.decode("cp949", "replace")
     with warnings.catch_warnings():
         warnings.simplefilter("ignore", XMLParsedAsHTMLWarning)
-        soup = BeautifulSoup(markup, "html.parser")
+        return BeautifulSoup(markup, "html.parser")
+
+
+def body_text(archive: bytes) -> tuple[str, str | None]:
+    """Flat text of the filing and the company name as the filing itself writes it."""
+    soup = parsed(archive)
     for tag in soup(["style", "script"]):
         tag.decompose()
     text = " ".join(soup.get_text(" ").split())

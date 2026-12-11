@@ -10,7 +10,6 @@ import os
 from pathlib import Path
 import re
 import sys
-import warnings
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -18,29 +17,17 @@ sys.path.insert(0, str(ROOT / "src"))
 
 import bench_corpus  # noqa: E402
 from riskgraph.domain.fact_proposal import accepted  # noqa: E402
-from riskgraph.domain.table_facts import read_table, sum_failures, unread_rows  # noqa: E402
+from riskgraph.domain.filing import STATE_FORMS, base_form, corrected_day, families  # noqa: E402
+from riskgraph.domain.table_facts import correction_failures, personal, read_table, sum_failures, unread_rows  # noqa: E402
 
 DATABASE = ROOT / ".scratch/bench/facts.duckdb"
 SPACE = re.compile(r"\s+")
-BRACKETS = re.compile(r"\[[^\]]*\]")
-PLEDGE_FORM = "주식등의대량보유상황보고서"
 
 
 def tables(archive: bytes) -> list[list[list[tuple[str, int, int]]]]:
     """Each table as rows of (text, rowspan, colspan); nested tables are read on their own."""
-    from bs4 import BeautifulSoup, XMLParsedAsHTMLWarning
-
-    with zipfile.ZipFile(io.BytesIO(archive)) as bundle:
-        raw = bundle.read(bundle.infolist()[0])
-    try:
-        markup = raw.decode("utf-8")
-    except UnicodeDecodeError:
-        markup = raw.decode("cp949", "replace")
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore", XMLParsedAsHTMLWarning)
-        soup = BeautifulSoup(markup, "html.parser")
     found = []
-    for table in soup.find_all("table"):
+    for table in bench_corpus.parsed(archive).find_all("table"):
         rows = [[(" ".join(cell.get_text(" ").split()), int(cell.get("rowspan") or 1), int(cell.get("colspan") or 1))
                  for cell in row.find_all(["td", "th", "tu", "te"], recursive=False)]
                 for row in table.find_all("tr") if row.find_parent("table") is table]
@@ -49,64 +36,37 @@ def tables(archive: bytes) -> list[list[list[tuple[str, int, int]]]]:
     return found
 
 
-PERSONAL_LABEL = ("생년월일", "출생", "주민등록", "주소", "연락처", "전화", "이메일")
-RESIDENT_NUMBER = re.compile(r"\d{6}\s*-\s*[1-4]\d{6}")
-
-
-def personal(label: str, value: str = "") -> bool:
-    """What identifies a person (birth date, address, contact, resident number) is never stored."""
-    return any(word in label for word in PERSONAL_LABEL) or bool(RESIDENT_NUMBER.search(value))
-
-
-def _label(fact) -> str:
-    return (fact.column or "") + (fact.key or "") + "".join(fact.path)
-
-
-def correction_failures(facts) -> list[str]:
-    """In a correction filing, the value written under 정정후 must be the value the corrected form states."""
-    squash = lambda text: SPACE.sub("", text)  # noqa: E731
-    body = {}
-    for fact in facts:
-        if fact.key is None:
-            body.setdefault(squash(fact.path[-1]), []).append(fact)
-    failures = []
-    for fact in facts:
-        stated = body.get(squash(fact.key or ""), [])
-        if not fact.column or squash(fact.column) != "정정후" or len(stated) != 1:
-            continue
-        typed = fact.number is not None or fact.day is not None
-        # typed values compare by value so notation does not matter; text may quote only the changed part
-        agrees = ((fact.number, fact.day) == (stated[0].number, stated[0].day) if typed
-                  else squash(fact.text) in squash(stated[0].text))
-        if not agrees:
-            failures.append(f"{fact.key}: 정정후 '{fact.text}', 본문 '{stated[0].text}'")
-    return failures
+def _storable(fact) -> bool:
+    return not personal((fact.column or "") + (fact.key or "") + "".join(fact.path), fact.text)
 
 
 def document(row, archive: bytes, proposals: dict | None = None) -> dict:
+    """One filing read into facts, confirmed proposals and check failures.
+
+    Every load path goes through here, and this is where what could identify a person is left out and counted.
+    The checks run on what is kept, so their messages cannot quote what was left out."""
     text, company = bench_corpus.body_text(archive)
     read = tables(archive)
-    facts = [fact for number, table in enumerate(read) for fact in read_table(table, number)
-             if not personal(_label(fact), fact.text)]
+    every = [fact for number, table in enumerate(read) for fact in read_table(table, number)]
     proposed, rejections = [], Counter()
     for number, saved in (proposals or {}).items():
         confirmed, rejected = accepted(read[int(number)], int(number), unread_rows(read[int(number)]), saved["proposals"])
-        proposed += [fact for fact in confirmed if not personal(_label(fact), fact.text)]
+        proposed += confirmed
         rejections.update(rejected)
+    facts, kept = [fact for fact in every if _storable(fact)], [fact for fact in proposed if _storable(fact)]
     flat = SPACE.sub("", text)
-    failures = [("sum", detail) for detail in sum_failures(facts)]
-    failures += [("correction", detail) for detail in correction_failures(facts)]
-    failures += [("not_in_source", f"{' > '.join(fact.path)}: '{fact.text}'") for fact in facts
+    failures = [("sum", item, detail) for item, detail in sum_failures(facts)]
+    failures += [("correction", item, detail) for item, detail in correction_failures(facts)]
+    failures += [("not_in_source", " > ".join(fact.path), f"{' > '.join(fact.path)}: '{fact.text}'") for fact in facts
                  if SPACE.sub("", fact.text) not in flat]
-    failures = [failure for failure in failures if not personal(failure[1], failure[1])]
-    original = [fact.day for fact in facts if fact.day and fact.path and SPACE.sub("", fact.path[-1]).endswith("정정관련공시서류제출일")]
     return {"document_id": f"DART-{row['receipt_no']}", "company": company or row["company"], "form": row["title"],
-            "base_form": BRACKETS.sub("", row["title"]).strip(), "corrects_day": original[0] if original else None,
+            "base_form": base_form(row["title"]), "corrects_day": corrected_day(facts, row["title"], row["published_at"]),
             "published_at": row["published_at"], "source_url": f"https://dart.fss.or.kr/dsaf001/main.do?rcpNo={row['receipt_no']}",
             "tables": len(read), "rows": sum(len(cells) >= 2 for table in read for cells in table),
             "unread_rows": sum(len(unread_rows(table)) for table in read), "facts": facts, "failures": failures,
-            "proposed": proposed, "proposal_rejections": rejections,
-            "recovered_rows": len({(fact.table, fact.row) for fact in proposed})}
+            "proposed": kept, "proposal_rejections": rejections,
+            "personal_dropped": len(every) - len(facts) + len(proposed) - len(kept),
+            "recovered_rows": len({(fact.table, fact.row) for fact in kept})}
 
 
 def documents(rows, raw: Path, proposals: Path | None = None):
@@ -118,7 +78,7 @@ def documents(rows, raw: Path, proposals: Path | None = None):
 
 
 def pledge_documents(active: Path):
-    """Pledge-contract sections of the ownership reports kept in the local snapshot; the identity column is never stored."""
+    """Pledge-contract sections of the ownership reports kept in the local snapshot."""
     captures = json.loads(active.read_text(encoding="utf-8"))["raw_paths"]
     catalog = map(json.loads, (ROOT / "data/filing-recipe/source-catalog.jsonl").read_text(encoding="utf-8").splitlines())
     filed_as = {entry["receipt_no"]: entry["filing_company"] for entry in catalog}  # the DART index shows today's name
@@ -130,7 +90,7 @@ def pledge_documents(active: Path):
 
         index = BeautifulSoup(Path(captures[f"DART-{receipt}-INDEX"]).read_bytes(), "html.parser")
         company, title, day = index.title.get_text().strip().split("/")
-        if not title.startswith(PLEDGE_FORM):
+        if not title.startswith(STATE_FORMS):
             continue
         archive = io.BytesIO()
         with zipfile.ZipFile(archive, "w") as bundle:
@@ -143,50 +103,52 @@ def build(rows, raw: Path, database: Path, extra=(), proposals: Path | None = No
     """Rebuild the fact database from the saved filings and return the coverage report."""
     import duckdb
 
-    queries = ROOT / "db/duckdb"
-    insert_document, insert_fact, insert_failure = (
-        (queries / "queries/fact_stage.sql").read_text(encoding="utf-8").strip().rstrip(";").split(";"))
+    sql = lambda name: (ROOT / "db/duckdb" / name).read_text(encoding="utf-8")  # noqa: E731
+    insert_document, insert_fact, insert_failure = sql("queries/fact_stage.sql").strip().rstrip(";").split(";")
     report = Counter()
-    failures, rejections, per_form = Counter(), Counter(), {}
+    failures, rejections, per_form, loaded = Counter(), Counter(), {}, []
     fresh = database.with_suffix(".building")
     for stale in (fresh, Path(f"{fresh}.wal")):  # an interrupted build leaves both behind
         stale.unlink(missing_ok=True)
     with duckdb.connect(str(fresh)) as connection:
         connection.execute("BEGIN")  # one transaction: per-row commits made the full build take minutes
-        connection.execute((queries / "migrations/fact_001_tables.sql").read_text(encoding="utf-8"))
+        connection.execute(sql("migrations/fact_001_tables.sql"))
+        connection.execute(sql("migrations/fact_002_macros.sql"))
         for row, read in chain(documents(rows, raw, proposals), extra):
             if read is None:
                 report["missing"] += 1
                 continue
-            facts = read["facts"]
+            facts, proposed = read["facts"], read.get("proposed", [])
             connection.execute(insert_document, [read["document_id"], read["company"], read["form"], read["base_form"],
-                                                 read["published_at"], read["corrects_day"], read["source_url"], read["tables"], read["rows"], read["unread_rows"], len(facts)])
-            proposed = read.get("proposed", [])
-            # The one gate every path passes through: rule-read tables, model proposals and the pledge reports.
-            if any(personal(_label(fact), fact.text) for fact in [*facts, *proposed]):
-                raise ValueError(f"personal data would be stored from {read['document_id']}")
+                                                 read["published_at"], read["corrects_day"], read["source_url"],
+                                                 read["tables"], read["rows"], read["unread_rows"], len(facts)])
+            loaded.append(read)
             if facts or proposed:
                 connection.executemany(insert_fact, [
                     [read["document_id"], fact.table, fact.row, " > ".join(fact.path), fact.key, fact.column, fact.text,
                      fact.number, fact.day, fact.unit, origin]
                     for origin, group in (("table", facts), ("proposal", proposed)) for fact in group])
-            rejections.update(read.get("proposal_rejections", {}))
-            report.update(proposed_facts=len(proposed), recovered_rows=read.get("recovered_rows", 0))
             if read["failures"]:
-                connection.executemany(insert_failure, [[read["document_id"], rule, detail] for rule, detail in read["failures"]])
+                connection.executemany(insert_failure, [[read["document_id"], *failure] for failure in read["failures"]])
+            rejections.update(read.get("proposal_rejections", {}))
+            failures.update(rule for rule, _, _ in read["failures"])
             report.update(documents=1, tables=read["tables"], rows=read["rows"], unread_rows=read["unread_rows"], facts=len(facts),
                           numeric_facts=sum(fact.number is not None for fact in facts),
-                          dated_facts=sum(fact.day is not None for fact in facts), documents_without_facts=not facts)
-            failures.update(rule for rule, _ in read["failures"])
-            form = per_form.setdefault(re.sub(r"\[[^\]]*\]|\([^)]*\)", "", read["form"]).strip(), Counter())
+                          dated_facts=sum(fact.day is not None for fact in facts), documents_without_facts=not facts,
+                          proposed_facts=len(proposed), recovered_rows=read.get("recovered_rows", 0),
+                          personal_dropped=read.get("personal_dropped", 0))
+            form = per_form.setdefault(re.sub(r"\([^)]*\)", "", read["base_form"]).strip(), Counter())
             form.update(documents=1, facts=len(facts), rows=read["rows"], unread_rows=read["unread_rows"])
-        connection.execute((queries / "queries/fact_cases.sql").read_text(encoding="utf-8"))
-        cases = dict(connection.execute((queries / "queries/fact_case_counts.sql").read_text(encoding="utf-8")).fetchall())
+        if loaded:
+            connection.executemany(sql("queries/fact_family.sql"), [[family, first, document_id]
+                                                                   for document_id, (family, first) in families(loaded).items()])
+        connection.execute(sql("queries/fact_cases.sql"))
+        cases = dict(connection.execute(sql("queries/fact_case_counts.sql")).fetchall())
         connection.execute("COMMIT")
     os.replace(fresh, database)
     summary = {name: report[name] for name in ("documents", "missing", "tables", "rows", "unread_rows", "facts",
                                                "numeric_facts", "dated_facts", "documents_without_facts",
-                                               "proposed_facts", "recovered_rows")}
+                                               "proposed_facts", "recovered_rows", "personal_dropped")}
     summary["row_coverage"] = round(1 - report["unread_rows"] / report["rows"], 4) if report["rows"] else None
     summary["failures"] = dict(failures)
     summary["cases"] = cases
@@ -201,7 +163,7 @@ def write_review(rows, raw: Path, path: Path, sample: int = 30) -> None:
     for _, read in documents(rows, raw):
         if read:
             numeric += [(read, fact) for fact in read["facts"] if fact.number is not None or fact.day is not None]
-            failed += [(read, rule, detail) for rule, detail in read["failures"]]
+            failed += [(read, rule, detail) for rule, _, detail in read["failures"]]
     numeric.sort(key=lambda pair: sha256(
         f"{pair[0]['document_id']}/{pair[1].table}/{pair[1].row}/{pair[1].column}".encode()).hexdigest())
     blocks = ["# 사실 테이블 검수\n\nDB에 들어간 값이 원문과 같은지 봅니다. 맞으면 ㅇ, 틀리면 ㄱ을 적고 이유를 메모에 남겨 주세요. "

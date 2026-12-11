@@ -58,7 +58,7 @@ def test_a_total_row_is_read_as_labelled_values_and_checked_against_its_column()
 
 def test_a_total_that_differs_from_the_sum_of_its_rows_is_reported():
     wrong = PLEDGES[:3] + [[("합계(주식등의 수)", 1, 1), ("9,124,990", 1, 1), ("합계(비율)", 1, 1), ("19.63", 1, 2)]]
-    assert sum_failures(read_table(wrong)) == ["합계(주식등의 수): 행의 합 9125000, 기재 9124990"]
+    assert sum_failures(read_table(wrong)) == [("합계(주식등의 수)", "합계(주식등의 수): 행의 합 9125000, 기재 9124990")]
 
 
 def test_values_are_typed_by_their_text_and_the_unit_in_the_label():
@@ -83,3 +83,18 @@ def test_a_bracketed_amount_is_a_negative_number_as_in_financial_statements():
 
     assert typed("(2,757)", "영업이익") == (Decimal("-2757"), None, None)
     assert typed("(주)가나", "상대방")[0] is None and typed("(2)", "구분")[0] is None
+
+
+def test_a_mistyped_amount_is_left_as_text():
+    from riskgraph.domain.table_facts import typed
+
+    assert typed("30,1000,000,000", "금액(원)")[0] is None and str(typed("30,100,000,000", "금액(원)")[0]) == "30100000000"
+    assert str(typed("1234.5", "금액")[0]) == "1234.5"
+
+
+def test_what_identifies_a_person_is_recognised_by_label_or_by_value():
+    from riskgraph.domain.table_facts import personal
+
+    assert personal("출생년월") and personal("주 소") and personal("권 유 자:") and personal("휴대전화")
+    assert personal("비고", "800101-1234567") and personal("", "(전 화)02-2007-7700")
+    assert not personal("생산능력(톤)", "134-81-32459") and not personal("계약기간", "2023-06-01 ~ 2023-12-01")
