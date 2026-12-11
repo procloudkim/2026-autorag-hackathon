@@ -67,6 +67,7 @@ def test_values_are_typed_by_their_text_and_the_unit_in_the_label():
     assert typed("2023.08.10", "계약체결일") == (None, "2023-08-10", None)
     assert typed("1,860,000", "보통주식 (주)") == (Decimal("1860000"), None, "주")
     assert typed("기아자동차", "3. 계약상대") == (None, None, None)
+    assert typed("2023.13.45", "계약체결일") == (None, None, None)
 
 
 def test_rows_that_yield_no_fact_are_listed_and_header_rows_are_not_counted_as_unread():

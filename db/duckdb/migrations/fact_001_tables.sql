@@ -1,0 +1,10 @@
+CREATE SCHEMA IF NOT EXISTS rg_fact;
+CREATE TABLE IF NOT EXISTS rg_fact.document (
+    document_id VARCHAR PRIMARY KEY, company VARCHAR, form VARCHAR, published_at DATE, source_url VARCHAR,
+    table_count INTEGER, row_count INTEGER, unread_row_count INTEGER, fact_count INTEGER
+);
+CREATE TABLE IF NOT EXISTS rg_fact.fact (
+    document_id VARCHAR, table_no INTEGER, row_no INTEGER, item_path VARCHAR, row_key VARCHAR, column_name VARCHAR,
+    value_text VARCHAR, value_number DECIMAL(38, 6), value_day DATE, unit VARCHAR
+);
+CREATE TABLE IF NOT EXISTS rg_fact.check_failure (document_id VARCHAR, rule VARCHAR, detail VARCHAR);

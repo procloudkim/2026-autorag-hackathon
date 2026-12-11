@@ -58,9 +58,9 @@ def test_build_stores_documents_facts_and_failures_and_reports_coverage(tmp_path
     assert (report["documents"], report["missing"], report["failures"]) == (2, 1, {"correction": 1})
     assert report["facts"] == 8 and report["numeric_facts"] == 4 and report["row_coverage"] == 1.0
     with duckdb.connect(str(tmp_path / "facts.duckdb"), read_only=True) as database:
-        assert database.table("rg_fact.fact").count("*").fetchone()[0] == 8
+        assert database.table("rg_fact.fact").count("*").fetchall()[0][0] == 8
         assert database.table("rg_fact.check_failure").fetchall() == [("DART-3", "correction", "2. 채권자: 정정후 '농협은행, 국민은행', 본문 '농협은행, 경남은행'")]
-        stored = database.table("rg_fact.document").filter("document_id = 'DART-1'").fetchone()
+        stored = database.table("rg_fact.document").filter("document_id = 'DART-1'").fetchall()[0]
     assert stored[1:4] == ("가나", "타인에대한채무보증결정", __import__("datetime").date(2023, 8, 18))
 
 

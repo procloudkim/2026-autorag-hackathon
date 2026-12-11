@@ -1,6 +1,7 @@
 """Read a filing table into typed facts, so numbers are stored once and looked up instead of searched for."""
 
 from dataclasses import dataclass
+from datetime import date
 from decimal import Decimal
 import re
 from typing import Sequence
@@ -37,7 +38,10 @@ def typed(text: str, label: str) -> tuple[Decimal | None, str | None, str | None
         return None, None, unit
     day = DAY.match(value)
     if day:
-        return None, f"{day[1]}-{int(day[2]):02d}-{int(day[3]):02d}", unit
+        try:
+            return None, date(int(day[1]), int(day[2]), int(day[3])).isoformat(), unit
+        except ValueError:
+            return None, None, unit  # shaped like a date but not a real day
     negative = value[0] in "△▲-"
     digits = value[1:] if negative else value
     if digits.endswith("%"):
