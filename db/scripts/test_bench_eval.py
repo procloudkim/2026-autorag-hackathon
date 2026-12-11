@@ -112,3 +112,12 @@ def test_draft_check_wants_a_unique_quote_and_a_question_in_its_own_words():
     assert bench_eval.draft_errors(good, document) == []
     assert bench_eval.draft_errors(copied, document) == ["question copies a four-token run from the passage"]
     assert bench_eval.draft_errors(absent, document) == ["quote must appear exactly once in the filing"]
+
+
+def test_questions_that_name_no_company_are_scored_in_the_open_scope_only():
+    unnamed = item("C1", "2023-08-31", [[{"document_id": "X1", "quote": "공급계약 체결 금액 5억"}]], company=None,
+                   question="공급계약을 체결한 회사의 계약 금액은?")
+    report = bench_eval.evaluate([unnamed], LIBRARY, ks=(2,))
+    by_scope = {row["scope"]: row for row in report["rows"] if (row["arm"], row["layout"]) == ("bm25_bigram", "P")}
+    assert by_scope["company"]["n"] == 0 and by_scope["company"]["recall@2"] is None
+    assert by_scope["open"]["n"] == 1 and by_scope["open"]["recall@2"] == 1.0

@@ -93,10 +93,11 @@ def embedder(cache_path):
     def embed(texts, query=False):
         keys = [sha256(f"{'q' if query else 'd'}\0{text}".encode()).hexdigest() for text in texts]
         missing = [(key, text) for key, text in zip(keys, texts) if key not in cache]
-        if missing:
-            vectors = model.encode([text for _, text in missing], prompt_name="query" if query else None,
+        for offset in range(0, len(missing), 256):  # save as we go: a full corpus takes hours on CPU
+            batch = missing[offset:offset + 256]
+            vectors = model.encode([text for _, text in batch], prompt_name="query" if query else None,
                                    batch_size=1, normalize_embeddings=True)
-            cache.update((key, vector) for (key, _), vector in zip(missing, vectors))
+            cache.update((key, vector) for (key, _), vector in zip(batch, vectors))
             cache_path.parent.mkdir(parents=True, exist_ok=True)
             np.savez(cache_path, **cache)
         return np.stack([cache[key] for key in keys])
@@ -119,7 +120,8 @@ def evaluate(items, library, ks=(4, 10), embed=None):
         vectors = embed([texts[i] for i in order]) if embed else None
         for scope in ("company", "open"):
             ranked = {arm: {} for arm in ["keyword", "bm25_word", "bm25_bigram"] + (["dense", "hybrid"] if embed else [])}
-            for item in scored:
+            asked = [item for item in scored if scope == "open" or item["company"]]  # a company filter needs a named company
+            for item in asked:
                 allowed = eligible_evidence(library, item["company"], item["as_of"])[1] if scope == "company" else by_id
                 pool = [i for i in order if i in allowed and eligible(by_id[i].published_at, item["as_of"])]
                 question = item["question"]
@@ -132,11 +134,11 @@ def evaluate(items, library, ks=(4, 10), embed=None):
                     ranked["dense"][item["id"]] = sorted(pool, key=lambda i: (-similarity[position[i]], i))
                     ranked["hybrid"][item["id"]] = rrf([ranked["bm25_bigram"][item["id"]], ranked["dense"][item["id"]]])
             for arm, by_item in ranked.items():
-                row = {"arm": arm, "layout": layout, "scope": scope}
+                row = {"arm": arm, "layout": layout, "scope": scope, "n": len(asked)}
                 for k in ks:
-                    row[f"recall@{k}"] = _mean(recall(needs(item), [by_id[i] for i in by_item[item["id"]]], k) for item in scored)
+                    row[f"recall@{k}"] = _mean(recall(needs(item), [by_id[i] for i in by_item[item["id"]]], k) for item in asked)
                 row[f"mrr@{max(ks)}"] = _mean(
-                    reciprocal_rank(needs(item), [by_id[i] for i in by_item[item["id"]]], max(ks)) for item in scored)
+                    reciprocal_rank(needs(item), [by_id[i] for i in by_item[item["id"]]], max(ks)) for item in asked)
                 row["ranked"] = {item_id: ids[:max(ks)] for item_id, ids in by_item.items()}
                 rows.append(row)
     return {"scored_items": len(scored), "abstain_items": [item["id"] for item in items if not item["gold"]],
@@ -228,7 +230,7 @@ def draft_errors(draft, document):
 
 
 def table(report, ks):
-    head = ["arm", "layout", "scope"] + [f"recall@{k}" for k in ks] + [f"mrr@{max(ks)}"]
+    head = ["arm", "layout", "scope", "n"] + [f"recall@{k}" for k in ks] + [f"mrr@{max(ks)}"]
     lines = ["| " + " | ".join(head) + " |", "| " + " | ".join("---" for _ in head) + " |"]
     lines += ["| " + " | ".join(str(row[column]) for column in head) + " |" for row in report["rows"]]
     return "\n".join(lines)
@@ -236,36 +238,77 @@ def table(report, ks):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=["check", "sheet", "accept", "run"])
+    parser.add_argument("command", choices=["check", "sheet", "accept", "run", "draft-sample", "draft-check"])
     parser.add_argument("--items", type=Path, default=ROOT / "db/seed/bench/set-a.json")
-    parser.add_argument("--sheet", type=Path, default=ROOT / ".scratch/bench/set-a-review.csv")
+    parser.add_argument("--corpus", type=Path, help="pieces file from bench_corpus.py; default is the active snapshot")
     parser.add_argument("--reviewer", default="owner")
-    parser.add_argument("--dense", action="store_true", help="add the dense and hybrid arms (minutes on CPU)")
+    parser.add_argument("--dense", action="store_true", help="add the dense and hybrid arms (minutes to hours on CPU)")
+    parser.add_argument("--split", choices=["dev", "test"], default="dev")
+    parser.add_argument("--per-group", type=int, default=15)
+    parser.add_argument("--drafts", type=Path, help="drafted questions for draft-check")
     args = parser.parse_args()
+    scratch = ROOT / ".scratch/bench"
+    sheet = scratch / f"{args.items.stem}-review.csv"
 
-    from riskgraph.adapters.analysis_runtime import LocalAnalysisPorts
+    if args.corpus:
+        import bench_corpus
 
-    ports = LocalAnalysisPorts()
-    library = ports.evidence()
+        library, snapshot = bench_corpus.load(args.corpus), "pieces:" + sha256(args.corpus.read_bytes()).hexdigest()
+    else:
+        from riskgraph.adapters.analysis_runtime import LocalAnalysisPorts
+
+        ports = LocalAnalysisPorts()
+        library, snapshot = ports.evidence(), ports.etl()["run_id"]
+
+    if args.command == "draft-sample":
+        import bench_corpus
+
+        picked = sample_windows(library, bench_corpus.index_rows(), lambda code: is_dev(code) == (args.split == "dev"), args.per_group)
+        target = scratch / f"set-b-{args.split}-passages.json"
+        target.write_text(json.dumps([{"passage_id": item.evidence_id, "document_id": item.document_id,
+                                       "company": item.entities["issuer"], "title": item.title,
+                                       "published_at": item.published_at, "text": item.quote} for item in picked],
+                                     ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        print(f"{len(picked)} passages", Counter(form_group(item.title) for item in picked), target)
+        return
+    if args.command == "draft-check":
+        by_document = {}
+        for piece in library:
+            if TITLE not in piece.evidence_id:
+                by_document.setdefault(piece.document_id, []).append(piece)
+        items, dropped = [], Counter()
+        for number, draft in enumerate(json.loads(args.drafts.read_text(encoding="utf-8")), 1):
+            errors = draft_errors(draft, by_document[draft["document_id"]])
+            dropped.update(errors)
+            if not errors:
+                items.append({"id": f"B{args.split[0].upper()}{number:03d}", "type": draft["type"], "company": draft.get("company"),
+                              "as_of": draft["as_of"], "question": draft["question"], "answer": draft["answer"],
+                              "gold": [[{"document_id": draft["document_id"], "quote": draft["quote"]}]],
+                              "note": draft.get("note", ""), "review": {"status": "draft"}})
+        args.items.write_text(json.dumps({"set": f"B-{args.split}", "version": 1, "snapshot": snapshot, "items": items},
+                                         ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        print(f"{len(items)} kept, dropped: {dict(dropped)}")
+        return
+
     data = json.loads(args.items.read_text(encoding="utf-8"))
     errors = validate(data["items"], library)
     if errors:
         raise SystemExit("\n".join(errors))
     if args.command == "check":
-        print(f"{len(data['items'])} items valid against snapshot {ports.etl()['run_id'][:12]}")
+        print(f"{len(data['items'])} items valid against {snapshot[:19]}")
     elif args.command == "sheet":
-        args.sheet.parent.mkdir(parents=True, exist_ok=True)
-        write_sheet(data["items"], library, args.sheet)
-        print(args.sheet)
+        scratch.mkdir(parents=True, exist_ok=True)
+        write_sheet(data["items"], library, sheet)
+        print(sheet)
     elif args.command == "accept":
-        data["items"] = accept(data["items"], args.sheet, args.reviewer, datetime.now(timezone.utc).date().isoformat())
+        data["items"] = accept(data["items"], sheet, args.reviewer, datetime.now(timezone.utc).date().isoformat())
         args.items.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
         print(Counter(item["review"]["status"] for item in data["items"]))
     else:
         ks = (4, 10)
-        report = evaluate(data["items"], library, ks, embedder(ROOT / ".scratch/bench/embeddings.npz") if args.dense else None)
+        report = evaluate(data["items"], library, ks, embedder(scratch / "embeddings.npz") if args.dense else None)
         stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-        report.update({"run": stamp, "snapshot": ports.etl()["run_id"], "items_file": str(args.items.relative_to(ROOT)),
+        report.update({"run": stamp, "snapshot": snapshot, "items_file": str(args.items.relative_to(ROOT)),
                        "items_sha256": sha256(args.items.read_bytes()).hexdigest(),
                        "review_status": dict(Counter(item["review"]["status"] for item in data["items"])),
                        "embedding": f"Qwen/Qwen3-Embedding-0.6B@{EMBEDDING_REVISION}" if args.dense else None})
