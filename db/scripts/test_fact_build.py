@@ -214,3 +214,15 @@ def test_a_chain_of_corrections_leaves_only_the_newest_version_standing(tmp_path
     cases = [(case["document_id"], str(case["decided_on"])) for case in cases_on(tmp_path / "facts.duckdb", "2023-08-31")
              if case["behavior"] == "debt_guarantee"]
     assert cases == [("DART-3", "2023-08-10")] and report["cases"]["debt_guarantee"] == 1
+
+
+def test_filings_of_a_renamed_company_are_kept_together_by_its_company_code(tmp_path):
+    raw = tmp_path / "raw"
+    raw.mkdir()
+    (raw / "1.zip").write_bytes(zipped(GUARANTEE.format(creditor="가은행")))
+    (raw / "2.zip").write_bytes(zipped(GUARANTEE.replace("가나/", "새이름/").format(creditor="나은행")))
+    rows = [{**row("1", "타인에대한채무보증결정", published_at="2022-03-02"), "corp_code": "00123456"},
+            {**row("2", "타인에대한채무보증결정", published_at="2023-03-02"), "dart_corp_code": "00123456"}]
+    fact_build.build(rows, raw, tmp_path / "facts.duckdb")
+    cases = cases_on(tmp_path / "facts.duckdb", "2023-12-31")
+    assert sorted((case["company"], case["corp_code"]) for case in cases) == [("가나", "00123456"), ("새이름", "00123456")]

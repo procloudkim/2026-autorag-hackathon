@@ -61,6 +61,7 @@ def document(row, archive: bytes, proposals: dict | None = None) -> dict:
                  if SPACE.sub("", fact.text) not in flat]
     return {"document_id": f"DART-{row['receipt_no']}", "company": company or row["company"], "form": row["title"],
             "base_form": base_form(row["title"]), "corrects_day": corrected_day(facts, row["title"], row["published_at"]),
+            "corp_code": row.get("corp_code") or row.get("dart_corp_code"),
             "published_at": row["published_at"], "source_url": f"https://dart.fss.or.kr/dsaf001/main.do?rcpNo={row['receipt_no']}",
             "tables": len(read), "rows": sum(len(cells) >= 2 for table in read for cells in table),
             "unread_rows": sum(len(unread_rows(table)) for table in read), "facts": facts, "failures": failures,
@@ -121,7 +122,7 @@ def build(rows, raw: Path, database: Path, extra=(), proposals: Path | None = No
             facts, proposed = read["facts"], read.get("proposed", [])
             connection.execute(insert_document, [read["document_id"], read["company"], read["form"], read["base_form"],
                                                  read["published_at"], read["corrects_day"], read["source_url"],
-                                                 read["tables"], read["rows"], read["unread_rows"], len(facts)])
+                                                 read["tables"], read["rows"], read["unread_rows"], len(facts), read.get("corp_code")])
             loaded.append(read)
             if facts or proposed:
                 connection.executemany(insert_fact, [
@@ -186,9 +187,10 @@ def main():
     parser.add_argument("command", choices=["build", "review"])
     args = parser.parse_args()
     rows, raw = bench_corpus.selected(bench_corpus.index_rows()), bench_corpus.WORK / "raw"
-    originals = ROOT / "db/seed/bench/corpus-b-originals.json"  # originals of loaded corrections, outside the two weeks
-    known = {row["receipt_no"] for row in rows}
-    rows += [row for row in json.loads(originals.read_text(encoding="utf-8")) if row["receipt_no"] not in known] if originals.is_file() else []
+    # originals of loaded corrections outside the two weeks, then the filings of the thirty preliminary pairs
+    for name in ("corpus-b-originals.json", "comparison-filings.json"):
+        more, known = ROOT / "db/seed/bench" / name, {row["receipt_no"] for row in rows}
+        rows += [row for row in json.loads(more.read_text(encoding="utf-8")) if row["receipt_no"] not in known] if more.is_file() else []
     if args.command == "review":
         target = ROOT / ".scratch/bench/facts-review.md"
         write_review(rows, raw, target)

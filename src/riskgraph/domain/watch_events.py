@@ -231,3 +231,68 @@ def matched_sets(companies: Mapping[str, dict], seed: int, controls: int, look_b
                      "watch": named(code),
                      "controls": [named(chosen) for chosen in sorted(chooser.sample(candidates, min(controls, len(candidates))))]})
     return sets, dict(sorted(left_out.items()))
+
+
+def behaviour_counts(filings: Iterable[tuple[str, str]], window_start: str, cut_off: str,
+                     include_subsidiary: bool = False) -> dict[str, int]:
+    """How many 행동 공시 of each kind a company filed from the window's first day up to the day before the cut-off."""
+    counts: dict[str, int] = {}
+    for day, title in filings:
+        kind = behaviour_filing(title, include_subsidiary) if window_start <= day < cut_off else None
+        if kind:
+            counts[kind] = counts.get(kind, 0) + 1
+    return counts
+
+
+def mantel_haenszel(tables: Iterable[tuple[int, int, int, int]]) -> tuple[float | None, float | None]:
+    """Common odds ratio over matched sets and the two-sided p-value of its test (continuity corrected).
+
+    Each table is one set: (watch with, watch without, controls with, controls without). The ratio is None when
+    no set has an unexposed watch company beside an exposed control; the p-value is None when nothing varies."""
+    from math import erfc, sqrt
+
+    ad = bc = observed = expected = variance = 0.0
+    for a, b, c, d in tables:
+        n = a + b + c + d
+        if n < 2:
+            continue
+        ad, bc = ad + a * d / n, bc + b * c / n
+        observed, expected = observed + a, expected + (a + b) * (a + c) / n
+        variance += (a + b) * (c + d) * (a + c) * (b + d) / (n * n * (n - 1))
+    if variance == 0:
+        return None, None
+    statistic = max(abs(observed - expected) - 0.5, 0) ** 2 / variance
+    return (ad / bc if bc else None), erfc(sqrt(statistic / 2))
+
+
+def benjamini_hochberg(p_values: Mapping[str, float | None], q: float) -> set[str]:
+    """The hypotheses kept when the false discovery rate is held at q (Benjamini and Hochberg 1995)."""
+    ranked = sorted((p, name) for name, p in p_values.items() if p is not None)
+    passing = [rank for rank, (p, _) in enumerate(ranked, 1) if p <= rank / len(p_values) * q]
+    return {name for _, name in ranked[:max(passing)]} if passing else set()
+
+
+def comparison(sets: Iterable[Mapping], titles: Mapping[str, list[tuple[str, str]]],
+               include_subsidiary: bool = False) -> dict[str, dict]:
+    """Per behaviour: how many 주의 기업 and 비교군 had it in their window, the yearly rate, and the matched test."""
+    sets = list(sets)
+    result = {}
+    counted = [(one, [behaviour_counts(titles.get(member["corp_code"], []), one["window_start"], one["cut_off"], include_subsidiary)
+                      for member in (one["watch"], *one["controls"])]) for one in sets]
+    years = sum((date.fromisoformat(one["cut_off"]) - date.fromisoformat(one["window_start"])).days / 365 for one in sets)
+    control_years = sum((date.fromisoformat(one["cut_off"]) - date.fromisoformat(one["window_start"])).days / 365 * len(one["controls"])
+                        for one in sets)
+    for kind, _ in BEHAVIOUR_FORMS:
+        tables, watch_filings, control_filings = [], 0, 0
+        for one, members in counted:
+            watch, others = members[0].get(kind, 0), [member.get(kind, 0) for member in members[1:]]
+            exposed = sum(count > 0 for count in others)
+            tables.append((int(watch > 0), int(watch == 0), exposed, len(others) - exposed))
+            watch_filings, control_filings = watch_filings + watch, control_filings + sum(others)
+        odds_ratio, p_value = mantel_haenszel(tables)
+        result[kind] = {"watch_with": sum(table[0] for table in tables), "watch": len(tables),
+                        "control_with": sum(table[2] for table in tables), "controls": sum(table[2] + table[3] for table in tables),
+                        "watch_per_year": round(watch_filings / years, 3) if years else None,
+                        "control_per_year": round(control_filings / control_years, 3) if control_years else None,
+                        "odds_ratio": odds_ratio, "p_value": p_value}
+    return result

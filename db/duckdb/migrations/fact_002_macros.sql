@@ -64,11 +64,11 @@ WITH standing AS (
     FROM standing d
 )
 SELECT m.document_id, d.company, d.first_day AS decided_on, d.published_at, m.behavior, m.measure,
-       CAST(m.value AS DOUBLE) AS value, d.form, d.source_url
+       CAST(m.value AS DOUBLE) AS value, d.form, d.source_url, d.corp_code
 FROM measured m JOIN rg_fact.document d USING (document_id)
 WHERE m.behavior IS NOT NULL
 UNION ALL
 -- Every correction filed by the day is a record of its own, dated by its own filing.
-SELECT d.document_id, d.company, d.published_at, d.published_at, 'correction', NULL, NULL, d.form, d.source_url
+SELECT d.document_id, d.company, d.published_at, d.published_at, 'correction', NULL, NULL, d.form, d.source_url, d.corp_code
 FROM rg_fact.document d
 WHERE d.published_at <= CAST(as_of AS DATE) AND (d.corrects_day IS NOT NULL OR d.form LIKE '[%정정%');
