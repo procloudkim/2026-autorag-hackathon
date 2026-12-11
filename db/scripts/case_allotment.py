@@ -14,7 +14,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from case_financials import rows_of  # noqa: E402
 from case_sample import COLLECTED, SETS, titles  # noqa: E402
-from riskgraph.domain.watch_events import ALLOTMENT_FORMS, behaviour_counts  # noqa: E402
+from riskgraph.domain.watch_events import ALLOTMENT_RULES, behaviour_counts  # noqa: E402
 
 TARGET = ROOT / ".scratch/cases/allotments"
 
@@ -30,7 +30,7 @@ def with_a_rights_issue(sets: list[dict], filings: dict[str, list[tuple[str, str
     """Companies of the sets whose own first rights-issue decision falls inside their window: the only ones worth a call."""
     return sorted({member["corp_code"] for one in sets for member in (one["watch"], *one["controls"])
                    if behaviour_counts([row[:2] for row in filings.get(member["corp_code"], [])],
-                                       one["window_start"], one["cut_off"], forms=ALLOTMENT_FORMS)})
+                                       one["window_start"], one["cut_off"], rules=ALLOTMENT_RULES)})
 
 
 def fetch(key: str, code: str, first_day: str, last_day: str) -> list[dict]:

@@ -66,7 +66,7 @@ def test_a_rights_issue_is_retitled_third_party_by_the_method_of_its_latest_vers
         ("2022-03-02", "주요사항보고서(유상증자결정)"), ("2022-05-02", watch_events.THIRD_PARTY_TITLE),
         ("2022-05-20", "[기재정정]주요사항보고서(유상증자결정)"), ("2022-07-01", "유상증자결정(종속회사의주요경영사항)"),
         ("2022-08-01", "금전대여결정")]
-    kinds = [watch_events.behaviour_filing(title, forms=watch_events.ALLOTMENT_FORMS) for _, title in watch_events.allotment_titles(filings, methods)]
+    kinds = [watch_events.behaviour_filing(title, rules=watch_events.ALLOTMENT_RULES) for _, title in watch_events.allotment_titles(filings, methods)]
     assert kinds == ["other_rights_issue", "third_party_allotment", None, None, None]
 
 

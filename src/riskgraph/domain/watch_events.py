@@ -3,6 +3,7 @@
 from collections.abc import Iterable, Mapping
 from datetime import date, timedelta
 import re
+from typing import NamedTuple
 
 # 주의 키워드: one kind of 주의 사건 per pattern, matched on the title without spaces or correction markers.
 WATCH_KEYWORDS = (
@@ -49,6 +50,32 @@ SUBSIDIARY = re.compile(r"자회사의주요경영사항|종속회사의주요�
 RIGHTS_ISSUE = re.compile(r"^(주요사항보고서\()?유상증자결정")
 THIRD_PARTY_TITLE = "제3자배정유상증자결정(증자방식조회)"  # no filing carries this title
 ALLOTMENT_FORMS = (("third_party_allotment", re.compile("^" + re.escape(THIRD_PARTY_TITLE) + "$")), ("other_rights_issue", RIGHTS_ISSUE))
+# The second title rules (ADR 4002.20), written after the results on a review's findings and used for a sensitivity run only.
+BEHAVIOUR_FORMS_V2 = (
+    ("debt_guarantee", re.compile(r"^타인(에대한|을위한)채무보증결정")),
+    ("lending", re.compile(r"^금전대여결정")),
+    ("convertible_bond_issue", re.compile(r"전환사채권발행결정")),
+    ("controlling_stake_pledged", re.compile(r"^최대주주변경을수반하는주식담보제공계약체결")),
+    ("share_transfer_contract", re.compile(r"^최대주주변경을수반하는주식양수도계약체결")),  # a contract signed, not yet a change
+    ("controlling_shareholder_change", re.compile(r"^최대주주(인명목회사·조합등의최대주주)?변경")),
+    ("control_dispute", re.compile(r"^소송등의제기ㆍ신청\(경영권분쟁소송\)")),
+    ("business_suspension", re.compile(r"^주요사항보고서\(영업정지\)|^영업정지")),
+    ("customer_loss", re.compile(r"^거래처와의거래중단")),
+    ("debt_assumption", re.compile(r"^채무인수결정")),
+    ("collateral_for_others", re.compile(r"^타인에대한담보제공결정")),
+    ("capital_reduction", re.compile(r"^(주요사항보고서\()?감자결정")),
+)
+
+
+class TitleRules(NamedTuple):
+    forms: tuple[tuple[str, re.Pattern], ...]
+    undone: re.Pattern = UNDONE
+    never_undone: frozenset[str] = frozenset()  # kinds whose titles use those words for something else
+
+
+RULES = TitleRules(BEHAVIOUR_FORMS)  # fixed before any result was seen (ADR 4002.15)
+ALLOTMENT_RULES = TitleRules(ALLOTMENT_FORMS)
+RULES_V2 = TitleRules(BEHAVIOUR_FORMS_V2, re.compile(UNDONE.pattern + "|연장|갱신"), frozenset({"control_dispute"}))
 EXCHANGE_MARKET = {"8": "Y", "9": "K", "6": "N"}  # ninth digit of a receipt number: main board, KOSDAQ, KONEX
 
 
@@ -64,14 +91,15 @@ def watch_event(title: str) -> str | None:
     return next((kind for kind, pattern in WATCH_KEYWORDS if pattern.search(flat)), None)
 
 
-def behaviour_filing(title: str, include_subsidiary: bool = False, forms=BEHAVIOUR_FORMS) -> str | None:
+def behaviour_filing(title: str, include_subsidiary: bool = False, rules: TitleRules = RULES) -> str | None:
     """The behaviour a title announces as the company's own first decision, if any."""
     if REFILED.search(title):
         return None
     flat = _flat(title)
-    if UNDONE.search(flat) or (SUBSIDIARY.search(flat) and not include_subsidiary):
+    if SUBSIDIARY.search(flat) and not include_subsidiary:
         return None
-    return next((kind for kind, pattern in forms if pattern.search(flat)), None)
+    kind = next((kind for kind, pattern in rules.forms if pattern.search(flat)), None)
+    return None if kind not in rules.never_undone and rules.undone.search(flat) else kind
 
 
 def allotment_titles(filings: Iterable[tuple[str, str, str]], methods: Mapping[str, str],
@@ -85,7 +113,7 @@ def allotment_titles(filings: Iterable[tuple[str, str, str]], methods: Mapping[s
     filings = sorted(filings)
     retitled = []
     for day, title, receipt in filings:
-        if behaviour_filing(title, forms=ALLOTMENT_FORMS) == "other_rights_issue":
+        if behaviour_filing(title, rules=ALLOTMENT_RULES) == "other_rights_issue":
             found = [methods[receipt]] if receipt in methods else [
                 methods[later] for later_day, later_title, later in filings if later_day >= day and REFILED.search(later_title) and later in methods]
             third_party = ["제3자배정" in method for method in found]
@@ -264,11 +292,11 @@ def matched_sets(companies: Mapping[str, dict], seed: int, controls: int, look_b
 
 
 def behaviour_counts(filings: Iterable[tuple[str, str]], window_start: str, cut_off: str,
-                     include_subsidiary: bool = False, forms=BEHAVIOUR_FORMS) -> dict[str, int]:
+                     include_subsidiary: bool = False, rules: TitleRules = RULES) -> dict[str, int]:
     """How many 행동 공시 of each kind a company filed from the window's first day up to the day before the cut-off."""
     counts: dict[str, int] = {}
     for day, title in filings:
-        kind = behaviour_filing(title, include_subsidiary, forms) if window_start <= day < cut_off else None
+        kind = behaviour_filing(title, include_subsidiary, rules) if window_start <= day < cut_off else None
         if kind:
             counts[kind] = counts.get(kind, 0) + 1
     return counts
@@ -303,16 +331,16 @@ def benjamini_hochberg(p_values: Mapping[str, float | None], q: float) -> set[st
 
 
 def comparison(sets: Iterable[Mapping], titles: Mapping[str, list[tuple[str, str]]],
-               include_subsidiary: bool = False, forms=BEHAVIOUR_FORMS) -> dict[str, dict]:
+               include_subsidiary: bool = False, rules: TitleRules = RULES) -> dict[str, dict]:
     """Per behaviour: how many 주의 기업 and 비교군 had it in their window, the yearly rate, and the matched test."""
     sets = list(sets)
     result = {}
-    counted = [(one, [behaviour_counts(titles.get(member["corp_code"], []), one["window_start"], one["cut_off"], include_subsidiary, forms)
+    counted = [(one, [behaviour_counts(titles.get(member["corp_code"], []), one["window_start"], one["cut_off"], include_subsidiary, rules)
                       for member in (one["watch"], *one["controls"])]) for one in sets]
     years = sum((date.fromisoformat(one["cut_off"]) - date.fromisoformat(one["window_start"])).days / 365 for one in sets)
     control_years = sum((date.fromisoformat(one["cut_off"]) - date.fromisoformat(one["window_start"])).days / 365 * len(one["controls"])
                         for one in sets)
-    for kind, _ in forms:
+    for kind, _ in rules.forms:
         tables, watch_filings, control_filings = [], 0, 0
         for one, members in counted:
             watch, others = members[0].get(kind, 0), [member.get(kind, 0) for member in members[1:]]

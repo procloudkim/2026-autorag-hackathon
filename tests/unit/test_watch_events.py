@@ -158,3 +158,22 @@ def test_matched_sets_are_repeatable_and_say_what_was_left_out():
         ("w1", "2023-03-10", "2022-03-10", "severe", 4), ("w2", "2023-05-02", "2022-05-02", "unfaithful_only", 4)]
     assert all(control["corp_code"] not in ("w1", "early", "censored") for one in sets for control in one["controls"])
     assert left_out == {"before_earliest": 1, "first_day_unknown": 1, "market_unknown": 1, "no_candidate": 1}
+
+
+def test_the_second_title_rules_fix_the_misjudgements_a_review_found_and_leave_the_first_rules_alone():
+    from riskgraph.domain.watch_events import RULES_V2, behaviour_filing
+    judged = {  # title: (first rules, second rules)
+        "타인을위한채무보증결정": (None, "debt_guarantee"),
+        "금전대여결정(대여기간연장)": ("lending", None),                       # an old loan carried on is not a new decision
+        "타인에대한담보제공결정(연장2022년)": ("collateral_for_others", None),
+        "금전대여결정(갱신결정)": ("lending", None),
+        "소송등의제기ㆍ신청(경영권분쟁소송)(주주총회결의취소)": (None, "control_dispute"),  # a suit to cancel is still a suit
+        "최대주주인명목회사·조합등의최대주주변경": (None, "controlling_shareholder_change"),
+        "최대주주변경을수반하는주식양수도계약체결": ("controlling_shareholder_change", "share_transfer_contract"),
+        "최대주주변경을수반하는주식양수도계약해제ㆍ취소등": (None, None),
+        "최대주주변경": ("controlling_shareholder_change", "controlling_shareholder_change"),
+        "주요사항보고서(감자결정)": ("capital_reduction", "capital_reduction"),
+        "기타경영사항(자율공시)(무상감자결정에따른안내)": ("capital_reduction", None),
+        "금전대여결정": ("lending", "lending"),
+    }
+    assert {title: (behaviour_filing(title), behaviour_filing(title, rules=RULES_V2)) for title in judged} == judged
