@@ -4,9 +4,9 @@
 
 [2분 34초 데모](https://procloudkim.github.io/2026-autorag-hackathon/?v=a406e17f8f6c) | [마감 전 소스](https://github.com/procloudkim/2026-autorag-hackathon/tree/5a8f3f43ae9cd816cf22a38d111f404aa173b9cb) | [당일 작업 기록과 회고](2026-12-10.md)
 
-## 하루 차이로 달라지는 답
+## 같은 질문, 날짜에 따라 달라지는 답
 
-영풍제지의 최대주주는 주식을 얼마나 담보로 맡겼을까요? 기준일을 **2023년 8월 17일**로 두면 다음 날 공시된 담보계약을 답에 인용할 수 없습니다. **8월 18일**로 바꾸면 영풍제지에서 최대주주 대양금속을 거쳐 주식담보계약으로 이어지는 경로가 열려요. 계약표 두 번째 행에는 **8,325,000주**, 다섯 계약의 합계에는 **13,256,667주**가 적혀 있습니다. 이 표는 당시 담보 수량을 보여줍니다. 담보권의 실제 행사 여부를 판단하려면 후속 공시가 필요해요. [DART 계약표](https://dart.fss.or.kr/report/viewer.do?rcpNo=20230818000424&dcmNo=9398790&eleId=15&offset=50791&length=14298&dtd=dart3.xsd) | [기준일 비교와 영상 촬영 조건](https://github.com/procloudkim/2026-autorag-hackathon/blob/8df01e85e6a2fd81f35ed2ebde2482cd50c1f03f/docs/evidence/campaign/edit.md)
+영풍제지의 최대주주 대양금속은 주식을 얼마나 담보로 맡겼을까요? **2023년 8월 17일** 기준으로는 7월 6일 보고서의 계약 4건, 합계 **12,791,667주**가 답입니다. **8월 18일** 보고서에는 8월 10일에 맺은 다섯 번째 계약 **465,000주**가 더해져 합계가 **13,256,667주**로 바뀌어요. 해커톤 당일의 시스템은 7월 보고서를 관계로 읽지 못해 8월 17일에는 근거가 없다고 답했습니다. 마감 뒤 원문을 다시 대조하다 찾은 누락이고, 지금은 두 날짜를 평가 질문 한 쌍으로 고정해 두었어요. 두 표는 당시 담보 수량을 보여줍니다. 담보권의 실제 행사 여부를 판단하려면 후속 공시가 필요합니다. [7월 6일 계약표](https://dart.fss.or.kr/report/viewer.do?rcpNo=20230706000443&dcmNo=9341309&eleId=15&offset=50778&length=12508&dtd=dart3.xsd) | [8월 18일 계약표](https://dart.fss.or.kr/report/viewer.do?rcpNo=20230818000424&dcmNo=9398790&eleId=15&offset=50791&length=14298&dtd=dart3.xsd) | [평가 질문과 검색 실험](../benchmark/README.md) | [영상에 담긴 당시 비교](https://github.com/procloudkim/2026-autorag-hackathon/blob/8df01e85e6a2fd81f35ed2ebde2482cd50c1f03f/docs/evidence/campaign/edit.md)
 
 ## 내 역할과 선택
 
