@@ -61,7 +61,7 @@ def test_build_stores_documents_facts_and_failures_and_reports_coverage(tmp_path
         assert database.table("rg_fact.fact").count("*").fetchall()[0][0] == 8
         assert database.table("rg_fact.check_failure").fetchall() == [("DART-3", "correction", "2. 채권자: 정정후 '농협은행, 국민은행', 본문 '농협은행, 경남은행'")]
         stored = database.table("rg_fact.document").filter("document_id = 'DART-1'").fetchall()[0]
-    assert stored[1:4] == ("가나", "타인에대한채무보증결정", __import__("datetime").date(2023, 8, 18))
+    assert stored[1:6] == ("가나", "타인에대한채무보증결정", "타인에대한채무보증결정", __import__("datetime").date(2023, 8, 18), None)
 
 
 def test_review_sample_is_seeded_and_always_contains_the_failures(tmp_path):
@@ -92,3 +92,44 @@ def test_a_correction_passes_when_only_the_notation_differs_or_the_new_text_is_p
     other_day = [corrected("5. 예정일자", "2023년 8월 22일"), stated("5. 예정일자", "2023-08-23")]
     assert fact_build.correction_failures(same_day) == [] and fact_build.correction_failures(part) == []
     assert fact_build.correction_failures(other_day) == ["5. 예정일자: 정정후 '2023년 8월 22일', 본문 '2023-08-23'"]
+
+
+LINKED = CORRECTION.replace("<table><tr><td>정정항목", "<table><tr><td>2. 정정관련 공시서류제출일</td><td>2023-08-18</td></tr></table>\n<table><tr><td>정정항목")
+
+
+def lookup(database):
+    from riskgraph.adapters.fact_store import live_facts
+    from riskgraph.application.fact_lookup import as_of
+
+    return lambda company, item, day: as_of(live_facts(database), company, item, day)
+
+
+def test_a_correction_replaces_its_original_from_the_day_it_is_published(tmp_path):
+    raw = tmp_path / "raw"
+    raw.mkdir()
+    (raw / "1.zip").write_bytes(zipped(GUARANTEE.format(creditor="농협은행, 경남은행")))
+    (raw / "2.zip").write_bytes(zipped(LINKED.format(creditor="농협은행, 국민은행")))
+    rows = [row("1", "타인에대한채무보증결정", published_at="2023-08-18"), row("2", "[기재정정]타인에대한채무보증결정")]
+    fact_build.build(rows, raw, tmp_path / "facts.duckdb")
+    creditor = lookup(tmp_path / "facts.duckdb")
+    answer = lambda day: [(found["document_id"], found["value_text"]) for found in creditor("가나", "2. 채권자", day)]  # noqa: E731
+    assert answer("2023-08-17") == []
+    assert answer("2023-08-22") == [("DART-1", "농협은행, 경남은행")]
+    assert answer("2023-08-23") == [("DART-2", "농협은행, 국민은행")]
+
+
+def test_pledge_totals_follow_the_latest_report_and_the_miscounted_total_is_flagged(tmp_path):
+    import pytest
+
+    active = fact_build.ROOT / ".scratch/dev03-etl/active.json"
+    if not active.is_file():
+        pytest.skip("the local snapshot with the pledge reports is not on this machine")
+    report = fact_build.build([], tmp_path, tmp_path / "facts.duckdb", extra=fact_build.pledge_documents(active))
+    total = lookup(tmp_path / "facts.duckdb")
+    shares = lambda day: [(found["document_id"], int(found["value_number"])) for found in total("블루산업개발", "합계(주식등의 수)", day)]  # noqa: E731
+    assert report["documents"] == 4
+    assert shares("2023-08-17") == [("DART-20230706000443", 12791667)]
+    assert shares("2023-08-18") == [("DART-20230818000424", 13256667)]
+    with duckdb.connect(str(tmp_path / "facts.duckdb"), read_only=True) as database:
+        assert ("DART-20230725000371", "sum", "합계(주식등의 수): 행의 합 5089957, 기재 5089947") in database.table("rg_fact.check_failure").fetchall()
+        assert database.table("rg_fact.fact").filter("column_name LIKE '%생년월일%'").fetchall() == []

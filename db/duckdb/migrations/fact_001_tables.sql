@@ -1,6 +1,7 @@
 CREATE SCHEMA IF NOT EXISTS rg_fact;
 CREATE TABLE IF NOT EXISTS rg_fact.document (
-    document_id VARCHAR PRIMARY KEY, company VARCHAR, form VARCHAR, published_at DATE, source_url VARCHAR,
+    document_id VARCHAR PRIMARY KEY, company VARCHAR, form VARCHAR, base_form VARCHAR,
+    published_at DATE, corrects_day DATE, source_url VARCHAR,
     table_count INTEGER, row_count INTEGER, unread_row_count INTEGER, fact_count INTEGER
 );
 CREATE TABLE IF NOT EXISTS rg_fact.fact (

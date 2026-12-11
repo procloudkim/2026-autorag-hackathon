@@ -3,6 +3,7 @@
 import argparse
 from collections import Counter
 from hashlib import sha256
+from itertools import chain
 import io
 import json
 import os
@@ -20,6 +21,8 @@ from riskgraph.domain.table_facts import read_table, sum_failures, unread_rows  
 
 DATABASE = ROOT / ".scratch/bench/facts.duckdb"
 SPACE = re.compile(r"\s+")
+BRACKETS = re.compile(r"\[[^\]]*\]")
+PLEDGE_FORM = "주식등의대량보유상황보고서"
 
 
 def tables(archive: bytes) -> list[list[list[tuple[str, int, int]]]]:
@@ -75,7 +78,9 @@ def document(row, archive: bytes) -> dict:
     failures += [("correction", detail) for detail in correction_failures(facts)]
     failures += [("not_in_source", f"{' > '.join(fact.path)}: '{fact.text}'") for fact in facts
                  if SPACE.sub("", fact.text) not in flat]
+    original = [fact.day for fact in facts if fact.day and fact.path and SPACE.sub("", fact.path[-1]).endswith("정정관련공시서류제출일")]
     return {"document_id": f"DART-{row['receipt_no']}", "company": company or row["company"], "form": row["title"],
+            "base_form": BRACKETS.sub("", row["title"]).strip(), "corrects_day": original[0] if original else None,
             "published_at": row["published_at"], "source_url": f"https://dart.fss.or.kr/dsaf001/main.do?rcpNo={row['receipt_no']}",
             "tables": len(read), "rows": sum(len(cells) >= 2 for table in read for cells in table),
             "unread_rows": sum(len(unread_rows(table)) for table in read), "facts": facts, "failures": failures}
@@ -87,7 +92,30 @@ def documents(rows, raw: Path):
         yield row, document(row, path.read_bytes()) if path.is_file() else None
 
 
-def build(rows, raw: Path, database: Path) -> dict:
+def pledge_documents(active: Path):
+    """Pledge-contract sections of the ownership reports kept in the local snapshot; the identity column is never stored."""
+    captures = json.loads(active.read_text(encoding="utf-8"))["raw_paths"]
+    for key, path in sorted(captures.items()):
+        receipt, _, section = key.removeprefix("DART-").partition("-")
+        if not section.startswith("e15-"):
+            continue
+        from bs4 import BeautifulSoup
+
+        index = BeautifulSoup(Path(captures[f"DART-{receipt}-INDEX"]).read_bytes(), "html.parser")
+        company, title, day = index.title.get_text().strip().split("/")
+        if not title.startswith(PLEDGE_FORM):
+            continue
+        archive = io.BytesIO()
+        with zipfile.ZipFile(archive, "w") as bundle:
+            bundle.writestr("section.html", Path(path).read_bytes())
+        row = {"receipt_no": receipt, "title": title, "company": company, "published_at": day.strip().replace(".", "-")}
+        read = document(row, archive.getvalue())
+        read["facts"] = [fact for fact in read["facts"] if "생년월일" not in (fact.column or "") + "".join(fact.path)]
+        read["failures"] = [failure for failure in read["failures"] if "생년월일" not in failure[1]]
+        yield row, read
+
+
+def build(rows, raw: Path, database: Path, extra=()) -> dict:
     """Rebuild the fact database from the saved filings and return the coverage report."""
     import duckdb
 
@@ -102,13 +130,13 @@ def build(rows, raw: Path, database: Path) -> dict:
     with duckdb.connect(str(fresh)) as connection:
         connection.execute("BEGIN")  # one transaction: per-row commits made the full build take minutes
         connection.execute((queries / "migrations/fact_001_tables.sql").read_text(encoding="utf-8"))
-        for row, read in documents(rows, raw):
+        for row, read in chain(documents(rows, raw), extra):
             if read is None:
                 report["missing"] += 1
                 continue
             facts = read["facts"]
-            connection.execute(insert_document, [read["document_id"], read["company"], read["form"], read["published_at"],
-                                                 read["source_url"], read["tables"], read["rows"], read["unread_rows"], len(facts)])
+            connection.execute(insert_document, [read["document_id"], read["company"], read["form"], read["base_form"],
+                                                 read["published_at"], read["corrects_day"], read["source_url"], read["tables"], read["rows"], read["unread_rows"], len(facts)])
             if facts:
                 connection.executemany(insert_fact, [
                     [read["document_id"], fact.table, fact.row, " > ".join(fact.path), fact.key, fact.column, fact.text,
@@ -165,7 +193,8 @@ def main():
         write_review(rows, raw, target)
         print(target)
         return
-    report = build(rows, raw, DATABASE)
+    active = ROOT / ".scratch/dev03-etl/active.json"
+    report = build(rows, raw, DATABASE, extra=pledge_documents(active) if active.is_file() else ())
     print(json.dumps({key: value for key, value in report.items() if key != "forms"}, ensure_ascii=False))
     for name, counts in list(report["forms"].items())[:12]:
         print(f"  {counts['documents']:4d}건  사실 {counts['facts']:6d}  못 읽은 행 {counts['unread_rows']:5d}/{counts['rows']:5d}  {name}")
