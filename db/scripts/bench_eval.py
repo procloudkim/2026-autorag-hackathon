@@ -161,10 +161,11 @@ def keyword_ranker():
     database = duckdb.connect(":memory:")
     query = (ROOT / "db/duckdb/queries/dev03_keyword.sql").read_text(encoding="utf-8")
 
-    def rank(question, texts, pool):
+    def rank(question, texts, pool, *, with_scores=False):
         snippets = [{"evidence_id": piece_id, "content": texts[piece_id]} for piece_id in pool]
         terms = list(dict.fromkeys(re.findall(r"[0-9A-Za-z가-힣]+", question)))
-        return [row[0] for row in database.execute(query, [snippets, terms, len(pool)]).fetchall()] if pool else []
+        rows = database.execute(query, [snippets, terms, len(pool)]).fetchall() if pool else []
+        return rows if with_scores else [row[0] for row in rows]
     return rank
 
 
@@ -193,7 +194,7 @@ def embedder(cache_path):
     return embed
 
 
-def _judgments(items, library, judgments):
+def judgment_groups(items, library, judgments):
     if not isinstance(judgments.get("version"), str) or not judgments["version"].strip():
         raise ValueError("missing relevance review version")
     pairs = {key: (q["id"], span.evidence_id) for key, q, span in _review_pairs(items, library)}
@@ -211,7 +212,7 @@ def _judgments(items, library, judgments):
     return labels
 
 
-def _precision(row, scored, labels):
+def add_precision(row, scored, labels):
     hits = pending = 0
     for item in scored:
         qid = item["id"]
@@ -248,7 +249,7 @@ def evaluate(items, library, ks=(4, 10), embed=None, judgments=None):
     by_id = {piece.id: piece for piece in pieces}
     rejected = [item["id"] for item in items if item["review"]["status"] == "rejected"]
     active = [item for item in items if item["id"] not in rejected]
-    labels = _judgments(active, library, judgments) if judgments is not None else {}
+    labels = judgment_groups(active, library, judgments) if judgments is not None else {}
     keyword = keyword_ranker()
     rows = []
     for layout in ("P", "H"):
@@ -272,7 +273,7 @@ def evaluate(items, library, ks=(4, 10), embed=None, judgments=None):
                     reciprocal_rank(needs(item), [by_id[i] for i in by_item[item["id"]]], max(ks)) for item in scored)
                 row["ranked"] = {item_id: ids[:max(ks)] for item_id, ids in by_item.items()}
                 if layout == "P" and scope == "company" and 10 in ks:
-                    _precision(row, scored, labels)
+                    add_precision(row, scored, labels)
                 rows.append(row)
     return {"scored_items": sum(bool(item["gold"]) for item in active),
             "abstain_items": [item["id"] for item in active if not item["gold"]],

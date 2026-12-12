@@ -107,6 +107,10 @@ GOV-01 집계에서 14:53 KST 개발 루트의 잠금 SHA-256, Python 3.12.3, To
 
 14:49 KST에 [READY-02 스택](../.scratch/control/ready-02-stack.md)과 [READY-03 DB](../.scratch/control/ready-03-db.md)를 취합했습니다. READY-02 초안 이후 직접 확인한 프로젝트 uv와 임베딩 결과, READY-03의 확정 DB 경로 및 인증 결과를 우선합니다. 각 담당자가 새 증거를 남기면 READY-01이 해당 행의 실행 위치, 버전, 명령, 결과를 갱신합니다. 호스트와 샌드박스 결과가 다르면 둘 다 보존합니다. 14:39 당시 제한된 셸의 공식 레지스트리 DNS 조회가 실패해 해당 조회에서는 공식 웹 페이지를 사용했습니다. 상태 전환에는 재현 가능한 구동 증거를 사용합니다.
 
+## DATA-07 기준일별 검색과 위험 경로 검증
+
+2026-12-13 KST 총괄 orchestrator가 [같은 30문항의 다섯 방식](benchmark/retrieval-comparison.md)을 대조했습니다. [결정 0018](adr/0018-retrieval-and-risk-paths.md)과 [로컬 검증 인계](../.scratch/evidence-evaluation/retrieval/result.md)를 확인하세요. `bash .scratch/evidence-evaluation/retrieval/recheck`로 원문과 실행 결과를 검산합니다. 그래프를 적용한 재현율은 개발 세트의 채점 대상 24문항에서 100%였습니다. 필수 관계 14개 중 10개가 경로에서 누락됐습니다. 정밀도, 시점 효과와 답변 수락은 별도로 판단합니다.
+
 <a id="decision-index"></a>
 
 ## 작업별 결정, 실행 근거와 미결 항목

@@ -1,0 +1,1 @@
+INSERT INTO relation_times VALUES (?, ?, ?, ?, ?, ?);
