@@ -1,9 +1,9 @@
 """Chunk-independent retrieval scoring and the lexical rankers the benchmark compares."""
 
+import re
 from collections import Counter, defaultdict
 from dataclasses import dataclass
 from math import log
-import re
 from typing import Iterable, Mapping, Sequence
 
 WORD = re.compile(r"[0-9A-Za-z가-힣]+")
@@ -21,6 +21,8 @@ class Chunk:
     start: int | None  # character offset inside the section; None when unknown
     text: str
     published_at: str
+    source_sha256: str | None = None
+    page: int | None = None
 
 
 def words(text: str) -> list[str]:
@@ -71,30 +73,47 @@ def _squash(text: str) -> str:
     return SPACE.sub("", text)
 
 
-def _stitched(chunks: Iterable[Chunk]) -> dict[str, list[str]]:
-    """Text per document: each chunk alone, plus retrieved windows of one section joined in offset order."""
+def contiguous_texts(chunks: Iterable[Chunk]) -> dict[str, list[str]]:
+    """Join only contiguous windows. Compare overlaps before removing whitespace."""
     texts, sections = defaultdict(list), defaultdict(list)
     for item in chunks:
-        texts[item.document_id].append(_squash(item.text))
-        if item.start is not None:
-            sections[item.document_id, item.section].append(item)
-    for (document_id, _), windows in sections.items():
-        joined, end = "", 0
-        for window in sorted(windows, key=lambda item: item.start):
-            joined += window.text[max(0, end - window.start):]
-            end = window.start + len(window.text)
+        if item.start is None or item.start < 0:
+            texts[item.document_id].append(_squash(item.text))
+        else:
+            sections[item.document_id, item.published_at, item.source_sha256, item.page, item.section].append(item)
+    for (document_id, *_), windows in sections.items():
+        start, joined = 0, ""
+        for window in sorted(windows, key=lambda item: (item.start, item.id)):
+            offset = window.start - start
+            overlap = min(len(joined) - offset, len(window.text))
+            if overlap < 0 or joined[offset:offset + overlap] != window.text[:overlap]:
+                if joined:
+                    texts[document_id].append(_squash(joined))
+                start, joined = window.start, window.text
+            else:
+                joined += window.text[overlap:]
         texts[document_id].append(_squash(joined))
     return texts
 
 
 def covered(need: Need, chunks: Iterable[Chunk]) -> bool:
     """A need is met when one alternative quote appears whole, ignoring whitespace, in its document."""
-    texts = _stitched(chunks)
-    return any(_squash(quote) in text for document_id, quote in need for text in texts.get(document_id, ()))
+    texts = contiguous_texts(chunks)
+    return any(_squash(quote) in text for document_id, quote in need if quote.strip()
+               for text in texts.get(document_id, ()))
 
 
-def recall(gold: Sequence[Need], ranked: Sequence[Chunk], k: int) -> float:
+def recall(gold: Sequence[Need], ranked: Sequence[Chunk], k: int) -> float | None:
+    if not gold:
+        return None
     return sum(covered(need, ranked[:k]) for need in gold) / len(gold)
+
+
+def precision_counts(ranked: Sequence[str], judgments: Mapping[str, str | None], k: int) -> tuple[int, int]:
+    """Distinct relevant groups and unresolved slots. A judged irrelevant passage maps to None."""
+    ids = set(ranked[:k])
+    groups = {judgments[i] for i in ids if i in judgments and judgments[i] is not None}
+    return len(groups), len(ids.difference(judgments))
 
 
 def reciprocal_rank(gold: Sequence[Need], ranked: Sequence[Chunk], k: int) -> float:
