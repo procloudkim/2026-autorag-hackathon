@@ -30,6 +30,7 @@ from riskgraph.application.retrieval_comparison import (
     transaction_checks,
 )
 from riskgraph.domain.retrieval_eval import recall
+from riskgraph.domain.risk_paths import MAX_CANDIDATES, MAX_PATHS, SEED_COUNT, TOP_K
 
 
 class LocalSearch:
@@ -78,12 +79,19 @@ def summarize(items, library, runs, labels):
         recalls = {}
         for q in scored:
             passages = [chunks[k] for k in ranked[q["id"]]]
-            score = recall(bench_eval.needs(q), passages, 10)
+            score = recall(bench_eval.needs(q), passages, TOP_K)
             if score is None:
                 raise ValueError("missing recall denominator")
             recalls[q["id"]] = score
         result["per_question"] = recalls
         result["recall@10"] = sum(recalls.values()) / len(scored)
+        # EVALUATION.md lists the three cases used to write the filing parsers.
+        by_case: dict[str, dict] = {}
+        for group, original in (("parser_examples", True), ("remaining", False)):
+            scores = [v for key, v in recalls.items() if (key in {"S1", "S2", "S3"}) == original]
+            if scores:
+                by_case[group] = {"count": len(scores), "recall@10": sum(scores) / len(scores)}
+        result["by_case"] = by_case
         result["ranked"] = ranked
         bench_eval.add_precision(result, scored, labels)
         result.pop("ranked")
@@ -123,7 +131,7 @@ def path_diagnostics(runs, library):
         checks = transaction_checks(run["company"], [by_id[k] for k in run["eligible"].values()])
         if checks:
             transactions[key] = checks
-        if run["paths"] is None:
+        if run["paths"] is None or run["arms"]["E2"].get("status") == "unmeasured":
             missing.append(key)
             continue
         paths += len(run["paths"])
@@ -150,7 +158,8 @@ def configuration() -> dict:
         "encoder": {"name": "Qwen3-Embedding-0.6B", "revision": bench_eval.EMBEDDING_REVISION, "device": "cpu",
                     "dtype": "float32", "normalized": True, "passage_prompt": None, "query_prompt": "query"},
         "librarian": LIBRARIAN, "minsync": MINSYNC, "language": "multilingual", "fusion": "RRF60, exact ties by opaque ID",
-        "layout": "P", "scope": "company", "max_candidates": 60, "seeds": 4, "max_paths": 4, "top_k": 10,
+        "layout": "P", "scope": "company", "max_candidates": MAX_CANDIDATES,
+        "seeds": SEED_COUNT, "max_paths": MAX_PATHS, "top_k": TOP_K,
     }
     settings["configuration_sha256"] = sha256(json.dumps(settings, sort_keys=True).encode()).hexdigest()
     return settings
@@ -189,7 +198,7 @@ def run(args) -> bool:
         try:
             driver = resources.enter_context(bolt())
             times = resources.enter_context(duckdb.connect(str(output / "times.duckdb")))
-            graph = ComparisonGraph(driver, snapshot, library, times)
+            graph = ComparisonGraph(driver, snapshot, times)
             settings["verified_edges"] = len(graph.edges)
         except Exception as error:
             graph = None

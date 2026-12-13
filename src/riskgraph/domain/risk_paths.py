@@ -4,6 +4,11 @@ import re
 from dataclasses import dataclass
 from datetime import date, timedelta
 
+MAX_CANDIDATES = 60
+SEED_COUNT = 4
+MAX_PATHS = 4
+TOP_K = 10
+
 PERIOD_FIELDS = {
     "ANNOUNCED_DEBT_GUARANTEE": "채무보증기간",
     "NAMED_GUARANTEE_CREDITOR": "채무보증기간",
@@ -47,6 +52,12 @@ def pledge_contract(lender: str, borrower: str, loan: str, note: str, table: str
     return {"shares": int(amounts[0].replace(",", "")), "date": days[0], "row": int(rows[0])}
 
 
+def _exclusive_end(last: date) -> str:
+    if last == date.max:
+        raise ValueError("contract end exceeds the supported calendar")
+    return (last + timedelta(days=1)).isoformat()
+
+
 def contract_period(kind: str, text: str) -> tuple[str | None, str | None]:
     """The filing gives an inclusive last day, the comparison uses [start, end)."""
     field = PERIOD_FIELDS.get(kind)
@@ -55,10 +66,27 @@ def contract_period(kind: str, text: str) -> tuple[str | None, str | None]:
     period = re.search(field + r"\s+시작일 (\S+) 종료일 (\S+)", text)
     if not period or text.count(field) != 1:
         raise ValueError("unreadable contractual period")
-    start, last = map(date.fromisoformat, period.groups())
+    start = date.fromisoformat(period[1])
+    if start.isoformat() == period[1] and period[2] == "없음":
+        return start.isoformat(), None
+    last = date.fromisoformat(period[2])
     if last < start or (start.isoformat(), last.isoformat()) != period.groups():
         raise ValueError("invalid contractual period")
-    return start.isoformat(), (last + timedelta(days=1)).isoformat()
+    return start.isoformat(), _exclusive_end(last)
+
+
+def contract_notice(kind: str, document: str, text: str, published: str) -> dict[str, str]:
+    """Require the exact prior receipt and a single explicit contract field."""
+    field = PERIOD_FIELDS.get(kind)
+    if not field or not re.fullmatch(r"DART-\d{14}", document):
+        return {}
+    receipt = document.removeprefix("DART-")
+    if re.fullmatch(rf"정정대상 공시서류 접수번호 {receipt} {field}을 이 공시로 대체(?:합니다|한다)\.?", text):
+        return {"replaced_at": published}
+    end = re.fullmatch(rf"관련공시 접수번호 {receipt} {field} 종료일 (\d{{4}}-\d{{2}}-\d{{2}})", text)
+    if end:
+        return {"valid_to": _exclusive_end(date.fromisoformat(end[1]))}
+    return {}
 
 
 @dataclass(frozen=True)
@@ -87,7 +115,7 @@ def expand(ranked: list[str], paths: list[RiskPath], cutoff: str, *, temporal: b
     position = {key: i for i, key in enumerate(ranked)}
     eligible = [path for path in paths if all(
         step.published_at <= cutoff and step.evidence_id in position for step in path
-    ) and any(step.evidence_id in ranked[:4] for step in path)]
+    ) and any(step.evidence_id in ranked[:SEED_COUNT] for step in path)]
 
     def priority(path: RiskPath):
         return sorted(position[step.evidence_id] for step in path), [step.relation_id for step in path]
@@ -96,9 +124,9 @@ def expand(ranked: list[str], paths: list[RiskPath], cutoff: str, *, temporal: b
     for path in sorted(eligible, key=priority):
         ids = [step.relation_id for step in path]
         reason = (path[0].exclusion(cutoff) or path[1].exclusion(cutoff)) if temporal else None
-        if reason or len(selected) == 4:
+        if reason or len(selected) == MAX_PATHS:
             excluded.append({"relations": ids, "reason": reason or "path_budget"})
             continue
         selected.append(ids)
         promoted.extend(step.evidence_id for step in path)
-    return {"ranked": list(dict.fromkeys(promoted + ranked))[:10], "selected": selected, "excluded": excluded}
+    return {"ranked": list(dict.fromkeys(promoted + ranked))[:TOP_K], "selected": selected, "excluded": excluded}

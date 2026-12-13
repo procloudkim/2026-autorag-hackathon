@@ -10,7 +10,14 @@ from typing import Protocol
 
 from riskgraph.application.analysis import Evidence
 from riskgraph.application.workspace import eligible_evidence
-from riskgraph.domain.risk_paths import RiskPath, expand, pledge_contract
+from riskgraph.domain.risk_paths import (
+    MAX_CANDIDATES,
+    SEED_COUNT,
+    TOP_K,
+    RiskPath,
+    expand,
+    pledge_contract,
+)
 
 ARMS = ("B0", "B1", "B2", "E1", "E2")
 
@@ -37,7 +44,7 @@ def candidate_pool(library: list[Evidence], company: str, cutoff: str) -> Candid
     if any(date.fromisoformat(span.published_at).isoformat() != span.published_at for span in library):
         raise ValueError("invalid publication date")
     _, eligible = eligible_evidence(library, company, cutoff)
-    if len(eligible) > 60 or any(not span.quote.strip() for span in eligible.values()):
+    if len(eligible) > MAX_CANDIDATES or any(not span.quote.strip() for span in eligible.values()):
         raise ValueError("unverified source or candidate budget exceeded")
     ordered = sorted(eligible.values(), key=lambda span: sha256(span.evidence_id.encode()).digest())
     return CandidatePool({f"p{i:03d}": span for i, span in enumerate(ordered, 1)})
@@ -51,6 +58,7 @@ class Search(Protocol):
 
 class Graph(Protocol):
     def paths(self, company: str, cutoff: str, allowed: dict[str, Evidence], seeds: list[str]) -> list[RiskPath]: ...
+    def dated(self, paths: list[RiskPath], cutoff: str, allowed: dict[str, Evidence]) -> list[RiskPath]: ...
 
 
 def unmeasured(reason: str) -> dict:
@@ -74,7 +82,7 @@ def _rank(method, question: str, pool: CandidatePool, *, full: bool) -> dict:
             raise ValueError("invalid ranked pool")
         if not all(isfinite(hit["score"]) for hit in hits):
             raise ValueError("nonfinite score")
-        result = {"status": "ok", "hits": hits, "ranked": ids[:10]}
+        result = {"status": "ok", "hits": hits, "ranked": ids[:TOP_K]}
     except Exception as error:
         # A failed engine must keep its row, without storing private diagnostics.
         result = unmeasured(type(error).__name__)
@@ -115,7 +123,7 @@ def _expand_graph(report: dict, pool: CandidatePool, graph: Graph | None) -> Non
     ordering = [report["eligible"][hit["id"]] for hit in arms["B2"]["hits"]]
     origin = sha256("\n".join(ordering).encode()).hexdigest()
     arms["B2"]["origin"] = origin
-    report["seeds"] = ordering[:4]
+    report["seeds"] = ordering[:SEED_COUNT]
     allowed = {span.evidence_id: span for span in pool.spans.values()}
     started = perf_counter()
     try:
@@ -131,6 +139,13 @@ def _expand_graph(report: dict, pool: CandidatePool, graph: Graph | None) -> Non
     report["graph_ms"] = (perf_counter() - started) * 1000
     for arm in ("E1", "E2"):
         started = perf_counter()
+        if arm == "E2" and paths:
+            try:
+                paths = graph.dated(paths, report["as_of"], allowed)
+            except Exception as error:
+                arms[arm] = dict(unmeasured(type(error).__name__), origin=origin,
+                                 elapsed_ms=hybrid_ms + report["graph_ms"] + (perf_counter() - started) * 1000)
+                break
         result = expand(ordering, paths, report["as_of"], temporal=arm == "E2")
         arms[arm] = {**result, "origin": origin, "status": "ok" if result["selected"] else "no_path"}
         arms[arm]["elapsed_ms"] = hybrid_ms + report["graph_ms"] + (perf_counter() - started) * 1000

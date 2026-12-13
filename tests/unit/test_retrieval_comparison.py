@@ -47,6 +47,9 @@ class NoPaths:
     def paths(self, company, cutoff, allowed, seeds):
         return []
 
+    def dated(self, paths, cutoff, allowed):
+        return paths
+
 
 def test_retrieve_uses_one_hybrid_origin_and_retains_zero_path_results():
     from riskgraph.application.retrieval_comparison import retrieve
@@ -71,7 +74,7 @@ def test_graph_sees_only_the_first_four_seeds_once_and_both_arms_share_the_resul
     issued = []
     ordered = [s.evidence_id for s in candidate_pool(sources, "가나", "2023-06-30").spans.values()][::-1]
 
-    class Paths:
+    class Paths(NoPaths):
         def paths(self, company, cutoff, allowed, seeds):
             issued.append(seeds)
             return [(Step("first", seeds[1], cutoff),
@@ -92,7 +95,7 @@ def test_no_eligible_material_never_runs_an_unscoped_search():
     class Unreachable:
         def fail(self, *args, **kwargs):
             pytest.fail("unexpected retrieval")
-        keyword = vector = hybrid = paths = fail
+        keyword = vector = hybrid = paths = dated = fail
 
     result = retrieve([span()], "가나", "2023-06-29", "납입?", Unreachable(), Unreachable())
     assert len(result["arms"]) == 5
@@ -103,7 +106,7 @@ def test_graph_failure_does_not_impersonate_a_successful_search_with_no_paths():
     from riskgraph.application.analysis import GraphLineageMismatch
     from riskgraph.application.retrieval_comparison import retrieve
 
-    class Broken:
+    class Broken(NoPaths):
         def paths(self, *args, **kwargs):
             raise GraphLineageMismatch("private detail")
 

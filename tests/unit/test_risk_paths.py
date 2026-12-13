@@ -114,3 +114,32 @@ def test_loan_collateral_requires_the_holder_quantity_lender_and_trade_date_in_o
     assert pledge_contract("가나", "차주", loan, note, row + " " + row) is None
     assert pledge_contract("가나", "차주", loan, note.replace("차주", "다른차주"), row) is None
     assert pledge_contract("가나", "차주", "이사회결의일 2023-06-30", note, row) is None
+
+
+def test_an_explicit_open_term_preserves_the_start_and_an_unreadable_end_is_distinct():
+    assert contract_period("ANNOUNCED_LOAN_DECISION", "대여기간 시작일 2023-07-01 종료일 없음") == ("2023-07-01", None)
+    with pytest.raises(ValueError):
+        contract_period("ANNOUNCED_LOAN_DECISION", "대여기간 시작일 2023-07-01 종료일 미정")
+
+
+def test_notice_requires_a_unique_explicit_reference_and_the_correct_contract_field():
+    from riskgraph.domain.risk_paths import contract_notice
+
+    def change(body):
+        return contract_notice("NAMED_GUARANTEE_CREDITOR", "DART-20230701000001", body, "2023-07-10")
+
+    text = "관련공시 접수번호 20230701000001 채무보증기간 종료일 2023-07-05"
+    assert change(text) == {"valid_to": "2023-07-06"}
+    assert not change(text.replace("채무보증기간", "대여기간"))
+    assert not change(text + " " + text.replace("07-05", "07-01"))
+    assert not change("정정대상 공시서류 접수번호 20230701000001 채무보증기간을 이 공시로 대체하지 않습니다.")
+
+
+def test_an_unrepresentable_exclusive_end_is_an_invalid_contract_not_an_arithmetic_failure():
+    from riskgraph.domain.risk_paths import contract_notice
+
+    with pytest.raises(ValueError):
+        contract_period("NAMES_LOAN_BORROWER", "대여기간 시작일 2023-06-30 종료일 9999-12-31")
+    with pytest.raises(ValueError):
+        contract_notice("NAMES_LOAN_BORROWER", "DART-20230701000001",
+                        "관련공시 접수번호 20230701000001 대여기간 종료일 9999-12-31", "2023-07-11")

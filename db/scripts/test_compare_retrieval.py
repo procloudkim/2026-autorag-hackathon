@@ -130,3 +130,20 @@ def test_missing_embedding_model_keeps_keyword_result_and_new_run_never_uses_a_f
     arms = json.loads((folder / "report.json").read_bytes())["arms"]
     assert arms["B0"]["recall@10"] == 1
     assert all(arms[k]["unmeasured"] == ["q"] for k in ("B1", "B2", "E1", "E2"))
+
+
+def test_the_three_cases_used_to_design_the_parsers_are_reported_separately():
+    from compare_retrieval import summarize
+
+    from riskgraph.application.analysis import Evidence
+    from riskgraph.application.retrieval_comparison import ARMS
+
+    span = Evidence("e", "doc", "", "2023-06-30", "", "", "원문", {}, "risk")
+    items = [{"id": k, "gold": [[{"document_id": "doc", "quote": "원문"}]]} for k in ("S1", "S2", "S3", "A01")]
+    runs = {q["id"]: {"arms": {k: {"status": "ok", "ranked": [] if q["id"] == "S1" and k == "B2" else ["e"]}
+                               for k in ARMS}} for q in items}
+    result = summarize(items, [span], runs, {})
+    assert result["B2"]["by_case"] == {
+        "parser_examples": {"count": 3, "recall@10": 2/3}, "remaining": {"count": 1, "recall@10": 1},
+    }
+    assert result["E1"]["by_case"]["parser_examples"]["recall@10"] == 1
