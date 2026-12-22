@@ -2,9 +2,9 @@
 
 RiskGraph는 개인투자자가 **기업의 과거 공시에서 주의 키워드를 찾아 주의해서 볼 기업을 걸러 내고, 그 근거를 원문에서 확인하는 도구**입니다. 횡령 및 배임, 불성실공시법인 지정, 큰 채무보증, 전환가액 하향 같은 기록을 분석 기준일까지 공개된 공시에서만 찾습니다. 예를 들어 영풍제지의 담보계약을 찾으면 주식을 담보로 맡긴 회사, 담보 주식 수, 해당 내용이 적힌 공시 표를 함께 볼 수 있어요.
 
-**[공개 앱에서 질문하기](https://riskgraph-live.vercel.app/) | [한국어 데모 보기, 2분 34초](https://procloudkim.github.io/2026-autorag-hackathon/?v=a406e17f8f6c)**
+**[기업별 공시 이력 조회하기](https://riskgraph-history.vercel.app) | [한국어 데모 보기, 2분 34초](https://procloudkim.github.io/2026-autorag-hackathon/?v=a406e17f8f6c)**
 
-[개발 포트폴리오와 당일 회고](docs/portfolio/README.md)
+[개발 포트폴리오와 당일 회고](docs/portfolio/README.md) | [공개 앱에서 질문하기](https://riskgraph-live.vercel.app/)(분석 서버가 켜져 있을 때 답합니다)
 
 ## 영풍제지 사례 따라 하기
 
