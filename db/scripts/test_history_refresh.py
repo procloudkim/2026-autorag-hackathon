@@ -38,3 +38,39 @@ def test_same_count_cannot_hide_replaced_receipts_or_company_changes():
     ]:
         with pytest.raises(SystemExit):
             history_refresh.checked(base, output)
+
+
+def test_every_run_merges_the_collected_former_names_even_when_there_is_no_day_to_fetch(tmp_path, monkeypatch):
+    import json
+    import sys
+
+    def company(name, code, **more):
+        return {"name": name, "stock_code": code, "market": "Y", **more, "events": []}
+
+    collected = tmp_path / "company-old-names.json"
+    collected.write_text(json.dumps({"006740": [["영풍제지", "2024-03-29", "20240329800001"]],
+                                     "030210": [["KTB투자증권", "2022-03-30", "20220330800001"], ["케이티비투자증권", "2022-03-30", "20220324000001"]],
+                                     "086450": [["동국제약", "2026-11-27", "20261127900001"]],          # the file still has this name
+                                     "000010": [["가나", "2026-12-15", "20261215900001"]]}), encoding="utf-8")  # after the days the file covers
+    monkeypatch.setattr(history_refresh, "OLD_NAMES", collected)
+    monkeypatch.setattr(history_refresh.disclosure_index, "private_key", lambda: "unused")
+    base, output = tmp_path / "base.json", tmp_path / "output.json"
+    base.write_text(json.dumps({"period": ["2019-01-02", "2026-12-11"], "kinds": {}, "companies": [
+        company("블루산업개발", "006740"), company("다올투자증권", "030210"), company("동국제약", "086450"), company("다라", "000010"),
+        company("마바", "000020", old=[["사아", "2026-12-10"]])]}), encoding="utf-8")
+    for source in (base, output):  # the second run starts from what the first one wrote
+        monkeypatch.setattr(sys, "argv", ["history_refresh.py", str(source), str(output), "--through", "2026-12-11"])
+        history_refresh.main()
+        found = json.loads(output.read_text(encoding="utf-8"))
+        assert found["period"] == ["2019-01-02", "2026-12-11"]
+        assert {item["stock_code"]: item.get("old") for item in found["companies"]} == {
+            "006740": [["영풍제지", "2024-03-29"]], "030210": [["KTB투자증권", "2022-03-30"], ["케이티비투자증권", "2022-03-30"]],
+            "086450": None, "000010": None, "000020": [["사아", "2026-12-10"]]}
+
+
+def test_the_file_in_the_repository_carries_the_collected_former_names():
+    import json
+
+    histories = json.loads((history_refresh.ROOT / "deploy/history/data.json").read_text(encoding="utf-8"))
+    assert history_refresh.with_collected_names(histories) == histories  # else run history_refresh.py on it, with --through its last day
+    assert {company["stock_code"]: company.get("old") for company in histories["companies"]}["006740"] == [["영풍제지", "2025-10-02"]]

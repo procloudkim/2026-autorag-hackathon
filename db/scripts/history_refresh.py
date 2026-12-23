@@ -21,9 +21,10 @@ sys.path.insert(0, str(ROOT / "src"))
 
 import disclosure_index  # noqa: E402
 
-from riskgraph.domain.disclosure_history import KINDS, extended, history_index  # noqa: E402
+from riskgraph.domain.disclosure_history import KINDS, extended, history_index, with_former_names  # noqa: E402
 
 MARKETS = ("Y", "K", "E")  # the two boards, and E for companies no longer listed, which the list files apart
+OLD_NAMES = ROOT / "db/seed/company-old-names.json"  # stock code -> [former name, last day, receipt number of the filing that says so]
 FIELDS = ("dart_corp_code", "company", "stock_code", "market", "title", "receipt_no", "published_at")
 
 
@@ -34,6 +35,14 @@ def weeks(first_day: str, last_day: str) -> list[tuple[str, str]]:
         spans.append((str(start), str(min(start + timedelta(days=6), end))))
         start += timedelta(days=7)
     return spans
+
+
+def with_collected_names(histories: dict) -> dict:
+    """The histories with the former names collected in this repository, as far as the last day they cover (ADR 4003.12)."""
+    collected = json.loads(OLD_NAMES.read_text(encoding="utf-8"))
+    return {**histories, "companies": [
+        with_former_names(company, [(name, day) for name, day, _ in collected.get(company["stock_code"], ()) if day <= histories["period"][1]])
+        for company in histories["companies"]]}
 
 
 def checked(base: dict, found: dict) -> dict:
@@ -88,6 +97,7 @@ def main():
     key, found, titles_read = disclosure_index.private_key(), base, 0
     # the names and explanations of the kinds follow this repository, so a wording fix reaches the site with the next refresh
     found = {**found, "kinds": {kind: {"label": label, "lane": lane, "plain": plain} for kind, (label, lane, plain) in KINDS.items()}}
+    found = with_collected_names(found)
     for first_day, last_day in spans:  # written week by week, so a run that stops can go on from its own output
         rows = fetch(key, first_day, last_day)
         found, titles_read = checked(found, extended(found, rows, last_day)), titles_read + len(rows)

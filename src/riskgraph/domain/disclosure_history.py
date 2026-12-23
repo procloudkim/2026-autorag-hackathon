@@ -1,7 +1,7 @@
 """공시 이력: one company's 행동 공시 and 주의 사건 in date order, as the public lookup shows them (ADR 4003)."""
 
 import re
-from collections.abc import Iterable, Mapping
+from collections.abc import Iterable, Mapping, Sequence
 
 from riskgraph.domain.watch_events import (
     ALLOTMENT_RULES,
@@ -133,17 +133,36 @@ def history_index(histories: Mapping) -> tuple[set[str], dict[str, tuple]]:
     return companies, receipts
 
 
+def name_key(name: str) -> str:
+    """What two spellings of one name share: spacing and letter case do not make a different name."""
+    return "".join(name.split()).casefold()
+
+
+def with_former_names(company: Mapping, names: Iterable[Sequence[str]]) -> dict:
+    """The company with (name, last day, ...) entries added to its former names: latest first, each name once, never the one in use now."""
+    found: dict[str, list[str]] = {}
+    for entry in sorted([*company.get("old", ()), *names], key=lambda entry: entry[1]):
+        found[name_key(entry[0])] = list(entry)
+    found.pop(name_key(company["name"]), None)
+    kept = {key: value for key, value in company.items() if key != "old"}
+    return {**kept, "old": sorted(found.values(), key=lambda entry: entry[1], reverse=True)} if found else kept
+
+
 def extended(histories: Mapping, rows: Iterable[Mapping], through: str) -> dict:
     """The histories with later filings added: what the daily refresh does to the public data file (ADR 4003.11).
 
-    A company is found by its stock code, a filing already there is not added twice, and `through` becomes the last day covered."""
+    A company is found by its stock code, a filing already there is not added twice, and `through` becomes the last day covered.
+    A name the listing no longer uses is kept as a former name, with the day of the filing that showed the new one (ADR 4003.12)."""
     companies = {company["stock_code"]: {**company, "events": list(company["events"])} for company in histories["companies"]}
     for row in sorted(rows, key=lambda row: (row["published_at"], row["receipt_no"])):
-        company = companies.setdefault(row["stock_code"], {"stock_code": row["stock_code"], "events": []})
+        company = companies.setdefault(row["stock_code"], {"name": row["company"], "stock_code": row["stock_code"], "events": []})
+        before = company["name"]
         company.update(name=row["company"], market=row["market"])  # the latest filing names it
+        if company["name"] != before:
+            company = companies[row["stock_code"]] = with_former_names(company, [(before, row["published_at"])])
         kind = history_kind(row["title"])
         if kind and all(event[3] != row["receipt_no"] for event in company["events"]):
             company["events"].append([row["published_at"], kind, row["title"], row["receipt_no"], "", int(follows_up(kind, row["title"]))])
     listed = sorted(companies.values(), key=lambda company: (company["name"], company["stock_code"]))
     return {**histories, "period": [histories["period"][0], through],
-            "companies": [{key: company[key] for key in ("name", "stock_code", "market", "events")} for company in listed]}
+            "companies": [{key: company[key] for key in ("name", "stock_code", "market", "old", "events") if key in company} for company in listed]}

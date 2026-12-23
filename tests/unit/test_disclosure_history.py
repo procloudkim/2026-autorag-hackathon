@@ -96,9 +96,38 @@ def test_later_filings_extend_the_histories_without_repeating_what_is_there():
                      through="2024-03-05")
     assert found["period"] == ["2019-01-02", "2024-03-05"] and found["kinds"] == {"lending": {}}
     assert found["companies"] == [
-        {"name": "가나홀딩스", "stock_code": "000010", "market": "E",                                   # named by its latest filing
+        {"name": "가나홀딩스", "stock_code": "000010", "market": "E", "old": [["가나", "2024-02-01"]],   # named by its latest filing
          "events": [["2023-03-02", "lending", "금전대여결정", "20230302000001", "자기자본대비 3%", 0],
                     ["2024-02-01", "managed_issue", "관리종목지정", "20240201000002", "", 0]]},
         {"name": "다라", "stock_code": "000020", "market": "K",
          "events": [["2024-03-04", "embezzlement_suspected", "횡령ㆍ배임혐의발생", "20240304000004", "", 0]]}]
     assert base["companies"][0]["name"] == "가나" and len(base["companies"][0]["events"]) == 1        # the base is left as it was
+
+
+def test_former_names_are_kept_once_each_latest_first_and_never_the_name_in_use():
+    from riskgraph.domain.disclosure_history import with_former_names
+
+    company = {"name": "라마", "stock_code": "000010", "market": "K", "events": []}
+    found = with_former_names(company, [("KTB가나", "2020-03-27"), ("케이티비가나", "2020-03-27"), ("다라", "2022-03-30")])
+    assert found == {**company, "old": [["다라", "2022-03-30"], ["KTB가나", "2020-03-27"], ["케이티비가나", "2020-03-27"]]}
+    assert with_former_names(found, [("다라", "2022-03-30"), ("KTB 가나", "2019-05-02")]) == found   # merging again adds nothing
+    assert with_former_names(company, [("라 마", "2020-03-27")]) == company                         # no field when nothing is left
+    returned = with_former_names({**found, "name": "다라"}, [("라마", "2024-03-29")])                # the company took an old name back
+    assert returned["old"] == [["라마", "2024-03-29"], ["KTB가나", "2020-03-27"], ["케이티비가나", "2020-03-27"]]
+    assert "old" not in company                                                                     # what was given is left as it was
+
+
+def test_a_new_name_in_the_listing_leaves_the_stored_one_as_a_former_name():
+    from riskgraph.domain.disclosure_history import extended
+
+    def row(day: str, name: str, receipt: str) -> dict:
+        return {"dart_corp_code": "x", "company": name, "stock_code": "000010", "market": "K", "title": "기업설명회(IR)개최",
+                "receipt_no": receipt, "published_at": day}
+
+    base = {"period": ["2019-01-02", "2026-12-11"], "kinds": {},
+            "companies": [{"name": "나", "stock_code": "000010", "market": "K", "old": [["가", "2020-03-27"]], "events": []}]}
+    unchanged = extended(base, [row("2026-12-12", "나", "1")], "2026-12-12")
+    assert unchanged["companies"] == base["companies"]
+    renamed = extended(unchanged, [row("2026-12-14", "다", "2"), row("2026-12-15", "다", "3")], "2026-12-15")
+    assert renamed["companies"][0]["old"] == [["나", "2026-12-14"], ["가", "2020-03-27"]]
+    assert extended(renamed, [], "2026-12-16")["companies"] == renamed["companies"]                 # a day without filings keeps them
