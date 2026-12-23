@@ -1,5 +1,6 @@
 """Connect a question to stored items by wording only; the model never picks or writes a number."""
 
+import re
 from collections import Counter
 from collections.abc import Sequence
 
@@ -14,3 +15,31 @@ def route(question: str, entries: Sequence[dict], top: int = 3) -> list[dict]:
     """The catalog entries closest to the question, best first; empty when nothing is shared."""
     counts = {str(number): Counter(bigrams(label(entry))) for number, entry in enumerate(entries)}
     return [entries[int(number)] for number in bm25(bigrams(question), counts, counts)[:top]]
+
+
+SHARE_TOTAL = re.compile(r"(?:^| > )합계\s*\([^)]*주식[^)]*수\s*\)$")
+PLEDGE = re.compile("담보|질권")
+SHARE_COUNT = re.compile(r"몇\s*주|주식(?:의)?\s*(?:수|총수|총합|합계)")
+ALL_OF_IT = re.compile("모두|합계|전체|전부|총")
+# Every word a question about the whole pledge may use. A lender, a date, "새로" or "%" is not here: it asks for something else.
+WHOLE_PLEDGE_WORDS = re.compile(
+    "(?:주식|담보계약|담보|근?질권|총|수|합계|총합)+(?:은|는|이|가|을|를|의|로|에)?|모두|전체|전부|중|가운데|"
+    "맡긴|맡겨진|잡힌|제공한|제공된|제공|설정한|설정된|몇주(?:인가요?|입니까|일까요?|예요|이에요|야|죠)?")
+
+
+def asks_pledged_total(question: str) -> bool:
+    """A pledge and a number of shares must both be named: issued or held shares are other numbers."""
+    return bool(PLEDGE.search(question) and SHARE_COUNT.search(question))
+
+
+def names_only_the_whole_pledge(question: str, issuer: str, *holders: str) -> bool:
+    """A holder pledges, the issuer's shares are pledged, and nothing else in the question narrows the total.
+
+    The issuer counts only right before the shares: "가나 담보로 맡긴 주식" may mean the shares 가나 pledged."""
+    rest = re.sub(rf"({'|'.join(map(re.escape, holders))})(이|가|인)\s", " ", re.sub(r"몇\s*주\s*", "몇주", question))
+    rest = re.sub(rf"{re.escape(issuer)}의?\s+(?=(담보\s*)?주식)", " ", rest)
+    words = rest.rstrip("?.! ").split()
+    topics = sum(word.endswith(("은", "는")) for word in words)
+    if topics > 1 or len(re.findall("주식(?!담보)", question)) > 1 + ("중" in words or "가운데" in words):
+        return False  # it asks for a second number, unless one part is named "among" the shares
+    return all(map(WHOLE_PLEDGE_WORDS.fullmatch, words))

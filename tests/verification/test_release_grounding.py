@@ -94,6 +94,11 @@ def test_product_route_accepts_exact_qwen_output_and_rejects_mismatch(originals,
         def etl(self):
             return {"status": "ready", "namespace": "verification-double", "run_id": "fixture"}
 
+        def catalog(self, **_):
+            raise AssertionError("only a question about a stored total reads the fact store")
+
+        standing_facts = catalog
+
         def extract(self, evidence):
             return "responded", {"claims": [{"evidence_id": COVER, "quote": originals[COVER]}]}, None
 

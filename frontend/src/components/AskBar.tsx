@@ -97,8 +97,8 @@ export function AskBar({ company, asOf, question, onQuestionChange, onResult, on
           <span className="tnum">기준일까지 공개된 근거를 찾고 있습니다 ({elapsed}초 경과, 수십 초에서 몇 분까지 걸릴 수 있어요)</span>
         ) : (
           <span className="tnum">
-            {company || "기업 미선택"}, 기준일 {asOf}. 분석은 기준일 이후 문서를 쓰지 않습니다. 질문과 공시 발췌는
-            OpenAI와 Qwen에 전달되니 개인정보는 입력하지 마세요.
+            {company || "기업 미선택"}, 기준일 {asOf}. 분석은 기준일 이후 문서를 쓰지 않습니다. 공시 발췌는 OpenAI와
+            Qwen에, 질문은 Qwen에 전달되니 개인정보는 입력하지 마세요.
           </span>
         )}
       </p>

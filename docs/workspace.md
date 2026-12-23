@@ -13,6 +13,15 @@ RES_OPTIONS="edns0 attempts:1 timeout:2" PYTHONPATH="$PWD/src" \
 
 `http://127.0.0.1:8600`을 엽니다. 같은 프로세스가 화면과 API를 함께 제공하므로 별도 주소 설정이 없습니다. 빌드된 화면이 `frontend/dist`에 들어 있어 Node 없이 열려요. 화면을 수정할 때는 `frontend`에서 `npm ci` 후 `npm run dev`를 실행하세요. 개발 서버가 `/api` 요청을 8600으로 넘깁니다. 배포용 파일은 `npm run build`로 다시 만듭니다.
 
+담보 주식의 합계를 DB 값으로 보려면, 서버를 켤 터미널에서 먼저 다음 두 명령을 실행하세요. 앞의 명령은 저장한 공시로 [사실 DB](benchmark/facts.md)를 만들고, 뒤의 명령은 그 파일의 경로를 서버에 알려 줍니다. 저장소 폴더 안의 파일만 지정할 수 있습니다.
+
+```bash
+.venv/bin/python -B db/scripts/fact_build.py build
+export RISKGRAPH_FACTS=.scratch/bench/facts.duckdb
+```
+
+이 변수가 없거나, 값을 원문에서 찾았는지 적은 열(`source_missing`)이 없는 예전 파일을 지정하면, 합계 자리에 데이터베이스가 연결되지 않았다고 표시합니다. 이때도 근거 카드는 그대로 나옵니다.
+
 ## 화면
 
 | 탭 | 사용자가 하는 일 | 데이터 |
@@ -22,6 +31,10 @@ RES_OPTIONS="edns0 attempts:1 timeout:2" PYTHONPATH="$PWD/src" \
 | 사례 라이브러리 | 원문과 기준일을 검증한 세 사례를 열고, 같은 활동 유형으로 스크리너를 실행합니다. | `GET /api/v1/cases` |
 
 질문 분석 결과 위에는 AutoRAG 검색 방식과 지연, OpenAI와 Qwen의 응답 모델, HTTP 상태, 인용 검증 상태가 표시됩니다. 같은 요청의 증빙 JSON도 저장할 수 있어요.
+
+영풍제지나 대양금속을 고르고 "담보로 맡긴 주식은 모두 몇 주인가요?"처럼 합계를 물으면, 사실 DB에 저장한 합계가 근거 카드보다 먼저 나옵니다. 보고자, 공개일, 원문 링크를 함께 표시하고, 적힌 합계가 계약별 주식 수를 더한 값과 같은지도 알려 줍니다. 합계는 검색을 시작하기 전에 사실 DB에서 바로 읽으므로 검색 서버나 그래프 DB가 멈춰도 볼 수 있고, 모델은 쓰지 않습니다. 저장한 합계가 없거나, 합계를 하나로 정하지 못하거나, 기준일이 보고서를 모은 마지막 날인 2023-08-31보다 늦으면, 숫자 대신 그 이유와 다시 묻는 방법을 보여 줍니다. [답하는 조건과 한계](adr/4001-deterministic-facts.md)
+
+검색 서버나 그래프 DB가 응답하지 않으면, 근거가 부족하다고 하지 않고 조회 결과를 확인하지 못했다고 알립니다.
 
 ## API
 
@@ -33,7 +46,7 @@ RES_OPTIONS="edns0 attempts:1 timeout:2" PYTHONPATH="$PWD/src" \
 | `GET /api/v1/workspace?company&as_of` | 기준일 이내 문서, 관계, 검증된 원문 인용, 범위 수치 |
 | `GET /api/v1/screener?as_of&conditions&min_matches` | 활동 유형별 일치 기업. 서로 다른 일치 조건 수, 최근 일치일 순으로 정렬 |
 | `GET /api/v1/cases` | 검증된 세 사례와 기준일 시점의 문서 수, 활동 유형 |
-| `POST /api/v1/ask` | 기존 분석 결과에 화면 표시 보류 규칙과 공개 증빙을 적용한 응답 |
+| `POST /api/v1/ask` | 기존 분석 결과에 화면 표시 보류 규칙과 공개 증빙을 적용한 응답. 담보 주식의 합계를 물으면 `pledged_total`에 그 결과를 함께 담습니다([필드 설명](development/api.md#응답을-읽는-순서)) |
 | `GET /api/v1/boundaries` | 읽기 모델이 달라질 수 있는 날짜 목록. 공개 경로의 작업자가 캐시 구간을 정할 때 씁니다 |
 
 로컬 서버는 접수 응답(`202`)을 거치지 않고 바로 답합니다. [공개 앱을 운영할 때](../deploy/README.md)는 같은 경로가 캐시에 없는 조회와 질문 분석에 접수 응답 `202`를 먼저 돌려주고, 화면은 결과가 준비될 때까지 다시 묻습니다. 화면 번들은 두 환경에서 같아요.
@@ -46,6 +59,8 @@ RES_OPTIONS="edns0 attempts:1 timeout:2" PYTHONPATH="$PWD/src" \
 | --- | --- | --- |
 | 도메인 | `src/riskgraph/domain/disclosure_patterns.py` | 공시 제목을 활동 유형으로 분류하고 기업을 정렬하는 순수 규칙 |
 | 도메인 | `src/riskgraph/domain/case_library.py` | 검증된 세 사례 |
+| 도메인 | `src/riskgraph/domain/fact_route.py` | 담보 주식의 합계를 묻는 질문인지 가리는 고정 규칙 |
+| 유스케이스 | `src/riskgraph/application/fact_lookup.py` | 기준일에 유효한 합계와 출처 조회. 합계를 하나로 정하지 못하면 유보 |
 | 유스케이스 | `src/riskgraph/application/workspace.py` | 기준일 적격 판정과 화면별 읽기 모델 조립. 저장소 접근은 포트로 정의 |
 | 어댑터 | `src/riskgraph/adapters/workspace_runtime.py` | 기존 `LocalAnalysisPorts`로 스냅숏을 읽고 원문 SHA-256 검증을 거친 발췌만 전달. 스냅숏 단위 캐시 |
 | 진입점 | `src/riskgraph/workspace_api.py` | 라우트, 입력 검증, 정적 화면 제공 |

@@ -206,6 +206,20 @@ def personal(label: str, value: str = "") -> bool:
     return any(word in "".join(label.split()) for word in PERSONAL_LABEL) or bool(PERSONAL_VALUE.search(value))
 
 
+BIRTH_DATE = re.compile(r"(?<![\d,.~-])\d\d(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])(?![\d,.~-])"
+                        r"|(?<!\d)19[2-9]\d\s?[-./년]\s?(?:0?[1-9]|1[0-2])(?!\d)")
+PLAINTIFF = re.compile(r"(?<![가-힣])[가-힣]{3} 외 \d")  # a lawsuit table names people as "홍길동 외 3명"
+
+
+def mentions_person(passage: str) -> bool:
+    """The same rule for running text, where a table row carries a bare birth date below its 생년월일 column.
+
+    Labels are compared word by word: '주주 소유' without its space would read as '주소'. A label spaced out
+    letter by letter ('주 소') is joined first."""
+    joined = re.sub(r"(?<![가-힣])([가-힣]) (?=[가-힣](?![가-힣]))", r"\1", passage)
+    return bool(BIRTH_DATE.search(passage) or PLAINTIFF.search(passage)) or any(personal(word, passage) for word in joined.split())
+
+
 def correction_notes(text: str) -> dict[str, dict]:
     """Link only unique, bounded numbered notes. A table's own '참조' marker is not the note."""
     markers = list(re.finditer(r"<(정정[전후])\s*(\d+)\.>(?!\s*참조)", text))

@@ -222,6 +222,23 @@ export interface AskRequest {
   question: string;
 }
 
+// 담보 주식의 합계를 물었을 때만 옵니다. 값은 저장한 공시 표에서 읽고 모델은 쓰지 않습니다.
+export type PledgedTotal =
+  | {
+      status: "answered";
+      value: string;
+      row_sum: string | null;
+      contracts: number;
+      decision: "supported" | "qualified";
+      holder: string;
+      document_id: string;
+      title: string;
+      published_at: string;
+      source_url: string;
+    }
+  | { status: "undecided" | "not_stored" | "not_connected" }
+  | { status: "not_collected"; until: string };
+
 export interface AskResponse {
   company: string;
   as_of: string;
@@ -229,6 +246,8 @@ export interface AskResponse {
   question?: string;
   display: "cards" | "withheld";
   withheld_reason: string | null;
+  // question과 같이 로컬 API만 돌려줍니다.
+  pledged_total?: PledgedTotal | null;
   cards: AnalysisCard[];
   warnings: string[];
   summary: {

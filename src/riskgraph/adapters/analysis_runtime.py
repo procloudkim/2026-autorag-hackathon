@@ -11,6 +11,7 @@ import re
 import subprocess
 from urllib.parse import urlsplit
 
+from riskgraph.adapters import fact_store
 from riskgraph.application.analysis import AnalysisUnavailable, ETLNotReady, Evidence, GraphLineageMismatch
 from riskgraph.adapters.openai_extraction import extract_in_worker
 from riskgraph.adapters.qwen import generate_in_worker
@@ -92,6 +93,12 @@ class LocalAnalysisPorts:
             raise ETLNotReady from exc
         return rows
 
+    def catalog(self, **scope):
+        return stored_facts(fact_store.catalog, scope)
+
+    def standing_facts(self, **scope):
+        return stored_facts(fact_store.standing_facts, scope)
+
     def search(self, company, question, allowed):
         scope = self.snapshot.scope
         try:
@@ -156,6 +163,18 @@ class LocalAnalysisPorts:
 
     def generate(self, company, cutoff, question, evidence):
         return generate_in_worker(company, cutoff, question, evidence)
+
+
+def stored_facts(read, scope):
+    """The fact store is optional: RISKGRAPH_FACTS names it. A file built before missing values were marked is refused."""
+    import duckdb
+
+    try:
+        database = owned_path(os.environ["RISKGRAPH_FACTS"])
+        fact_store.reader(database, "fact_ready")()
+        return read(database)(**scope)
+    except (KeyError, OSError, ValueError, duckdb.Error) as exc:
+        raise AnalysisUnavailable from exc
 
 
 def linked_edges(path, allowed):

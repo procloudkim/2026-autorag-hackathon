@@ -7,6 +7,9 @@ from time import monotonic
 from typing import Mapping, Protocol
 from uuid import uuid4
 
+from riskgraph.application.fact_lookup import pledged_total
+from riskgraph.domain.table_facts import mentions_person
+
 
 @dataclass(frozen=True)
 class Evidence:
@@ -56,6 +59,8 @@ class GraphLineageMismatch(AnalysisUnavailable):
 class AnalysisPorts(Protocol):
     def evidence(self) -> list[Evidence]: ...
     def etl(self) -> dict: ...
+    def catalog(self, company: str, day: str) -> list[dict]: ...
+    def standing_facts(self, **scope: str | None) -> list[dict]: ...
     def search(self, company: str, question: str, allowed: Mapping[str, Evidence]) -> tuple[list[str], list[str], bool]: ...
     def paths(self, company: str, cutoff: str, allowed: Mapping[str, Evidence], seeds: list[str]) -> list[dict]: ...
     def extract(self, evidence: list[Evidence]) -> tuple[str, dict | None, dict | None]: ...
@@ -119,6 +124,14 @@ class Analysis:
             "candidate_document_ids": sorted(eligible_documents),
             "candidate_document_count": len(eligible_documents),
         }
+        # Read before the search: a stored total does not depend on the search server, the graph or a model.
+        largest_holders = {(item.document_id, holder) for item in allowed.values() for owner, kind, holder in item.relations
+                           if (owner, kind) == (company, "HAS_MAJOR_SHAREHOLDER")}
+        try:
+            result["pledged_total"] = pledged_total(self.ports.catalog, self.ports.standing_facts, company, question, cutoff,
+                                                    {item.document_id for item in allowed.values()}, largest_holders)
+        except AnalysisUnavailable:
+            result["pledged_total"] = {"status": "not_connected"}
         if len(allowed) < len(eligible):
             warnings.append("일부 적격 원문 발췌를 확인할 수 없어 인용에서 제외했습니다.")
         if not allowed:
@@ -277,6 +290,17 @@ def conditional_details(evidence: list[Evidence]) -> dict:
     return {}
 
 
+SLICE = 900  # db/scripts/filing_catalog.py stores a DART section in slices of this length
+
+
+def cut_ends(item: Evidence) -> tuple[bool, bool]:
+    """Whether the section goes on before and after a stored slice, whose id ends with its offset."""
+    offset = re.search(r"-e\d+-[0-9a-f]{12}-(\d+)$", item.evidence_id)
+    if not offset:
+        return False, False
+    return offset[1] != "0", (item.original_end or 0) >= int(offset[1]) + SLICE - 1  # a space at the cut is not stored
+
+
 def offered_segments(evidence: list[Evidence], question: str, risk_ids: set[str]) -> dict[str, Evidence]:
     terms = set(re.findall(r"[가-힣A-Za-z0-9]{2,}", question.casefold()))
     fragments = {term[i:i + 3] for term in terms if len(term) >= 4 for i in range(len(term) - 2)}
@@ -293,15 +317,18 @@ def offered_segments(evidence: list[Evidence], question: str, risk_ids: set[str]
     candidates = []
     witnessed = set()
     for item in sorted(evidence, key=lambda source: source.evidence_id not in risk_ids):
-        boundary = r"(?<=[.?!])\s+|\s+(?=(?:합계\s*\((?!비율)|\d{1,2} (?:주식회사|㈜|\(주\))))"
+        boundary = r"(?<=[.?!])\s+(?!예정)|\s+(?=(?:합계\s*\((?!비율)|\d{1,2} (?:주식회사|㈜|\(주\))))"
         boundaries = list(re.finditer(boundary, item.quote))
         starts = [0, *(match.end() for match in boundaries)]
         ends = [*(match.start() for match in boundaries), len(item.quote)]
         spans = []
+        cut_before, cut_after = cut_ends(item)
         for begin, end in zip(starts, ends, strict=True):
             quote = item.quote[begin:end]
-            if not 12 <= len(quote) <= 500:
+            if not 12 <= len(quote) <= 500 or mentions_person(quote):
                 continue
+            if begin == 0 and cut_before or end == len(item.quote) and cut_after and quote[-1] not in ".?!":
+                continue  # half a sentence may have lost its condition
             source_start = item.original_start + begin if item.original_start is not None else None
             source_end = item.original_start + end if item.original_start is not None else None
             identity = (item.original_sha256, item.source_page, source_start, source_end)
@@ -351,10 +378,8 @@ def verified_selections(answer: dict | None, offered: Mapping[str, Evidence]) ->
         if not isinstance(eid, str) or not isinstance(quote, str) or len(quote.strip()) < 12 or eid in selected:
             continue
         for span in offered.values():
-            if span.evidence_id == eid and quote in span.quote:
-                start = span.original_start + span.quote.index(quote) if span.original_start is not None else None
-                selected[eid] = replace(span, quote=quote, original_start=start,
-                                        original_end=None if start is None else start + len(quote))
+            if span.evidence_id == eid and quote == span.quote:  # a shorter quote may have lost its condition
+                selected[eid] = span
                 break
     return selected, len(answer["claims"]) - len(selected)
 
@@ -383,8 +408,7 @@ def verified_claims(answer: dict | None, evidence: Mapping[str, Evidence]) -> li
             return []
         if eid not in evidence:
             return []
-        excerpt = evidence[eid].quote
-        if quote != excerpt and quote not in evidence_sentences(excerpt):
+        if quote != evidence[eid].quote:  # a shorter quote may have lost its condition
             return []
     return claims
 

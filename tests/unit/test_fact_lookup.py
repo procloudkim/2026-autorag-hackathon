@@ -2,7 +2,7 @@ from decimal import Decimal
 
 import pytest
 
-from riskgraph.application.fact_lookup import answer, as_of
+from riskgraph.application.fact_lookup import answer, as_of, pledged_total
 
 
 def stored(document_id, form, value, base_form=None):
@@ -185,3 +185,126 @@ def test_a_chooser_picks_one_item_from_a_wider_shortlist_and_may_decline():
     found = answer(catalog, facts, "가나", "채무보증금액은?", "2023-08-31", choose=second)
     assert offered == [("채무보증금액은?", 5)] and len(found) == 1 and looked[0]["item"] == found[0][0]["item_path"]
     assert answer(catalog, facts, "가나", "채무보증금액은?", "2023-08-31", choose=lambda question, candidates: None) == []
+
+
+FORM = "주식등의대량보유상황보고서(일반)"
+WHOLE = "나법인이 담보로 맡긴 가나 주식은 모두 몇 주인가요?"
+
+
+def pledge_report(document_id, day, shares, written, holder="주식회사 나법인", kinds=None):
+    """One holder's report as the store returns it: a contract table with its written total."""
+    cells = [dict(cell(document_id, 1, n, str(n), text, column), value_number=number)
+             for n, count in enumerate(shares, 1) for column, text, number in [
+                 ("주식등의 수", f"{count:,}", Decimal(count)), ("계약의 종류", (kinds or {}).get(n, "근질권설정"), None)]]
+    total = dict(cell(document_id, 1, len(shares) + 1, "합계(주식등의 수)", f"{written:,}"), value_number=Decimal(written))
+    return [dict(c, company="가나", corp_code="1", form=FORM, base_form=FORM, reporter=holder, published_at=day,
+                 source_url=f"https://example.org/{document_id}", current_cells=[*cells, total]) for c in [*cells, total]]
+
+
+def store(*reports):
+    """Both ports over the same rows, newest first, with the filters the SQL applies."""
+    rows = [row for report in reports for row in report]
+    keys = ("base_form", "item_path", "row_key", "column_name")
+
+    def catalog(company, day):
+        return [{key: row[key] for key in keys} for row in rows if row["published_at"] <= day]
+
+    def standing_facts(company, item, day, form, row_key, column):
+        return [row for row in rows if row["published_at"] <= day and row["item_path"] == item and row["base_form"] == form
+                and column in (None, row["column_name"])]
+
+    return catalog, standing_facts
+
+
+JULY, AUGUST = pledge_report("A", "2023-07-06", [800, 200], 1000), pledge_report("B", "2023-08-18", [800, 200, 50], 1050)
+
+
+def with_total(**changes):
+    """The July report with another written total."""
+    return [dict(row, **changes) if row["row_key"] is None else row for row in JULY]
+
+
+def test_the_pledged_total_comes_from_the_report_standing_on_the_day():
+    before, after = [pledged_total(*store(AUGUST, JULY), "가나", WHOLE, day, {"A", "B"}) for day in ("2023-08-17", "2023-08-18")]
+    assert before == {"status": "answered", "value": "1,000", "row_sum": "1,000", "contracts": 2, "decision": "supported",
+                      "holder": "주식회사 나법인", "document_id": "A", "title": FORM, "published_at": "2023-07-06",
+                      "source_url": "https://example.org/A"}
+    assert (after["document_id"], after["value"], after["contracts"], after["published_at"]) == ("B", "1,050", 3, "2023-08-18")
+
+
+def test_a_written_total_that_differs_from_its_rows_keeps_both_numbers():
+    found = pledged_total(*store(pledge_report("A", "2023-07-25", [800, 210], 1000)), "가나", WHOLE, "2023-08-21", {"A"})
+    assert (found["decision"], found["value"], found["row_sum"]) == ("qualified", "1,000", "1,010")
+
+
+def test_a_total_whose_rows_are_incomplete_is_shown_without_a_sum():
+    report = [row for row in pledge_report("A", "2023-07-25", [800, 200], 1000)]
+    for row in report:
+        row["current_cells"] = [c for c in row["current_cells"] if (c["row_no"], c["column_name"]) != (1, "주식등의 수")]
+    found = pledged_total(*store(report), "가나", WHOLE, "2023-08-21", {"A"})
+    assert (found["decision"], found["value"], found["row_sum"]) == ("qualified", "1,000", None)
+
+
+@pytest.mark.parametrize("reports,question,citable", [
+    ([JULY], WHOLE, {"B"}),
+    ([JULY, pledge_report("C", "2023-07-07", [5], 5, holder="다법인")], WHOLE, {"A", "C"}),
+    ([pledge_report("A", "2023-07-06", [800, 200], 1000, kinds={2: "주식매매계약"})], WHOLE, {"A"}),
+    ([pledge_report("A", "2023-07-06", [800, 200], 1000, holder=None)], WHOLE, {"A"}),
+    ([[dict(row, base_form="주식담보제공계약체결", reporter=None) for row in JULY]], WHOLE, {"A"}),
+    ([with_total(value_text="1,00", value_number=None)], WHOLE, {"A"}), ([with_total(value_text="-", value_number=None)], WHOLE, {"A"}),
+    ([with_total(scope_note="정정 전후를 구분할 수 없습니다.")], WHOLE, {"A"}),
+    ([[row for row in JULY if row["column_name"] != "계약의 종류"]], WHOLE, {"A"}),
+    ([JULY], "대구은행에 담보로 맡긴 가나 주식은 모두 몇 주인가요?", {"A"}),
+], ids=["cannot-cite", "two-holders", "not-a-pledge", "unknown-holder", "event-without-holder", "unreadable-total", "empty-total",
+        "doubtful-total", "no-contract-kind", "narrowed"])
+def test_a_total_that_is_not_certain_is_withheld(reports, question, citable):
+    assert pledged_total(*store(*reports), "가나", question, "2023-08-31", citable) == {"status": "undecided"}
+
+
+@pytest.mark.parametrize("reports", [
+    [], [AUGUST], [with_total(item_path="총합계(주식등의 수)")], [with_total(row_key="9")],
+], ids=["no-report", "published-later", "another-label", "one-row"])
+def test_a_company_without_a_stored_total_is_told_apart_from_an_unclear_question(reports):
+    assert pledged_total(*store(*reports), "가나", WHOLE, "2023-08-17", {"A", "B"}) == {"status": "not_stored"}
+
+
+def test_another_table_of_the_same_filing_is_not_counted():
+    other = [dict(row, table_no=2) for row in pledge_report("A", "2023-07-06", [5], 5, kinds={1: "주식매매계약"}) if row["row_key"]]
+    assert pledged_total(*store(JULY, other), "가나", WHOLE, "2023-08-31", {"A"})["contracts"] == 2
+
+
+def test_no_total_is_given_for_a_day_after_the_last_collected_report():
+    until, after = [pledged_total(*store(JULY), "가나", WHOLE, day, {"A"}) for day in ("2023-08-31", "2023-09-01")]
+    assert until["status"] == "answered" and after == {"status": "not_collected", "until": "2023-08-31"}
+    # Another date would not help these two, so they keep their own reason.
+    assert pledged_total(*store(), "가나", WHOLE, "2023-09-01", {"A"}) == {"status": "not_stored"}
+    assert pledged_total(*store(JULY), "가나", "대구은행에 맡긴 담보 주식은 모두 몇 주인가요?", "2023-09-01", {"A"}) == {"status": "undecided"}
+
+
+def test_the_largest_shareholder_is_the_holder_only_when_the_same_filing_says_so():
+    question = "최대주주가 담보로 맡긴 가나 주식은 모두 몇 주인가요?"
+    statuses = [pledged_total(*store(JULY), "가나", question, "2023-08-31", {"A"}, stated)["status"]
+                for stated in ({("A", "나법인")}, {("B", "나법인")}, {("A", "다법인")}, set())]
+    assert statuses == ["answered", "undecided", "undecided", "undecided"]
+
+
+def test_a_question_about_a_lien_needs_a_table_of_liens():
+    question = "근질권이 설정된 가나 주식은 모두 몇 주인가요?"
+    loans = pledge_report("A", "2023-07-06", [800, 200], 1000, kinds={1: "주식담보계약", 2: "주식담보계약"})
+    assert [pledged_total(*store(report), "가나", question, "2023-08-31", {"A"})["status"] for report in (JULY, loans)] == ["answered", "undecided"]
+
+
+def test_company_marks_in_the_question_do_not_hide_the_names():
+    question = "주식회사 나법인이 담보로 맡긴 ㈜가나 주식은 모두 몇 주인가요?"
+    assert pledged_total(*store(JULY), "가나", question, "2023-08-31", {"A"})["value"] == "1,000"
+
+
+def test_a_part_of_the_pledge_is_left_to_the_evidence_cards():
+    assert pledged_total(*store(JULY), "가나", "대구은행에 담보로 맡긴 가나 주식은 몇 주인가요?", "2023-08-31", {"A"}) is None
+
+
+def test_a_question_about_something_else_never_opens_the_store():
+    def closed(**_):
+        raise AssertionError("not asked")
+
+    assert pledged_total(closed, closed, "가나", "가나의 발행주식 총수는 몇 주인가요?", "2023-08-31", {"A"}) is None

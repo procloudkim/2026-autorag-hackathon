@@ -1,6 +1,6 @@
 import { downloadJson, shortId } from "../lib/format";
-import type { AnalysisCard, AskResponse, ModelCall } from "../types";
-import { StatusChip } from "./Chips";
+import type { AnalysisCard, AskResponse, ModelCall, PledgedTotal } from "../types";
+import { SourceLink, StatusChip } from "./Chips";
 import { EvidenceItem } from "./EvidencePanel";
 
 function ReceiptChip({ name, parts }: { name: string; parts: (string | null)[] }) {
@@ -51,7 +51,12 @@ function ReceiptStrip({ result }: { result: AskResponse }) {
       <button
         type="button"
         className="btn btn-small ml-auto"
-        onClick={() => downloadJson(`riskgraph-receipt-${shortId(executionId, 12) || "run"}.json`, receipt)}
+        onClick={() =>
+          downloadJson(`riskgraph-receipt-${shortId(executionId, 12) || "run"}.json`, {
+            ...receipt,
+            pledged_total: result.pledged_total ?? undefined,
+          })
+        }
       >
         증빙 JSON 저장
       </button>
@@ -160,6 +165,73 @@ function CardView({ card }: { card: AnalysisCard }) {
   );
 }
 
+const TOTAL_NOT_SHOWN = {
+  undecided:
+    '저장한 공시 표에서 이 질문에 맞는 합계를 하나로 정하지 못했습니다. 주로 질문에 규칙이 알아보지 못하는 말이 있을 때 이렇게 표시합니다. 계약 상대방이나 날짜 같은 조건을 빼고 "담보로 맡긴 주식은 모두 몇 주인가요?"라고 물으면 표 전체의 합계를 찾습니다.',
+  // shortcut: names the only four stored reports, change it when more are collected
+  not_stored:
+    "기준일까지 나온 공시 가운데 이 기업 주식의 담보 합계가 적힌 보고서를 저장하지 않았습니다. 담보로 맡긴 주식이 없다는 뜻은 아닙니다. 지금은 영풍제지와 대양금속 주식에 관한 보고서 네 건에서만 합계를 찾을 수 있습니다. 둘 중 하나를 고르고 기준일을 2023-08-31로 두면 합계를 볼 수 있습니다.",
+  not_connected:
+    "공시 표의 값을 저장한 데이터베이스가 연결되지 않아 합계를 확인하지 못했습니다. docs/workspace.md의 안내대로 연결하고 서버를 다시 켜면 합계를 볼 수 있습니다.",
+};
+
+function PledgedTotalPanel({ total, company, alone }: { total: PledgedTotal; company: string; alone: boolean }) {
+  if (total.status !== "answered") {
+    return (
+      <section className="rounded border border-line bg-canvas px-3 py-3">
+        <h3 className="text-base">담보 주식 합계</h3>
+        <p className="mt-1 text-sm text-ink-2">
+          {total.status === "not_collected"
+            ? `${total.until}까지 나온 대량보유 보고서만 저장했습니다. 그 뒤에 나온 보고서를 확인할 수 없어 합계를 답하지 않습니다. 기준일을 ${total.until}이나 그 이전으로 바꿔 다시 질문해 주세요.`
+            : TOTAL_NOT_SHOWN[total.status]}
+        </p>
+      </section>
+    );
+  }
+  const matches = total.decision === "supported";
+  const check = matches
+    ? `계약 ${total.contracts}건의 주식 수를 더한 값과 같습니다.`
+    : total.row_sum
+      ? `계약 ${total.contracts}건의 주식 수를 더하면 ${total.row_sum}주여서 적힌 합계와 다릅니다. 어느 숫자가 맞는지는 판단하지 않았습니다. 원문의 "보유주식등에 관한 계약" 표에서 확인해 주세요.`
+      : "표에서 확인하지 못한 행이 있어, 계약별 주식 수를 더한 값과 비교하지 않았습니다.";
+  return (
+    <section className="flex flex-col gap-2 rounded border border-line px-3 py-3">
+      <div className="flex flex-wrap items-center gap-2">
+        <h3 className="text-base">담보 주식 합계</h3>
+        <StatusChip kind={matches ? "fact" : "risk"}>
+          {matches ? "계약별 합과 일치" : total.row_sum ? "계약별 합과 다름" : "합산하지 못함"}
+        </StatusChip>
+      </div>
+      <p className="tnum text-2xl font-semibold">{total.value}주</p>
+      <p className="text-sm text-ink-2">
+        {`${total.holder}의 보고서에 적힌 ${company} 주식의 담보 합계입니다. ${check}`}
+      </p>
+      <p className="text-sm text-ink-2">
+        검색이나 AI 모델을 거치지 않고, 저장한 공시 표에서 읽은 값입니다. 다른 보고자가 신고한 담보나 이 보고서를 낸 뒤에
+        맺은 계약은 들어 있지 않습니다.
+        {alone && " 아래의 판단 유보는 이 합계에는 해당하지 않습니다."}
+      </p>
+      <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
+        <span>{total.title}</span>
+        <span className="tnum">공개일 {total.published_at}</span>
+        <SourceLink url={total.source_url} />
+      </p>
+    </section>
+  );
+}
+
+const OUTAGES = ["unavailable", "inconsistent_lineage"];
+
+function withheldNote(result: AskResponse): string {
+  if (result.withheld_reason) return result.withheld_reason;
+  if (OUTAGES.includes(result.summary?.autorag_status) || OUTAGES.includes(result.summary?.graph_status)) {
+    return "검색이나 그래프 조회 결과를 확인하지 못해 관계와 인용을 표시하지 않았습니다. 공시에 근거가 없다는 뜻은 아닙니다. 검색 서버(AutoRAG)와 그래프 DB(Neo4j)를 확인한 뒤 다시 질문해 주세요.";
+  }
+  return result.pledged_total?.status === "answered"
+    ? "기업 사이의 관계는 기준일까지 공개된 근거로 확인하지 못했습니다."
+    : "기준일까지 공개된 근거가 충분하지 않습니다.";
+}
+
 // 200 본문만 받습니다. 판단 유보는 표시 보류 응답이거나 카드 없이 경고만 있는 응답에서 보여요.
 export function AskResult({ result, question }: { result: AskResponse; question: string }) {
   const withheld = result.display === "withheld";
@@ -179,6 +251,9 @@ export function AskResult({ result, question }: { result: AskResponse; question:
       {!withheld && <ReceiptStrip result={result} />}
       <div className="flex flex-col gap-3 p-3">
         <p className="text-sm text-ink-2">질문: {question}</p>
+        {result.pledged_total && (
+          <PledgedTotalPanel total={result.pledged_total} company={result.company} alone={judgmentWithheld} />
+        )}
         {warnings.length > 0 && (
           <ul className="flex flex-col gap-1 rounded border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
             {warnings.map((warning, index) => (
@@ -189,7 +264,7 @@ export function AskResult({ result, question }: { result: AskResponse; question:
         {judgmentWithheld ? (
           <div className="rounded border border-line bg-canvas px-3 py-3">
             <h3 className="text-base">판단 유보</h3>
-            <p className="mt-1 text-sm text-ink-2">{result.withheld_reason ?? "기준일까지 공개된 근거가 충분하지 않습니다."}</p>
+            <p className="mt-1 text-sm text-ink-2">{withheldNote(result)}</p>
           </div>
         ) : cards.length === 0 ? (
           <p className="text-sm text-ink-2">응답에 표시할 경로 카드가 없습니다.</p>
