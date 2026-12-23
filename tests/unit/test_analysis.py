@@ -359,6 +359,45 @@ def test_a_sentence_cut_by_the_storage_slices_is_not_offered():
     assert (kept(900, full), kept(1800, f"{head} {whole} {tail}")) == ({whole}, {whole, tail})
 
 
+def two_slices(row, following="회사는 공시로 알린다."):
+    """A page whose table row runs from the first stored slice into the second one, 20 characters before the cut."""
+    opening = "가" * 855 + ". 계약은 다음과 같다. "
+    text = f"{opening}{row} {following}"
+    start, end = len(opening), len(opening) + len(row)
+    assert start < 890 < 900 < end
+    return {f"DART-1-e0-0123456789ab-{offset}": replace(
+        Ports().evidence()[0], evidence_id=f"DART-1-e0-0123456789ab-{offset}", quote=part.strip(), rows=(TableRow(start, end, True),),
+        original_start=offset + len(part) - len(part.lstrip()), original_end=offset + len(part.rstrip()), original_sha256="b" * 64)
+        for offset, part in ((0, text[:900]), (900, text[900:]))}, (start, end)
+
+
+@pytest.mark.parametrize("chosen", [(0,), (900,), (0, 900)])
+def test_a_table_row_cut_between_two_stored_slices_is_offered_whole_and_once(chosen):
+    row = "농협은행 2023.06.20부터 2023.09.20까지 5,000,000,000원 이자율 6.50"
+    stored, place = two_slices(row)
+    evidence = [stored[f"DART-1-e0-0123456789ab-{offset}"] for offset in chosen]
+    offered = [span for span in offered_segments(evidence, "농협은행 이자율은?", set(), stored).values() if "6.50" in span.quote]
+    assert [(span.evidence_id, row in span.quote) for span in offered] == [(evidence[0].evidence_id, True)]
+    assert offered[0].original_start <= place[0] and offered[0].original_end >= place[1]
+    assert len(offered[0].quote) == offered[0].original_end - offered[0].original_start
+    alone = offered_segments(evidence[:1], "농협은행 이자율은?", set()).values()  # the other slice is not eligible or not intact
+    assert not any("농협은행" in span.quote or "6.50" in span.quote for span in alone)
+
+
+def test_a_cut_row_that_tells_of_a_person_stays_out_although_each_half_looks_harmless():
+    stored, _ = two_slices("3 홍길동 임원 서울시 어느 구 생년월일 800101 의결권있는 주식 50주")
+    assert not any("홍길동" in span.quote or "800101" in span.quote for span in offered_segments(list(stored.values()), "주식은?", set(), stored).values())
+
+
+def test_a_sentence_cut_between_two_stored_slices_is_offered_whole():
+    text = "가" * 860 + ". 평가 결과가 부정적일 경우에는 만기보장수익률을 연복리 6.0%로 올린다. 회사는 이를 알린다."
+    parts = ((0, text[:900].strip()), (900, text[900:].strip()))
+    stored = {f"DART-1-e0-0123456789ab-{offset}": replace(Ports().evidence()[0], evidence_id=f"DART-1-e0-0123456789ab-{offset}", quote=part,
+                                                       original_start=text.index(part), original_end=text.index(part) + len(part)) for offset, part in parts}
+    first, _ = stored.values()
+    assert [span.quote for span in offered_segments([first], "만기보장수익률은?", set(), stored).values()] == ["평가 결과가 부정적일 경우에는 만기보장수익률을 연복리 6.0%로 올린다."]
+
+
 def laid_out(*parts, start=0, may_quote=True):
     """Page text and its table rows as the adapter reads them: a plain string is running text, a list is one row.
     The second item of a list holds the column names that stand above the row, the third the number of its table."""

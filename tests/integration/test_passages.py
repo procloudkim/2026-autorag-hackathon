@@ -34,7 +34,7 @@ def test_passages_keep_the_evidence_that_the_search_found():
             needs, evidence = questions[key]["gold"], [library[evidence_id] for evidence_id in ranked[:10]]
             if complete(needs, evidence):
                 found.add((row["arm"], key))
-            if complete(needs, offered_segments(evidence, questions[key]["question"], set()).values()):
+            if complete(needs, offered_segments(evidence, questions[key]["question"], set(), library).values()):
                 kept.add((row["arm"], key))
     # Cutting tables at sentence ends kept 27 of the 63. Sending whole stored spans in search order lost these three.
     assert len(found) == 63 and len(kept) >= 58, sorted(found - kept)

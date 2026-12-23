@@ -177,7 +177,7 @@ class Analysis:
 
         def closest(evidence) -> list[dict]:
             """What the ranking alone finds. It needs no server and no model, so an outage does not take it away."""
-            return quotes(list(offered_segments(evidence, question, set()).values())[:CLOSEST])
+            return quotes(list(offered_segments(evidence, question, set(), allowed).values())[:CLOSEST])
 
         started_at, started = utc_now(), monotonic()
         try:
@@ -256,7 +256,7 @@ class Analysis:
             })
 
         used.update((item.evidence_id, item) for item in found)
-        offered = offered_segments(list(used.values()), question, relation_ids)
+        offered = offered_segments(list(used.values()), question, relation_ids, allowed)
         if not offered:
             coverage["openai"]["status"] = "no_eligible_excerpts"
             coverage["qwen"]["status"] = "not_run_no_verified_selection"
@@ -338,6 +338,7 @@ def conditional_details(evidence: list[Evidence]) -> dict:
 
 
 SLICE = 900  # db/scripts/filing_catalog.py stores a DART section in slices of this length
+SLICED = re.compile(r"(.+-e\d+-[0-9a-f]{12}-)(\d+)$")  # the id of such a slice ends with its offset
 JOINED = 320  # the answer screen shows a selected passage of up to this length
 LONGEST = 500  # a longer row is taken sentence by sentence
 SENT_AT_MOST = 2400
@@ -350,28 +351,40 @@ UNFINISHED = re.compile(rf"(?:^|[^\w.])(?:\d{{1,2}}|\d{{4}}|[{NUMBERING}])\.$") 
 
 
 def cut_ends(item: Evidence) -> tuple[bool, bool]:
-    """Whether the section goes on before and after a stored slice, whose id ends with its offset."""
-    offset = re.search(r"-e\d+-[0-9a-f]{12}-(\d+)$", item.evidence_id)
-    if not offset:
+    """Whether the section goes on before and after a stored slice."""
+    sliced = SLICED.match(item.evidence_id)
+    if not sliced:
         return False, False
-    return offset[1] != "0", (item.original_end or 0) >= int(offset[1]) + SLICE - 1  # a space at the cut is not stored
+    return sliced[2] != "0", (item.original_end or 0) >= int(sliced[2]) + SLICE - 1  # a space at the cut is not stored
 
 
-def passages(item: Evidence, taken: set[tuple[int, int]]) -> list[tuple[int, int]]:
-    """Where a stored span can be quoted: whole table rows joined with their neighbours, and whole sentences elsewhere.
+def with_neighbours(item: Evidence, stored: Mapping[str, Evidence]) -> tuple[str, int]:
+    """The text of a stored slice between the slices before and after it, and the place on the page where that begins."""
+    sliced = SLICED.match(item.evidence_id)
+    before, after = (stored.get(f"{sliced[1]}{int(sliced[2]) + step}") if sliced else None for step in (-SLICE, SLICE))
+    text, base = "", (before or item).original_start or 0
+    for part in filter(None, (before, item, after)):
+        text += " " * ((part.original_start or 0) - base - len(text)) + part.quote
+    return text, base
+
+
+def passages(item: Evidence, taken: set[tuple[int, int]], stored: Mapping[str, Evidence]) -> list[tuple[int, str]]:
+    """What can be quoted from a stored span, and where it stands on the page: whole table rows joined with their
+    neighbours, and whole sentences elsewhere. One that is cut between two slices is completed from the other in `stored`.
 
     `taken` holds the rows and sentences of this page already offered from another span; new ones are added to it."""
-    base, size = item.original_start or 0, len(item.quote)
+    text, base = with_neighbours(item, stored)
+    size, own_start = len(text), (item.original_start or 0) - base
     cut_before, cut_after = cut_ends(item)
     units = []  # (begin, end, the table it is a row of)
 
     def sentences(begin: int, end: int):
-        part = item.quote[begin:max(begin, end)]
+        part = text[begin:max(begin, end)]
         gaps = [gap.span() for gap in SENTENCE_END.finditer(part) if not UNFINISHED.search(part, max(0, gap.start() - 6), gap.start())]
         edges = [0, *chain.from_iterable(gaps), len(part)]
         for first, last in zip(edges[::2], edges[1::2], strict=True):
             first, last = begin + first, begin + last
-            if first == 0 and cut_before or last == size and cut_after and not re.search(r"(?<!\d)[.?!]$", item.quote):
+            if first == 0 and cut_before or last == size and cut_after and not re.search(r"(?<!\d)[.?!]$", text):
                 continue  # half a sentence may have lost its condition, and 19. may be the start of 19.03
             units.append((first, last, None))
 
@@ -390,13 +403,15 @@ def passages(item: Evidence, taken: set[tuple[int, int]]) -> list[tuple[int, int
 
     kept = []
     for begin, end, table in units:
-        if begin < end and (base + begin, base + end) not in taken and not mentions_person(item.quote[begin:end]):
+        if not (begin < own_start + len(item.quote) and own_start < end):
+            continue  # it stands in the other slice alone
+        if begin < end and (base + begin, base + end) not in taken and not mentions_person(text[begin:end]):
             taken.add((base + begin, base + end))
             kept.append((begin, end, table))
     # A header first joins the rows below it, so that it does not end up behind the last rows of the table above.
     kept = joined(kept, lambda before, table: table is not None and before in (None, table))
     kept = joined(kept, lambda before, table: before is not None or table is not None)
-    return [(begin, end) for begin, end, _ in kept if 12 <= end - begin <= LONGEST]
+    return [(base + begin, text[begin:end]) for begin, end, _ in kept if 12 <= end - begin <= LONGEST]
 
 
 def joined(parts: list[tuple], belong) -> list[tuple]:
@@ -416,19 +431,22 @@ def letter_pairs(text: str) -> set[str]:
     return {text[i:i + 2] for i in range(len(text) - 1)}
 
 
-def offered_segments(evidence: list[Evidence], question: str, relation_ids: set[str]) -> dict[str, Evidence]:
+def offered_segments(evidence: list[Evidence], question: str, relation_ids: set[str],
+                     stored: Mapping[str, Evidence] = {}) -> dict[str, Evidence]:
     """The passages a model may choose from, the most relevant first, up to SENT_AT_MOST characters.
 
-    Those from `relation_ids`, the evidence of a graph relation, get their place before the others."""
+    Those from `relation_ids`, the evidence of a graph relation, get their place before the others. `stored` is all the
+    evidence that may be used, where a row cut between two slices finds its other half."""
     asked = set().union(*map(letter_pairs, re.findall(r"\w+", question)))
     taken = defaultdict(set)
     spans, shared = [], {}
     for item in sorted(evidence, key=lambda source: source.evidence_id not in relation_ids):
         placed, base = item.original_start is not None, item.original_start or 0
         seen_before = taken[item.original_sha256, item.source_page] if item.original_sha256 and placed else set()
-        for begin, end in passages(item, seen_before):
-            span = replace(item, quote=item.quote[begin:end], segment_id=f"{item.evidence_id}:{begin}:{end}",
-                           original_start=base + begin if placed else None, original_end=base + end if placed else None)
+        for start, text in passages(item, seen_before, stored):
+            end = start + len(text)
+            span = replace(item, quote=text, segment_id=f"{item.evidence_id}:{start - base}:{end - base}",
+                           original_start=start if placed else None, original_end=end if placed else None)
             spans.append(span)
             shared[span.segment_id] = letter_pairs(" ".join((item.title, *span.names_above(), span.quote))) & asked
     passages_with = Counter(chain.from_iterable(shared.values()))

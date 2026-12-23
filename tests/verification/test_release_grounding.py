@@ -200,6 +200,25 @@ def test_etl_span_requires_exact_offsets_and_cutoff():
         assert_etl_span(selection, source)
 
 
+def test_a_quote_may_run_into_the_next_stored_slice_only_with_the_text_stored_there():
+    def stored(start, quote, sha="a" * 64):
+        return SimpleNamespace(published_at=CUTOFF, original_sha256=sha, source_page=0, original_start=start, original_end=start + len(quote), quote=quote)
+
+    first, second = stored(0, "계약 상대방은 농협은행이고 이자율은"), stored(20, "연 6.50%입니다. 끝")
+    whole = "농협은행이고 이자율은 연 6.50%입니다."
+    start = first.quote.index("농협")
+    selection = {"source_sha256": "a" * 64, "source_span": [start, start + len(whole)], "quote": whole}
+    assert first.original_end + 1 == second.original_start  # the space at the cut is not stored
+    assert_etl_span(selection, first, [first, second])
+    for stored_text, mutation in (
+        ([first], {}), ([first, stored(20, "연 9.50%입니다. 끝")], {}), ([first, stored(20, second.quote, "b" * 64)], {}),
+        ([first, stored(30, second.quote)], {}),  # text is missing between the two
+        ([first, second], {"quote": whole.replace("6.50", "9.50")}), ([first, second], {"source_span": [20, 30], "quote": second.quote[:10]}),
+    ):
+        with pytest.raises(AssertionError):
+            assert_etl_span(selection | mutation, first, stored_text)
+
+
 @pytest.mark.skipif(os.getenv("RISKGRAPH_GROUNDING_LIVE") != "1", reason="opt-in product API call")
 def test_live_analyze_openai_to_qwen():
     originals = source_ranges()

@@ -1,0 +1,1017 @@
+{
+ "snapshot": "3e82bb99f9cb3b5a57f3591c446d08801bca58638f09e1532559c5180ab0cbac",
+ "questions": 126,
+ "found": 106,
+ "sent": 117,
+ "failed": [],
+ "rows": [
+  {
+   "id": "7-000",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2393
+  },
+  {
+   "id": "7-001",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2400
+  },
+  {
+   "id": "7-002",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2397
+  },
+  {
+   "id": "7-003",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2392
+  },
+  {
+   "id": "7-004",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2393
+  },
+  {
+   "id": "7-005",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2394
+  },
+  {
+   "id": "7-006",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2393
+  },
+  {
+   "id": "7-007",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2398
+  },
+  {
+   "id": "7-008",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2388
+  },
+  {
+   "id": "7-009",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2382
+  },
+  {
+   "id": "7-010",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2383
+  },
+  {
+   "id": "7-011",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2393
+  },
+  {
+   "id": "7-012",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2383
+  },
+  {
+   "id": "7-013",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2395
+  },
+  {
+   "id": "7-014",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2385
+  },
+  {
+   "id": "7-015",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2393
+  },
+  {
+   "id": "7-016",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2392
+  },
+  {
+   "id": "7-017",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2395
+  },
+  {
+   "id": "7-018",
+   "search": "ok",
+   "graph": "ok",
+   "found": false,
+   "sent": true,
+   "characters": 2392
+  },
+  {
+   "id": "7-019",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2396
+  },
+  {
+   "id": "7-020",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2397
+  },
+  {
+   "id": "7-021",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2400
+  },
+  {
+   "id": "7-022",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2395
+  },
+  {
+   "id": "7-023",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2394
+  },
+  {
+   "id": "7-024",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2387
+  },
+  {
+   "id": "7-025",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2391
+  },
+  {
+   "id": "7-026",
+   "search": "ok",
+   "graph": "ok",
+   "found": false,
+   "sent": true,
+   "characters": 2400
+  },
+  {
+   "id": "7-027",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2385
+  },
+  {
+   "id": "7-028",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2400
+  },
+  {
+   "id": "7-029",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2400
+  },
+  {
+   "id": "7-030",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2400
+  },
+  {
+   "id": "7-031",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2378
+  },
+  {
+   "id": "7-032",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2396
+  },
+  {
+   "id": "7-033",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2400
+  },
+  {
+   "id": "7-034",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2398
+  },
+  {
+   "id": "7-035",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2384
+  },
+  {
+   "id": "7-036",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2397
+  },
+  {
+   "id": "7-037",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2400
+  },
+  {
+   "id": "7-038",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2392
+  },
+  {
+   "id": "7-039",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2392
+  },
+  {
+   "id": "7-040",
+   "search": "ok",
+   "graph": "ok",
+   "found": false,
+   "sent": true,
+   "characters": 2343
+  },
+  {
+   "id": "7-041",
+   "search": "ok",
+   "graph": "ok",
+   "found": false,
+   "sent": true,
+   "characters": 2343
+  },
+  {
+   "id": "7-042",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2375
+  },
+  {
+   "id": "7-043",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2392
+  },
+  {
+   "id": "7-044",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2372
+  },
+  {
+   "id": "7-045",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2391
+  },
+  {
+   "id": "7-046",
+   "search": "ok",
+   "graph": "ok",
+   "found": false,
+   "sent": true,
+   "characters": 2343
+  },
+  {
+   "id": "7-047",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2394
+  },
+  {
+   "id": "7-048",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2186
+  },
+  {
+   "id": "7-049",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2365
+  },
+  {
+   "id": "7-050",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2369
+  },
+  {
+   "id": "7-051",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2396
+  },
+  {
+   "id": "7-052",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2399
+  },
+  {
+   "id": "7-053",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2389
+  },
+  {
+   "id": "7-054",
+   "search": "ok",
+   "graph": "ok",
+   "found": false,
+   "sent": false,
+   "characters": 2394
+  },
+  {
+   "id": "7-055",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2400
+  },
+  {
+   "id": "7-056",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2399
+  },
+  {
+   "id": "7-057",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2400
+  },
+  {
+   "id": "7-058",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2386
+  },
+  {
+   "id": "7-059",
+   "search": "ok",
+   "graph": "ok",
+   "found": false,
+   "sent": true,
+   "characters": 2395
+  },
+  {
+   "id": "7-060",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2383
+  },
+  {
+   "id": "7-061",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2392
+  },
+  {
+   "id": "7-062",
+   "search": "ok",
+   "graph": "ok",
+   "found": false,
+   "sent": false,
+   "characters": 2391
+  },
+  {
+   "id": "7-063",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2364
+  },
+  {
+   "id": "7-064",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2383
+  },
+  {
+   "id": "7-065",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2361
+  },
+  {
+   "id": "7-066",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2396
+  },
+  {
+   "id": "7-067",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2371
+  },
+  {
+   "id": "7-068",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": false,
+   "characters": 2388
+  },
+  {
+   "id": "7-069",
+   "search": "ok",
+   "graph": "ok",
+   "found": false,
+   "sent": false,
+   "characters": 2393
+  },
+  {
+   "id": "7-070",
+   "search": "ok",
+   "graph": "ok",
+   "found": false,
+   "sent": false,
+   "characters": 2371
+  },
+  {
+   "id": "7-071",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2374
+  },
+  {
+   "id": "7-072",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2396
+  },
+  {
+   "id": "7-073",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2389
+  },
+  {
+   "id": "7-074",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2374
+  },
+  {
+   "id": "7-075",
+   "search": "ok",
+   "graph": "ok",
+   "found": false,
+   "sent": false,
+   "characters": 2364
+  },
+  {
+   "id": "7-076",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2336
+  },
+  {
+   "id": "7-077",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2385
+  },
+  {
+   "id": "7-078",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2336
+  },
+  {
+   "id": "7-079",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2381
+  },
+  {
+   "id": "7-080",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2366
+  },
+  {
+   "id": "7-081",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2377
+  },
+  {
+   "id": "7-082",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2366
+  },
+  {
+   "id": "7-083",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2386
+  },
+  {
+   "id": "7-084",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2366
+  },
+  {
+   "id": "7-085",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2391
+  },
+  {
+   "id": "7-086",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2399
+  },
+  {
+   "id": "7-087",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2382
+  },
+  {
+   "id": "7-088",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2380
+  },
+  {
+   "id": "7-089",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2382
+  },
+  {
+   "id": "7-090",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2379
+  },
+  {
+   "id": "7-091",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2388
+  },
+  {
+   "id": "7-092",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2387
+  },
+  {
+   "id": "7-093",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2392
+  },
+  {
+   "id": "7-094",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2387
+  },
+  {
+   "id": "7-095",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2384
+  },
+  {
+   "id": "7-096",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2370
+  },
+  {
+   "id": "7-097",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2397
+  },
+  {
+   "id": "7-098",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2339
+  },
+  {
+   "id": "7-099",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2379
+  },
+  {
+   "id": "7-100",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2389
+  },
+  {
+   "id": "7-101",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2390
+  },
+  {
+   "id": "7-102",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2386
+  },
+  {
+   "id": "7-103",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2381
+  },
+  {
+   "id": "7-104",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2383
+  },
+  {
+   "id": "7-105",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2386
+  },
+  {
+   "id": "7-106",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2383
+  },
+  {
+   "id": "7-107",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2383
+  },
+  {
+   "id": "7-108",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2395
+  },
+  {
+   "id": "7-109",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2386
+  },
+  {
+   "id": "7-110",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2397
+  },
+  {
+   "id": "7-111",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2395
+  },
+  {
+   "id": "7-112",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2395
+  },
+  {
+   "id": "7-113",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2395
+  },
+  {
+   "id": "7-114",
+   "search": "ok",
+   "graph": "ok",
+   "found": false,
+   "sent": true,
+   "characters": 2371
+  },
+  {
+   "id": "7-115",
+   "search": "ok",
+   "graph": "ok",
+   "found": false,
+   "sent": false,
+   "characters": 2392
+  },
+  {
+   "id": "7-116",
+   "search": "ok",
+   "graph": "ok",
+   "found": false,
+   "sent": true,
+   "characters": 2371
+  },
+  {
+   "id": "7-117",
+   "search": "ok",
+   "graph": "ok",
+   "found": false,
+   "sent": false,
+   "characters": 2389
+  },
+  {
+   "id": "7-118",
+   "search": "ok",
+   "graph": "ok",
+   "found": false,
+   "sent": true,
+   "characters": 2372
+  },
+  {
+   "id": "7-119",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2390
+  },
+  {
+   "id": "7-120",
+   "search": "ok",
+   "graph": "ok",
+   "found": false,
+   "sent": true,
+   "characters": 2372
+  },
+  {
+   "id": "7-121",
+   "search": "ok",
+   "graph": "ok",
+   "found": false,
+   "sent": false,
+   "characters": 2383
+  },
+  {
+   "id": "7-122",
+   "search": "ok",
+   "graph": "ok",
+   "found": false,
+   "sent": true,
+   "characters": 2371
+  },
+  {
+   "id": "7-123",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2397
+  },
+  {
+   "id": "7-124",
+   "search": "ok",
+   "graph": "ok",
+   "found": false,
+   "sent": true,
+   "characters": 2373
+  },
+  {
+   "id": "7-125",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2382
+  }
+ ]
+}
