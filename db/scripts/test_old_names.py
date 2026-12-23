@@ -90,6 +90,25 @@ def test_the_name_of_the_day_is_in_the_heading_or_in_the_first_line_of_the_excha
     assert old_names.name_of_the_day(zipped("<html><body>기업지배구조보고서 신고서</body></html>")) == ""
 
 
+def test_a_report_to_dart_is_read_on_its_cover_because_its_tag_may_hold_a_name_already_given_up():
+    cover = "<html><body><company-name>옛이름</company-name>주 요 사 항 보 고 서 금융위원회 귀중 2021년 07월 15일 회 사 명 : 주식회사 새이름 대 표 이 사 : 홍길동</body></html>"
+    assert old_names.name_of_the_day(zipped(cover)) == "새이름"
+    named = lambda tag, written: old_names.name_of_the_day(zipped(cover.replace("옛이름", tag).replace("주식회사 새이름", written)))  # noqa: E731
+    assert named("옛이름", "&cr 새 이름㈜ (구 옛이름(주))") == "새 이름"
+    assert named("엘지상사", "(주)LG상사") == named("LG상사", "주식회사 엘지상사") == "엘지상사"  # of two spellings the full one
+
+
+def test_the_later_reports_to_dart_are_asked_for_apart_from_the_later_exchange_filings(monkeypatch):
+    asked = []
+    monkeypatch.setattr(old_names, "listed", lambda name, **question: asked.append((name, question)) or ([], 1))
+    for board in (old_names.MAIN_BOARD, old_names.DART):
+        old_names.later_filings("00100001", date(2026, 12, 22), board)
+    (exchange, about_exchange), (dart, about_dart) = asked
+    assert exchange != dart  # each answer is saved under its own name
+    assert about_exchange["pblntf_detail_ty"] == "I001" and "pblntf_ty" not in about_exchange
+    assert about_dart["pblntf_ty"] == "B" and "pblntf_detail_ty" not in about_dart
+
+
 def test_the_board_is_read_from_the_receipt_number_and_a_filing_about_a_subsidiary_is_left_out():
     rows = [{"receipt_no": receipt, "title": title} for receipt, title in (
         ("20200527800001", "주주총회소집결의"), ("20200527900001", "주주총회소집결의"), ("20200527000001", "주요사항보고서(유상증자결정)"),

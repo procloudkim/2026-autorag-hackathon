@@ -9,7 +9,7 @@ export const option = (company) => `${company.name} (${company.stock_code})`;
 
 const formers = (company) => company.old ?? [];  // [name, last day], the latest first; a company that kept its name has no such field
 
-const key = (name) => name.replace(/\s/g, "").toUpperCase();  // 포스코 ICT is also typed 포스코ict
+const key = (name) => name.replace(/\s/g, "").replace(/\(주\)|㈜|주식회사/g, "").toUpperCase();  // 포스코 ICT is also typed 포스코ict, or copied as (주)포스코 ICT
 
 // How a query finds a company: 0 the name it has now, 1 a former name, 2 a part of its name, 3 a part of a former name, -1 not at all.
 function closeness(company, query) {
@@ -19,7 +19,7 @@ function closeness(company, query) {
 
 export function search(companies, query) {
   const wanted = query.trim();
-  if (!wanted) return [];
+  if (!key(wanted)) return [];
   const exact = companies.filter((company) => option(company) === wanted || company.stock_code === wanted);
   if (exact.length) return exact;
   const found = companies.map((company) => [closeness(company, wanted), company]).filter(([rank]) => rank >= 0).sort(([a], [b]) => a - b);

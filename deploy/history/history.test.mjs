@@ -63,6 +63,13 @@ test("a name is found however its spaces and capital letters are typed", () => {
   assert.deepEqual(search([renewed, spaced], "  "), []);
 });
 
+test("a name copied from a filing with its legal form finds the company, and the form alone finds none", () => {
+  const renewed = { name: "포스코DX", stock_code: "022100", old: [["포스코 ICT", "2023-03-20"]] };
+  for (const query of ["(주)포스코 ICT", "포스코ICT㈜", "주식회사 포스코ICT", "( 주 ) 포스코DX"]) assert.deepEqual(search([...companies, renewed], query), [renewed]);
+  assert.deepEqual(formerName(renewed, "(주)포스코ICT"), ["포스코 ICT", "2023-03-20"]);
+  for (const query of ["(주)", "주식회사"]) assert.deepEqual(search([...companies, renewed], query), []);
+});
+
 test("whole names come before parts and present names before former ones, twenty in all", () => {
   const many = Array.from({ length: 25 }, (_, index) => ({ name: `가 KMH 지점 ${index}`, stock_code: `1${index}` }));
   const now = { name: "KX", stock_code: "122450", old: [["KMH", "2022-06-27"], ["케이엠에이치", "2022-06-27"]] };

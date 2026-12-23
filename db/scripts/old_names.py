@@ -6,7 +6,8 @@ OpenDART's list gives today's name even for an old filing, so a former name has 
 KONEX the company announces a new name in a 상호변경안내 and the exchange a new short name in a 기타시장안내. The main board has no such
 form: there the name in the heading of the company's exchange filings is followed until it changes. A company that has left KOSDAQ
 announces nothing, so its last filing there is read as well, and the list then gives it its full name, so that the short name it was
-traded under counts as a former one. Every answer is kept in .scratch/old-names and only what is missing is asked for.
+traded under counts as a former one. A company that filed nothing on an exchange since 2019 is followed on the covers of its reports
+to DART. Every answer is kept in .scratch/old-names and only what is missing is asked for.
 """
 
 import argparse
@@ -42,6 +43,7 @@ HISTORIES = ROOT / "deploy/history/data.json"
 WORK = ROOT / ".scratch/old-names"
 NOTICE, SHORT_NAME_NOTICE = "상호변경안내", "기타시장안내(약명및영문명)"
 EXCHANGE_FILINGS, MARKET_NOTICES = "I001", "I003"  # 수시공시, what a company tells the exchange, and 시장조치/안내, what the exchange tells
+REPORTS = "B"  # 주요사항보고, what a company reports to DART
 MAIN_BOARD, KOSDAQ, DART = "8", "9", "0"  # how the receipt number goes on after the day, by who took the filing in
 LISTED_FROM = date(2024, 1, 1)  # the saved listings end the day before
 NO_SUCH_FILE = "014"  # OpenDART's status for a filing it lists but does not hand out
@@ -49,6 +51,8 @@ LETTERS = dict(zip("ABCDEFGHIJKLMNOPQRSTUVWXYZ&", "에이 비 씨 디 이 에프
 WRITTEN_OUT = re.compile("|".join(name for name in LETTERS.values() if len(name) > 1)  # a guess: a name that only sounds so costs one reading
                          + f"|^[{''.join(name for name in LETTERS.values() if len(name) == 1)}]{{2}}")
 NO_HEADING = re.compile("시장안내|거래정지|종목|상장폐지")  # the exchange's own notices that name a company in full, if at all
+ON_THE_COVER = re.compile(r"귀중\s.{0,60}?회\s*사\s*명\s*:\s*(.{1,60}?)\s*대\s*표\s*이\s*사")
+NO_NAME = re.compile(r"&cr;?|\(\s*구\s[^)]*\)")  # a line break of DART's editor, and a former name added in brackets
 LEGAL_FORM = re.compile(r"\(\s*주\s*\)|㈜|주식\s*회사")
 # Names no rule below finds, because the company gave no notice of the change: read by hand in the filing given.
 READ_BY_HAND = {"018290": [("브이티지엠피", "2023-05-30", "20230530900590")],
@@ -72,8 +76,13 @@ def table_lines(archive: bytes) -> list[list[str]]:
 
 
 def name_of_the_day(archive: bytes) -> str:
-    """The company's name as one filing writes it: in the heading, or in the first line where the exchange's own notices have no heading."""
-    return cleaned(bench_corpus.body_text(archive)[1] or next((line[1] for line in table_lines(archive) if line[0] == "1.대상종목"), ""))
+    """The company's name as one filing writes it: on the cover of a report to DART, whose tag may still hold a name already given up,
+    in the heading of an exchange filing, or in the first line where the exchange's own notices have no heading."""
+    text, heading = bench_corpus.body_text(archive)
+    named = cleaned(heading or next((line[1] for line in table_lines(archive) if line[0] == "1.대상종목"), ""))
+    cover = ON_THE_COVER.search(text)
+    written = cleaned(NO_NAME.sub(" ", cleaned(cover[1]))) if cover else ""
+    return written if written and name_key(named) != spelled(written) else named  # of two spellings of one name the full one
 
 
 def notice(row: dict, archive: bytes) -> dict | None:
@@ -237,12 +246,13 @@ def later_notices(through: date) -> list[dict]:
     return found
 
 
-def later_filings(corp_code: str, through: date) -> list[dict]:
-    """One company's exchange filings after the saved listings."""
+def later_filings(corp_code: str, through: date, board: str) -> list[dict]:
+    """One company's exchange filings, or its reports to DART, after the saved listings."""
+    kind, mark = ({"pblntf_ty": REPORTS}, REPORTS) if board == DART else ({"pblntf_detail_ty": EXCHANGE_FILINGS}, "")
     found, number, pages = [], 1, 1
     while number <= pages:
-        rows, pages = listed(f"{corp_code}_{through}-{number}", corp_code=corp_code, bgn_de=f"{LISTED_FROM:%Y%m%d}", end_de=f"{through:%Y%m%d}",
-                             pblntf_detail_ty=EXCHANGE_FILINGS, page_no=str(number))
+        rows, pages = listed(f"{corp_code}_{through}-{mark}{number}", corp_code=corp_code, bgn_de=f"{LISTED_FROM:%Y%m%d}", end_de=f"{through:%Y%m%d}",
+                             **kind, page_no=str(number))
         found, number = found + rows, number + 1
     return found
 
@@ -332,14 +342,16 @@ def main():
             filed[row["stock_code"], board].append(row)
     for code, company in companies.items():
         (corp_code, current), board = today[code], MAIN_BOARD if company["market"] == "Y" or filed[code, MAIN_BOARD] else KOSDAQ
+        if company["market"] == "E" and not filed[code, board]:
+            board = DART
         filings = filed[code, board]
-        if board == KOSDAQ:  # there the notices tell every change but the last one of a company that has left
+        if board != MAIN_BOARD:  # the notices of KOSDAQ and KONEX tell every change but the last one of a company that has left
             if not filings or company["market"] != "E" or not took_its_name_unannounced(current, notices[code]):
                 continue
-            filings = filings[-1:]
+            filings = filings[-1:] if board == KOSDAQ else filings
         if all(spelled(name_in(end)) != spelled(current) for end in filings[:1] + filings[-1:]):  # renamed, or listed, after the saved listings
-            filings = sorted(filings + own_filings(later_filings(corp_code, args.through), board), key=lambda row: row["receipt_no"])
-            filings = filings if board == MAIN_BOARD else filings[-1:]
+            filings = sorted(filings + own_filings(later_filings(corp_code, args.through, board), board), key=lambda row: row["receipt_no"])
+            filings = filings[-1:] if board == KOSDAQ else filings
         reports = [row for row in filed[code, DART] if base_form(row["title"]).startswith("주요사항보고서")]
         names[code] += followed(filings, reports, current, company["market"] == "E", name_in, is_saved)
 
@@ -351,7 +363,7 @@ def main():
         (corp_code, current), since = today[code], max((day for _, day, _ in names[code]), default="")
         filings = [row for row in filed[code, MAIN_BOARD] or filed[code, KOSDAQ] if row["published_at"] > since]
         names[code] += last_traded_as(sorted(filings, key=lambda row: row["receipt_no"]), current, name_in, is_saved,
-                                      functools.partial(later_filings, corp_code, args.through))
+                                      functools.partial(later_filings, corp_code, args.through, MAIN_BOARD))
 
     seed = {code: with_former_names({"name": today[code][1]}, names[code]).get("old") for code in sorted(companies)}
     lines = [f"{json.dumps(code)}: {json.dumps(old, ensure_ascii=False)}" for code, old in seed.items() if old]

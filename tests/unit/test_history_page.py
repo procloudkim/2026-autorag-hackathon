@@ -9,7 +9,7 @@ PAGE = ROOT / "deploy/history"
 WRITTEN = [PAGE / name for name in ("index.html", "app.js", "history.mjs", "comparison.svg")]
 MAIN_RUN = ROOT / "docs/benchmark/runs/20261211T100906Z-case-compare.json"
 # Words only the makers use, the two punctuation marks the house style leaves out, and a second word for 기업.
-NOT_FOR_READERS = re.compile(r"크기 값|제목 규칙|대응 묶음|보정 후 유의|—|·|ㆍ| 및 |(?<![자열])회사")
+NOT_FOR_READERS = re.compile(r"크기 값|제목 규칙|대응 묶음|보정 후 유의|—|·|ㆍ| 및 |(?<![자열])(?<!주식)회사")
 
 
 def test_the_page_and_its_figure_use_no_house_jargon():
