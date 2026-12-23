@@ -23,18 +23,22 @@ STATE = Path.home() / ".local/state/riskgraph-publisher"
 RELEASES = Path.home() / ".local/share/riskgraph/releases"
 OPS = Path.home() / "autorag-hackathon-output/2026-12-10"
 WORKFLOW = ".github/workflows/riskgraph.yml"
-DEADLINE = dt.datetime.fromisoformat("2026-12-10T17:40:00+09:00")
+PAGES_WORKFLOW = ".github/workflows/history-refresh.yml"
+DEADLINE = dt.datetime.fromisoformat("2026-12-10T23:59:00+09:00")
 WATCH_ACTIVE = False
 MAX_FILE = 4 * 1024 * 1024
 MAX_BLOB = 40 * 1024 * 1024
 DEMO_HTML = "docs/index.html"
 DEMO_MOVIE = "docs/media/riskgraph-demo.mp4"
 APPROVED_DEMO = {
-    DEMO_HTML: (4196, "4312f9d08ddf25d70ebb4cbbc862b31681437d3dcff60ab7a1494ac8cbe4ae45"),
+    DEMO_HTML: (25080, "954d837a404ebc58945babc84a385c6824183067e628154db31e93c2114e1ccf"),
     DEMO_MOVIE: (19477268, "a406e17f8f6caadc7a13cedd096f9ae009f7a0bfb2d5881fb3f43baf477d0dc1"),
 }
 # Publish only the reviewed deployment sources. Local project bindings and secrets stay outside Git.
 DEPLOY_FILES = {
+    "deploy/history/index.html", "deploy/history/style.css", "deploy/history/app.js",
+    "deploy/history/history.mjs", "deploy/history/history.test.mjs",
+    "deploy/history/comparison.svg", "deploy/history/data.json",
     "deploy/README.md",
     "deploy/vercel/.vercelignore", "deploy/vercel/vercel.json", "deploy/vercel/package.json",
     "deploy/vercel/package-lock.json", "deploy/vercel/request.test.mjs", "deploy/vercel/api/analysis.js",
@@ -42,6 +46,12 @@ DEPLOY_FILES = {
     "deploy/vercel/public/app.js", "deploy/vercel/public/cases.js", "deploy/vercel/public/style.css",
     "deploy/wsl/public_result.py", "deploy/wsl/test_public_result.py", "deploy/wsl/worker.mjs",
     "deploy/wsl/riskgraph-public-api.service", "deploy/wsl/riskgraph-public-worker.service.in",
+    # Research workspace transport: one function file per route, the shared rules, the worker core and the simulator.
+    "deploy/vercel/lib/v1.mjs", "deploy/vercel/v1.test.mjs", "deploy/vercel/api/v1/companies.js",
+    "deploy/vercel/api/v1/workspace.js", "deploy/vercel/api/v1/screener.js", "deploy/vercel/api/v1/cases.js",
+    "deploy/vercel/api/v1/ask.js", "deploy/vercel/api/v1/result.js", "deploy/wsl/public_ask.py",
+    "deploy/wsl/test_public_ask.py", "deploy/wsl/worker-core.mjs", "deploy/wsl/worker.test.mjs",
+    "deploy/dev/serve.mjs", "deploy/dev/fs-mailbox.mjs",
 }
 FILING_DIR = "data/filing-recipe/"
 FILING_FILES = {FILING_DIR + name for name in ("hydrate.py", "source-catalog.jsonl", "README.md")}
@@ -67,7 +77,7 @@ SECURITY = re.compile(rb"(?:-----BEGIN (?:[A-Z0-9 ]+ )?PRIVATE KEY-----|gh[pousr
                       rb"github_pat_[A-Za-z0-9_]{35,}|AKIA[A-Z0-9]{16}|sk-[A-Za-z0-9_-]{22,}|"
                       rb"(?im:^\s*(?:[A-Z_]*(?:api[_-]?key|auth[_-]?token|access[_-]?token|secret[_-]?key))"
                       rb"\s*[:=]\s*['" + b'"' + rb"][a-zA-Z0-9_./+=-]{16,}['" + b'"' + rb"]))")
-SELF = {WORKFLOW, "environment/release-publisher.py", "environment/ci-gate.py",
+SELF = {WORKFLOW, PAGES_WORKFLOW, "environment/build-pages.py", "environment/release-publisher.py", "environment/ci-gate.py",
         "tests/test_release_publisher.py", "docs/release-automation.md"}
 
 
@@ -100,7 +110,7 @@ def managed(name):
     if name == DEMO_HTML or name.startswith("docs/media/"):
         return name in {DEMO_HTML, DEMO_MOVIE} and name in APPROVED_DEMO
     path = PurePosixPath(name)
-    if name in DEPLOY_FILES or name in FILING_FILES or name in ROOT_FILES or name == WORKFLOW or RECORDS_PATH.fullmatch(name) or name in {
+    if name in DEPLOY_FILES or name in FILING_FILES or name in ROOT_FILES or name in {WORKFLOW, PAGES_WORKFLOW} or RECORDS_PATH.fullmatch(name) or name in {
         "data/manifest.jsonl", "data/web-evidence.json", "data/dev03-sources.json", "data/README-dev03.md", "data/README-web-evidence.md"
     }:
         return True

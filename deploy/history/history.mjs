@@ -11,6 +11,9 @@ export function search(companies, query) {
   const wanted = query.trim();
   if (!wanted) return [];
   const exact = companies.filter((company) => option(company) === wanted || company.stock_code === wanted);
+  if (wanted === "영풍제지" && !companies.some((company) => company.name === wanted)) {
+    return companies.filter((company) => company.stock_code === "006740");
+  }
   return exact.length ? exact : companies.filter((company) => company.name.includes(wanted)).slice(0, 20);
 }
 
@@ -64,4 +67,17 @@ export function ranking(companies, kinds, from, to, withDelisted = false) {
     })
     .filter((row) => row.count)
     .sort((a, b) => b.kinds.length - a.kinds.length || b.count - a.count || a.company.name.localeCompare(b.company.name, "ko"));
+}
+
+export function asOf(data, day) {
+  if (day === null) return data;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || day < data.period[0] || day > data.period[1] ||
+      new Date(day).toISOString().slice(0, 10) !== day) throw new RangeError("기준일을 확인하세요.");
+  return {
+    ...data,
+    period: [data.period[0], day],
+    companies: data.companies.map(company => ({
+      ...company, events: company.events.filter(event => event[0] <= day),
+    })),
+  };
 }

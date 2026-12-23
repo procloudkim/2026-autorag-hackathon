@@ -1,6 +1,7 @@
 name: history-refresh
 
 # Once a day: add yesterday's filings to the public lookup's data file and deploy it (docs/adr/4003, row 4003.11).
+# The same file then goes to GitHub Pages next to the verified cases (docs/adr/4005, row 4005.05).
 # The file the site serves is the state. Nothing is written back to the repository.
 on:
   schedule:
@@ -46,3 +47,22 @@ jobs:
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
         run: npx --yes vercel@68 deploy deploy/history --prod --yes --token "$VERCEL_TOKEN"
+      - name: Assemble the Pages site with the same data
+        run: |
+          mv deploy/history/data.json "$RUNNER_TEMP/refresh.json"
+          git checkout -- deploy/history/data.json # the builder compares the refreshed file with the reviewed one
+          python -B environment/build-pages.py "$RUNNER_TEMP/site" --history "$RUNNER_TEMP/refresh.json"
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: ${{ runner.temp }}/site
+
+  pages:
+    needs: refresh
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: github-pages
+    permissions:
+      pages: write
+      id-token: write
+    steps:
+      - uses: actions/deploy-pages@v5

@@ -28,6 +28,16 @@ button[type="submit"]:hover { background: #173b5c; }
 .examples { font-size: 14px; color: var(--muted); margin: 12px 0 0; }
 .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 20px; margin: 24px 0; min-height: 120px; }
 .choices { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.company-meta { margin: 0; font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; text-wrap: balance; }
+.counts { display: grid; grid-template-columns: repeat(3, 1fr); margin: 16px 0 0; padding: 12px 0; border-radius: 8px; background: var(--canvas); }
+.counts div { display: flex; flex-direction: column; justify-content: space-between; padding: 0 6px; text-align: center; }
+.counts div + div { border-left: 1px solid var(--line); }
+.counts dt { font-size: 14px; color: var(--muted); text-wrap: balance; }
+.counts dd { margin: 2px 0 0; font-weight: 700; font-size: 21px; color: var(--accent); }
+@media (max-width: 640px) {
+  .company-meta, .counts dt { font-size: 13px; }
+  .counts dd { font-size: 18px; }
+}
 .legend { font-size: 14px; margin: 16px 0 4px; }
 .key { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--series); margin: 0 6px 0 0; }
 .key.watch { border-radius: 0; background: var(--watch); transform: rotate(45deg); }
