@@ -9,8 +9,14 @@ interface Props {
   asOf: string;
   question: string;
   onQuestionChange: (value: string) => void;
-  onResult: (result: AskResponse | null) => void;
+  onResult: (outcome: AskOutcome | null) => void;
   onError: (message: string | null) => void;
+}
+
+// 공개 응답에는 질문이 없으므로 사용자가 제출한 질문을 응답과 함께 보관합니다.
+export interface AskOutcome {
+  response: AskResponse;
+  question: string;
 }
 
 export function AskBar({ company, asOf, question, onQuestionChange, onResult, onError }: Props) {
@@ -46,7 +52,7 @@ export function AskBar({ company, asOf, question, onQuestionChange, onResult, on
     onResult(null);
     try {
       const response = await postAsk({ company, as_of: asOf, question: trimmed }, controller.signal);
-      if (!controller.signal.aborted) onResult(response);
+      if (!controller.signal.aborted) onResult({ response, question: trimmed });
     } catch (error) {
       if (!isAbort(error) && !controller.signal.aborted) onError(errorMessage(error));
     } finally {
@@ -88,10 +94,11 @@ export function AskBar({ company, asOf, question, onQuestionChange, onResult, on
       </div>
       <p className="mt-1 text-xs text-muted" role="status" aria-live="polite">
         {loading ? (
-          <span className="tnum">기준일까지 공개된 근거를 찾고 있습니다 ({elapsed}초 경과, 보통 10초에서 40초가 걸려요)</span>
+          <span className="tnum">기준일까지 공개된 근거를 찾고 있습니다 ({elapsed}초 경과, 수십 초에서 몇 분까지 걸릴 수 있어요)</span>
         ) : (
           <span className="tnum">
-            {company || "기업 미선택"}, 기준일 {asOf}. 분석은 기준일 이후 문서를 쓰지 않습니다.
+            {company || "기업 미선택"}, 기준일 {asOf}. 분석은 기준일 이후 문서를 쓰지 않습니다. 질문과 공시 발췌는
+            OpenAI와 Qwen에 전달되니 개인정보는 입력하지 마세요.
           </span>
         )}
       </p>

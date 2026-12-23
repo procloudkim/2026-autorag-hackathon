@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { isHttpUrl } from "../lib/format";
 
@@ -9,6 +10,10 @@ const STATUS_TEXT: Record<StatusKind, string> = {
   mitigation: "반증 및 완화",
   withheld: "판단 유보",
 };
+
+export const SLOW_NOTE = "분석 서버에서 불러오는 중입니다.";
+const SLOW_NOTE_DELAY_MS = 3000;
+const PLACEHOLDER_WIDTHS = ["w-[90%]", "w-[78%]", "w-[66%]", "w-[54%]", "w-[42%]", "w-[30%]"];
 
 export function StatusChip({ kind, children }: { kind: StatusKind; children?: ReactNode }) {
   return <span className={`chip chip-${kind}`}>{children ?? STATUS_TEXT[kind]}</span>;
@@ -55,20 +60,42 @@ export function SourceLink({ url, label = "원문 열기" }: { url: string | und
   );
 }
 
-export function ErrorBanner({ message }: { message: string }) {
+export function ErrorBanner({ message, onRetry }: { message: string; onRetry?: () => void }) {
   return (
-    <div role="alert" className="panel border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
-      {message}
+    <div
+      role="alert"
+      className="panel banner-error flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-sm"
+    >
+      <span>{message}</span>
+      {onRetry && (
+        <button type="button" className="btn btn-small" onClick={onRetry}>
+          다시 시도
+        </button>
+      )}
     </div>
   );
 }
 
-export function Placeholder({ rows = 3 }: { rows?: number }) {
+// 응답을 기다리는 동안에만 그립니다. 3초가 지나면 기다리는 이유를 한 줄로 알립니다.
+export function Placeholder({ rows = 3, quiet = false }: { rows?: number; quiet?: boolean }) {
+  const [slow, setSlow] = useState(false);
+
+  useEffect(() => {
+    if (quiet) return;
+    const timer = window.setTimeout(() => setSlow(true), SLOW_NOTE_DELAY_MS);
+    return () => window.clearTimeout(timer);
+  }, [quiet]);
+
   return (
     <div className="flex flex-col gap-2 p-3" aria-busy="true" aria-label="불러오는 중">
       {Array.from({ length: rows }, (_, index) => (
-        <div key={index} className="placeholder h-4" style={{ width: `${90 - index * 12}%` }} />
+        <div key={index} className={`placeholder h-4 ${PLACEHOLDER_WIDTHS[index % PLACEHOLDER_WIDTHS.length]}`} />
       ))}
+      {slow && (
+        <p className="text-xs text-muted" role="status">
+          {SLOW_NOTE}
+        </p>
+      )}
     </div>
   );
 }

@@ -1,21 +1,31 @@
 """Retrieval benchmark on the active snapshot: check the question set, export a review sheet, run the arms."""
 
 import argparse
-from collections import Counter
 import csv
-from datetime import datetime, timezone
-from hashlib import sha256
 import json
-from pathlib import Path
 import re
 import sys
+from collections import Counter
+from datetime import date, datetime, timezone
+from hashlib import sha256
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 
 from riskgraph.application.workspace import eligible_evidence  # noqa: E402
 from riskgraph.domain.retrieval_eval import (  # noqa: E402
-    Chunk, bigrams, bm25, covered, eligible, recall, reciprocal_rank, rrf, words,
+    Chunk,
+    bigrams,
+    bm25,
+    contiguous_texts,
+    covered,
+    eligible,
+    precision_counts,
+    recall,
+    reciprocal_rank,
+    rrf,
+    words,
 )
 
 WINDOW = re.compile(r"^(.*-e\d+-[0-9a-f]{12})-\d+$")
@@ -26,15 +36,28 @@ DECISIONS = {"승인": "verified", "ㅇ": "verified", "o": "verified", "수정":
 SHEET_COLUMNS = ["번호", "유형", "기업", "기준일", "질문", "기대 답", "근거", "원문 링크", "판정", "고친 질문", "고친 답", "메모"]
 
 
+def _iso_day(value):
+    if not isinstance(value, str) or date.fromisoformat(value).isoformat() != value:
+        raise ValueError("expected a YYYY-MM-DD publication or cutoff date")
+
+
 def corpus(library):
     """Pieces as stored today, plus one 'company/form/date' line per document for the header layout."""
-    headers = {item.document_id: item.quote for item in library if TITLE in item.evidence_id}
+    headers = {(item.document_id, item.published_at): item.quote for item in library if TITLE in item.evidence_id}
     pieces = []
+    seen = set()
     for item in library:
+        _iso_day(item.published_at)
+        if not item.evidence_id or item.evidence_id in seen:
+            raise ValueError("missing or duplicate evidence ID")
+        seen.add(item.evidence_id)
         window = WINDOW.match(item.evidence_id)
-        headers.setdefault(item.document_id, f"{item.title}/{item.published_at}")
+        headers.setdefault((item.document_id, item.published_at), f"{item.title}/{item.published_at}")
+        start = item.original_start if window else None
+        if start is not None and item.original_end is not None and item.original_end != start + len(item.quote):
+            start = None
         pieces.append(Chunk(item.evidence_id, item.document_id, window.group(1) if window else item.evidence_id,
-                            item.original_start if window else None, item.quote, item.published_at))
+                            start, item.quote, item.published_at, item.original_sha256, item.source_page))
     return pieces, headers
 
 
@@ -42,11 +65,55 @@ def index_texts(pieces, headers, layout):
     """P is the product layout. H writes the document line on every piece and drops title-only pieces."""
     if layout == "P":
         return {piece.id: piece.text for piece in pieces}
-    return {piece.id: f"{headers[piece.document_id]}\n{piece.text}" for piece in pieces if TITLE not in piece.id}
+    return {piece.id: f"{headers[piece.document_id, piece.published_at]}\n{piece.text}" for piece in pieces if TITLE not in piece.id}
 
 
 def needs(item):
     return [[(alternative["document_id"], alternative["quote"]) for alternative in need] for need in item["gold"]]
+
+
+def _text_fields(record, fields):
+    return isinstance(record, dict) and set(record) == fields and all(isinstance(v, str) and v.strip() for v in record.values())
+
+
+def load_suite(folder, snapshot):
+    """Use only the retrieval fields in the local DATA-05 assessment."""
+    manifest = json.loads((folder / "suite.json").read_bytes())
+    if manifest["snapshot"] != snapshot:
+        raise ValueError("suite snapshot differs from the active corpus")
+
+    def read(name):
+        data = (folder / f"{name}.jsonl").read_bytes()
+        if sha256(data).hexdigest() != manifest[f"{name}_sha256"]:
+            raise ValueError(f"{name} changed since the suite was pinned")
+        rows = list(map(json.loads, data.splitlines()))
+        if not all(isinstance(r, dict) and isinstance(r.get("id"), str) for r in rows):
+            raise ValueError(f"missing {name} ID")
+        records = {r["id"]: r for r in rows}
+        if len(rows) != 30 or len(records) != len(rows):
+            raise ValueError(f"{name} must contain 30 unique IDs")
+        return records
+
+    questions, references = read("questions"), read("expectations")
+    if questions.keys() != references.keys():
+        raise ValueError("questions and expectations have different IDs")
+    if Counter(r.get("category") for r in references.values()) != {"core": 18, "control": 6, "insufficient": 6}:
+        raise ValueError("unexpected question mix")
+    items = []
+    for key, q in questions.items():
+        if not _text_fields(q, {"id", "company", "as_of", "question"}):
+            raise ValueError("invalid question fields")
+        _iso_day(q["as_of"])
+        ref = references[key]
+        abstain = ref["category"] == "insufficient"
+        gold = ref.get("needs")
+        if (ref.get("review") not in ("draft", "verified", "edited")
+                or ref.get("decision") not in ("supported", "qualified", "abstain") or (ref["decision"] == "abstain") != abstain
+                or not isinstance(gold, list) or bool(gold) == abstain or not all(isinstance(g, list) and g for g in gold)
+                or not all(_text_fields(a, {"document_id", "quote"}) for group in gold for a in group)):
+            raise ValueError(f"inconsistent evidence requirements for {key}")
+        items.append({**q, "gold": gold, "review": {"status": ref["review"]}})
+    return {**manifest, "items": items}
 
 
 def validate(items, library):
@@ -56,15 +123,36 @@ def validate(items, library):
         by_document.setdefault(piece.document_id, []).append(piece)
     errors = []
     for item in items:
+        allowed = eligible_evidence(library, item["company"], item["as_of"])[0] if item["company"] else by_document
         for document_id, quote in (alternative for need in needs(item) for alternative in need):
             document = by_document.get(document_id)
             if not document:
                 errors.append(f"{item['id']}: unknown document {document_id}")
             elif not covered([(document_id, quote)], document):
                 errors.append(f"{item['id']}: quote not found in {document_id}")
-            elif not eligible(document[0].published_at, item["as_of"]):
-                errors.append(f"{item['id']}: {document_id} published {document[0].published_at} after as_of {item['as_of']}")
+            elif not covered([(document_id, quote)], (p for p in document if eligible(p.published_at, item["as_of"]))):
+                errors.append(f"{item['id']}: quote in {document_id} published after as_of {item['as_of']}")
+            elif document_id not in allowed:
+                errors.append(f"{item['id']}: {document_id} is outside the company scope")
     return errors
+
+
+def _review_pairs(items, library):
+    for item in items:
+        if not item["gold"] or item["review"]["status"] == "rejected" or not item["company"]:
+            continue
+        _, eligible_spans = eligible_evidence(library, item["company"], item["as_of"])
+        for span in eligible_spans.values():
+            identity = [item["id"], item["company"], item["as_of"], item["question"],
+                        span.evidence_id, span.published_at, span.original_sha256, span.quote]
+            yield sha256(json.dumps(identity).encode()).hexdigest(), item, span
+
+
+def review_pool(items, library):
+    """Local-only view for judging the entire company pool without seeing retrieval results."""
+    return [{"key": key, "company": q["company"], "as_of": q["as_of"], "question": q["question"],
+             "published_at": span.published_at, "passage": span.quote}
+            for key, q, span in sorted(_review_pairs(items, library), key=lambda pair: pair[0])]
 
 
 def keyword_ranker():
@@ -73,10 +161,11 @@ def keyword_ranker():
     database = duckdb.connect(":memory:")
     query = (ROOT / "db/duckdb/queries/dev03_keyword.sql").read_text(encoding="utf-8")
 
-    def rank(question, texts, pool):
+    def rank(question, texts, pool, *, with_scores=False):
         snippets = [{"evidence_id": piece_id, "content": texts[piece_id]} for piece_id in pool]
         terms = list(dict.fromkeys(re.findall(r"[0-9A-Za-z가-힣]+", question)))
-        return [row[0] for row in database.execute(query, [snippets, terms, len(pool)]).fetchall()] if pool else []
+        rows = database.execute(query, [snippets, terms, len(pool)]).fetchall() if pool else []
+        return rows if with_scores else [row[0] for row in rows]
     return rank
 
 
@@ -105,45 +194,91 @@ def embedder(cache_path):
     return embed
 
 
-def evaluate(items, library, ks=(4, 10), embed=None):
+def judgment_groups(items, library, judgments):
+    if not isinstance(judgments.get("version"), str) or not judgments["version"].strip():
+        raise ValueError("missing relevance review version")
+    pairs = {key: (q["id"], span.evidence_id) for key, q, span in _review_pairs(items, library)}
+    labels = {}
+    for review in judgments["rows"]:
+        if review.get("key") not in pairs:
+            raise ValueError("duplicate or ineligible review key")
+        if not isinstance(review.get("reason"), str) or not review["reason"].strip():
+            raise ValueError("missing judgment reason")
+        if "group" not in review or (review["group"] is not None and
+                                    (not isinstance(review["group"], str) or not review["group"].strip())):
+            raise ValueError("expected a support group or explicit null")
+        qid, eid = pairs.pop(review["key"])
+        labels.setdefault(qid, {})[eid] = review["group"]
+    return labels
+
+
+def add_precision(row, scored, labels):
+    hits = pending = 0
+    for item in scored:
+        qid = item["id"]
+        relevant, unknown = precision_counts(row["ranked"][qid], labels.get(qid, {}), 10)
+        hits += relevant
+        pending += unknown
+    slots = 10 * len(scored)
+    row["precision_counts"] = {"relevant": hits, "unknown": pending, "slots": slots}
+    row["precision@10"] = hits / slots if slots and not pending else None
+    row["precision_bounds@10"] = [hits / slots, (hits + pending) / slots] if slots else None
+
+
+def _rank(question, texts, counts, keyword, embed):
+    """The retrievers receive the question text and eligible passages, never a benchmark item."""
+    pool = list(texts)
+    results = {"keyword": keyword(question, texts, pool),
+               "bm25_word": bm25(words(question), counts["bm25_word"], pool),
+               "bm25_bigram": bm25(bigrams(question), counts["bm25_bigram"], pool)}
+    if embed:
+        dense = []
+        if pool:
+            similarity = embed(list(texts.values())) @ embed([question], query=True)[0]
+            dense = [pool[i] for i in sorted(range(len(pool)), key=lambda i: (-similarity[i], pool[i]))]
+        results["dense"] = dense
+        results["hybrid"] = rrf([results["bm25_bigram"], dense])
+    return results
+
+
+def evaluate(items, library, ks=(4, 10), embed=None, judgments=None):
     """Every arm sees the same question, the same pool and the same as-of mask; gold never enters the pool."""
+    if len({item["id"] for item in items}) != len(items):
+        raise ValueError("duplicate question ID")
     pieces, headers = corpus(library)
     by_id = {piece.id: piece for piece in pieces}
     rejected = [item["id"] for item in items if item["review"]["status"] == "rejected"]
-    scored = [item for item in items if item["gold"] and item["id"] not in rejected]
+    active = [item for item in items if item["id"] not in rejected]
+    labels = judgment_groups(active, library, judgments) if judgments is not None else {}
     keyword = keyword_ranker()
     rows = []
     for layout in ("P", "H"):
         texts = index_texts(pieces, headers, layout)
         counts = {"bm25_word": {i: Counter(words(t)) for i, t in texts.items()},
                   "bm25_bigram": {i: Counter(bigrams(t)) for i, t in texts.items()}}
-        order = list(texts)
-        vectors = embed([texts[i] for i in order]) if embed else None
         for scope in ("company", "open"):
             ranked = {arm: {} for arm in ["keyword", "bm25_word", "bm25_bigram"] + (["dense", "hybrid"] if embed else [])}
-            asked = [item for item in scored if scope == "open" or item["company"]]  # a company filter needs a named company
+            asked = [item for item in active if scope == "open" or item["company"]]
+            scored = [item for item in asked if item["gold"]]
             for item in asked:
                 allowed = eligible_evidence(library, item["company"], item["as_of"])[1] if scope == "company" else by_id
-                pool = [i for i in order if i in allowed and eligible(by_id[i].published_at, item["as_of"])]
-                question = item["question"]
-                ranked["keyword"][item["id"]] = keyword(question, texts, pool)
-                ranked["bm25_word"][item["id"]] = bm25(words(question), counts["bm25_word"], pool)
-                ranked["bm25_bigram"][item["id"]] = bm25(bigrams(question), counts["bm25_bigram"], pool)
-                if embed:
-                    similarity = vectors @ embed([question], query=True)[0]
-                    position = {i: n for n, i in enumerate(order)}
-                    ranked["dense"][item["id"]] = sorted(pool, key=lambda i: (-similarity[position[i]], i))
-                    ranked["hybrid"][item["id"]] = rrf([ranked["bm25_bigram"][item["id"]], ranked["dense"][item["id"]]])
+                visible = {i: text for i, text in texts.items() if i in allowed and eligible(by_id[i].published_at, item["as_of"])}
+                for arm, ids in _rank(item["question"], visible, counts, keyword, embed).items():
+                    ranked[arm][item["id"]] = ids
             for arm, by_item in ranked.items():
-                row = {"arm": arm, "layout": layout, "scope": scope, "n": len(asked)}
+                row = {"arm": arm, "layout": layout, "scope": scope, "n": len(scored), "requested": len(asked)}
                 for k in ks:
-                    row[f"recall@{k}"] = _mean(recall(needs(item), [by_id[i] for i in by_item[item["id"]]], k) for item in asked)
+                    row[f"recall@{k}"] = _mean(recall(needs(item), [by_id[i] for i in by_item[item["id"]]], k) for item in scored)
                 row[f"mrr@{max(ks)}"] = _mean(
-                    reciprocal_rank(needs(item), [by_id[i] for i in by_item[item["id"]]], max(ks)) for item in asked)
+                    reciprocal_rank(needs(item), [by_id[i] for i in by_item[item["id"]]], max(ks)) for item in scored)
                 row["ranked"] = {item_id: ids[:max(ks)] for item_id, ids in by_item.items()}
+                if layout == "P" and scope == "company" and 10 in ks:
+                    add_precision(row, scored, labels)
                 rows.append(row)
-    return {"scored_items": len(scored), "abstain_items": [item["id"] for item in items if not item["gold"]],
-            "rejected_items": rejected, "rows": rows}
+    return {"scored_items": sum(bool(item["gold"]) for item in active),
+            "abstain_items": [item["id"] for item in active if not item["gold"]],
+            "rejected_items": rejected, "rows": rows,
+            "judgment_version": judgments["version"] if judgments is not None else None}
 
 
 def _mean(values):
@@ -277,8 +412,9 @@ def sample_windows(library, rows, wanted, per_group, seed="b1", minimum=300):
 def draft_errors(draft, document):
     """Automatic gate before a person sees a drafted question."""
     errors = []
-    body = re.sub(r"\s+", "", "".join(piece.quote for piece in sorted(document, key=lambda piece: piece.original_start or 0)))
-    if body.count(re.sub(r"\s+", "", draft["quote"])) != 1:
+    texts = contiguous_texts(corpus(document)[0])
+    quote = "".join(draft["quote"].split())
+    if not quote or sum(text.count(quote) for parts in texts.values() for text in parts) != 1:
         errors.append("quote must appear exactly once in the filing")
     asked, passage = words(draft["question"]), " ".join(words(" ".join(piece.quote for piece in document)))
     if any(" ".join(asked[i:i + 4]) in passage for i in range(len(asked) - 3)):
@@ -296,7 +432,9 @@ def table(report, ks):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", choices=["check", "sheet", "accept", "run", "draft-sample", "draft-check"])
-    parser.add_argument("--items", type=Path, default=ROOT / "db/seed/bench/set-a.json")
+    inputs = parser.add_mutually_exclusive_group()
+    inputs.add_argument("--items", type=Path, default=ROOT / "db/seed/bench/set-a.json")
+    inputs.add_argument("--suite", type=Path, help="local DATA-05 folder with pinned questions and expectations")
     parser.add_argument("--corpus", type=Path, help="pieces file from bench_corpus.py; default is the active snapshot")
     parser.add_argument("--reviewer", default="owner")
     parser.add_argument("--format", choices=["md", "csv"], default="md", help="review sheet: plain text or spreadsheet")
@@ -304,7 +442,12 @@ def main():
     parser.add_argument("--split", choices=["dev", "test"], default="dev")
     parser.add_argument("--per-group", type=int, default=15)
     parser.add_argument("--drafts", type=Path, help="drafted questions for draft-check")
+    parser.add_argument("--judgments", type=Path, help="local versioned relevance judgments for run --suite")
     args = parser.parse_args()
+    if args.suite and args.command not in {"check", "run"}:
+        parser.error("--suite supports check and run only")
+    if args.judgments and not (args.suite and args.command == "run"):
+        parser.error("--judgments requires run --suite")
     scratch = ROOT / ".scratch/bench"
     sheet = scratch / f"{args.items.stem}-review.{args.format}"
 
@@ -348,7 +491,10 @@ def main():
         print(f"{len(items)} kept, dropped: {dict(dropped)}")
         return
 
-    data = json.loads(args.items.read_text(encoding="utf-8"))
+    if args.suite:
+        data = load_suite(args.suite, snapshot)
+    else:
+        data = json.loads(args.items.read_text(encoding="utf-8"))
     errors = validate(data["items"], library)
     if errors:
         raise SystemExit("\n".join(errors))
@@ -364,16 +510,26 @@ def main():
         print(Counter(item["review"]["status"] for item in data["items"]))
     else:
         ks = (4, 10)
-        report = evaluate(data["items"], library, ks, embedder(scratch / "embeddings.npz") if args.dense else None)
+        cache = (args.suite or scratch) / "embeddings.npz"
+        reviews = args.judgments.read_bytes() if args.judgments else None
+        report = evaluate(data["items"], library, ks, embedder(cache) if args.dense else None,
+                          json.loads(reviews) if reviews is not None else None)
+        if reviews is not None:
+            report["judgments_sha256"] = sha256(reviews).hexdigest()
         stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-        report.update({"run": stamp, "snapshot": snapshot, "items_file": str(args.items.relative_to(ROOT)),
-                       "items_sha256": sha256(args.items.read_bytes()).hexdigest(),
+        report.update({"run": stamp, "snapshot": snapshot,
                        "review_status": dict(Counter(item["review"]["status"] for item in data["items"])),
                        "embedding": f"Qwen/Qwen3-Embedding-0.6B@{EMBEDDING_REVISION}" if args.dense else None})
-        log = ROOT / "docs/benchmark/runs" / f"{stamp}-{args.items.stem}.json"
+        if args.suite:
+            report.update(questions_sha256=data["questions_sha256"], expectations_sha256=data["expectations_sha256"])
+            log = args.suite / "runs" / f"{stamp}-suite.json"
+        else:
+            report.update(items_file=str(args.items.resolve().relative_to(ROOT)), items_sha256=sha256(args.items.read_bytes()).hexdigest())
+            log = ROOT / "docs/benchmark/runs" / f"{stamp}-{args.items.stem}.json"
         log.parent.mkdir(parents=True, exist_ok=True)
-        log.write_text(json.dumps(report, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-        print(table(report, ks), f"\n\nscored {report['scored_items']}, abstain {len(report['abstain_items'])}, log {log.relative_to(ROOT)}")
+        with log.open("x", encoding="utf-8") as out:
+            out.write(json.dumps(report, ensure_ascii=False, indent=1) + "\n")
+        print(table(report, ks), f"\n\nscored {report['scored_items']}, abstain {len(report['abstain_items'])}, log {log}")
 
 
 if __name__ == "__main__":

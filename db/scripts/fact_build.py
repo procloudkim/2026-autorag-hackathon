@@ -1,24 +1,42 @@
 """Build the fact tables: every filing table becomes typed, checked rows that SQL can answer from."""
 
 import argparse
-from collections import Counter
-from hashlib import sha256
-from itertools import chain
 import io
 import json
 import os
-from pathlib import Path
 import re
 import sys
 import zipfile
+from collections import Counter
+from hashlib import sha256
+from itertools import chain
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 
 import bench_corpus  # noqa: E402
+
 from riskgraph.domain.fact_proposal import accepted  # noqa: E402
-from riskgraph.domain.filing import STATE_FORMS, base_form, corrected_day, families  # noqa: E402
-from riskgraph.domain.table_facts import correction_failures, personal, read_table, sum_failures, unread_rows  # noqa: E402
+from riskgraph.domain.filing import (  # noqa: E402
+    STATE_FORMS,
+    apply_version,
+    base_form,
+    corrected_day,
+    declared_first_day,
+    families,
+    names_first_filing,
+    sources_by_receipt,
+    verified_corp_code,
+)
+from riskgraph.domain.table_facts import (  # noqa: E402
+    correction_failures,
+    correction_notes,
+    personal,
+    read_table,
+    sum_failures,
+    unread_rows,
+)
 
 DATABASE = ROOT / ".scratch/bench/facts.duckdb"
 SPACE = re.compile(r"\s+")
@@ -57,14 +75,17 @@ def document(row, archive: bytes, proposals: dict | None = None) -> dict:
     flat = SPACE.sub("", text)
     failures = [("sum", item, detail) for item, detail in sum_failures(facts)]
     failures += [("correction", item, detail) for item, detail in correction_failures(facts)]
-    failures += [("not_in_source", " > ".join(fact.path), f"{' > '.join(fact.path)}: '{fact.text}'") for fact in facts
-                 if SPACE.sub("", fact.text) not in flat]
-    return {"document_id": f"DART-{row['receipt_no']}", "company": company or row["company"], "form": row["title"],
-            "base_form": base_form(row["title"]), "corrects_day": corrected_day(facts, row["title"], row["published_at"]),
+    missing = [fact for fact in facts + kept if SPACE.sub("", fact.text) not in flat]
+    failures += [("not_in_source", " > ".join(fact.path), f"{' > '.join(fact.path)}: '{fact.text}'") for fact in missing]
+    title = row["title"]
+    first = declared_first_day(text, row["published_at"]) if names_first_filing(title) else None
+    return {"document_id": f"DART-{row['receipt_no']}", "company": company or row["company"], "form": title,
+            "base_form": base_form(title), "corrects_day": first or corrected_day(facts, title, row["published_at"]),
             "corp_code": row.get("corp_code") or row.get("dart_corp_code"),
             "published_at": row["published_at"], "source_url": f"https://dart.fss.or.kr/dsaf001/main.do?rcpNo={row['receipt_no']}",
             "tables": len(read), "rows": sum(len(cells) >= 2 for table in read for cells in table),
             "unread_rows": sum(len(unread_rows(table)) for table in read), "facts": facts, "failures": failures,
+            "notes": correction_notes(text), "source_missing": set(missing),
             "proposed": kept, "proposal_rejections": rejections,
             "personal_dropped": len(every) - len(facts) + len(proposed) - len(kept),
             "recovered_rows": len({(fact.table, fact.row) for fact in kept})}
@@ -100,12 +121,13 @@ def pledge_documents(active: Path):
         yield row, document(row, archive.getvalue())
 
 
-def build(rows, raw: Path, database: Path, extra=(), proposals: Path | None = None) -> dict:
+def build(rows, raw: Path, database: Path, extra=(), proposals: Path | None = None, *, titles=(), versions=None) -> dict:
     """Rebuild the fact database from the saved filings and return the coverage report."""
     import duckdb
 
     sql = lambda name: (ROOT / "db/duckdb" / name).read_text(encoding="utf-8")  # noqa: E731
     insert_document, insert_fact, insert_failure = sql("queries/fact_stage.sql").strip().rstrip(";").split(";")
+    sources = sources_by_receipt(titles)
     report = Counter()
     failures, rejections, per_form, loaded = Counter(), Counter(), {}, []
     fresh = database.with_suffix(".building")
@@ -115,10 +137,16 @@ def build(rows, raw: Path, database: Path, extra=(), proposals: Path | None = No
         connection.execute("BEGIN")  # one transaction: per-row commits made the full build take minutes
         connection.execute(sql("migrations/fact_001_tables.sql"))
         connection.execute(sql("migrations/fact_002_macros.sql"))
+        connection.execute(sql("migrations/fact_003_correction_notes.sql"))
         for row, read in chain(documents(rows, raw, proposals), extra):
             if read is None:
                 report["missing"] += 1
                 continue
+            source = sources.get(row["receipt_no"])
+            if source:
+                read["corp_code"] = verified_corp_code(read, source)
+            if versions:
+                apply_version(read, versions)
             facts, proposed = read["facts"], read.get("proposed", [])
             connection.execute(insert_document, [read["document_id"], read["company"], read["form"], read["base_form"],
                                                  read["published_at"], read["corrects_day"], read["source_url"],
@@ -127,7 +155,8 @@ def build(rows, raw: Path, database: Path, extra=(), proposals: Path | None = No
             if facts or proposed:
                 connection.executemany(insert_fact, [
                     [read["document_id"], fact.table, fact.row, " > ".join(fact.path), fact.key, fact.column, fact.text,
-                     fact.number, fact.day, fact.unit, origin]
+                     fact.number, fact.day, fact.unit, origin,
+                     read["notes"].get(SPACE.sub("", fact.text)) if read["notes"] else None, fact in read["source_missing"]]
                     for origin, group in (("table", facts), ("proposal", proposed)) for fact in group])
             if read["failures"]:
                 connection.executemany(insert_failure, [[read["document_id"], *failure] for failure in read["failures"]])
@@ -141,8 +170,13 @@ def build(rows, raw: Path, database: Path, extra=(), proposals: Path | None = No
             form = per_form.setdefault(re.sub(r"\([^)]*\)", "", read["base_form"]).strip(), Counter())
             form.update(documents=1, facts=len(facts), rows=read["rows"], unread_rows=read["unread_rows"])
         if loaded:
-            connection.executemany(sql("queries/fact_family.sql"), [[family, first, document_id]
-                                                                   for document_id, (family, first) in families(loaded).items()])
+            links = families(loaded, sources.values())
+            connection.executemany(sql("queries/fact_family.sql"), [[family, first, doc_id] for doc_id, (family, first) in links.items()])
+            for doc_id, (family, _) in links.items():
+                if family is None:
+                    reason = "정정 이력의 대상일이 DART 최초 공개일보다 앞서 대체를 유보했습니다."
+                    connection.execute(insert_failure, [doc_id, "correction_target", "", reason])
+                    failures["correction_target"] += 1
         connection.execute(sql("queries/fact_cases.sql"))
         cases = dict(connection.execute(sql("queries/fact_case_counts.sql")).fetchall())
         connection.execute("COMMIT")
@@ -196,9 +230,12 @@ def main():
         write_review(rows, raw, target)
         print(target)
         return
+    from case_sample import BACKFILL, COLLECTED, titles
+
     active = ROOT / ".scratch/dev03-etl/active.json"
     report = build(rows, raw, DATABASE, extra=pledge_documents(active) if active.is_file() else (),
-                   proposals=ROOT / ".scratch/bench/proposals")
+                   proposals=ROOT / ".scratch/bench/proposals", titles=titles(COLLECTED + BACKFILL),
+                   versions=bench_corpus.filing_versions())
     print(json.dumps({key: value for key, value in report.items() if key != "forms"}, ensure_ascii=False))
     for name, counts in list(report["forms"].items())[:12]:
         print(f"  {counts['documents']:4d}건  사실 {counts['facts']:6d}  못 읽은 행 {counts['unread_rows']:5d}/{counts['rows']:5d}  {name}")

@@ -225,7 +225,8 @@ export interface AskRequest {
 export interface AskResponse {
   company: string;
   as_of: string;
-  question: string;
+  // 로컬 API만 돌려줍니다. 공개 응답에는 없어서 화면은 제출한 질문을 씁니다.
+  question?: string;
   display: "cards" | "withheld";
   withheld_reason: string | null;
   cards: AnalysisCard[];

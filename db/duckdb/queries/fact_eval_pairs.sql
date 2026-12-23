@@ -3,8 +3,9 @@ WITH versions AS (
     SELECT d.*, lag(d.document_id) OVER (PARTITION BY d.family_id ORDER BY d.published_at, d.document_id) AS previous_id,
            count(*) OVER (PARTITION BY d.family_id, d.published_at) AS same_day
     FROM rg_fact.document d
+    WHERE d.family_id IS NOT NULL
 )
-SELECT later.company, later.base_form, a.item_path, later.published_at AS corrected_on,
+SELECT earlier.company AS original_company, later.company, later.base_form, a.item_path, later.published_at AS corrected_on,
        earlier.document_id AS original_id, a.value_text AS original_text,
        later.document_id AS correction_id, b.value_text AS corrected_text
 FROM versions later

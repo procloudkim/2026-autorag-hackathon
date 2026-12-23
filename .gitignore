@@ -29,3 +29,8 @@ docs/2026-12-10-해커톤-본선-안내.md
 
 # Vercel CLI stores local project bindings and environment files here.
 .vercel/
+
+# Local code map and files the screen build regenerates
+/graphify-out/
+/frontend/dist/assets/*.woff2
+/frontend/dist/favicon.svg

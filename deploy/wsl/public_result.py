@@ -2,7 +2,13 @@
 import json
 import sys
 from urllib.request import Request, urlopen
+from public_ask import loopback_url
 from riskgraph.presentation import public_receipt, traceable_card
+
+
+def analyze_url() -> str:
+    """The legacy analysis route of the private API, on the same base URL as the workspace routes."""
+    return loopback_url() + "/analyze"
 
 
 def present(result):
@@ -26,6 +32,6 @@ if __name__ == "__main__":
     data = sys.stdin.buffer.read(16001)
     if len(data) > 16000:
         raise ValueError("요청 크기 초과")
-    request = Request("http://127.0.0.1:18081/analyze", data=data, headers={"Content-Type": "application/json"})
+    request = Request(analyze_url(), data=data, headers={"Content-Type": "application/json"})
     with urlopen(request, timeout=123) as response:
         print(json.dumps(present(json.load(response)), ensure_ascii=False))

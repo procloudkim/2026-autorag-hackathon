@@ -4,6 +4,7 @@ CREATE OR REPLACE MACRO rg_fact.standing_documents(as_of) AS TABLE
 SELECT d.*
 FROM rg_fact.document d
 WHERE d.published_at <= CAST(as_of AS DATE)
+  AND d.family_id IS NOT NULL
   AND NOT EXISTS (
       SELECT 1 FROM rg_fact.document later
       WHERE later.family_id = d.family_id AND later.published_at <= CAST(as_of AS DATE)

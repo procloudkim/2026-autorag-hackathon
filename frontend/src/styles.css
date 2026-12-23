@@ -10,8 +10,7 @@
   --color-canvas: #f5f6f8;
   --color-accent: #1f4e79;
   --color-accent-weak: #e8eef5;
-  --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo",
-    "Malgun Gothic", "Noto Sans KR", sans-serif;
+  --font-sans: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --radius-chip: 4px;
   --radius-panel: 8px;
@@ -23,10 +22,35 @@
   --text-2xl: 28px;
 }
 
+/*
+ * Pretendard, Copyright (c) 2021 Kil Hyung-jin, SIL Open Font License 1.1 (https://openfontlicense.org).
+ * npm 패키지 pretendard의 서브셋 woff2 두 굵기(400, 600)만 같은 출처에서 제공합니다.
+ */
+@font-face {
+  font-family: "Pretendard";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("pretendard/dist/web/static/woff2-subset/Pretendard-Regular.subset.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Pretendard";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("pretendard/dist/web/static/woff2-subset/Pretendard-SemiBold.subset.woff2") format("woff2");
+}
+
 html,
 body,
 #root {
   height: 100%;
+}
+
+/* Cytoscape가 head에 넣던 인라인 스타일을 대신합니다. index.html의 같은 id 메타 태그가 삽입을 막아요. */
+.__________cytoscape_container {
+  position: relative;
 }
 
 body {
@@ -64,11 +88,20 @@ h4 {
   box-shadow: 0 1px 2px rgb(15 27 45 / 0.04);
 }
 
+/* .panel의 배경이 유틸리티 클래스보다 우선하므로 오류 안내의 색은 여기에서 정합니다. */
+.banner-error {
+  background: #fffbeb;
+  border-color: #fcd34d;
+  color: #78350f;
+  font-weight: 500;
+}
+
 .panel-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 2px 8px;
   padding: 8px 12px;
   border-bottom: 1px solid var(--color-line);
 }

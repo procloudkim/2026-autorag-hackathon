@@ -1,12 +1,23 @@
--- Facts for one company and item from the filings that stood on the given day.
-SELECT d.document_id, d.company, d.form, d.base_form, d.published_at, d.source_url,
-       f.table_no, f.row_no, f.item_path, f.row_key, f.column_name, f.value_text, f.value_number, f.value_day, f.unit, f.origin,
-       (SELECT string_agg(x.detail, '; ') FROM rg_fact.check_failure x
-        WHERE x.document_id = d.document_id AND x.item_path = f.item_path AND f.item_path <> '') AS check_note
-FROM rg_fact.standing_documents($day) d
-JOIN rg_fact.fact f USING (document_id)
-WHERE d.company = $company AND f.item_path = $item
-  AND ($form IS NULL OR d.base_form = $form)
-  AND ($row_key IS NULL OR f.row_key = $row_key)
-  AND ($column IS NULL OR f.column_name = $column)
-ORDER BY d.published_at DESC, d.document_id DESC, f.table_no, f.row_no;
+-- Compare only with the preceding loaded member of this family, never an unrelated same-day filing.
+, target AS (
+    SELECT d.*, (SELECT max_by(p.document_id, (p.published_at, p.document_id))
+                 FROM rg_fact.document p WHERE p.family_id = d.family_id
+                 AND (p.published_at, p.document_id) < (d.published_at, d.document_id)) AS previous_id
+    FROM standing d WHERE $form IS NULL OR d.base_form = $form
+), cells AS (
+    SELECT f.document_id, list(struct_insert(f, published_at := d.published_at, source_url := d.source_url)
+                               ORDER BY f.table_no, f.row_no, f.column_name) AS entries
+    FROM rg_fact.fact f
+    JOIN rg_fact.document d USING (document_id)
+    WHERE f.document_id IN (SELECT document_id FROM target UNION ALL SELECT previous_id FROM target)
+    GROUP BY f.document_id
+)
+SELECT d.document_id, d.company, d.corp_code, d.reporter, d.form, d.base_form, d.published_at, d.source_url,
+       list_filter(c.entries, lambda f: f.item_path = $item
+                   AND ($row_key IS NULL OR f.row_key = $row_key)
+                   AND ($column IS NULL OR f.column_name = $column)) AS requested,
+       coalesce(c.entries, []) AS current_cells, coalesce(p.entries, []) AS previous_cells
+FROM target d
+LEFT JOIN cells c USING (document_id)
+LEFT JOIN cells p ON p.document_id = d.previous_id
+ORDER BY d.published_at DESC, d.document_id DESC;

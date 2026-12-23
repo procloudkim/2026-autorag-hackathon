@@ -3,7 +3,15 @@ from collections import Counter
 import pytest
 
 from riskgraph.domain.retrieval_eval import (
-    Chunk, bigrams, bm25, covered, eligible, recall, reciprocal_rank, rrf, words,
+    Chunk,
+    bigrams,
+    bm25,
+    covered,
+    eligible,
+    recall,
+    reciprocal_rank,
+    rrf,
+    words,
 )
 
 
@@ -47,15 +55,47 @@ def test_need_is_covered_only_by_the_whole_quote_in_the_same_document():
 
 def test_need_split_across_adjacent_windows_is_covered_when_both_are_retrieved():
     need = [("D1", "합계(주식등의 수) 13,256,667")]
-    left, right = chunk("w0", "… 합계(주식등의 수) 13,2", start=0), chunk("w1", "56,667 합계(비율)", start=19)
+    left = chunk("w0", "… 합계(주식등의 수) 13,2", start=0)
+    right = chunk("w1", "56,667 합계(비율)", start=len(left.text))
     assert covered(need, [right, left])
     assert not covered(need, [left])
-    assert not covered(need, [left, chunk("other", "56,667 합계(비율)", section="t", start=19)])
+    assert not covered(need, [left, chunk("other", right.text, section="t", start=len(left.text))])
+
+
+def test_a_gap_cannot_turn_two_partial_amounts_into_a_total():
+    left = chunk("left", "… 합계(주식등의 수) 13,2", start=0)
+    right = chunk("right", "56,667 합계(비율)", start=19)
+    assert not covered([("D1", "합계(주식등의 수) 13,256,667")], [right, left])
+
+
+def test_a_quote_cannot_span_two_publication_dates_even_for_the_same_document_key():
+    left = chunk("original", "합계 13,", start=0, published="2023-07-06")
+    right = chunk("revised", "256,667", start=len(left.text), published="2023-08-18")
+    assert not covered([("D1", "합계 13,256,667")], [left, right])
+
+
+def test_nested_window_does_not_move_the_end_of_an_existing_span():
+    left = chunk("left", "합계 13,", start=40)
+    nested = chunk("nested", "합계", start=40)
+    right = chunk("right", "256,667", start=46)
+    assert covered([("D1", "합계 13,256,667")], [left, nested, right])
+    assert not covered([("D1", "합계 13,256,667")], [left, nested, chunk("far", "256,667", start=47)])
+
+
+def test_overlap_must_agree_before_joining_even_when_the_ranking_is_reversed():
+    need = [("D1", "합계 13,256,667")]
+    left = chunk("left", "합계 13,", start=0)
+    assert covered(need, [chunk("right", "3,256,667", start=4), left])
+    assert not covered(need, [chunk("other", "4,256,667", start=4), left])
 
 
 def test_any_alternative_document_covers_the_need():
     need = [("KIND-1", "발행금액 1,100억"), ("DART-1", "발행금액 1,100억")]
     assert covered(need, [chunk("c", "권면총액 발행금액 1,100억 원", document="DART-1")])
+
+
+def test_empty_quote_does_not_count_as_evidence():
+    assert not covered([("D1", " \n\t ")], [chunk("c", "실제 내용")])
 
 
 def test_recall_counts_needs_covered_within_the_first_k_chunks():
@@ -65,8 +105,21 @@ def test_recall_counts_needs_covered_within_the_first_k_chunks():
     assert recall(gold, ranked, 3) == pytest.approx(1.0)
 
 
+def test_no_required_evidence_has_no_recall_score_even_if_search_returns_hits():
+    assert recall([], [chunk("x", "관련 공시")], 10) is None
+
+
 def test_reciprocal_rank_uses_the_first_chunk_that_covers_any_need():
     gold = [[("D1", "합계 13,256,667")]]
     ranked = [chunk("a", "무관"), chunk("b", "합계 13,256,667")]
     assert reciprocal_rank(gold, ranked, 10) == pytest.approx(0.5)
     assert reciprocal_rank(gold, ranked, 1) == 0
+
+
+def test_precision_counts_one_hit_per_distinct_support_and_keeps_unknowns_separate():
+    from riskgraph.domain.retrieval_eval import precision_counts
+
+    ranking = ["a", "b", "c", "d", "d", "e", "f"]
+    judgments = {"a": "담보 합계", "b": "담보 합계", "c": None, "e": "계약 상대", "f": "기한"}
+    assert precision_counts(ranking, judgments, 6) == (2, 1)
+    assert precision_counts(ranking, judgments, 10) == (3, 1)

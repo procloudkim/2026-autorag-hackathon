@@ -83,7 +83,7 @@ export function Timeline({ documents, asOf, selectedId, onSelect }: Props) {
     chart.setOption(
       {
         animation: false,
-        textStyle: { fontFamily: "Pretendard Variable, Pretendard, Apple SD Gothic Neo, Malgun Gothic, sans-serif" },
+        textStyle: { fontFamily: "Pretendard, Apple SD Gothic Neo, Malgun Gothic, Noto Sans KR, system-ui, sans-serif" },
         grid: { left: 8, right: 24, top: 28, bottom: 8, containLabel: true },
         tooltip: {
           trigger: "item",

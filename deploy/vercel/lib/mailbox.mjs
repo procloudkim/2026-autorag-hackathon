@@ -4,7 +4,7 @@ export async function read(path) {
   const blob = await get(path, {access:'private',useCache:false});
   return blob ? new Response(blob.stream).json() : null;
 }
-export function write(path, object, replace = false) {
+export function write(path, object, replace = false, ttlDays = 1) {
   return put(path, JSON.stringify(object), {access:'private', addRandomSuffix:false,
-    allowOverwrite:replace, contentType:'application/json', cacheControlMaxAge:0, ttlDays:1});
+    allowOverwrite:replace, contentType:'application/json', cacheControlMaxAge:0, ttlDays});
 }

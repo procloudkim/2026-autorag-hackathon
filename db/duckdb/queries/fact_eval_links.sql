@@ -1,8 +1,8 @@
 -- An independent look at the links: what a correction writes under 정정전 next to what the version before it states.
 WITH versions AS (
-    SELECT d.*, lag(d.document_id) OVER (PARTITION BY d.family_id ORDER BY d.published_at, d.document_id) AS previous_id,
-           count(*) OVER (PARTITION BY d.family_id, d.published_at) AS same_day
+    SELECT d.*, lag(d.document_id) OVER (PARTITION BY d.family_id ORDER BY d.published_at, d.document_id) AS previous_id
     FROM rg_fact.document d
+    WHERE d.family_id IS NOT NULL
 )
 SELECT earlier.document_id AS earlier_id, later.document_id AS later_id, b.row_key AS item,
        b.value_text AS stated_before, b.value_number AS stated_number, b.value_day AS stated_day,

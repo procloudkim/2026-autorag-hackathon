@@ -2,6 +2,8 @@
 
 from pathlib import Path
 
+from riskgraph.domain.filing import latest_reports
+
 QUERIES = Path(__file__).resolve().parents[3] / "db/duckdb/queries"
 
 
@@ -10,6 +12,8 @@ def reader(database: Path, name: str):
     import duckdb
 
     query = (QUERIES / f"{name}.sql").read_text(encoding="utf-8")
+    if name in ("fact_asof", "fact_catalog"):
+        query = (QUERIES / "fact_scope.sql").read_text(encoding="utf-8") + query
 
     def read(**parameters) -> list[dict]:
         with duckdb.connect(str(database), read_only=True) as connection:
@@ -21,13 +25,29 @@ def reader(database: Path, name: str):
 
 
 def standing_facts(database: Path):
-    """(company, item, day, form, row_key, column) -> facts from the filings standing on that day, newest first."""
-    return reader(database, "fact_asof")
+    """Read each pair of bodies once. A missing item still marks the date of a new report."""
+    read = reader(database, "fact_asof")
+
+    def rows(**parameters):
+        found = []
+        for document in read(**parameters):
+            requested = document.pop("requested")
+            found.extend({**document, **cell} for cell in requested or [{"item_path": None}])
+        return found
+
+    return rows
 
 
 def catalog(database: Path):
     """(company, day) -> the items a question about that company may be connected to."""
-    return reader(database, "fact_catalog")
+    read = reader(database, "fact_catalog")
+    keys = ("base_form", "item_path", "row_key", "column_name")
+
+    def items(**parameters):
+        entries = {tuple(row[key] for key in keys) for row in latest_reports(read(**parameters))}
+        return [dict(zip(keys, entry)) for entry in sorted(entries, key=lambda e: [(v is None, v) for v in e])]
+
+    return items
 
 
 def behavior_cases(database: Path):

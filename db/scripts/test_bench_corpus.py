@@ -28,6 +28,15 @@ def test_ownership_forms_with_personal_details_are_left_out():
     assert [item["receipt_no"] for item in bench_corpus.selected(rows)] == ["1"]
 
 
+def test_saved_dart_versions_distinguish_two_issues_and_the_day_the_first_filing_went_public():
+    versions = bench_corpus.filing_versions()
+    assert versions["20220623000432"]["first_receipt_no"] == "20220613000205"
+    assert versions["20220627000371"]["first_receipt_no"] == "20220613000210"
+    assert versions["20171024900508"]["dart_corp_code"] == versions["20230828900332"]["dart_corp_code"] == "00130383"
+    first = versions["20230823000431"]
+    assert (first["first_receipt_no"], first["first_published_at"]) == ("20230622000511", "2023-06-23")
+
+
 def test_body_text_reads_both_encodings_and_the_company_name_written_in_the_filing():
     text, company = bench_corpus.body_text(zipped(EXCHANGE))
     assert company == "덕양산업" and "color" not in text and text.endswith("계약금액(원) 508,926,569,465")

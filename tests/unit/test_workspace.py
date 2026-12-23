@@ -1,7 +1,11 @@
+from datetime import date, timedelta
+
 import pytest
 
 from riskgraph.application.analysis import Analysis, Evidence
-from riskgraph.application.workspace import Workspace, eligible_evidence
+from riskgraph.application.workspace import (
+    AFTER_INDEX_NOTICE, BEFORE_INDEX_NOTICE, Workspace, bucket_day, eligible_evidence,
+)
 from riskgraph.domain.case_library import CASES, Case
 
 
@@ -241,3 +245,125 @@ def test_verified_scope_keeps_its_rows_and_never_reads_the_index():
     assert result["scope"] == "verified" and result["universe"]["index"] is None
     assert result["rows"] and all(row["workspace"] for row in result["rows"])
     assert result["total_rows"] == len(result["rows"])
+
+
+VERIFIED_DAYS = ["2023-01-05", "2023-01-10", "2023-02-01", "2023-02-15", "2023-02-20", "2023-03-01"]
+MARKET_DAYS = ["2023-02-20", "2023-02-28", "2023-03-01", "2023-03-02", "2023-03-04"]
+GATE_COMPANIES = ["가나", "다라", "마바", "인수인", "목록에 없는 기업"]
+GATE_SELECTIONS = [None, ["correction", "block_holding"]]
+
+
+def market_workspace():
+    return Workspace(MarketPorts(), cases=(FIXTURE_CASE,))
+
+
+def shifted(day, offset):
+    return (date.fromisoformat(day) + timedelta(days=offset)).isoformat()
+
+
+def days_around(boundaries):
+    """Every calendar day from two days before the first boundary to two days after the last one."""
+    first, last = date.fromisoformat(boundaries[0]), date.fromisoformat(boundaries[-1])
+    return [(first + timedelta(days=offset)).isoformat() for offset in range(-2, (last - first).days + 3)]
+
+
+def assert_served_by_bucket(view, boundaries, days=None):
+    """The hard gate of the public cache: one stored body per bucket answers every day of its interval."""
+    stored = {}
+    for day in days or days_around(boundaries):
+        bucket = bucket_day(day, boundaries) or shifted(boundaries[0], -1)
+        if bucket not in stored:
+            stored[bucket] = view(bucket)
+        assert view(day) == {**stored[bucket], "as_of": day}, day
+    return [{**body, "as_of": None} for body in stored.values()]
+
+
+def distinct(bodies):
+    return len({repr(body) for body in bodies})
+
+
+def test_boundaries_are_the_sorted_distinct_days_on_which_a_view_can_change():
+    assert market_workspace().boundaries() == {"verified": VERIFIED_DAYS, "market": MARKET_DAYS}
+
+
+def test_market_boundaries_add_the_period_start_and_the_day_after_the_period_end():
+    days = market_workspace().boundaries()["market"]
+    assert INDEX["period_start"] in days and INDEX["period_start"] not in {row[6] for row in INDEX["rows"]}
+    assert shifted(INDEX["period_end"], 1) in days and INDEX["period_end"] not in days
+
+
+def test_boundaries_without_a_filing_index_have_no_market_days():
+    assert not hasattr(Ports(), "disclosure_index")
+    assert workspace().boundaries() == {"verified": VERIFIED_DAYS, "market": []}
+
+
+def test_boundaries_refuse_a_publication_value_that_is_not_a_calendar_day():
+    class TimestampPorts(Ports):
+        def evidence(self):
+            return [*LIBRARY, item("t1", "dT1", "분기보고서", "2023-03-01T09:00:00", "가나", ())]
+
+    class LooseIndexPorts(MarketPorts):
+        def disclosure_index(self):
+            return {**INDEX, "rows": [*INDEX["rows"], ["00000007", "카타", "", "K", "분기보고서", "1", "20230302"]]}
+
+    for ports in (TimestampPorts, LooseIndexPorts):
+        with pytest.raises(ValueError):
+            Workspace(ports(), cases=(FIXTURE_CASE,)).boundaries()
+
+
+def test_bucket_day_is_the_greatest_boundary_on_or_before_the_day():
+    assert bucket_day("2023-01-04", VERIFIED_DAYS) is None
+    assert bucket_day("2023-01-05", VERIFIED_DAYS) == "2023-01-05"
+    assert bucket_day("2023-01-09", VERIFIED_DAYS) == "2023-01-05"
+    assert bucket_day("2023-02-28", VERIFIED_DAYS) == "2023-02-20"
+    assert bucket_day("2023-03-01", VERIFIED_DAYS) == "2023-03-01"
+    assert bucket_day("2099-12-31", VERIFIED_DAYS) == "2023-03-01"
+    assert bucket_day("2023-03-01", []) is None
+    assert bucket_day("2023-02-28", list(reversed(VERIFIED_DAYS))) == "2023-02-20"
+
+
+@pytest.mark.parametrize("company", GATE_COMPANIES)
+def test_hard_gate_company_view_on_any_day_equals_the_view_at_its_bucket(company):
+    boundaries = market_workspace().boundaries()["verified"]
+    bodies = assert_served_by_bucket(lambda day: market_workspace().company_view(company, day), boundaries)
+    assert len(bodies) == len(boundaries) + 1 and bodies[0]["coverage"]["document_count"] == 0
+    assert distinct(bodies) == {"가나": 5, "다라": 3, "마바": 1, "인수인": 2, "목록에 없는 기업": 1}[company]
+
+
+@pytest.mark.parametrize("min_matches", [0, 1])
+@pytest.mark.parametrize("conditions", GATE_SELECTIONS)
+def test_hard_gate_verified_screener_on_any_day_equals_the_screen_at_its_bucket(conditions, min_matches):
+    boundaries = market_workspace().boundaries()["verified"]
+    bodies = assert_served_by_bucket(
+        lambda day: market_workspace().screener(day, conditions, min_matches), boundaries)
+    assert distinct(bodies) == len(boundaries) + 1 and bodies[0]["universe"]["document_count"] == 0
+
+
+@pytest.mark.parametrize("min_matches", [0, 1])
+@pytest.mark.parametrize("conditions", GATE_SELECTIONS)
+def test_hard_gate_market_screener_on_any_day_equals_the_screen_at_its_bucket(conditions, min_matches):
+    boundaries = market_workspace().boundaries()["market"]
+    bodies = assert_served_by_bucket(
+        lambda day: market_workspace().screener(day, conditions, min_matches, scope="market"), boundaries)
+    assert distinct(bodies) == len(boundaries) + 1 and bodies[0]["universe"]["document_count"] == 0
+    assert [body["notices"] for body in bodies] == [[BEFORE_INDEX_NOTICE], [], [], [], [], [AFTER_INDEX_NOTICE]]
+
+
+def test_hard_gate_market_notices_switch_exactly_on_the_period_boundaries():
+    notices = lambda day: market(day)["notices"]
+    assert notices("2023-02-19") == [BEFORE_INDEX_NOTICE] and notices(INDEX["period_start"]) == []
+    assert notices(INDEX["period_end"]) == [] and notices("2023-03-04") == [AFTER_INDEX_NOTICE]
+
+
+@pytest.mark.parametrize("missing", VERIFIED_DAYS)
+def test_hard_gate_fails_when_a_verified_boundary_is_missing(missing):
+    incomplete = [day for day in VERIFIED_DAYS if day != missing]
+    with pytest.raises(AssertionError):
+        assert_served_by_bucket(lambda day: workspace().screener(day, None, 0), incomplete, days_around(VERIFIED_DAYS))
+
+
+@pytest.mark.parametrize("missing", MARKET_DAYS)
+def test_hard_gate_fails_when_a_market_boundary_is_missing(missing):
+    incomplete = [day for day in MARKET_DAYS if day != missing]
+    with pytest.raises(AssertionError):
+        assert_served_by_bucket(lambda day: market(day, 0), incomplete, days_around(MARKET_DAYS))

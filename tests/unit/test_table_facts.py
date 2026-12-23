@@ -1,6 +1,14 @@
 from decimal import Decimal
 
-from riskgraph.domain.table_facts import read_table, sum_failures, typed, unread_rows
+from riskgraph.domain.table_facts import (
+    correction_failures,
+    correction_notes,
+    correction_text_matches,
+    read_table,
+    sum_failures,
+    typed,
+    unread_rows,
+)
 
 # Cells are (text, rowspan, colspan), as they come out of a filing's HTML table.
 GUARANTEE = [
@@ -61,6 +69,12 @@ def test_a_total_that_differs_from_the_sum_of_its_rows_is_reported():
     assert sum_failures(read_table(wrong)) == [("합계(주식등의 수)", "합계(주식등의 수): 행의 합 9125000, 기재 9124990")]
 
 
+def test_a_blank_component_is_not_zero_or_a_sum_of_the_other_rows():
+    missing = [*PLEDGES[:2], [PLEDGES[2][0], ("-", 1, 1), *PLEDGES[2][2:]], PLEDGES[3]]
+    [(label, note)] = sum_failures(read_table(missing))
+    assert label == "합계(주식등의 수)" and "행" in note and "800000" not in note
+
+
 def test_values_are_typed_by_their_text_and_the_unit_in_the_label():
     assert typed("△62,681", "당기순이익") == (Decimal("-62681"), None, None)
     assert typed("-", "채무보증금액(원)") == (None, None, "원")
@@ -92,9 +106,35 @@ def test_a_mistyped_amount_is_left_as_text():
     assert str(typed("1234.5", "금액")[0]) == "1234.5"
 
 
+def test_empty_correction_is_not_an_excerpt_of_a_populated_body():
+    correction = [
+        [("항목", 1, 1), ("정정전", 1, 1), ("정정후", 1, 1)],
+        [("주요내용", 1, 1), ("유보", 1, 1), ("-", 1, 1)],
+        [("종료일", 1, 1), ("미정", 1, 1), ("", 1, 1)],
+        [("비고", 1, 1), ("예정", 1, 1), ("-", 1, 1)],
+    ]
+    body = [[("주요내용", 1, 1), ("- 일정 변경", 1, 1)],
+            [("종료일", 1, 1), ("2023-07-28", 1, 1)], [("비고", 1, 1), ("-", 1, 1)]]
+    failures = correction_failures(read_table(correction) + read_table(body, 1))
+    assert [item for item, _ in failures] == ["주요내용", "종료일"]
+
+
+def test_dart_line_breaks_do_not_change_correction_text_or_erase_words():
+    assert correction_text_matches("만기일&cr(상환일)에 지급", "만기일 (상환일)에 지급")
+    assert correction_text_matches("분할비율 0.76", "가. 분할비율&cr&cr0.76")
+    assert not correction_text_matches("분할비율 0.76", "분할비율&cr0.67")
+    assert not correction_text_matches("A&credit", "Aedit")
+
+
 def test_what_identifies_a_person_is_recognised_by_label_or_by_value():
     from riskgraph.domain.table_facts import personal
 
     assert personal("출생년월") and personal("주 소") and personal("권 유 자:") and personal("휴대전화")
     assert personal("비고", "800101-1234567") and personal("", "(전 화)02-2007-7700")
     assert not personal("생산능력(톤)", "134-81-32459") and not personal("계약기간", "2023-06-01 ~ 2023-12-01")
+
+
+def test_unbounded_ambiguous_or_private_notes_are_never_copied():
+    text = ("<정정전 1.> 참조 <정정후 1.> 참조 <정정전 1.> 연 3% <정정전1.> 연 4% "
+            "<정정후 1.> 연락처 기재 <정정전 2.> user@example.invalid <정정후 2.> 끝을 모르는 문단")
+    assert correction_notes(text) == {}
