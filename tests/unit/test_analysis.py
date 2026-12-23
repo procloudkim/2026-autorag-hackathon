@@ -505,10 +505,10 @@ def test_search_results_outside_the_graph_paths_reach_the_models():
 
         def evidence(self):
             linked, = super().evidence()
-            return [linked, *(replace(linked, evidence_id=f"found-{number}", quote=f"{number}번째 문장. {self.answer}") for number in range(12))]
+            return [linked, *(replace(linked, evidence_id=f"found-{number}", quote=f"{number}번째 문장. {self.answer}") for number in range(40))]
 
         def search(self, company, question, allowed):
-            return ["e1", *(f"found-{number}" for number in range(12))], ["minsync-bm25"], False
+            return ["e1", *(f"found-{number}" for number in range(40))], ["minsync-bm25"], False
 
         def extract(self, evidence):
             self.offered = {item.evidence_id for item in evidence}
@@ -519,7 +519,7 @@ def test_search_results_outside_the_graph_paths_reach_the_models():
 
     ports = SearchPorts()
     result = Analysis(ports).analyze("회사", "2023-01-01", "조정 후 전환가액은 얼마인가요?")
-    assert ports.offered == {"e1", *(f"found-{number}" for number in range(9))}  # the first ten search results
+    assert ports.offered == {"e1", *(f"found-{number}" for number in range(29))}  # the first thirty search results
     assert [(quote["evidence_id"], quote["quote"]) for quote in result["selected"]] == [("found-3", ports.answer)]
     assert {source["evidence_id"] for card in result["cards"] for source in card["citations"]} == {"e1"}
 
@@ -530,6 +530,44 @@ def test_a_row_too_long_for_one_passage_is_offered_sentence_by_sentence():
     assert len(row) > 500 > len(terms[1])
     assert "".join(span.quote for span in offered_segments([laid_out([row])], "가액 조정은?", set()).values()).count("70%") == 1
     assert not offered_segments([laid_out([row], may_quote=False)], "가액 조정은?", set())
+
+
+def test_a_question_in_everyday_words_finds_the_row_by_the_name_the_filing_gives_it():
+    guarantee, other = laid_out(["채무보증금액 188,400,000,000"], start=0), laid_out(["보증을 서준 회사의 돈에 관한 설명"], start=500)
+    ranked = lambda question: [span.quote for span in offered_segments([other, guarantee], question, set()).values()]  # noqa: E731
+    assert ranked("보증 서준 돈은 얼마야?")[0] == "채무보증금액 188,400,000,000"
+
+
+def test_an_item_that_the_question_names_word_for_word_counts_as_one_more_clue():
+    named = laid_out(["2. 이율(%) 연 이자", (), 1, "", ("이율",)], start=0)
+    letters = laid_out(["이율에 관한 이율표", (), 2, "", ("이율표",)], start=100)
+    assert [span.quote for span in offered_segments([letters, named], "이율을 알려 주세요", set()).values()][0] == "2. 이율(%) 연 이자"
+
+
+def test_a_question_for_a_number_prefers_the_passage_with_figures():
+    words, figures = "이자율은 시장 금리를 기준으로 정한다고 적었다.", "이자율은 농협은행이 6.50, 대구은행이 7.20이라고 적었다."
+    item = replace(Ports().evidence()[0], quote=f"{words} {figures}")
+    first = lambda question: next(iter(offered_segments([item], question, set()).values())).quote  # noqa: E731
+    assert first("이자율은 얼마인가요?") == figures
+    assert first("이자율은 무엇을 기준으로 하나요?") == words
+
+
+def test_the_search_gets_the_filing_words_and_the_model_gets_the_question_as_it_was_asked():
+    class Asked(ConditionalPorts):
+        def search(self, company, question, allowed):
+            self.searched = question
+            return super().search(company, question, allowed)
+
+        def generate(self, company, cutoff, question, evidence):
+            self.asked = question
+            return super().generate(company, cutoff, question, evidence)
+
+    ports, question = Asked(), "보증 서준 돈은 얼마야?"
+    result = Analysis(ports).analyze("회사", "2023-01-01", question)
+    words = result["filing_words"]
+    assert words[0] == "채무보증금액" and ports.searched == " ".join((question, *words)) and ports.asked == question
+    assert "채무보증금액" not in str(result["coverage"])  # the saved receipt leaves out the question and what tells of it
+    assert Analysis(ports).analyze("회사", "2023-01-01", "평가 결과는?")["filing_words"] == [] and ports.searched == "평가 결과는?"
 
 
 def test_overlapping_spans_do_not_send_the_same_row_twice():
@@ -580,6 +618,7 @@ def test_the_page_reader_names_the_columns_and_the_group_of_a_row(tmp_path):
                     "<table><tr><th>연번</th><th>계약 상대방</th><th>대출금액</th></tr><tr><td></td><td></td><td></td></tr>"
                     "<tr><td>1</td><td>농협은행</td><td>5,000</td></tr><tr><td>2</td><td>대구은행</td><td>7,000</td></tr></table>")
     text, rows = original_page(path, 0, sha256(path.read_bytes()).hexdigest())
+    assert [row.items for row in rows] == [("전환비율",), ("전환가액",), (), (), ()]  # a line number is no name
     assert [(text[row.start:row.end], row.names) for row in rows] == [
         ("전환에 관한 사항 전환비율 (%) 100", ()), ("전환가액 (원) 70,111", ("전환에 관한 사항",)),
         ("연번 계약 상대방 대출금액", ()), ("1 농협은행 5,000", ("계약 상대방", "대출금액")), ("2 대구은행 7,000", ("계약 상대방", "대출금액"))]

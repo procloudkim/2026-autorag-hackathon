@@ -256,6 +256,8 @@ export interface AskResponse {
   withheld_reason: string | null;
   // question과 같이 로컬 API만 돌려줍니다.
   pledged_total?: PledgedTotal | null;
+  // 질문의 말을 공시에서 쓰는 이름으로 바꿔 검색에 더한 것입니다.
+  filing_words?: string[];
   selected?: ChosenQuote[];
   // 모델이 고르기 전에 질문과 가까운 순서로 추린 원문입니다.
   closest?: ChosenQuote[];

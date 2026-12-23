@@ -107,7 +107,7 @@ def main():
             st.caption("Qwen이 공시에서 고른 부분입니다. 모델이 새로 쓴 문장은 없습니다.")
         elif quotes:
             st.subheader("질문과 가까운 원문")
-            st.caption("모델이 고른 답이 아닙니다. 서버가 공시에서 질문과 겹치는 글자가 많은 부분을 골랐으며, 질문의 답이 없을 수도 있습니다.")
+            st.caption("모델이 고른 답이 아닙니다. 서버가 공시에서 질문의 글자나 항목 이름과 많이 겹치는 부분을 골랐으며, 질문의 답이 없을 수도 있습니다.")
         for number, source in enumerate(quotes):
             st.text(source["quote"])
             render_citation({**source, "quote": None}, f"quote-{number}")

@@ -22,10 +22,9 @@ from riskgraph.adapters.analysis_runtime import LocalAnalysisPorts  # noqa: E402
 from riskgraph.adapters.filing_tables import table_cells, table_rows  # noqa: E402
 from riskgraph.application.analysis import SEARCHED, Analysis  # noqa: E402
 from riskgraph.domain.filing import base_form  # noqa: E402
-from riskgraph.domain.table_facts import mentions_person, personal, read_table, tables_about_people  # noqa: E402
+from riskgraph.domain.table_facts import NUMBERING, mentions_person, personal, read_table, tables_about_people  # noqa: E402
 
 PER_FILING = 12
-NUMBERING = re.compile(r"^\s*(?:\d{1,2}(?:-\d{1,2})?|[가-하])\s*[.)]\s*|^[-\s※*]+")
 UNIT = re.compile(r"\((?:원|주|%|명|백만원|천원|억원|건|개|배|회|원/주|통화단위)\)")
 
 

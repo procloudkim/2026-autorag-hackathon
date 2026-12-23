@@ -15,6 +15,7 @@ NUMBER = re.compile(r"^(\d{1,3}(,\d{3})+|\d+)(\.\d+)?$")
 DAY = re.compile(r"^(\d{4})\s*[-.년]\s*(\d{1,2})\s*[-.월]\s*(\d{1,2})\s*[.일]?$")
 WRITTEN_DAY = re.compile(r"(?<!\d)((?:19|20)\d\d)\s*[-.년]\s*(\d{1,2})\s*[-.월]\s*(\d{1,2})(?!\d)")
 UNIT = re.compile(r"\((원|주|%|명|백만원|천원|억원|건|개|배|회)\)")
+NUMBERING = re.compile(r"^\s*(?:\d{1,2}(?:-\d{1,2})?|[가-하])\s*[.)]\s*|^[-\s※*]+")
 TOTAL = re.compile(r"^(?:합계|총계)\((.+)\)$")
 SUBTOTAL = re.compile(r"합계|총계|소계")
 EMPTY = {"", "-"}
@@ -148,6 +149,21 @@ def names_elsewhere(table: Sequence[Sequence[RawCell]]) -> dict[int, tuple[str, 
         written = "".join("".join(text for text, _, _ in table[fact.row]).split())
         names.setdefault(fact.row, {}).update((label, None) for label in (*fact.path, fact.column or "") if "".join(label.split()) not in written)
     return {row: tuple(found) for row, found in names.items() if found}
+
+
+def plain_name(name: str) -> str:
+    """An item as a question would say it: without its number, what stands in brackets, and spaces."""
+    return "".join(re.sub(r"\([^)]*\)", "", NUMBERING.sub("", name)).split()).strip("[]【】<>-ㆍ·※*")
+
+
+def item_names(table: Sequence[Sequence[RawCell]]) -> dict[int, set[str]]:
+    """Per row, the items whose values it states."""
+    names: dict[int, set[str]] = {}
+    for fact in read_table(table):
+        name = plain_name(fact.key or "".join(fact.path[-1:]))
+        if len(re.findall("[가-힣A-Za-z]", name)) > 1:
+            names.setdefault(fact.row, set()).add(name)
+    return names
 
 
 def unread_rows(table: Sequence[Sequence[RawCell]]) -> list[int]:

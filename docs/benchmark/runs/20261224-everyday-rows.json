@@ -1,0 +1,953 @@
+{
+ "snapshot": "3e82bb99f9cb3b5a57f3591c446d08801bca58638f09e1532559c5180ab0cbac",
+ "questions": 118,
+ "found": 110,
+ "sent": 104,
+ "failed": [],
+ "rows": [
+  {
+   "id": "N000",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": false,
+   "characters": 2390
+  },
+  {
+   "id": "N001",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2393
+  },
+  {
+   "id": "N002",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2392
+  },
+  {
+   "id": "N004",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2395
+  },
+  {
+   "id": "N005",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2396
+  },
+  {
+   "id": "N006",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2399
+  },
+  {
+   "id": "N007",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2399
+  },
+  {
+   "id": "N008",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2390
+  },
+  {
+   "id": "N009",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2400
+  },
+  {
+   "id": "N010",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": false,
+   "characters": 2393
+  },
+  {
+   "id": "N011",
+   "search": "ok",
+   "graph": "ok",
+   "found": false,
+   "sent": false,
+   "characters": 2389
+  },
+  {
+   "id": "N012",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2374
+  },
+  {
+   "id": "N013",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2394
+  },
+  {
+   "id": "N014",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2374
+  },
+  {
+   "id": "N015",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2398
+  },
+  {
+   "id": "N016",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": false,
+   "characters": 2396
+  },
+  {
+   "id": "N017",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2388
+  },
+  {
+   "id": "N018",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2384
+  },
+  {
+   "id": "N019",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2399
+  },
+  {
+   "id": "N020",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2397
+  },
+  {
+   "id": "N021",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": false,
+   "characters": 2398
+  },
+  {
+   "id": "N022",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2394
+  },
+  {
+   "id": "N023",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2397
+  },
+  {
+   "id": "N024",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2395
+  },
+  {
+   "id": "N025",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2393
+  },
+  {
+   "id": "N026",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": false,
+   "characters": 2398
+  },
+  {
+   "id": "N027",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2399
+  },
+  {
+   "id": "N028",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 745
+  },
+  {
+   "id": "N029",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 745
+  },
+  {
+   "id": "N030",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 745
+  },
+  {
+   "id": "N031",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 745
+  },
+  {
+   "id": "N032",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 745
+  },
+  {
+   "id": "N033",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 745
+  },
+  {
+   "id": "N034",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 1894
+  },
+  {
+   "id": "N035",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 1894
+  },
+  {
+   "id": "N036",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 859
+  },
+  {
+   "id": "N037",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 903
+  },
+  {
+   "id": "N038",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 903
+  },
+  {
+   "id": "N039",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 903
+  },
+  {
+   "id": "N040",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 1512
+  },
+  {
+   "id": "N041",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 1512
+  },
+  {
+   "id": "N042",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 1512
+  },
+  {
+   "id": "N043",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 1512
+  },
+  {
+   "id": "N044",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 1512
+  },
+  {
+   "id": "N045",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 1512
+  },
+  {
+   "id": "N046",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2385
+  },
+  {
+   "id": "N047",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2392
+  },
+  {
+   "id": "N048",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2387
+  },
+  {
+   "id": "N049",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2385
+  },
+  {
+   "id": "N050",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": false,
+   "characters": 2400
+  },
+  {
+   "id": "N051",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2387
+  },
+  {
+   "id": "N052",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2356
+  },
+  {
+   "id": "N053",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2386
+  },
+  {
+   "id": "N054",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2375
+  },
+  {
+   "id": "N055",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2355
+  },
+  {
+   "id": "N056",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2387
+  },
+  {
+   "id": "N057",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": false,
+   "characters": 2397
+  },
+  {
+   "id": "N058",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2383
+  },
+  {
+   "id": "N061",
+   "search": "ok",
+   "graph": "ok",
+   "found": false,
+   "sent": false,
+   "characters": 1260
+  },
+  {
+   "id": "N062",
+   "search": "ok",
+   "graph": "ok",
+   "found": false,
+   "sent": false,
+   "characters": 859
+  },
+  {
+   "id": "N063",
+   "search": "ok",
+   "graph": "ok",
+   "found": false,
+   "sent": false,
+   "characters": 1394
+  },
+  {
+   "id": "N064",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2399
+  },
+  {
+   "id": "N065",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2389
+  },
+  {
+   "id": "N066",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2393
+  },
+  {
+   "id": "N067",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2399
+  },
+  {
+   "id": "N068",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2400
+  },
+  {
+   "id": "N069",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2396
+  },
+  {
+   "id": "N070",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": false,
+   "characters": 2397
+  },
+  {
+   "id": "N071",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2392
+  },
+  {
+   "id": "N072",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2391
+  },
+  {
+   "id": "N073",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2393
+  },
+  {
+   "id": "N074",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2398
+  },
+  {
+   "id": "N075",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2399
+  },
+  {
+   "id": "N076",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2387
+  },
+  {
+   "id": "N077",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2377
+  },
+  {
+   "id": "N078",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2369
+  },
+  {
+   "id": "N079",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2350
+  },
+  {
+   "id": "N080",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2380
+  },
+  {
+   "id": "N081",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2397
+  },
+  {
+   "id": "N082",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2390
+  },
+  {
+   "id": "N083",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2398
+  },
+  {
+   "id": "N084",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2399
+  },
+  {
+   "id": "N085",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2396
+  },
+  {
+   "id": "N086",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2395
+  },
+  {
+   "id": "N087",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2399
+  },
+  {
+   "id": "N088",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2386
+  },
+  {
+   "id": "N089",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2391
+  },
+  {
+   "id": "N090",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2393
+  },
+  {
+   "id": "N091",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2397
+  },
+  {
+   "id": "N092",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2400
+  },
+  {
+   "id": "N093",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2398
+  },
+  {
+   "id": "N094",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2398
+  },
+  {
+   "id": "N095",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2390
+  },
+  {
+   "id": "N096",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2400
+  },
+  {
+   "id": "N097",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2383
+  },
+  {
+   "id": "N098",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2388
+  },
+  {
+   "id": "N099",
+   "search": "ok",
+   "graph": "ok",
+   "found": false,
+   "sent": false,
+   "characters": 2313
+  },
+  {
+   "id": "N100",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2396
+  },
+  {
+   "id": "N101",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2391
+  },
+  {
+   "id": "N102",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2398
+  },
+  {
+   "id": "N103",
+   "search": "ok",
+   "graph": "ok",
+   "found": false,
+   "sent": true,
+   "characters": 2397
+  },
+  {
+   "id": "N104",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2313
+  },
+  {
+   "id": "N105",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2398
+  },
+  {
+   "id": "N106",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2379
+  },
+  {
+   "id": "N107",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2397
+  },
+  {
+   "id": "N108",
+   "search": "ok",
+   "graph": "ok",
+   "found": false,
+   "sent": true,
+   "characters": 2383
+  },
+  {
+   "id": "N109",
+   "search": "ok",
+   "graph": "ok",
+   "found": false,
+   "sent": true,
+   "characters": 2378
+  },
+  {
+   "id": "N110",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2390
+  },
+  {
+   "id": "N111",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2388
+  },
+  {
+   "id": "N112",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": false,
+   "characters": 2400
+  },
+  {
+   "id": "N113",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2388
+  },
+  {
+   "id": "N114",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2395
+  },
+  {
+   "id": "N115",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2385
+  },
+  {
+   "id": "N116",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2394
+  },
+  {
+   "id": "N117",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2390
+  },
+  {
+   "id": "N118",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2390
+  },
+  {
+   "id": "N119",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2392
+  },
+  {
+   "id": "N120",
+   "search": "ok",
+   "graph": "ok",
+   "found": true,
+   "sent": true,
+   "characters": 2389
+  }
+ ]
+}

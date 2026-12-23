@@ -11,7 +11,8 @@ from typing import Mapping, NamedTuple, Protocol
 from uuid import uuid4
 
 from riskgraph.application.fact_lookup import pledged_total
-from riskgraph.domain.table_facts import days_after, mentions_person
+from riskgraph.domain.filing_words import filing_words
+from riskgraph.domain.table_facts import days_after, mentions_person, plain_name
 
 
 class TableRow(NamedTuple):
@@ -21,6 +22,7 @@ class TableRow(NamedTuple):
     names: tuple[str, ...] = ()  # what its values are called where another row says it
     table: int = 0  # which table of the page
     title: str = ""  # the heading above its table, with the unit
+    items: tuple[str, ...] = ()  # the items it states, as a question would say them
 
 
 @dataclass(frozen=True)
@@ -57,10 +59,14 @@ class Evidence:
             source["source_span"] = [self.original_start, self.original_end]
         return source
 
+    def quoted_rows(self) -> list[TableRow]:
+        start = self.original_start or 0
+        return [row for row in self.rows if start <= row.start and row.end <= start + len(self.quote)]
+
     def names_above(self) -> list[str]:
         """The title of the quoted rows' table and what their values are called, each unless the quote says it."""
-        start, quote = self.original_start or 0, "".join(self.quote.split())
-        quoted = dict.fromkeys(names for row in self.rows if start <= row.start and row.end <= start + len(self.quote) for names in ((row.title,), row.names))
+        quote = "".join(self.quote.split())
+        quoted = dict.fromkeys(names for row in self.quoted_rows() for names in ((row.title,), row.names))
         return list(dict.fromkeys(chain.from_iterable(names for names in quoted if any("".join(name.split()) not in quote for name in names))))
 
     def citation(self) -> dict:
@@ -181,8 +187,9 @@ class Analysis:
             return quotes(list(offered_segments(evidence, question, set(), allowed).values())[:CLOSEST])
 
         started_at, started = utc_now(), monotonic()
+        words = result["filing_words"] = filing_words(question)
         try:
-            seeds, methods, stale = self.ports.search(company, question, allowed)
+            seeds, methods, stale = self.ports.search(company, " ".join((question, *words)), allowed)
         except AnalysisUnavailable:
             result["closest"] = closest(list(allowed.values()))
             coverage["autorag"].update({"status": "unavailable", "call": call_timing(started_at, started)})
@@ -344,7 +351,7 @@ SLICED = re.compile(r"(.+-e\d+-[0-9a-f]{12}-)(\d+)$")  # the id of such a slice 
 JOINED = 320  # the answer screen shows a selected passage of up to this length
 LONGEST = 500  # a longer row is taken sentence by sentence
 SENT_AT_MOST = 2400
-SEARCHED = 10  # search results that join the evidence of the graph paths
+SEARCHED = 30  # search results that join the evidence of the graph paths
 CLOSEST = 3  # passages shown when no model has chosen one
 NUMBERING = "Ⅰ-Ⅻ가나다라마바사아자차카타파하"
 SENTENCE_END = re.compile(rf"(?<=[.?!])\s+(?!예정)|\s+(?=(?:\d{{1,2}}|[{NUMBERING}])\.\s)"
@@ -391,7 +398,7 @@ def passages(item: Evidence, taken: set[tuple[int, int]], stored: Mapping[str, E
             units.append((first, last, None))
 
     position = 0
-    for start, stop, may_quote, _, table, _ in item.rows:
+    for start, stop, may_quote, _, table, *_ in item.rows:
         begin, end = max(start - base, position), min(stop - base, size)
         if begin >= end:
             continue
@@ -439,7 +446,9 @@ def offered_segments(evidence: list[Evidence], question: str, relation_ids: set[
 
     Those from `relation_ids`, the evidence of a graph relation, get their place before the others. `stored` is all the
     evidence that may be used, where a row cut between two slices finds its other half."""
-    asked = set().union(*map(letter_pairs, re.findall(r"\w+", question)))
+    words = filing_words(question)
+    asked = set().union(*map(letter_pairs, re.findall(r"\w+", " ".join((question, *words)))))
+    named, asked_text = set(map(plain_name, words)), "".join(question.split())
     taken = defaultdict(set)
     spans, shared = [], {}
     for item in sorted(evidence, key=lambda source: source.evidence_id not in relation_ids):
@@ -450,12 +459,18 @@ def offered_segments(evidence: list[Evidence], question: str, relation_ids: set[
             span = replace(item, quote=text, segment_id=f"{item.evidence_id}:{start - base}:{end - base}",
                            original_start=start if placed else None, original_end=end if placed else None)
             spans.append(span)
-            shared[span.segment_id] = letter_pairs(" ".join((item.title, *span.names_above(), span.quote))) & asked
+            above = span.names_above()
+            items = set(map(plain_name, above)).union(*(row.items for row in span.quoted_rows()))
+            shared[span.segment_id] = letter_pairs(" ".join((item.title, *above, span.quote))) & asked | {
+                ("item", name) for name in items if name in named or len(name) > 1 and name in asked_text}
     passages_with = Counter(chain.from_iterable(shared.values()))
     wants_total = any(term in question for term in ("담보", "지분", "합계", "주식 수"))
+    wants_number = any(term in question for term in ("얼마", "몇", "언제"))
 
-    def relevance(span: Evidence) -> float:  # a pair found in few passages tells them apart, one found in all of them does not
-        return fsum(1 / passages_with[pair] for pair in shared[span.segment_id]) + (wants_total and "합계" in span.quote)
+    def relevance(span: Evidence) -> float:  # a clue found in few passages tells them apart, one found in all of them does not
+        figures = len(re.findall(r"\d[\d,.]*", span.quote)) * 60 >= len(span.quote)
+        return (fsum(1 / passages_with[clue] for clue in shared[span.segment_id])
+                + (wants_total and "합계" in span.quote) + (wants_number and figures))
 
     ranked = sorted(spans, key=relevance, reverse=True)
     offered, remaining = set(), SENT_AT_MOST

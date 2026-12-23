@@ -138,8 +138,14 @@ def test_ask_returns_traceable_cards_with_summary_and_receipt():
                                  "openai_status": "verified", "qwen_status": "verified"}
     assert answer["receipt"]["execution"]["id"] == "exec-1" and answer["warnings"] == ["알림"]
     assert (answer["company"], answer["as_of"], answer["question"]) == ("가나", "2023-01-10", "계약의 조건은?")
-    assert set(answer) == {"company", "as_of", "question", "display", "withheld_reason", "pledged_total", "selected", "closest", "cards", "warnings",
+    assert set(answer) == {"company", "as_of", "question", "display", "withheld_reason", "pledged_total", "filing_words", "selected", "closest", "cards", "warnings",
                            "summary", "receipt"}
+
+
+def test_the_names_added_to_the_search_are_passed_on_to_the_screen_and_not_to_the_receipt():
+    answer = ask(analysis_result() | {"filing_words": ["채무보증금액"]})
+    assert answer["filing_words"] == ["채무보증금액"] and "채무보증금액" not in str(answer["receipt"])
+    assert ask(analysis_result())["filing_words"] == []
 
 
 def test_a_stored_total_is_passed_on_unless_the_answer_is_withheld():

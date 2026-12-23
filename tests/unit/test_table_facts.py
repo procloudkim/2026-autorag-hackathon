@@ -5,7 +5,9 @@ from riskgraph.domain.table_facts import (
     correction_notes,
     correction_text_matches,
     days_after,
+    item_names,
     names_elsewhere,
+    plain_name,
     read_table,
     sum_failures,
     typed,
@@ -62,6 +64,13 @@ def test_a_row_that_says_the_same_in_every_column_is_not_the_header_of_the_rows_
               [("기 간", 1, 1), ("2023.01.01 ~ 2023.03.31", 1, 1), ("2022.01.01 ~ 2022.12.31", 1, 1)],
               [("기본주당순이익", 1, 1), ("779", 1, 1), ("2,025", 1, 1)]]
     assert names_elsewhere(income) == {2: ("2023.01.01 ~ 2023.03.31", "2022.01.01 ~ 2022.12.31")}
+
+
+def test_an_item_is_named_as_a_question_would_say_it():
+    assert [plain_name(name) for name in ("4. 채무보증내역", "- 자기자본 대비(%)", "가. 요약 연결재무정보 (단위 : 천원)", "【특정인에 대한 대상자별 사채발행내역】", "(주1)")] == [
+        "채무보증내역", "자기자본대비", "요약연결재무정보", "특정인에대한대상자별사채발행내역", ""]
+    assert item_names(GUARANTEE)[2] == {"채무보증금액"}
+    assert item_names([[("구분", 1, 1), ("금액", 1, 1), ("비율", 1, 1)], [("1", 1, 1), ("5,000", 1, 1), ("2.5", 1, 1)]]) == {}  # a number is no name
 
 
 def test_a_total_row_is_read_as_labelled_values_and_checked_against_its_column():

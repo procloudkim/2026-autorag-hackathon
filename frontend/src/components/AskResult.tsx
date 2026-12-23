@@ -159,7 +159,7 @@ function Quotes({ quotes, asOf, byModel }: { quotes: ChosenQuote[]; asOf: string
       <p className="text-sm text-ink-2">
         {byModel
           ? "아래는 Qwen이 공시에서 고른 부분입니다. 모델이 새로 쓴 문장은 없습니다. 글자가 원문과 같은지는 서버가 확인했지만, 이 부분이 질문의 답으로 맞는지는 원문에서 확인해 주세요."
-          : "아래 원문은 모델이 고른 답이 아닙니다. 서버가 공시에서 질문과 겹치는 글자가 많은 부분을 순서대로 골랐습니다. 이 중에 질문의 답이 없을 수도 있습니다."}
+          : "아래 원문은 모델이 고른 답이 아닙니다. 서버가 공시에서 질문의 글자나 항목 이름과 많이 겹치는 부분을 순서대로 골랐습니다. 이 중에 질문의 답이 없을 수도 있습니다."}
       </p>
       <div className="rounded border border-line">
         {quotes.map((item) => (
@@ -269,6 +269,11 @@ export function AskResult({ result, question }: { result: AskResponse; question:
       {!withheld && <ReceiptStrip result={result} />}
       <div className="flex flex-col gap-3 p-3">
         <p className="text-sm text-ink-2">질문: {question}</p>
+        {result.filing_words && result.filing_words.length > 0 && (
+          <p className="text-sm text-ink-2">
+            질문에 나온 말을 공시에서 쓰는 이름으로도 찾았습니다. 함께 찾은 이름: {result.filing_words.join(", ")}
+          </p>
+        )}
         {result.pledged_total && (
           <PledgedTotalPanel total={result.pledged_total} company={result.company} alone={judgmentWithheld} />
         )}

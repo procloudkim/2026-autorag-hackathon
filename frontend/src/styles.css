@@ -229,6 +229,8 @@ h4 {
 }
 
 .data-table td {
+  /* anywhere would let a narrow column shrink to one letter; the panel scrolls instead */
+  overflow-wrap: break-word;
   padding: 6px 12px;
   border-bottom: 1px solid #eceff4;
   vertical-align: top;

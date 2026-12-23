@@ -330,6 +330,14 @@ describe("질문 분석 결과", () => {
     expect(markup).not.toContain("undefined");
   });
 
+  it("검색에 더한 공시의 이름을 질문 아래에 적는다", () => {
+    const shown = (words?: string[]) => html(<AskResult result={askBody({ cards: [card], filing_words: words })} question="q" />);
+
+    expect(shown(["채무보증금액", "채무보증 총 잔액"])).toContain("함께 찾은 이름: 채무보증금액, 채무보증 총 잔액");
+    expect(shown([])).not.toContain("함께 찾은 이름");
+    expect(shown()).not.toContain("함께 찾은 이름");
+  });
+
   it("표시 보류 응답은 판단 유보와 사유를 보인다", () => {
     const markup = html(
       <AskResult result={askBody({ display: "withheld", withheld_reason: "계보가 맞지 않습니다." })} question="q" />,
