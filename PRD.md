@@ -1,6 +1,6 @@
 **RiskGraph의 PRD v1.0을 정의하겠습니다.** 제품의 핵심은 주가 예측이나 종목 추천이 아니라, **개인투자자가 미처 발견하지 못한 투자 위험의 근거를 탐색하고, 서로 다른 정보 사이의 관계를 발견하는 것**입니다.
 
-오늘 해커톤에서 실제 작동하는 MVP를 완성하면서, 향후 Knowledge Engineering·GraphRAG·AI Agent 개발 직무의 포트폴리오로 활용할 수 있도록 설계했습니다.
+해커톤에서 실제로 작동하는 MVP를 완성하고, 그 뒤에도 확장할 수 있도록 설계했습니다.
 
 # RiskGraph — Product Requirements Document
 

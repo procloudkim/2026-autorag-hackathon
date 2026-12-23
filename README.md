@@ -4,7 +4,15 @@ RiskGraph는 개인투자자가 **기업의 과거 공시에서 주의 키워드
 
 **[기업별 공시 이력 조회하기](https://riskgraph-history.vercel.app) | [한국어 데모 보기, 2분 34초](https://procloudkim.github.io/2026-autorag-hackathon/?v=a406e17f8f6c)**
 
-[개발 포트폴리오와 당일 회고](docs/portfolio/README.md) | [공개 앱에서 질문하기](https://riskgraph-live.vercel.app/)(분석 서버가 켜져 있을 때 답합니다)
+[만든 과정과 당일 회고](docs/portfolio/README.md) | [공개 앱에서 질문하기](https://riskgraph-live.vercel.app/)(분석 서버가 켜져 있을 때 답합니다)
+
+| 항목 | 내용 |
+| --- | --- |
+| 형태 | 개인 프로젝트(1인). 2026년 12월 AutoRAG 해커톤 출품작을 마감 뒤에 확장했습니다. |
+| 내가 정한 것 | 제품 방향, 숫자는 모델이 아니라 DB가 답한다는 원칙, 결과를 보기 전에 고정한 비교 설계, 누구나 무료로 조회하는 공개 화면, 개발과 독립 검증과 제출 준비로 나눈 AI 에이전트의 역할 |
+| 구현 | 위 기준에 따라 Claude Code와 Codex가 코드와 테스트를 작성했습니다. |
+| 풀어낸 문제 | 담보 주식의 총수를 묻자 모델이 계약 한 건의 465,000주를 인용했습니다. 숫자를 DB가 답하도록 설계를 바꿨고, DB 조회는 다섯 계약의 합계 13,256,667주를 돌려줍니다([결정 기록](docs/adr/4001-deterministic-facts.md)). |
+| 지금 볼 수 있는 것 | 상장폐지 기업을 포함한 3,200여 곳의 2019년 이후 공시 이력. GitHub Actions가 매일 갱신합니다. |
 
 ## 영풍제지 사례 따라 하기
 
