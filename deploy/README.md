@@ -1,6 +1,8 @@
 # 공개 앱 운영
 
-[RiskGraph 공개 앱](https://riskgraph-live.vercel.app/)은 Vercel 프로젝트 `theday/riskgraph-live`에서 질문을 받습니다. **웹 페이지와 분석 서버는 따로 운영합니다.** Vercel 배포가 성공해도 답변을 받으려면 WSL 작업자와 분석 API, Docker의 데이터 서비스가 실행 중이어야 해요.
+**이 앱은 2026-12-23에 중단했습니다.** 요청과 결과를 담던 비공개 Blob 저장소가 정지되어 질문 접수가 503 오류로 끝났습니다. 지금 `https://riskgraph-live.vercel.app/`으로 들어오면 [이동 설정](live-redirect/vercel.json)에 따라 [공시 이력 페이지](https://riskgraph-history.vercel.app/)가 열립니다. 질문 앱을 다시 열려면 저장소를 복구하고, 아래 절차대로 `deploy/vercel`을 배포한 뒤 WSL 서비스를 켭니다. 앱을 배포하면 이동 설정이 풀리고, 같은 주소에서 질문 앱이 다시 열립니다. [결정 기록](../docs/adr/4005-public-release.md)
+
+아래는 앱을 운영할 때의 구성과 절차입니다. Vercel 프로젝트 `theday/riskgraph-live`가 질문을 받습니다. **웹 페이지와 분석 서버는 따로 운영합니다.** Vercel 배포가 성공해도 답변을 받으려면 WSL 작업자와 분석 API, Docker의 데이터 서비스가 실행 중이어야 해요.
 
 | 구성 | 위치 | 역할 |
 | --- | --- | --- |

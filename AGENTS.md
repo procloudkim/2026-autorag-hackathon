@@ -4,7 +4,7 @@
 
 AX-BASE WSL의 `~/autorag-hackathon`에서 기능별 TDD와 [환경 체크리스트](docs/implementation-readiness.md)를 사용합니다. 실제 공시로 재구축한 DuckDB와 Neo4j의 같은 적재 버전을 조회하고, 원문 인용과 제품 화면을 함께 검증하세요.
 
-사용자가 GitHub 저장소, GitHub Pages 데모와 Vercel 분석 앱의 공개 및 갱신을 승인했습니다. 공개 앱의 분석 서버는 WSL에서 실행해요. 공개 대상, 실제 모델 역할과 화면별 범위는 [공개 아키텍처 결정](docs/adr/0008-vercel-public-analysis.md)과 [공개 안내 기준](docs/adr/0009-public-entry-points-and-evidence.md)을 따릅니다. 감사 캔버스는 로컬에 보관합니다.
+사용자가 GitHub 저장소, GitHub Pages 데모와 Vercel 공시 이력 페이지의 공개 및 갱신을 승인했습니다. Vercel 질문 앱은 2026-12-23에 사용자의 결정으로 중단했고, 옛 주소는 공시 이력 페이지로 연결합니다. 질문은 WSL의 로컬 화면에서만 받아요. 공개 대상, 실제 모델 역할과 화면별 범위는 [공개 정리 결정](docs/adr/4005-public-release.md)을 먼저 따르고, 거기에서 바꾸지 않은 내용은 [공개 아키텍처 결정](docs/adr/0008-vercel-public-analysis.md)과 [공개 안내 기준](docs/adr/0009-public-entry-points-and-evidence.md)을 따릅니다. 감사 캔버스는 로컬에 보관합니다.
 
 Git 발행 담당자 한 명이 `procloudkim/2026-autorag-hackathon`의 승인된 소스를 커밋하고, CI 검증 후 병합해요. 개발자는 담당 파일만 편집합니다. 개발자와 스킬은 작업 브랜치에 로컬 커밋까지 할 수 있고, 푸시와 병합은 발행 담당자만 합니다. GitHub 및 파일 삭제 커밋과 강제 푸시는 금지합니다. 키와 개인정보를 보호하고, 공식 폼 작성과 제출은 사용자가 맡습니다.
 
