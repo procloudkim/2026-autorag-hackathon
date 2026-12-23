@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { counts, glossary, marks, ranking, search, yearEnding } from "./history.mjs";
+import { counts, formerName, formerNames, glossary, marks, ranking, search, yearEnding } from "./history.mjs";
 
 const companies = [
   { name: "가나전자", stock_code: "000010", market: "K", events: [] },
@@ -25,12 +25,60 @@ test("a query finds a company by its listed option, its stock code or part of it
 const events = [["2022-01-05", "lending", "금전대여결정", "1", "", 0], ["2023-03-02", "embezzlement", "횡령ㆍ배임혐의발생", "2", "", 0],
   ["2023-06-02", "embezzlement", "횡령ㆍ배임혐의진행사항", "3", "", 1], ["2023-07-02", "managed_issue", "관리종목지정", "4", "", 0]];
 
-test("the historical case name finds its stock code without overriding a current exact match", () => {
-  const renamed = { name: "블루산업개발", stock_code: "006740" };
-  const current = { name: "영풍제지", stock_code: "000010" };
-  assert.deepEqual(search([renamed], " 영풍제지 "), [renamed]);
-  assert.deepEqual(search([renamed, current], "영풍제지"), [current]);
-  assert.deepEqual(search([renamed], "영풍"), []);
+const renamed = { name: "블루산업개발", stock_code: "006740", old: [["영풍제지", "2024-03-29"]] };
+
+test("a former name finds its company, by the whole name or a part of it, and says until when it was used", () => {
+  assert.deepEqual(search([...companies, renamed], " 영풍제지 "), [renamed]);
+  assert.deepEqual(search([...companies, renamed], "영풍"), [renamed]);
+  assert.deepEqual(search([renamed], "블루산업개발 (006740)"), [renamed]);
+  assert.deepEqual(formerName(renamed, "영풍제지"), ["영풍제지", "2024-03-29"]);
+  assert.deepEqual(formerName(renamed, " 영풍 "), ["영풍제지", "2024-03-29"]);
+  assert.equal(formerName(renamed, "산업"), undefined);  // found by the name it has now
+  assert.equal(formerName(companies[0], "가나"), undefined);
+});
+
+test("a name one company has now and another one had before offers both, the present one first", () => {
+  const present = { name: "영풍제지", stock_code: "000010" };
+  assert.deepEqual(search([renamed, present], "영풍제지"), [present, renamed]);
+});
+
+test("a name in use now leads where it always led, without the former names that only contain it", () => {
+  const present = { name: "영풍", stock_code: "000670" }, longer = { name: "영풍정밀", stock_code: "000020" };
+  assert.deepEqual(search([renamed, present], "영풍"), [present]);
+  assert.deepEqual(search([renamed, longer, present], "영풍"), [present, longer]);
+  const short = { name: "NC", stock_code: "036570" }, other = { name: "원익QnC", stock_code: "074600" };
+  assert.deepEqual(search([other, short], "NC"), [short]);
+  assert.deepEqual(search([other, short], "qnc"), [other]);
+});
+
+test("a name is found however its spaces and capital letters are typed", () => {
+  const renewed = { name: "포스코DX", stock_code: "022100", old: [["포스코 ICT", "2023-03-20"]] };
+  const spaced = { name: "CJ ENM", stock_code: "035760" };
+  for (const query of ["포스코 ICT", "포스코ICT", " 포스코ict ", "코ict"]) {
+    assert.deepEqual(search([spaced, renewed], query), [renewed]);
+    assert.deepEqual(formerName(renewed, query), ["포스코 ICT", "2023-03-20"]);
+  }
+  for (const query of ["포스코 dx", "포스코"]) assert.equal(formerName(renewed, query), undefined);
+  assert.deepEqual(search([renewed, spaced], "cjenm"), [spaced]);
+  assert.deepEqual(search([renewed, spaced], "  "), []);
+});
+
+test("whole names come before parts and present names before former ones, twenty in all", () => {
+  const many = Array.from({ length: 25 }, (_, index) => ({ name: `가 KMH 지점 ${index}`, stock_code: `1${index}` }));
+  const now = { name: "KX", stock_code: "122450", old: [["KMH", "2022-06-27"], ["케이엠에이치", "2022-06-27"]] };
+  const partly = { name: "KX하이텍", stock_code: "052900", old: [["KMH하이텍", "2022-06-29"]] };
+  const found = search([partly, ...many, now], "KMH");
+  assert.equal(found.length, 20);
+  assert.deepEqual(found.slice(0, 2), [now, many[0]]);
+  assert.deepEqual(search([partly, many[0], now], "KMH"), [now, many[0], partly]);
+  assert.deepEqual(formerName(now, "KMH"), ["KMH", "2022-06-27"]);
+  assert.deepEqual(formerName(now, "케이엠"), ["케이엠에이치", "2022-06-27"]);
+});
+
+test("a company lists each time it changed its name once, with every spelling of the name it gave up", () => {
+  const twice = { name: "다올", stock_code: "1", old: [["KTB투자증권", "2022-03-30"], ["케이티비투자증권", "2022-03-30"], ["KTB네트워크", "2008-07-01"]] };
+  assert.deepEqual(formerNames(twice), [["KTB투자증권(케이티비투자증권)", "2022-03-30"], ["KTB네트워크", "2008-07-01"]]);
+  assert.deepEqual(formerNames(companies[0]), []);
 });
 
 test("events are counted apart: management filings, troubles the company told, measures the exchange took", () => {

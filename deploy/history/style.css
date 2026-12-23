@@ -28,6 +28,8 @@ button[type="submit"]:hover { background: #173b5c; }
 .examples { font-size: 14px; color: var(--muted); margin: 12px 0 0; }
 .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 20px; margin: 24px 0; min-height: 120px; }
 .choices { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.choices li:has(.muted) { flex-basis: 100%; } /* a former name is told on the line of its own company, or whole below it on a phone */
+.choices .muted { display: inline-block; }
 .company-meta { margin: 0; font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; text-wrap: balance; }
 .counts { display: grid; grid-template-columns: repeat(3, 1fr); margin: 16px 0 0; padding: 12px 0; border-radius: 8px; background: var(--canvas); }
 .counts div { display: flex; flex-direction: column; justify-content: space-between; padding: 0 6px; text-align: center; }

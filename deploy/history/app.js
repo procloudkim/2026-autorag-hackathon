@@ -1,4 +1,4 @@
-import { asOf, LANES, counts, glossary, isWatch, marks, option, ranking, search, yearEnding, years } from "./history.mjs";
+import { asOf, LANES, counts, formerName, formerNames, glossary, isWatch, marks, option, ranking, search, yearEnding, years } from "./history.mjs";
 
 const SVG = "http://www.w3.org/2000/svg";
 const MARKETS = { Y: "유가증권시장", K: "코스닥", N: "코넥스", E: "상장폐지" };
@@ -21,6 +21,7 @@ function el(name, attributes = {}, ...children) {
 }
 
 const original = (receipt) => `https://dart.fss.or.kr/dsaf001/main.do?rcpNo=${receipt}`;
+const usedUntil = ([name, day]) => `이 기업이 ${day}까지 쓴 이름은 ${name}입니다.`;
 const described = ([day, kind, title, , size, followUp]) => `${day} ${data.kinds[kind].label}${followUp ? " (후속 공시)" : ""}${size ? `, ${size}` : ""}: ${title}`;
 
 function showTip(event) {
@@ -95,7 +96,7 @@ function showCompany(company, remember = true) {
     el("h2", { text: company.name }),
     el("p", { class: "company-meta", text: `${company.stock_code} / ${MARKETS[company.market] ?? "시장 미상"} / ${data.period[0]} ~ ${data.period[1]}` }),
   ];
-  if (company.stock_code === "006740") head.push(el("p", { text: "이 기업은 2023년 공시에 영풍제지라는 이름으로 나옵니다." }));
+  if (company.old) head.push(el("p", {}, ...formerNames(company).flatMap((former) => [usedUntil(former), el("br")])));
   head.push(el("dl", { class: "counts" }, ...labels.map(([label, count]) =>
     el("div", {}, el("dt", { text: label }), el("dd", { text: `${count}건` })))));
   if (followUp) head.push(el("p", { class: "help", text: `문제와 조치를 알린 공시 중 ${followUp}건은 이전 공시의 후속 공시입니다.` }));
@@ -122,7 +123,8 @@ function lookUp(query, remember = true) {
   const choices = found.map((company) => {
     const button = el("button", { type: "button", text: option(company) });
     button.addEventListener("click", () => showCompany(company));
-    return el("li", {}, button);
+    const before = formerName(company, query);
+    return el("li", {}, button, ...(before ? [" ", el("span", { class: "muted", text: usedUntil(before) })] : []));
   });
   result.replaceChildren(el("p", { text: `기업 ${found.length}곳을 찾았습니다. 아래에서 하나를 고르면 됩니다.` }), el("ul", { class: "choices" }, ...choices));
 }
