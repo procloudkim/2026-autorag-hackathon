@@ -1,5 +1,6 @@
 from datetime import date
 import io
+import json
 import zipfile
 
 import old_names
@@ -208,3 +209,9 @@ def test_the_days_after_the_saved_listings_are_cut_into_quarters():
     spans = old_names.quarters(date(2026, 12, 22))
     assert len(spans) == 12 and spans[3:5] == [(date(2024, 10, 1), date(2024, 12, 31)), (date(2025, 1, 1), date(2025, 3, 31))]
     assert spans[-1] == (date(2026, 10, 1), date(2026, 12, 22))
+
+
+def test_the_names_read_by_hand_are_in_the_collected_index():
+    collected = json.loads(old_names.OLD_NAMES.read_text(encoding="utf-8"))
+    for code, found in old_names.READ_BY_HAND.items():
+        assert all(list(entry) in collected[code] for entry in found), code  # else run old_names.py again

@@ -50,6 +50,10 @@ WRITTEN_OUT = re.compile("|".join(name for name in LETTERS.values() if len(name)
                          + f"|^[{''.join(name for name in LETTERS.values() if len(name) == 1)}]{{2}}")
 NO_HEADING = re.compile("시장안내|거래정지|종목|상장폐지")  # the exchange's own notices that name a company in full, if at all
 LEGAL_FORM = re.compile(r"\(\s*주\s*\)|㈜|주식\s*회사")
+# Names no rule below finds, because the company gave no notice of the change: read by hand in the filing given.
+READ_BY_HAND = {"018290": [("브이티지엠피", "2023-05-30", "20230530900590")],
+                "067250": [("STX조선해양", "2021-07-15", "20210715000478")],
+                "078940": [("일경산업개발", "2019-02-12", "20230922900585")]}
 key = functools.cache(private_key)
 
 
@@ -304,7 +308,7 @@ def main():
 
     name_in = lambda filing: name_written(filing["receipt_no"])  # noqa: E731
     is_saved = lambda filing: (WORK / "raw" / f"{filing['receipt_no']}.zip").is_file()  # noqa: E731
-    names: dict[str, list[tuple[str, str, str]]] = defaultdict(list)
+    names: dict[str, list[tuple[str, str, str]]] = defaultdict(list, {code: list(found) for code, found in READ_BY_HAND.items()})
     notices: dict[str, list[dict]] = defaultdict(list)
     announced = [row for row in saved + later_notices(args.through) if row["stock_code"] in companies
                  and base_form(row["title"]).startswith((NOTICE, SHORT_NAME_NOTICE))]
