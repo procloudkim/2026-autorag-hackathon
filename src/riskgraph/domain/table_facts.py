@@ -1,9 +1,11 @@
 """Read a filing table into typed facts, so numbers are stored once and looked up instead of searched for."""
 
+import re
+from collections import Counter
 from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal
-import re
+from hashlib import sha256
 from typing import Sequence
 
 RawCell = tuple[str, int, int]  # text, rowspan, colspan
@@ -132,6 +134,18 @@ def unread_rows(table: Sequence[Sequence[RawCell]]) -> list[int]:
     return [row for row, facts in _read(table, 0) if facts is None]
 
 
+def check_total(label: str, row: int, reported: Decimal, parts: Sequence[tuple[int, Decimal | None]]) -> tuple[Decimal | None, str | None]:
+    """Only a complete column between its header and the total establishes a sum."""
+    numbers = [n for _, n in parts if n is not None]
+    if not numbers or len(numbers) != len(parts) or sorted(i for i, _ in parts) != list(range(1, row)):
+        return None, f"{label}: 모든 행을 한 번씩 확인할 수 없어 합산을 유보합니다."
+    allowed = Decimal("0.01") * len(numbers) if "비율" in label or "%" in label else 0
+    calculated = sum(numbers)
+    if abs(calculated - reported) > allowed:
+        return calculated, f"{label}: 행의 합 {calculated}, 기재 {reported}"
+    return calculated, None
+
+
 def sum_failures(facts: Sequence[Fact]) -> list[tuple[str, str]]:
     """(item path, what differs) where a written total is not the sum of its column; ratios may differ by rounding."""
     failures = []
@@ -139,14 +153,28 @@ def sum_failures(facts: Sequence[Fact]) -> list[tuple[str, str]]:
         label = TOTAL.match(total.path[-1]) if total.path and total.key is None else None
         if not label or total.number is None:
             continue
-        rows = [fact.number for fact in facts if fact.table == total.table and fact.key is not None
-                and fact.number is not None and "".join(fact.column.split()) == "".join(label[1].split())]
+        rows = [(fact.row, fact.number) for fact in facts if fact.table == total.table and fact.key is not None
+                and fact.path == total.path[:-1] and "".join(fact.column.split()) == "".join(label[1].split())]
         if not rows:
             continue
-        allowed = Decimal("0.01") * len(rows) if total.number != total.number.to_integral_value() else 0
-        if abs(sum(rows) - total.number) > allowed:
-            failures.append((" > ".join(total.path), f"{total.path[-1]}: 행의 합 {sum(rows)}, 기재 {total.number}"))
+        _, note = check_total(total.path[-1], total.row, total.number, rows)
+        if note:
+            failures.append((" > ".join(total.path), note))
     return failures
+
+
+def correction_text_matches(stated: str, body: str) -> bool:
+    """A correction may quote an excerpt. A placeholder must match the whole cell."""
+    # The HTML parser leaves DART's &cr; line break as &cr in extracted cells.
+    stated, body = (re.sub(r"\s+|&cr(?![a-zA-Z]);?", "", text) for text in (stated, body))
+    return stated == body if stated in EMPTY else stated in body
+
+
+def correction_matches(stated: str, body: str) -> bool:
+    number, day, _ = typed(stated, "")
+    if number is not None or day is not None:
+        return (number, day) == typed(body, "")[:2]
+    return correction_text_matches(stated, body)
 
 
 def correction_failures(facts: Sequence[Fact]) -> list[tuple[str, str]]:
@@ -161,10 +189,7 @@ def correction_failures(facts: Sequence[Fact]) -> list[tuple[str, str]]:
         stated = body.get(squash(fact.key or ""), [])
         if not fact.column or squash(fact.column) != "정정후" or len(stated) != 1:
             continue
-        # typed values compare by value so notation does not matter; text may quote only the changed part
-        agrees = ((fact.number, fact.day) == (stated[0].number, stated[0].day) if fact.number is not None or fact.day is not None
-                  else squash(fact.text) in squash(stated[0].text))
-        if not agrees:
+        if not correction_matches(fact.text, stated[0].text):
             failures.append((" > ".join(stated[0].path), f"{fact.key}: 정정후 '{fact.text}', 본문 '{stated[0].text}'"))
     return failures
 
@@ -179,3 +204,20 @@ def personal(label: str, value: str = "") -> bool:
     Labels are compared without spaces because forms write them spaced out. Company addresses and phones are
     dropped along with personal ones: nothing here needs them."""
     return any(word in "".join(label.split()) for word in PERSONAL_LABEL) or bool(PERSONAL_VALUE.search(value))
+
+
+def correction_notes(text: str) -> dict[str, dict]:
+    """Link only unique, bounded numbered notes. A table's own '참조' marker is not the note."""
+    markers = list(re.finditer(r"<(정정[전후])\s*(\d+)\.>(?!\s*참조)", text))
+    counts = Counter(m.groups() for m in markers)
+    notes = {}
+    digest = sha256(text.encode()).hexdigest() if markers else None
+    for marker, following in zip(markers, markers[1:]):
+        part = text[marker.end():following.start()]
+        value = part.strip()
+        if counts[marker.groups()] != 1 or not value or "@" in value or personal(value, value):
+            continue
+        start = marker.end() + part.index(value)
+        notes[f"<{marker[1]}{marker[2]}.>참조"] = {"text": value, "start_pos": start, "end_pos": start + len(value),
+                                                  "body_sha256": digest}
+    return notes

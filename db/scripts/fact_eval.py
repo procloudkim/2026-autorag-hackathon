@@ -1,16 +1,17 @@
 """Measure the fact lookup: questions made from the database, corrections over time, and Set A numbers."""
 
 import argparse
-from datetime import UTC, datetime, timedelta
 import json
-from pathlib import Path
 import sys
+from datetime import UTC, datetime, timedelta
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 
 from riskgraph.adapters.fact_store import catalog, reader, standing_facts  # noqa: E402
 from riskgraph.application.fact_lookup import answer, as_of  # noqa: E402
+from riskgraph.domain.table_facts import correction_text_matches  # noqa: E402
 
 DATABASE = ROOT / ".scratch/bench/facts.duckdb"
 SET_A = ROOT / "db/seed/bench/set-a-facts.json"
@@ -50,8 +51,9 @@ def over_time(database: Path) -> dict:
     facts, counts = standing_facts(database), {"pairs": 0, "before_correct": 0, "after_correct": 0}
     for pair in reader(database, "fact_eval_pairs")():
         def standing(day):
-            return {(value["document_id"], value["value_text"]) for value in
-                    as_of(facts, pair["company"], pair["item_path"], str(day), pair["base_form"])}
+            return {(value["document_id"], value["value_text"])
+                    for company in {pair["original_company"], pair["company"]}
+                    for value in as_of(facts, company, pair["item_path"], str(day), pair["base_form"])}
         before, after = standing(pair["corrected_on"] - timedelta(days=1)), standing(pair["corrected_on"])
         original, corrected = (pair["original_id"], pair["original_text"]), (pair["correction_id"], pair["corrected_text"])
         counts["pairs"] += 1
@@ -61,17 +63,13 @@ def over_time(database: Path) -> dict:
 
 
 def links(database: Path) -> dict:
-    """Are the right filings linked? A correction's 정정전 should be what the version before it states.
-
-    This does not use the as-of query, so it can disagree with it: a miss means a wrong link or a version in
-    between that was not collected."""
-    squash = lambda text: "".join(text.split())  # noqa: E731
+    """Compare 정정전 to the previous loaded body. Missing versions or abridged text can also differ."""
     counts = {"comparable": 0, "agree": 0}
     for row in reader(database, "fact_eval_links")():
         typed = row["stated_number"] is not None or row["stated_day"] is not None
         counts["comparable"] += 1
         counts["agree"] += ((row["stated_number"], row["stated_day"]) == (row["earlier_number"], row["earlier_day"]) if typed
-                            else squash(row["stated_before"]) in squash(row["earlier_text"]))
+                            else correction_text_matches(row["stated_before"], row["earlier_text"]))
     return counts
 
 
@@ -96,9 +94,14 @@ def set_a(database: Path, expected: list[dict]) -> list[dict]:
     facts, results = standing_facts(database), []
     for item in expected:
         found = as_of(facts, item["company"], item["item"], item["as_of"])
-        values = [int(value["value_number"]) for value in found]
-        results.append({"id": item["id"], "values": values, "source": [value["document_id"] for value in found],
-                        "passed": values == [item["expected"]] and [bool(value["check_note"]) for value in found] == [item["flagged"]]})
+        values = [value["value_number"] for value in found]
+        decisions = [value["decision"] for value in found]
+        flags = [bool(value["check_note"]) for value in found]
+        expected = "qualified" if item["flagged"] else "supported"
+        reported = [None if v is None else int(v) if v == int(v) else str(v) for v in values]
+        results.append({"id": item["id"], "values": reported,
+                        "source": [value["document_id"] for value in found], "decisions": decisions,
+                        "passed": values == [item["expected"]] and flags == [item["flagged"]] and decisions == [expected]})
     return results
 
 

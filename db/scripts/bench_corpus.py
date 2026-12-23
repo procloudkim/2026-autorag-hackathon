@@ -1,18 +1,18 @@
 """Benchmark corpus B: filing bodies from the official OpenDART document API, cut into searchable pieces."""
 
 import argparse
-from hashlib import sha256
 import http.client
 import io
 import json
-from pathlib import Path
 import re
 import ssl
 import sys
 import time
-from urllib.parse import urlencode
 import warnings
 import zipfile
+from hashlib import sha256
+from pathlib import Path
+from urllib.parse import urlencode
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
@@ -108,6 +108,14 @@ def official_get(key: str):
 def index_rows():
     index = json.loads((ROOT / "db/seed/opendart-disclosure-index.json").read_text(encoding="utf-8"))
     return [dict(zip(index["fields"], values)) for values in index["rows"]]
+
+
+def filing_versions():
+    """Public DART receipt links, stripped of versions published after each filing."""
+    from riskgraph.domain.filing import sources_by_receipt
+
+    index = json.loads((ROOT / "db/seed/bench/filing-versions.json").read_text(encoding="utf-8"))
+    return sources_by_receipt(dict(zip(index["fields"], values, strict=True)) for values in index["rows"])
 
 
 def load(path: Path) -> list[Evidence]:

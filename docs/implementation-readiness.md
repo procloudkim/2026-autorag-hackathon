@@ -131,3 +131,47 @@ GOV-01 집계에서 14:53 KST 개발 루트의 잠금 SHA-256, Python 3.12.3, To
 | READY-03 RAG-codeer-2 | [2001.01~07 DB 구동과 TDD](adr/2001-database-runtime-and-verification.md) | [두 DB의 42, 테스트 1건과 이미지 출처](../.scratch/control/ready-03-db.md) | 구동 중인 다이제스트와 현재 태그가 다릅니다. 새 이미지 구동은 2001.03의 보류 사항입니다. |
 | READY-04 해커톤제출관리 | [3004 점수 근거](../../autorag-hackathon-output/2026-12-10/adr/3004-score-evidence.md), [3005 자원 검증](../../autorag-hackathon-output/2026-12-10/adr/3005-runtime-resource-readiness.md) | [출력 인계](../../autorag-hackathon-output/2026-12-10/HANDOFF.md) | 설치 결과와 실제 심사 증빙을 따로 검수합니다. Qwen과 AutoRAG 제품 호출 증빙은 제출관리자가 수신 후 판정합니다. |
 | GOV-01 총괄, 역할별 자체 확인, Windows 독립 감사 | 0001.01~06, [3000 제출 적용](../../autorag-hackathon-output/2026-12-10/adr/3000-decision-audit.md) | [공통 정본](agents/decision-audit.md), [총괄 ACK](../.scratch/control/acks/orchestrator.json), [전체 인계](../.scratch/control/task.md) | 각 작업자가 자신의 변경에 서명합니다. Windows가 누락, 중복과 근거 불일치를 반환하고 시정 결과를 독립 재검증합니다. |
+
+## AUDIT-01 독립 감사 준비
+
+2026-12-12 KST 총괄이 [ADR 0010](adr/0010-local-audit.md)에 따라 로컬 도구와 격리 검사를 준비했습니다. 개발 루트의 `.scratch/audit/control.md`에서 시작하고 `.scratch/audit/verification/result.md`에서 실행 증거를 확인합니다. 제품 감사는 AUDIT-02에서 한 번의 지시로 전 단계를 실행합니다. 개별 실행도 지원합니다.
+
+## AUDIT-03 시정 확인과 PORT-02 응답 기한
+
+Vercel 소진 중에는 개발 루트에서 `.venv/bin/python -B .scratch/audit/run.py --skip-vercel`을 실행합니다. `.scratch/audit/remediation.md`는 로컬 전용입니다. [공개 복구 절차](../deploy/README.md#기업-목록이-열리지-않을-때)를 확인한 뒤 일반 실행으로 재검증합니다. `npm --prefix frontend test`로 응답 기한과 사용자 취소를 검사합니다.
+
+## PORT-01 공개 분석 점검
+
+2026-12-12 KST 총괄이 [한도와 장애 처리 결정](adr/0011-public-analysis-recovery.md)에 따라 로컬 시뮬레이터의 복구와 공개 서비스의 가용성을 따로 확인했습니다. 운영 경로는 [복구 기준](../deploy/README.md)을 따릅니다. 자체 검증과 독립 감사의 인계는 개발 루트 `.scratch/portfolio-reliability/verification/result.md`에 둡니다.
+
+## DATA-01 공시와 가격 자료
+
+[공시 이력과 거래일 대조 결정](adr/0012-dart-krx-integrity.md)에 따라 `.venv/bin/python -B -m pytest -q db/scripts/test_price_fetch.py db/scripts/test_price_study.py db/scripts/test_history_refresh.py tests/unit/test_price_window.py`로 합성 회귀 시험을 합니다. 실제 자료를 보유한 로컬 환경에서는 `.venv/bin/python -B db/scripts/price_study.py`로 재계산합니다. 가격 및 집계 파일을 Git과 배포에서 제외합니다. 개발자 인계는 `.scratch/dart-krx/verification/result.md`에 있습니다.
+
+## PAGES-01 공시 이력과 사례 공개
+
+2026-12-12 KST 로컬에서 [정적 배포물](adr/0013-pages-portfolio.md) 8개 파일과 데스크톱 및 모바일의 세 사례를 확인했습니다. Git 담당자의 [main 검증과 공개 전환](release-automation.md#github-pages-전환), 공개본 대조와 Windows 독립 검증은 남았습니다. 기존 Vercel의 기업 목록 장애와 워커 한도 검증은 별도 감사 항목으로 유지합니다.
+
+PAGES-02에서는 첫 화면의 [순위와 검색](adr/0013-pages-portfolio.md#pages-02-첫-화면의-공시-순위와-검색)을 기존 이력 화면과 대조했습니다. 발행 후 두 화면의 최근 1년 구간, 상장폐지 기업 포함 조건별 순위, 종목과 기준일이 일치하는지 확인합니다.
+
+## DATA-02 행동 사례와 공시 전후 7거래일
+
+[결정 0014](adr/0014-case-price-linkage.md)에 따라 `.venv/bin/python -B -m pytest -q tests/unit/test_case_filings.py tests/unit/test_price_window.py db/scripts/test_case_prices.py db/scripts/test_price_study.py db/scripts/test_fact_build.py`로 연결 규칙을 확인합니다. 로컬 사실 DB, 수집한 제목과 공시 원문 ZIP, KRX 일별 자료가 있을 때 `.venv/bin/python -B db/scripts/case_prices.py`로 `.scratch/case-prices/report.json`을 생성합니다. 결과는 공시 이후를 포함한 사후 검증용입니다. 공개 이력, 검색과 기준일 답변에는 넣지 않습니다. 로컬 조회표와 전수 재현 명령은 `.scratch/case-prices/verification/result.md`에서 확인합니다.
+
+## DATA-03 정정 공시와 최초제출일
+
+[결정 0015](adr/0015-filing-families.md)에 따른 별도 적재본은 `.scratch/filing-families/facts.duckdb`입니다. 기존 DB와 DATA-02 파일을 보존하려면 기본 적재 명령 대신 로컬 [검증 기록](../.scratch/filing-families/verification/result.md)의 재현 절차를 사용하세요. `.venv/bin/python -B .scratch/filing-families/verification/repro.py`로 원문 최초제출일과 대조하고 `bash .scratch/filing-families/verification/recheck`로 별도 적재본을 확인합니다. Windows 독립 감사는 남았습니다.
+
+## DATA-04 정정 전 값과 대체 유보
+
+[결정 0015.06~09](adr/0015-filing-families.md)의 현재 검증 경로는 `.scratch/prior-values/`입니다. 이전 결과를 보존하려면 DATA-03의 재적재와 재검산 절차는 당시 소스에서만 사용하세요. 현재 코드의 확인은 `.venv/bin/python -B -m pytest -q tests/unit/test_filing.py tests/unit/test_table_facts.py db/scripts/test_fact_build.py db/scripts/test_fact_eval.py`로 시작합니다. 로컬 자료가 있으면 `bash .scratch/prior-values/verification/recheck`로 [별도 DB와 원문 대조 결과](../.scratch/prior-values/verification/result.md)를 재검증합니다. 기존 적재본에는 새 판본 규칙이 소급 적용되지 않습니다.
+
+## DATA-05 기준일 답변과 검색 평가 설계
+
+[결정 0016](adr/0016-evidence-evaluation.md)과 [평가 설계](benchmark/evaluation-design.md)에 따라 세트 A의 기존 결과, 별도 사실 DB, 제품 검색을 구분합니다. [설계 당시의 실행 기록](../.scratch/evidence-evaluation/verification/result.md)은 DATA-05 소스와 입력에 고정돼 있습니다.
+
+## DATA-06 인용 채점과 사실 항목별 판단 유보
+
+[결정 0017](adr/0017-evidence-scoring-and-fact-qualification.md)에 따라 입력과 정답, 실행 결과를 분리했습니다. WSL 개발 루트에 로컬 검증 자료가 있으면 `bash .scratch/evidence-evaluation/implementation/recheck`로 원문, 시점 경계, 순위, 실제 정정 사례와 관련 시험을 다시 대조합니다. `.venv/bin/python -B .scratch/evidence-evaluation/implementation/bench.py`는 별도 적재본에서 정정 전환 3,354쌍을 전수 확인합니다. 원천부터 재현하는 순서와 기존 두 DB의 보존 범위는 [구현 인계](../.scratch/evidence-evaluation/implementation/result.md)에 있습니다.
+
+제품용 DuckDB와 Neo4j는 같은 적재 버전으로 조회했고 390px, 1440px 화면에서 두 날짜의 인용을 확인했습니다. [로컬 채점](benchmark/evaluation-design.md#6-2026-12-12-채점기-검증)의 관련성은 AI 초안입니다. 실제 다섯 방식 비교, 답변과 화면의 새 판단 표시, Windows 독립 감사는 후속입니다.

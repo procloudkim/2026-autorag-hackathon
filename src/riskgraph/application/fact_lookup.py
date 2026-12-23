@@ -2,21 +2,21 @@
 
 from collections.abc import Callable
 
+from riskgraph.domain.fact_checks import qualify
 from riskgraph.domain.fact_route import route
-from riskgraph.domain.filing import is_state_form
+from riskgraph.domain.filing import latest_reports
 
 Rows = Callable[..., list[dict]]  # a port: keyword arguments in, fact or catalog rows out
 
 
 def as_of(standing_facts: Rows, company: str, item: str, day: str,
           form: str | None = None, row_key: str | None = None, column: str | None = None) -> list[dict]:
-    """Every value standing on that day, newest filing first.
+    """Return the original cells with a decision, check note and separate prior/current comparisons.
 
-    A 건별 서식 may give several, one per filing. A 상태 서식 restates everything, so only its newest report answers."""
+    Events stay separate. Only the newest state report per issuer, form and reporter can answer.
+    An abstention retains the reported text for audit, but cannot support a conclusion or a calculation."""
     found = standing_facts(company=company, item=item, day=day, form=form, row_key=row_key, column=column)
-    if found and is_state_form(found[0]["base_form"]):
-        found = [fact for fact in found if fact["document_id"] == found[0]["document_id"]]
-    return found
+    return [qualify(fact) for fact in latest_reports(found)]
 
 
 SHORTLIST = 30  # how many candidates a chooser is shown; wording alone often leaves the right item below third place
@@ -35,5 +35,9 @@ def answer(catalog: Rows, standing_facts: Rows, company: str, question: str, day
         shortlist = route(question, entries, top=SHORTLIST)
         position = choose(question, shortlist) if shortlist else None
         picked = [shortlist[position]] if position is not None and 0 <= position < len(shortlist) else []
-    return [(entry, as_of(standing_facts, company, entry["item_path"], day, entry["base_form"], entry["row_key"], entry["column_name"]))
-            for entry in picked]
+    answers = []
+    for entry in picked:
+        rows = as_of(standing_facts, company, entry["item_path"], day, entry["base_form"], entry["row_key"], entry["column_name"])
+        # None is a wildcard in as_of, but an exact position in the catalog.
+        answers.append((entry, [r for r in rows if r.get("row_key") == entry["row_key"] and r.get("column_name") == entry["column_name"]]))
+    return answers
