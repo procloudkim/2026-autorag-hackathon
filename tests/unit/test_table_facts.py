@@ -138,3 +138,15 @@ def test_unbounded_ambiguous_or_private_notes_are_never_copied():
     text = ("<정정전 1.> 참조 <정정후 1.> 참조 <정정전 1.> 연 3% <정정전1.> 연 4% "
             "<정정후 1.> 연락처 기재 <정정전 2.> user@example.invalid <정정후 2.> 끝을 모르는 문단")
     assert correction_notes(text) == {}
+
+
+def test_running_text_is_checked_word_by_word():
+    from riskgraph.domain.table_facts import mentions_person
+
+    for passage in ("성명 (명칭) 보고자와의 관계 생년월일 또는 사업자등록번호 등", "2 홍길동 특별관계자 800101 의결권있는 주식 1,000",
+                    "주 소 서울특별시 어느구 어느로 1", "담당자명 홍길동 tel 02-123-4567", "홍길동 1980-01-01 발행회사 임원",
+                    "홍길동 1980년 1월 사외이사 후보", "하자보수금 청구소송 홍길동 외 3명 피고 가나건설"):
+        assert mentions_person(passage), passage
+    for passage in ("최대주주 소유주식 가운데 1,000주 소각", "1 주식회사 가나 본인 134-81-32459 의결권있는 주식 800,101",
+                    "계열회사 1,000,000,000 230630~본채무상환", "발행일 2019-03-21 만기 2022년 3월 21일", "가나건설 외 3개사 연대보증"):
+        assert not mentions_person(passage), passage

@@ -130,6 +130,7 @@ def build(rows, raw: Path, database: Path, extra=(), proposals: Path | None = No
     sources = sources_by_receipt(titles)
     report = Counter()
     failures, rejections, per_form, loaded = Counter(), Counter(), {}, []
+    database.parent.mkdir(parents=True, exist_ok=True)
     fresh = database.with_suffix(".building")
     for stale in (fresh, Path(f"{fresh}.wal")):  # an interrupted build leaves both behind
         stale.unlink(missing_ok=True)

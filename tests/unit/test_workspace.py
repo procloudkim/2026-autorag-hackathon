@@ -42,6 +42,11 @@ class Ports:
     def issuers(self):
         return {"다라": ("00000002", "2023-02-28"), "가나": ("00000001", "2023-03-01"), "마바": ("00000003", "2023-03-01")}
 
+    def catalog(self, **_):
+        raise AssertionError("only a question about a stored total reads the fact store")
+
+    standing_facts = catalog
+
     def search(self, company, question, allowed):
         return [], [], False
 

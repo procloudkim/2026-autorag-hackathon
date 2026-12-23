@@ -7,7 +7,7 @@ import { readPhase } from "./lib/phase";
 import { CasesTab } from "./tabs/CasesTab";
 import { ExploreTab, ExploreView } from "./tabs/ExploreTab";
 import { ScreenerResults, ScreenerTab } from "./tabs/ScreenerTab";
-import type { AnalysisCard, AskResponse, Company, ScreenerResponse, WorkspaceResponse } from "./types";
+import type { AnalysisCard, AskResponse, Company, PledgedTotal, ScreenerResponse, WorkspaceResponse } from "./types";
 
 const DEADLINE = "분석 서버 응답이 늦어지고 있습니다. 잠시 후 다시 시도하세요.";
 const EMPTY_RESULT_TEXTS = [
@@ -360,5 +360,106 @@ describe("질문 분석 결과", () => {
 
     expect(markup).not.toMatch(WITHHELD_HEADING);
     expect(markup).toContain("전환사채 발행 경로");
+  });
+
+  const OUTAGES: [string, Partial<AskResponse["summary"]>][] = [
+    ["검색 서버 장애", { autorag_status: "unavailable" }],
+    ["그래프 DB 장애", { graph_status: "unavailable" }],
+    ["그래프 불일치", { graph_status: "inconsistent_lineage" }],
+  ];
+
+  it.each(OUTAGES)("%s를 근거 부족으로 표시하지 않는다", (_, status) => {
+    const body = askBody({ warnings: ["확인하지 못해 판단을 유보합니다."], summary: { ...askBody().summary, ...status } });
+    const markup = html(<AskResult result={body} question="q" />);
+
+    expect(markup).toMatch(WITHHELD_HEADING);
+    expect(markup).not.toContain("근거가 충분하지 않습니다");
+    expect(markup).toContain("공시에 근거가 없다는 뜻은 아닙니다.");
+  });
+
+  it("장애 없이 근거를 찾지 못하면 근거가 부족하다고 알린다", () => {
+    const markup = html(<AskResult result={askBody({ warnings: ["적격 근거를 찾지 못했습니다."] })} question="q" />);
+
+    expect(markup).toContain("기준일까지 공개된 근거가 충분하지 않습니다.");
+  });
+});
+
+const answeredTotal: Extract<PledgedTotal, { status: "answered" }> = {
+  status: "answered",
+  value: "5,089,947",
+  row_sum: "5,089,947",
+  contracts: 8,
+  decision: "supported",
+  holder: "(주)대양홀딩스컴퍼니",
+  document_id: "DART-20230725000371",
+  title: "주식등의대량보유상황보고서(일반)",
+  published_at: "2023-07-25",
+  source_url: "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20230725000371",
+};
+
+describe("저장한 담보 주식의 합계", () => {
+  const withTotal = (total?: PledgedTotal | null, warnings = ["AutoRAG 응답을 확인하지 못했습니다."]) =>
+    html(<AskResult result={askBody({ pledged_total: total, warnings })} question="q" />);
+
+  it("값, 보고자, 공개일과 원문 링크가 경고보다 먼저 나온다", () => {
+    const markup = withTotal(answeredTotal);
+
+    expect(markup.indexOf("5,089,947주")).toBeGreaterThan(0);
+    expect(markup.indexOf("5,089,947주")).toBeLessThan(markup.indexOf("AutoRAG 응답을"));
+    expect(markup).toContain("(주)대양홀딩스컴퍼니의 보고서에 적힌 신라젠 주식의 담보 합계입니다.");
+    expect(markup).toContain("공개일 2023-07-25");
+    expect(markup).toContain(`href="${answeredTotal.source_url}"`);
+    expect(markup).toContain("계약 8건의 주식 수를 더한 값과 같습니다.");
+    expect(markup).toContain("검색이나 AI 모델을 거치지 않고, 저장한 공시 표에서 읽은 값입니다.");
+  });
+
+  it("아래에 판단 유보가 나올 때만 이 합계에는 해당하지 않는다고 밝힌다", () => {
+    const notWithdrawn = "이 합계에는 해당하지 않습니다.";
+
+    expect(withTotal(answeredTotal)).toContain(notWithdrawn);
+    expect(withTotal(answeredTotal, [])).not.toContain(notWithdrawn);
+  });
+
+  it("적힌 합계와 행의 합이 다르면 두 값을 모두 보인다", () => {
+    const markup = withTotal({ ...answeredTotal, row_sum: "5,089,957", decision: "qualified" });
+
+    expect(markup).toContain("5,089,947주");
+    expect(markup).toContain("5,089,957주");
+    expect(markup).toContain("적힌 합계와 다릅니다. 어느 숫자가 맞는지는 판단하지 않았습니다.");
+    expect(markup).toMatch(/chip-risk[^>]*>계약별 합과 다름</);
+  });
+
+  it("행을 모두 확인하지 못했으면 검산하지 않았다고 밝힌다", () => {
+    const markup = withTotal({ ...answeredTotal, row_sum: null, decision: "qualified" });
+
+    expect(markup).toContain("더한 값과 비교하지 않았습니다.");
+    expect(markup).not.toMatch(/null|계약별 합과/);
+  });
+
+  it("합계를 정하지 못했거나 저장소가 없으면 숫자 대신 이유를 보인다", () => {
+    const undecided = withTotal({ status: "undecided" });
+    const absent = withTotal({ status: "not_stored" });
+    const later = withTotal({ status: "not_collected", until: "2023-08-31" });
+    const missing = withTotal({ status: "not_connected" });
+
+    expect(undecided).toContain("합계를 하나로 정하지 못했습니다.");
+    expect(undecided).toContain("담보로 맡긴 주식은 모두 몇 주인가요?");
+    expect(later).toContain("기준일을 2023-08-31이나 그 이전으로 바꿔 다시 질문해 주세요.");
+    expect(missing).toContain("데이터베이스가 연결되지 않아");
+    expect(missing).toContain("docs/workspace.md");
+    expect(absent).toContain("담보로 맡긴 주식이 없다는 뜻은 아닙니다.");
+    expect(absent).toContain("기준일을 2023-08-31로 두면");
+    for (const markup of [undecided, absent, later, missing]) expect(markup).not.toMatch(/[0-9]주</);
+  });
+
+  it("합계를 답했으면 근거가 부족하다는 말과 섞지 않는다", () => {
+    const markup = withTotal(answeredTotal, ["두 단계 관계가 없어 판단을 유보합니다."]);
+
+    expect(markup).not.toContain("기준일까지 공개된 근거가 충분하지 않습니다.");
+    expect(markup).toContain("기업 사이의 관계는 기준일까지 공개된 근거로 확인하지 못했습니다.");
+  });
+
+  it("합계를 묻지 않은 답과 공개 응답에는 합계 칸이 없다", () => {
+    for (const total of [null, undefined]) expect(withTotal(total)).not.toContain("담보 주식 합계");
   });
 });
