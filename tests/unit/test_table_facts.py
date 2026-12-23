@@ -4,6 +4,7 @@ from riskgraph.domain.table_facts import (
     correction_failures,
     correction_notes,
     correction_text_matches,
+    days_after,
     read_table,
     sum_failures,
     typed,
@@ -162,3 +163,9 @@ def test_a_table_about_a_person_or_listing_plaintiffs_is_named_as_a_whole():
         (4, "직원 고용 현황 120명"), (4, "기간제 10명"),
     ]
     assert tables_about_people(rows) == {1, 3}
+
+
+def test_a_day_later_than_the_analysis_day_is_a_plan():
+    text = "결정일 2019-03-19 납입일 2019년 03월 21일 만기일 2024.3.21 기간 2019-03-21 ~ 2019-03-20 사업자등록번호 134-81-32459 지분율 45.27.3 금액 110,000,000,000"
+    assert days_after(text, "2019-03-20") == ["2019-03-21", "2024-03-21"]
+    assert days_after(text, "2024-03-21") == [] and days_after("2019-02-30 및 2019.13.01", "2019-01-01") == []

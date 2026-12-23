@@ -24,6 +24,13 @@ export function truncateHash(hash: string): string {
   return hash.length > 20 ? `${hash.slice(0, 12)}…${hash.slice(-8)}` : hash;
 }
 
+// 표의 행마다 줄을 바꿉니다. 서버가 자리를 글자 단위로 세므로 여기서도 글자 단위로 나눕니다.
+export function quoteLines(quote: string, lineStarts: number[] = []): string {
+  const letters = Array.from(quote);
+  for (const start of lineStarts) letters[start - 1] = "\n";
+  return letters.join("");
+}
+
 export function patternCounts(documents: WorkspaceDocument[]): PatternCount[] {
   const counts = new Map<string, PatternCount>();
   for (const document of documents) {

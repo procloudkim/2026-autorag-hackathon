@@ -11,7 +11,7 @@ from typing import Mapping, Protocol
 from uuid import uuid4
 
 from riskgraph.application.fact_lookup import pledged_total
-from riskgraph.domain.table_facts import mentions_person
+from riskgraph.domain.table_facts import days_after, mentions_person
 
 
 @dataclass(frozen=True)
@@ -33,19 +33,26 @@ class Evidence:
     segment_id: str | None = None
     rows: tuple[tuple[int, int, bool], ...] = ()  # table rows of the page: where, and whether a model may see them
 
-    def citation(self) -> dict:
-        citation = {
+    def source(self) -> dict:
+        """Where the quote comes from, without its text."""
+        source = {
             "evidence_id": self.evidence_id, "document_id": self.document_id,
             "title": self.title, "published_at": self.published_at,
-            "source_url": self.source_url, "location": self.location, "quote": self.quote,
+            "source_url": self.source_url, "location": self.location,
         }
         if self.source_page is not None:
-            citation["page"] = self.source_page
+            source["page"] = self.source_page
         if self.original_sha256:
-            citation["source_sha256"] = self.original_sha256
+            source["source_sha256"] = self.original_sha256
         if self.original_start is not None and self.original_end is not None:
-            citation["source_span"] = [self.original_start, self.original_end]
-        return citation
+            source["source_span"] = [self.original_start, self.original_end]
+        return source
+
+    def citation(self) -> dict:
+        """The source and its text, with the places where a table row begins or the text after a table goes on."""
+        edges = {edge - (self.original_start or 0) for start, end, _ in self.rows for edge in (start, end + 1)}
+        line_starts = sorted(edge for edge in edges if 0 < edge < len(self.quote))
+        return {**self.source(), "quote": self.quote, **({"line_starts": line_starts} if line_starts else {})}
 
 
 class AnalysisUnavailable(Exception):
@@ -153,10 +160,7 @@ class Analysis:
         coverage["autorag"] = {
             "status": "ok" if seeds else "no_evidence", "evidence_ids": seeds,
             "methods": methods, "stale": stale, "call": call_timing(started_at, started),
-            "retrieved_sources": [
-                {key: value for key, value in allowed[eid].citation().items() if key != "quote"}
-                for eid in seeds
-            ],
+            "retrieved_sources": [allowed[eid].source() for eid in seeds],
         }
         if stale:
             warnings.append("AutoRAG 인덱스 갱신이 필요합니다. 원문 발췌와 기준일을 확인한 근거만 표시합니다.")
@@ -254,6 +258,8 @@ class Analysis:
                 claims = verified_claims(answer, selections)
                 qwen_status = "verified" if claims else "unverified_output"
                 if claims:
+                    chosen = [selections[claim["evidence_id"]].citation() for claim in claims]
+                    result["selected"] = [{**source, "later_days": days_after(source["quote"], cutoff)} for source in chosen]
                     coverage["qwen"]["selection_mode"] = "evidence_ids" if "evidence_ids" in answer else "quotes"
                     coverage["qwen"]["verified_excerpt"] = next(
                         (claim for claim in claims if len(claim["quote"]) <= JOINED), None
@@ -264,6 +270,8 @@ class Analysis:
         coverage["qwen"]["status"] = qwen_status
         if qwen_status == "unverified_missing_key":
             warnings.append("Qwen 키가 등록되지 않아 생성 응답은 미검증입니다. 원문과 관계 경로를 표시합니다.")
+        elif qwen_status == "abstained":
+            warnings.append("Qwen은 찾은 원문에 이 질문의 답이 없다고 판단했습니다. 아래에는 질문과 가까운 원문과 관계만 표시합니다.")
         elif qwen_status != "verified":
             warnings.append("Qwen에서 인용을 검증한 답변을 확보하지 못했습니다. 원문과 관계 경로를 표시합니다.")
         return result

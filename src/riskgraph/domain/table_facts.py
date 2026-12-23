@@ -13,6 +13,7 @@ RawCell = tuple[str, int, int]  # text, rowspan, colspan
 # Commas must group by three: a mistyped amount such as 30,1000,000,000 stays text instead of becoming a number.
 NUMBER = re.compile(r"^(\d{1,3}(,\d{3})+|\d+)(\.\d+)?$")
 DAY = re.compile(r"^(\d{4})\s*[-.년]\s*(\d{1,2})\s*[-.월]\s*(\d{1,2})\s*[.일]?$")
+WRITTEN_DAY = re.compile(r"(?<!\d)((?:19|20)\d\d)\s*[-.년]\s*(\d{1,2})\s*[-.월]\s*(\d{1,2})(?!\d)")
 UNIT = re.compile(r"\((원|주|%|명|백만원|천원|억원|건|개|배|회)\)")
 TOTAL = re.compile(r"^(?:합계|총계)\((.+)\)$")
 SUBTOTAL = re.compile(r"합계|총계|소계")
@@ -56,6 +57,17 @@ def typed(text: str, label: str) -> tuple[Decimal | None, str | None, str | None
         return None, None, unit
     number = Decimal(digits.replace(",", ""))
     return -number if negative else number, None, unit
+
+
+def days_after(text: str, cutoff: str) -> list[str]:
+    """Days written in a quote that had not come yet on the cutoff day, so what it says of them is a plan."""
+    days = set()
+    for year, month, day in WRITTEN_DAY.findall(text):
+        try:
+            days.add(date(int(year), int(month), int(day)).isoformat())
+        except ValueError:
+            continue
+    return sorted(day for day in days if day > cutoff)
 
 
 def _rows(table: Sequence[Sequence[RawCell]]):

@@ -64,6 +64,8 @@ export interface Evidence {
   source_url: string;
   location: string;
   quote: string;
+  // 인용문에서 표의 행이 시작하는 자리입니다. 표가 없으면 오지 않습니다.
+  line_starts?: number[];
   page?: number | null;
   source_sha256?: string | null;
   source_span?: [number, number] | null;
@@ -192,7 +194,6 @@ export interface AnalysisCard {
   uncertainty?: string | null;
   risk_trigger?: string | null;
   potential_impact?: string | null;
-  generated_claims?: { evidence_id: string; quote: string }[];
 }
 
 export interface ModelCall {
@@ -239,6 +240,11 @@ export type PledgedTotal =
   | { status: "undecided" | "not_stored" | "not_connected" }
   | { status: "not_collected"; until: string };
 
+// 모델이 고른 인용문입니다. later_days는 인용문에 적힌 날짜 중 기준일보다 뒤의 날짜입니다.
+export interface ChosenQuote extends Evidence {
+  later_days: string[];
+}
+
 export interface AskResponse {
   company: string;
   as_of: string;
@@ -248,6 +254,7 @@ export interface AskResponse {
   withheld_reason: string | null;
   // question과 같이 로컬 API만 돌려줍니다.
   pledged_total?: PledgedTotal | null;
+  selected?: ChosenQuote[];
   cards: AnalysisCard[];
   warnings: string[];
   summary: {

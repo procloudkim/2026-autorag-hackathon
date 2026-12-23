@@ -87,6 +87,7 @@ def answer(result: dict, company: str, as_of: str, question: str) -> dict:
         "company": company, "as_of": as_of, "question": question,
         "display": "withheld" if reason else "cards", "withheld_reason": reason,
         "pledged_total": None if reason else result.get("pledged_total"),
+        "selected": [] if reason else result.get("selected", []),
         "cards": cards, "warnings": list(result["warnings"]),
         "summary": {
             "eligible": evidence.get("eligible", 0),

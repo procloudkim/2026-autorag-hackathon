@@ -1,5 +1,7 @@
 from dataclasses import replace
 
+import pytest
+
 from riskgraph.application.analysis import (
     Analysis, AnalysisUnavailable, Evidence, GraphLineageMismatch, offered_segments, verified_selections,
 )
@@ -468,3 +470,76 @@ def test_a_quote_that_drops_its_condition_is_not_a_citation():
     cut = {"claims": [{"evidence_id": "e1", "quote": "투자자는 조기상환을 청구할 수 있다."}]}
     assert verified_selections(cut, offered) == ({}, 1)
     assert verified_selections({"claims": [{"evidence_id": "e1", "quote": whole}]}, offered)[0]["e1"].quote == whole
+
+
+LENDING = "가나산업이 다라개발에 29,000,000,000원을 빌려주기로 결정했다."
+CONDITION = "평가 결과가 부정적일 경우 만기보장수익률은 연복리 6.0%로 상향조정된다."
+
+
+@pytest.mark.parametrize("claim", [
+    {"evidence_id": "lending", "quote": LENDING},
+    {"evidence_id": "invented", "quote": CONDITION},
+    {"evidence_id": "condition", "quote": CONDITION.replace("6.0%", "6.0%p")},
+    {"evidence_id": "condition", "quote": LENDING.replace("원을", "천원을")},
+    {"evidence_id": "condition", "quote": "가나산업의 " + CONDITION},
+    {"evidence_id": "condition", "quote": "평가 결과가 부정적이어서 만기보장수익률은 연복리 6.0%로 상향조정됐다."},
+], ids=["not chosen by the first model", "unknown ID", "changed unit", "quote of another source", "changed subject", "condition told as a fact"])
+def test_the_answering_model_can_only_repeat_a_chosen_quote(claim):
+    class Answering(ConditionalPorts):
+        def evidence(self):
+            source = super().evidence()[0]
+            return [replace(source, evidence_id="condition", quote=CONDITION), replace(source, evidence_id="lending", quote=LENDING)]
+
+        def search(self, company, question, allowed):
+            return ["condition", "lending"], ["fixture"], False
+
+        def paths(self, company, cutoff, allowed, seeds):
+            return [{**super().paths(company, cutoff, allowed, seeds)[0], "evidence_ids": ["condition", "lending"]}]
+
+        def extract(self, evidence):
+            return "responded", {"span_ids": [item.segment_id for item in evidence if item.evidence_id == "condition"]}, None
+
+        def generate(self, company, cutoff, question, evidence):
+            return "responded", {"status": "supported", "claims": [claim]}, None
+
+    result = Analysis(Answering()).analyze("회사", "2023-01-01", "수익률은 어떻게 되나요?")
+    assert result["coverage"]["openai"]["status"] == "verified" and result["coverage"]["qwen"]["status"] == "unverified_output"
+    assert "selected" not in result and "generated_claims" not in result["cards"][0]
+    assert [source["quote"] for source in result["cards"][0]["citations"]] == [CONDITION, LENDING]
+
+
+def test_the_chosen_quotes_lead_the_answer_with_their_source_and_the_days_still_to_come():
+    class Planned(ConditionalPorts):
+        quote = "납입일은 2023-01-02이고 이사회결의일은 2022-12-30이다."
+
+        def generate(self, company, cutoff, question, evidence):
+            return "responded", {"status": "supported", "evidence_ids": ["e1"]}, None
+
+    result = Analysis(Planned()).analyze("회사", "2023-01-01", "납입일은 언제인가요?")
+    source = result["cards"][0]["citations"][0]
+    assert result["selected"] == [{**source, "quote": Planned.quote, "later_days": ["2023-01-02"]}]
+    assert Analysis(Planned()).analyze("회사", "2023-01-02", "납입일은 언제인가요?")["selected"] == [{**source, "quote": Planned.quote, "later_days": []}]
+
+
+def test_a_model_that_finds_no_answer_is_told_apart_from_a_model_that_failed():
+    class Abstaining(ConditionalPorts):
+        def generate(self, *args):
+            return "responded", {"status": "abstain", "evidence_ids": []}, None
+
+    class Failing(ConditionalPorts):
+        def generate(self, *args):
+            return "unverified_transport", None, None
+
+    abstained, failed = (Analysis(ports).analyze("회사", "2023-01-01", "실제로 인상됐나요?") for ports in (Abstaining(), Failing()))
+    assert abstained["coverage"]["qwen"]["status"] == "abstained" and "selected" not in abstained
+    assert abstained["warnings"] == ["Qwen은 찾은 원문에 이 질문의 답이 없다고 판단했습니다. 아래에는 질문과 가까운 원문과 관계만 표시합니다."]
+    assert failed["warnings"] and failed["warnings"] != abstained["warnings"]
+    assert abstained["cards"] and failed["cards"]
+
+
+def test_a_citation_says_where_each_table_row_begins():
+    item = laid_out(["머리 값"], ["이자율 1.0"], "이어지는 글", start=100)
+    assert item.quote == "머리 값 이자율 1.0 이어지는 글"
+    assert [item.quote[start:] for start in item.citation()["line_starts"]] == ["이자율 1.0 이어지는 글", "이어지는 글"]
+    assert "line_starts" not in replace(item, rows=()).citation()
+    assert set(item.citation()) - set(item.source()) == {"quote", "line_starts"}

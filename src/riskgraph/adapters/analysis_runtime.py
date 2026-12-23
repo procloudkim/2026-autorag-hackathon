@@ -197,9 +197,7 @@ def linked_edges(path, allowed):
         }
         if graph_sources[index] != expected:
             return None
-        fields = evidence.citation()
-        fields.pop("quote")
-        lineage.append({"from": edge[0], "kind": edge[1], "to": edge[2], **fields})
+        lineage.append({"from": edge[0], "kind": edge[1], "to": edge[2], **evidence.source()})
     return lineage
 
 

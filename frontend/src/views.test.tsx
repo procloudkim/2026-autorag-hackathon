@@ -7,7 +7,7 @@ import { readPhase } from "./lib/phase";
 import { CasesTab } from "./tabs/CasesTab";
 import { ExploreTab, ExploreView } from "./tabs/ExploreTab";
 import { ScreenerResults, ScreenerTab } from "./tabs/ScreenerTab";
-import type { AnalysisCard, AskResponse, Company, PledgedTotal, ScreenerResponse, WorkspaceResponse } from "./types";
+import type { AnalysisCard, AskResponse, ChosenQuote, Company, PledgedTotal, ScreenerResponse, WorkspaceResponse } from "./types";
 
 const DEADLINE = "분석 서버 응답이 늦어지고 있습니다. 잠시 후 다시 시도하세요.";
 const EMPTY_RESULT_TEXTS = [
@@ -461,5 +461,63 @@ describe("저장한 담보 주식의 합계", () => {
 
   it("합계를 묻지 않은 답과 공개 응답에는 합계 칸이 없다", () => {
     for (const total of [null, undefined]) expect(withTotal(total)).not.toContain("담보 주식 합계");
+  });
+});
+
+describe("모델이 고른 원문", () => {
+  const chosen: ChosenQuote = {
+    evidence_id: "e1",
+    document_id: "d1",
+    title: "증권 발행결과(자율공시)",
+    published_at: "2019-03-21",
+    source_url: "https://example.org/report",
+    location: "본문",
+    page: 0,
+    quote: "회차 전환가액 𝟛𝟘 57,200 납입일 2019-03-22",
+    line_starts: [8, 18],
+    later_days: ["2019-03-22"],
+  };
+  const answered = (selected: ChosenQuote[] = [chosen]) =>
+    html(<AskResult result={askBody({ selected, cards: [card], warnings: ["색인 갱신이 필요합니다."] })} question="q" />);
+
+  it("경고와 관계 카드보다 먼저 나오고 문서 이름, 공개일과 원문 링크가 붙는다", () => {
+    const markup = answered();
+    const place = markup.indexOf("질문에 맞춰 고른 원문");
+
+    expect(place).toBeGreaterThan(0);
+    expect(place).toBeLessThan(markup.indexOf("색인 갱신이 필요합니다."));
+    expect(place).toBeLessThan(markup.indexOf("전환사채 발행 경로"));
+    expect(markup).toContain("증권 발행결과(자율공시)");
+    expect(markup).toContain("공개일 2019-03-21");
+    expect(markup).toContain('href="https://example.org/report"');
+    expect(markup).toContain("모델이 새로 쓴 문장은 없습니다.");
+  });
+
+  it("표의 행이 시작하는 자리에서 줄을 바꾼다", () => {
+    expect(answered()).toContain("회차 전환가액\n𝟛𝟘 57,200\n납입일 2019-03-22");
+  });
+
+  it("기준일보다 뒤의 날짜가 적힌 원문에는 예정이라는 설명을 붙인다", () => {
+    expect(answered()).toContain("기준일(2019-03-21)보다 뒤인 2019-03-22이 적혀 있습니다.");
+    expect(answered([{ ...chosen, later_days: [] }])).not.toContain("보다 뒤인");
+  });
+
+  it("고른 원문이 없으면 이 칸도 없다", () => {
+    expect(answered([])).not.toContain("질문에 맞춰 고른 원문");
+    expect(html(<AskResult result={askBody({ cards: [card] })} question="q" />)).not.toContain("질문에 맞춰 고른 원문");
+  });
+
+  it("쪽수는 쪽이 있는 PDF에만 적는다", () => {
+    expect(answered()).not.toContain("(p.");
+    expect(answered([{ ...chosen, page: 2 }])).toContain("(p.2)");
+  });
+
+  it("관계의 제목과 경로에는 접수번호가 섞이지 않는다", () => {
+    const entities = ["신라젠", "사업보고서 [DART-20190401004453]"];
+    const provenance = { ...card, title: entities.join(" → "), graph_path: { entities, relations: ["FILED_DISCLOSURE"] } };
+    const markup = html(<AskResult result={askBody({ cards: [provenance] })} question="q" />);
+
+    expect(markup).toContain("신라젠 → 사업보고서</h3>");
+    expect(markup).not.toContain("DART-20190401004453");
   });
 });

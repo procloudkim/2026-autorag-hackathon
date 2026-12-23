@@ -1,5 +1,6 @@
 import { downloadJson, shortId } from "../lib/format";
-import type { AnalysisCard, AskResponse, ModelCall, PledgedTotal } from "../types";
+import { displayLabel } from "../lib/graphLayout";
+import type { AnalysisCard, AskResponse, ChosenQuote, ModelCall, PledgedTotal } from "../types";
 import { SourceLink, StatusChip } from "./Chips";
 import { EvidenceItem } from "./EvidencePanel";
 
@@ -72,7 +73,7 @@ function PathLine({ card }: { card: AnalysisCard }) {
     <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
       {entities.map((entity, index) => (
         <span key={index} className="inline-flex items-center gap-2">
-          <span className="font-semibold">{entity}</span>
+          <span className="font-semibold">{displayLabel(entity)}</span>
           {index < entities.length - 1 && (
             <span className="text-xs text-muted">
               → <span className="font-mono">{relations[index] ?? ""}</span> →
@@ -87,7 +88,6 @@ function PathLine({ card }: { card: AnalysisCard }) {
 function CardView({ card }: { card: AnalysisCard }) {
   const citations = card.citations ?? [];
   const mitigations = card.mitigations ?? [];
-  const claims = card.generated_claims ?? [];
   return (
     <article className="panel flex flex-col gap-3 p-3">
       <header className="flex flex-col gap-2">
@@ -95,7 +95,7 @@ function CardView({ card }: { card: AnalysisCard }) {
           <StatusChip kind={card.path_kind === "risk" ? "risk" : "fact"}>
             {card.path_kind === "risk" ? "위험 분석 경로" : "출처 경로"}
           </StatusChip>
-          <h3 className="text-base">{card.title}</h3>
+          <h3 className="text-base">{card.graph_path?.entities?.map(displayLabel).join(" → ") || card.title}</h3>
         </div>
         <PathLine card={card} />
       </header>
@@ -146,22 +146,37 @@ function CardView({ card }: { card: AnalysisCard }) {
           <p className="mt-1 text-sm text-ink-2">{card.uncertainty}</p>
         </section>
       )}
-      {claims.length > 0 && (
-        <section>
-          <h4 className="text-xs text-muted">Qwen이 선택한 원문 인용</h4>
-          <ul className="mt-1 flex flex-col gap-2">
-            {claims.map((claim, index) => (
-              <li key={index}>
-                <blockquote className="quote-block">{claim.quote}</blockquote>
-                <p className="mt-1 text-xs text-muted" title={claim.evidence_id}>
-                  근거 ID <span className="font-mono">{shortId(claim.evidence_id, 16)}</span>
-                </p>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
     </article>
+  );
+}
+
+// 답을 먼저 읽도록 모델이 고른 원문을 관계 카드보다 앞에 둡니다.
+function ChosenQuotes({ quotes, asOf }: { quotes: ChosenQuote[]; asOf: string }) {
+  if (quotes.length === 0) return null;
+  return (
+    <section className="flex flex-col gap-2 rounded border border-line px-3 py-3">
+      <h3 className="text-base">질문에 맞춰 고른 원문</h3>
+      <p className="text-sm text-ink-2">
+        아래는 Qwen이 공시에서 고른 부분입니다. 모델이 새로 쓴 문장은 없습니다. 글자가 원문과 같은지는 서버가 확인했지만,
+        이 부분이 질문의 답으로 맞는지는 원문에서 확인해 주세요.
+      </p>
+      <div className="rounded border border-line">
+        {quotes.map((item) => (
+          <EvidenceItem
+            key={item.evidence_id}
+            item={item}
+            note={
+              item.later_days.length > 0 && (
+                <p className="text-sm text-ink-2">
+                  이 원문에는 기준일({asOf})보다 뒤인 {item.later_days.join(", ")}이 적혀 있습니다. 기준일에는 예정이던
+                  일이며, 실제로 이루어졌는지는 이 원문으로 알 수 없습니다.
+                </p>
+              )
+            }
+          />
+        ))}
+      </div>
+    </section>
   );
 }
 
@@ -254,6 +269,7 @@ export function AskResult({ result, question }: { result: AskResponse; question:
         {result.pledged_total && (
           <PledgedTotalPanel total={result.pledged_total} company={result.company} alone={judgmentWithheld} />
         )}
+        <ChosenQuotes quotes={result.selected ?? []} asOf={result.as_of} />
         {warnings.length > 0 && (
           <ul className="flex flex-col gap-1 rounded border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
             {warnings.map((warning, index) => (
