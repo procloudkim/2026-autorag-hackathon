@@ -13,7 +13,7 @@ mode_args=()
 unit_args=()
 if [[ ${2:-} == --standby ]]; then
   unit=riskgraph-release-standby
-  remaining=$(( $(date --date='2026-12-10T17:40:00+09:00' +%s) - $(date +%s) ))
+  remaining=$(( $(date --date='2026-12-10T23:59:00+09:00' +%s) - $(date +%s) ))
   if (( remaining <= 0 )); then echo 'Release deadline reached.'; exit 0; fi
   if [[ -e "$state_dir/PAUSE" ]]; then echo 'Release publishing paused.'; exit 0; fi
   unit_args=("--property=RuntimeMaxSec=${remaining}s")

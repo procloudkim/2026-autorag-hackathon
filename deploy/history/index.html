@@ -15,10 +15,11 @@
 <body>
   <a class="skip" href="#result">조회 결과로 건너뛰기</a>
   <header class="top">
-    <p class="brand">RiskGraph <span>공시 이력</span></p>
+    <p class="brand"><a href="../">RiskGraph</a> <span>공시 이력</span></p>
     <a href="https://github.com/procloudkim/2026-autorag-hackathon">방법과 코드 (GitHub)</a>
   </header>
   <main>
+    <p id="as-of" hidden></p>
     <nav class="chapters" aria-label="이 화면의 차례">
       <a href="#ranking-top">순위</a>
       <a href="#result">기업의 공시 이력</a>
@@ -56,7 +57,7 @@
           <input id="query" name="c" list="companies" autocomplete="off" placeholder="신라젠 또는 215600" aria-describedby="query-help" required>
           <button type="submit">조회</button>
         </div>
-        <p id="query-help" class="help">기업은 지금 쓰는 이름으로만 찾을 수 있습니다. 옛 이름을 넣어 찾지 못했다면 종목코드로 찾으면 됩니다. 종목코드는 주식마다 붙은 여섯 자리 번호입니다.</p>
+        <p id="query-help" class="help">기업은 지금 쓰는 이름으로 찾습니다. 옛 이름을 넣어 찾지 못했다면 종목코드로 찾으면 됩니다. 종목코드는 주식마다 붙은 여섯 자리 번호입니다. 영풍제지는 옛 이름으로도 찾을 수 있습니다.</p>
         <datalist id="companies"></datalist>
       </form>
 
@@ -74,16 +75,18 @@
       </dl>
       <p class="help">문제와 조치를 알린 공시는 타임라인의 아래쪽 두 줄에 주황색 마름모로 표시합니다.</p>
 
-      <h2 class="small">예시 기업</h2>
-      <p class="help">공시 이력의 모습이 서로 다른 기업을 골랐습니다. 기업을 평가해서 고른 목록이 아닙니다.</p>
-      <dl class="guide examples">
-        <dt>주요 경영 공시가 먼저 나오고 문제나 조치가 뒤따른 기업</dt>
-        <dd><button type="button" data-code="215600">신라젠</button> <button type="button" data-code="101140">인바이오젠</button> <button type="button" data-code="294090">이오플로우</button></dd>
-        <dt>주요 경영 공시는 많지만 문제나 조치는 나오지 않은 기업</dt>
-        <dd><button type="button" data-code="009410">태영건설</button> <button type="button" data-code="035890">서희건설</button> <button type="button" data-code="373220">LG에너지솔루션</button></dd>
-        <dt>이 화면에 나오는 공시가 거의 없는 대기업</dt>
-        <dd><button type="button" data-code="005380">현대자동차</button> <button type="button" data-code="000660">SK하이닉스</button></dd>
-      </dl>
+      <div id="examples">
+        <h2 class="small">예시 기업</h2>
+        <p class="help">공시 이력의 모습이 서로 다른 기업을 골랐습니다. 기업을 평가해서 고른 목록이 아닙니다.</p>
+        <dl class="guide examples">
+          <dt>주요 경영 공시가 먼저 나오고 문제나 조치가 뒤따른 기업</dt>
+          <dd><button type="button" data-code="215600">신라젠</button> <button type="button" data-code="101140">인바이오젠</button> <button type="button" data-code="294090">이오플로우</button></dd>
+          <dt>주요 경영 공시는 많지만 문제나 조치는 나오지 않은 기업</dt>
+          <dd><button type="button" data-code="009410">태영건설</button> <button type="button" data-code="035890">서희건설</button> <button type="button" data-code="373220">LG에너지솔루션</button></dd>
+          <dt>이 화면에 나오는 공시가 거의 없는 대기업</dt>
+          <dd><button type="button" data-code="005380">현대자동차</button> <button type="button" data-code="000660">SK하이닉스</button></dd>
+        </dl>
+      </div>
 
       <details>
         <summary>공시 종류 24가지의 뜻</summary>

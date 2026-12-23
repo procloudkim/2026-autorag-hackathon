@@ -25,6 +25,14 @@ test("a query finds a company by its listed option, its stock code or part of it
 const events = [["2022-01-05", "lending", "금전대여결정", "1", "", 0], ["2023-03-02", "embezzlement", "횡령ㆍ배임혐의발생", "2", "", 0],
   ["2023-06-02", "embezzlement", "횡령ㆍ배임혐의진행사항", "3", "", 1], ["2023-07-02", "managed_issue", "관리종목지정", "4", "", 0]];
 
+test("the historical case name finds its stock code without overriding a current exact match", () => {
+  const renamed = { name: "블루산업개발", stock_code: "006740" };
+  const current = { name: "영풍제지", stock_code: "000010" };
+  assert.deepEqual(search([renamed], " 영풍제지 "), [renamed]);
+  assert.deepEqual(search([renamed, current], "영풍제지"), [current]);
+  assert.deepEqual(search([renamed], "영풍"), []);
+});
+
 test("events are counted apart: management filings, troubles the company told, measures the exchange took", () => {
   assert.deepEqual(counts(events, kinds), { behaviour: 1, told: 2, taken: 1, followUp: 1 });
 });
@@ -59,4 +67,19 @@ test("companies are ranked by how many kinds of trouble and measure they had in 
   assert.deepEqual(rows.map((row) => [row.company.name, row.kinds.length, row.count, row.last]), [["나", 2, 2, "2023-05-02"], ["가", 1, 3, "2023-03-02"]]);
   assert.deepEqual(ranking(listed, kinds, "2023-01-01", "2023-12-31", true).map((row) => row.company.name), ["다", "나", "가"]);
   assert.deepEqual(ranking(listed, kinds, "2023-02-01", "2023-12-31").map((row) => [row.company.name, row.count]), [["가", 2], ["나", 1]]);  // delisted companies on request
+});
+
+test("the cut-off includes its day, hides tomorrow in the table and ranks, and keeps the original", async () => {
+  const { asOf } = await import("./history.mjs");
+  const daily = ["2023-08-17", "2023-08-18"].map((day) => [day, "embezzlement", "공시", day, "", 0]);
+  const all = { period: ["2019-01-02", "2023-08-31"], kinds, companies: [{ ...companies[0], events: daily }] };
+  const before = asOf(all, "2023-08-17");
+  assert.equal(before.period[1], "2023-08-17");
+  assert.deepEqual(before.companies[0].events, [daily[0]]);
+  assert.equal(ranking(before.companies, kinds, "2023-01-01", "2023-08-31")[0].count, 1);
+  assert.equal(asOf(all, "2023-08-18").companies[0].events.length, 2);
+  assert.equal(asOf(all, null), all);
+  for (const day of ["", "2023-02-29", "2019-01-01", "2023-09-01", "2023-8-17"]) {
+    assert.throws(() => asOf(all, day), RangeError);
+  }
 });

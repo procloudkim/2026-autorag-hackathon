@@ -58,13 +58,48 @@ class ReleasePolicyTests(unittest.TestCase):
             self.assertTrue(all(src in {source, "./" + source} for src in html.sources))
 
     def test_deployment_publication_uses_reviewed_source_files_only(self):
-        for path in ('deploy/README.md', 'deploy/vercel/public/index.html',
-                     'deploy/vercel/lib/mailbox.mjs', 'deploy/wsl/riskgraph-public-worker.service.in'):
+        for path in ('.github/workflows/history-refresh.yml', 'environment/build-pages.py',
+                     'deploy/history/data.json', 'deploy/history/history.test.mjs',
+                     'deploy/README.md', 'deploy/vercel/public/index.html',
+                     'deploy/vercel/lib/mailbox.mjs', 'deploy/wsl/riskgraph-public-worker.service.in',
+                     'deploy/vercel/lib/v1.mjs', 'deploy/vercel/v1.test.mjs', 'deploy/vercel/api/v1/companies.js',
+                     'deploy/vercel/api/v1/workspace.js', 'deploy/vercel/api/v1/screener.js',
+                     'deploy/vercel/api/v1/cases.js', 'deploy/vercel/api/v1/ask.js',
+                     'deploy/vercel/api/v1/result.js', 'deploy/wsl/public_ask.py', 'deploy/wsl/test_public_ask.py',
+                     'deploy/dev/serve.mjs', 'deploy/dev/fs-mailbox.mjs'):
             self.assertTrue(publisher.managed(path), path)
-        for path in ('deploy/vercel/.env.production', 'deploy/vercel/.vercel/project.json',
+        for path in ('.github/workflows/unreviewed.yml', 'deploy/history/private.json',
+                     'deploy/vercel/.env.production', 'deploy/vercel/.vercel/project.json',
                      'deploy/vercel/node_modules/example/index.js', 'deploy/wsl/credentials.json',
                      'deploy/vercel/public/unreviewed.js', 'deploy/wsl/.scratch/run.json'):
             self.assertFalse(publisher.managed(path), path)
+
+    def test_workflow_pins_equal_the_approved_demo_bytes(self):
+        workflow = (publisher.ROOT / publisher.WORKFLOW).read_text(encoding="utf-8")
+        for path in (publisher.DEMO_HTML, publisher.DEMO_MOVIE):
+            size, digest = publisher.APPROVED_DEMO[path]
+            self.assertIn(f"= {size}\n", workflow, path)
+            self.assertEqual(workflow.count(digest), 2, path)
+
+    def test_demo_first_screen_opens_the_pages_lookup(self):
+        from html.parser import HTMLParser
+
+        class Anchors(HTMLParser):
+            def __init__(self):
+                super().__init__()
+                self.href, self.found = None, {}
+
+            def handle_starttag(self, tag, attrs):
+                self.href = dict(attrs).get("href") if tag == "a" else None
+
+            def handle_data(self, data):
+                if self.href and data.strip():
+                    self.found[data.strip()] = self.href
+
+        page = Anchors()
+        page.feed((publisher.ROOT / publisher.DEMO_HTML).read_text(encoding="utf-8"))
+        self.assertEqual(page.found.get("공시 이력 검색"), "history/")
+        self.assertFalse(any("vercel.app" in url for url in page.found.values()))
 
     def test_filing_recipe_scopes_metadata_and_paths(self):
         for name in ("hydrate.py", "source-catalog.jsonl", "README.md"):

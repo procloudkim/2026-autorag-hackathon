@@ -148,6 +148,10 @@ Vercel 소진 중에는 개발 루트에서 `.venv/bin/python -B .scratch/audit/
 
 [공시 이력과 거래일 대조 결정](adr/0012-dart-krx-integrity.md)에 따라 `.venv/bin/python -B -m pytest -q db/scripts/test_price_fetch.py db/scripts/test_price_study.py db/scripts/test_history_refresh.py tests/unit/test_price_window.py`로 합성 회귀 시험을 합니다. 실제 자료를 보유한 로컬 환경에서는 `.venv/bin/python -B db/scripts/price_study.py`로 재계산합니다. 가격 및 집계 파일을 Git과 배포에서 제외합니다. 개발자 인계는 `.scratch/dart-krx/verification/result.md`에 있습니다.
 
+## PAGES-01 공시 이력과 사례의 병행 공개
+
+2026-12-12 KST 로컬에서 [정적 배포물](adr/0013-pages-portfolio.md) 8개 파일과 데스크톱 및 모바일의 세 사례를 확인했습니다. 2026-12-23에는 Vercel의 공시 이력 페이지를 대표로 유지하고 Pages를 [함께 공개](release-automation.md#github-pages-병행-공개)하는 방식으로 바꿨습니다. `.venv/bin/python -B -m pytest -q tests/test_pages.py tests/test_release_publisher.py`와 `node --test deploy/history/history.test.mjs`로 배포물과 이력 화면을 확인합니다. Windows 독립 감사는 남았습니다.
+
 ## DATA-02 행동 사례와 공시 전후 7거래일
 
 [결정 0014](adr/0014-case-price-linkage.md)에 따라 `.venv/bin/python -B -m pytest -q tests/unit/test_case_filings.py tests/unit/test_price_window.py db/scripts/test_case_prices.py db/scripts/test_price_study.py db/scripts/test_fact_build.py`로 연결 규칙을 확인합니다. 로컬 사실 DB, 수집한 제목과 공시 원문 ZIP, KRX 일별 자료가 있을 때 `.venv/bin/python -B db/scripts/case_prices.py`로 `.scratch/case-prices/report.json`을 생성합니다. 결과는 공시 이후를 포함한 사후 검증용입니다. 공개 이력, 검색과 기준일 답변에는 넣지 않습니다. 로컬 조회표와 전수 재현 명령은 `.scratch/case-prices/verification/result.md`에서 확인합니다.
