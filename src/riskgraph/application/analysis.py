@@ -1,7 +1,10 @@
 """Coordinate point-in-time retrieval, graph evidence and extractive generation."""
 
+from collections import Counter, defaultdict
 from dataclasses import dataclass, replace
 from datetime import date, datetime, timezone
+from itertools import chain
+from math import fsum
 import re
 from time import monotonic
 from typing import Mapping, Protocol
@@ -28,6 +31,7 @@ class Evidence:
     relations: tuple[tuple[str, str, str], ...] = ()
     source_page: int | None = None
     segment_id: str | None = None
+    rows: tuple[tuple[int, int, bool], ...] = ()  # table rows of the page: where, and whether a model may see them
 
     def citation(self) -> dict:
         citation = {
@@ -252,7 +256,7 @@ class Analysis:
                 if claims:
                     coverage["qwen"]["selection_mode"] = "evidence_ids" if "evidence_ids" in answer else "quotes"
                     coverage["qwen"]["verified_excerpt"] = next(
-                        (claim for claim in claims if len(claim["quote"]) <= 320), None
+                        (claim for claim in claims if len(claim["quote"]) <= JOINED), None
                     )
                     for card in result["cards"]:
                         linked = {item["evidence_id"] for item in card["citations"] + card["mitigations"]}
@@ -291,6 +295,13 @@ def conditional_details(evidence: list[Evidence]) -> dict:
 
 
 SLICE = 900  # db/scripts/filing_catalog.py stores a DART section in slices of this length
+JOINED = 320  # the answer screen shows a selected passage of up to this length
+LONGEST = 500  # a longer row is taken sentence by sentence
+SENT_AT_MOST = 2400
+NUMBERING = "Ⅰ-Ⅻ가나다라마바사아자차카타파하"
+SENTENCE_END = re.compile(rf"(?<=[.?!])\s+(?!예정)|\s+(?=(?:\d{{1,2}}|[{NUMBERING}])\.\s)"
+                          r"|\s+(?=(?:합계\s*\((?!비율)|\d{1,2} (?:주식회사|㈜|\(주\))))")
+UNFINISHED = re.compile(rf"(?:^|[^\w.])(?:\d{{1,2}}|\d{{4}}|[{NUMBERING}])\.$")  # an item number or a part of a date, not a sentence
 
 
 def cut_ends(item: Evidence) -> tuple[bool, bool]:
@@ -301,56 +312,80 @@ def cut_ends(item: Evidence) -> tuple[bool, bool]:
     return offset[1] != "0", (item.original_end or 0) >= int(offset[1]) + SLICE - 1  # a space at the cut is not stored
 
 
+def passages(item: Evidence, taken: set[tuple[int, int]]) -> list[tuple[int, int]]:
+    """Where a stored span can be quoted: whole table rows joined with their neighbours, and whole sentences elsewhere.
+
+    `taken` holds the rows and sentences of this page already offered from another span; new ones are added to it."""
+    base, size = item.original_start or 0, len(item.quote)
+    cut_before, cut_after = cut_ends(item)
+    units = []  # (begin, end, whether it is a table row)
+
+    def sentences(begin: int, end: int):
+        part = item.quote[begin:max(begin, end)]
+        gaps = [gap.span() for gap in SENTENCE_END.finditer(part) if not UNFINISHED.search(part, max(0, gap.start() - 6), gap.start())]
+        edges = [0, *chain.from_iterable(gaps), len(part)]
+        for first, last in zip(edges[::2], edges[1::2], strict=True):
+            first, last = begin + first, begin + last
+            if first == 0 and cut_before or last == size and cut_after and not re.search(r"(?<!\d)[.?!]$", item.quote):
+                continue  # half a sentence may have lost its condition, and 19. may be the start of 19.03
+            units.append((first, last, False))
+
+    position = 0
+    for start, stop, may_quote in item.rows:
+        begin, end = max(start - base, position), min(stop - base, size)
+        if begin >= end:
+            continue
+        sentences(position, begin - 1)
+        if may_quote and start >= base and stop - base <= size and end - begin <= LONGEST:
+            units.append((begin, end, True))
+        elif may_quote:
+            sentences(begin, end)
+        position = end + 1
+    sentences(position, size)
+
+    joined = []
+    for begin, end, row in units:
+        if begin == end or (base + begin, base + end) in taken or mentions_person(item.quote[begin:end]):
+            continue
+        taken.add((base + begin, base + end))
+        if joined and (row or joined[-1][2]) and begin == joined[-1][1] + 1 and end - joined[-1][0] <= JOINED:
+            joined[-1] = joined[-1][0], end, row
+        else:
+            joined.append((begin, end, row))
+    return [(begin, end) for begin, end, _ in joined if 12 <= end - begin <= LONGEST]
+
+
+def letter_pairs(text: str) -> set[str]:
+    """Neighbouring letters without spaces: 대구은행에 in a question still meets 대구은행 in a table."""
+    text = re.sub(r"\s+", "", text.casefold())
+    return {text[i:i + 2] for i in range(len(text) - 1)}
+
+
 def offered_segments(evidence: list[Evidence], question: str, risk_ids: set[str]) -> dict[str, Evidence]:
-    terms = set(re.findall(r"[가-힣A-Za-z0-9]{2,}", question.casefold()))
-    fragments = {term[i:i + 3] for term in terms if len(term) >= 4 for i in range(len(term) - 2)}
-
-    def rank(text: str) -> tuple[int, int]:
-        text = re.sub(r"\s+", "", text.casefold())
-        return sum(term in text for term in terms), sum(fragment in text for fragment in fragments)
-
-    def span_rank(span: Evidence) -> tuple[int, int]:
-        words, partial = rank(span.quote)
-        aggregate = "합계" in span.quote and any(term in question for term in ("담보", "지분", "합계", "주식 수"))
-        return words + 2 * aggregate, partial
-
-    candidates = []
-    witnessed = set()
+    """The passages a model may choose from, the most relevant first, up to SENT_AT_MOST characters."""
+    taken = defaultdict(set)
+    spans = []
     for item in sorted(evidence, key=lambda source: source.evidence_id not in risk_ids):
-        boundary = r"(?<=[.?!])\s+(?!예정)|\s+(?=(?:합계\s*\((?!비율)|\d{1,2} (?:주식회사|㈜|\(주\))))"
-        boundaries = list(re.finditer(boundary, item.quote))
-        starts = [0, *(match.end() for match in boundaries)]
-        ends = [*(match.start() for match in boundaries), len(item.quote)]
-        spans = []
-        cut_before, cut_after = cut_ends(item)
-        for begin, end in zip(starts, ends, strict=True):
-            quote = item.quote[begin:end]
-            if not 12 <= len(quote) <= 500 or mentions_person(quote):
-                continue
-            if begin == 0 and cut_before or end == len(item.quote) and cut_after and quote[-1] not in ".?!":
-                continue  # half a sentence may have lost its condition
-            source_start = item.original_start + begin if item.original_start is not None else None
-            source_end = item.original_start + end if item.original_start is not None else None
-            identity = (item.original_sha256, item.source_page, source_start, source_end)
-            if item.original_sha256 and source_start is not None:
-                if identity in witnessed:
-                    continue
-                witnessed.add(identity)
-            segment_id = f"{item.evidence_id}:{begin}:{end}"
-            spans.append(replace(item, quote=quote, original_start=source_start,
-                                 original_end=source_end, segment_id=segment_id))
-        spans.sort(key=span_rank, reverse=True)
-        if spans:
-            words, partial = rank(item.title + " " + item.location + " " + item.quote)
-            risk = item.evidence_id in risk_ids
-            candidates.append(((words + risk, risk, partial), spans[:3]))
+        placed = item.original_start is not None
+        seen_before = taken[item.original_sha256, item.source_page] if item.original_sha256 and placed else set()
+        spans += [
+            replace(item, quote=item.quote[begin:end], segment_id=f"{item.evidence_id}:{begin}:{end}",
+                    original_start=item.original_start + begin if placed else None,
+                    original_end=item.original_start + end if placed else None)
+            for begin, end in passages(item, seen_before)
+        ]
 
-    candidates.sort(key=lambda pair: pair[0], reverse=True)
-    top_sources = [spans for _, spans in candidates[:4]]
-    ordered = [spans[depth] for depth in range(3) for spans in top_sources if len(spans) > depth]
+    asked = set().union(*map(letter_pairs, re.findall(r"\w+", question)))
+    shared = {span.segment_id: letter_pairs(span.quote) & asked for span in spans}
+    passages_with = Counter(chain.from_iterable(shared.values()))
+    wants_total = any(term in question for term in ("담보", "지분", "합계", "주식 수"))
+
+    def relevance(span: Evidence) -> float:  # a pair found in few passages tells them apart, one found in all of them does not
+        return fsum(1 / passages_with[pair] for pair in shared[span.segment_id]) + (wants_total and "합계" in span.quote)
+
     offered = {}
-    remaining = 2400
-    for span in ordered[:10]:
+    remaining = SENT_AT_MOST
+    for span in sorted(spans, key=relevance, reverse=True):
         if len(span.quote) <= remaining:
             offered[span.segment_id] = span
             remaining -= len(span.quote)

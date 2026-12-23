@@ -143,10 +143,22 @@ def test_unbounded_ambiguous_or_private_notes_are_never_copied():
 def test_running_text_is_checked_word_by_word():
     from riskgraph.domain.table_facts import mentions_person
 
-    for passage in ("성명 (명칭) 보고자와의 관계 생년월일 또는 사업자등록번호 등", "2 홍길동 특별관계자 800101 의결권있는 주식 1,000",
+    for passage in ("성명 홍길동 생년월일 - 성별 남", "2 홍길동 특별관계자 800101 의결권있는 주식 1,000",
                     "주 소 서울특별시 어느구 어느로 1", "담당자명 홍길동 tel 02-123-4567", "홍길동 1980-01-01 발행회사 임원",
-                    "홍길동 1980년 1월 사외이사 후보", "하자보수금 청구소송 홍길동 외 3명 피고 가나건설"):
+                    "홍길동 1980년 1월 사외이사 후보", "9. 담당자 담당부서(담당자) 홍보팀(홍길동 팀장)", "담 당 자 홍길동", "하자보수금 청구소송 홍길동 외 3명 피고 가나건설"):
         assert mentions_person(passage), passage
-    for passage in ("최대주주 소유주식 가운데 1,000주 소각", "1 주식회사 가나 본인 134-81-32459 의결권있는 주식 800,101",
+    for passage in ("성명 (명칭) 보고자와의 관계 생년월일 또는 사업자등록번호 등", "최대주주 소유주식 가운데 1,000주 소각", "1 주식회사 가나 본인 134-81-32459 의결권있는 주식 800,101",
                     "계열회사 1,000,000,000 230630~본채무상환", "발행일 2019-03-21 만기 2022년 3월 21일", "가나건설 외 3개사 연대보증"):
         assert not mentions_person(passage), passage
+
+
+def test_a_table_about_a_person_or_listing_plaintiffs_is_named_as_a_whole():
+    from riskgraph.domain.table_facts import tables_about_people
+
+    rows = [
+        (1, "성명 홍길동 생년월일 800101 성별 남"), (1, "변경일 변경원인 증감주식수"), (1, "2023-05-10 장내매도 -1,000"),
+        (2, "성명 생년월일 또는 사업자등록번호 주식수"), (2, "(주)가나 134-81-32459 1,000"), (2, "홍길동 800101 500"),
+        (3, "NO 원 고 피 고 소송내용"), (3, "1 홍길동 가나건설 하자보수금"),
+        (4, "직원 고용 현황 120명"), (4, "기간제 10명"),
+    ]
+    assert tables_about_people(rows) == {1, 3}

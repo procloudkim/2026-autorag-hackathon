@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal
 from hashlib import sha256
-from typing import Sequence
+from typing import Iterable, Sequence
 
 RawCell = tuple[str, int, int]  # text, rowspan, colspan
 
@@ -209,6 +209,8 @@ def personal(label: str, value: str = "") -> bool:
 BIRTH_DATE = re.compile(r"(?<![\d,.~-])\d\d(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])(?![\d,.~-])"
                         r"|(?<!\d)19[2-9]\d\s?[-./년]\s?(?:0?[1-9]|1[0-2])(?!\d)")
 PLAINTIFF = re.compile(r"(?<![가-힣])[가-힣]{3} 외 \d")  # a lawsuit table names people as "홍길동 외 3명"
+PLAINTIFF_COLUMN = re.compile(r"(?<![가-힣])원\s?고(?![가-힣])")
+MIXED_COLUMN = "생년월일 또는 사업자등록번호"  # the title of a column that also holds companies; it is no one's birth date
 
 
 def mentions_person(passage: str) -> bool:
@@ -216,8 +218,23 @@ def mentions_person(passage: str) -> bool:
 
     Labels are compared word by word: '주주 소유' without its space would read as '주소'. A label spaced out
     letter by letter ('주 소') is joined first."""
+    passage = passage.replace(MIXED_COLUMN, "")
     joined = re.sub(r"(?<![가-힣])([가-힣]) (?=[가-힣](?![가-힣]))", r"\1", passage)
-    return bool(BIRTH_DATE.search(passage) or PLAINTIFF.search(passage)) or any(personal(word, passage) for word in joined.split())
+    return bool(BIRTH_DATE.search(passage) or PLAINTIFF.search(passage)) or any(
+        personal(word, passage) or "담당자" in word for word in joined.split())
+
+
+def tables_about_people(rows: Iterable[tuple[int, str]]) -> set[int]:
+    """Tables no row of which may be sent to a model, from (table, row text) pairs in reading order.
+
+    A table that opens with a person's details is about that person to its last row, and a lawsuit table
+    lists its plaintiffs by name alone."""
+    about, seen = set(), set()
+    for table, text in rows:
+        if PLAINTIFF_COLUMN.search(text) or table not in seen and mentions_person(text):
+            about.add(table)
+        seen.add(table)
+    return about
 
 
 def correction_notes(text: str) -> dict[str, dict]:

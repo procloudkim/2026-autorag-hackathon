@@ -15,6 +15,7 @@ from riskgraph.adapters import fact_store
 from riskgraph.application.analysis import AnalysisUnavailable, ETLNotReady, Evidence, GraphLineageMismatch
 from riskgraph.adapters.openai_extraction import extract_in_worker
 from riskgraph.adapters.qwen import generate_in_worker
+from riskgraph.domain.table_facts import tables_about_people
 
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -202,7 +203,25 @@ def linked_edges(path, allowed):
     return lineage
 
 
+def table_rows(soup) -> list[tuple[int, int, int]]:
+    """(start, end, table) of each table row in the page text, which is the same strings joined by single spaces."""
+    from bs4 import CData, NavigableString
+
+    rows, position = {}, 0
+    for string in soup.find_all(string=True):
+        words = " ".join(string.split()) if type(string) in (NavigableString, CData) else ""  # get_text leaves comments out
+        if not words:
+            continue
+        row = string.find_parent("tr")
+        if row is not None:
+            start, _, table = rows.get(id(row), (position, 0, id(row.find_parent("table"))))
+            rows[id(row)] = start, position + len(words), table
+        position += len(words) + 1
+    return list(rows.values())
+
+
 def original_page(path, page, expected_sha):
+    """The page as one line of text, with each table row's place in it and whether a model may see that row."""
     with path.open("rb") as handle:
         raw = handle.read(24 * 1024 * 1024 + 1)
     if len(raw) > 24 * 1024 * 1024 or sha256(raw).hexdigest() != expected_sha:
@@ -210,12 +229,14 @@ def original_page(path, page, expected_sha):
     if page:
         from pypdf import PdfReader
 
-        text = PdfReader(BytesIO(raw)).pages[page - 1].extract_text()
-    else:
-        from bs4 import BeautifulSoup
+        return " ".join(PdfReader(BytesIO(raw)).pages[page - 1].extract_text().split()), ()
+    from bs4 import BeautifulSoup
 
-        text = BeautifulSoup(raw, "html.parser").get_text(" ", strip=True)
-    return " ".join(text.split())
+    soup = BeautifulSoup(raw, "html.parser")
+    text = " ".join(soup.get_text(" ", strip=True).split())
+    rows = table_rows(soup)
+    about_people = tables_about_people((table, text[start:end]) for start, end, table in rows)
+    return text, tuple((start, end, table not in about_people) for start, end, table in rows)
 
 
 def warehouse_evidence(snapshot, evidence_rows):
@@ -245,7 +266,7 @@ def warehouse_evidence(snapshot, evidence_rows):
         page_key = (source_id, page, sha)
         if page_key not in pages:
             pages[page_key] = original_page(snapshot.raw_paths[source_id], page, sha)
-        original = pages[page_key]
+        original, rows = pages[page_key]
         if sha256(original.encode()).hexdigest() != normalized_sha or original[start:end] != quote:
             raise ValueError("ETL evidence does not match normalized original")
         indexed = snapshot.corpus / f"{evidence_id}.txt"
@@ -256,6 +277,6 @@ def warehouse_evidence(snapshot, evidence_rows):
                     validated = quote
         entries[evidence_id] = Evidence(
             evidence_id, document_id, title, date.fromisoformat(published).isoformat(),
-            source_url, location, validated, names, stance, sha, start, end, (relation,), page,
+            source_url, location, validated, names, stance, sha, start, end, (relation,), page, rows=rows,
         )
     return list(entries.values())

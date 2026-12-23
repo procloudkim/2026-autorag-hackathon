@@ -339,7 +339,8 @@ def test_rows_with_personal_details_are_never_offered_to_a_model():
              + " 2 주식회사 다라 특별관계자 110-81-00000 의결권있는 주식 150 은행 근질권설정"
              + " 3 홍길동 임원 800101 의결권있는 주식 50 은행 근질권설정 " + total)
     item = replace(Ports().evidence()[0], quote=table)
-    assert {span.quote for span in offered_segments([item], "담보로 맡긴 주식은?", {"e1"}).values()} == {company, total}
+    titles = "가. 계약 내용 연번 성명 (명칭) 보고자와의 관계 생년월일 또는 사업자등록번호 등 주식등의 수 계약의 종류"
+    assert {span.quote for span in offered_segments([item], "담보로 맡긴 주식은?", {"e1"}).values()} == {titles, company, total}
 
 
 def test_a_sentence_cut_by_the_storage_slices_is_not_offered():
@@ -354,6 +355,89 @@ def test_a_sentence_cut_by_the_storage_slices_is_not_offered():
 
     assert (len(full), kept(0, full), kept(0, trimmed)) == (900, {head, whole}, {head, whole})
     assert (kept(900, full), kept(1800, f"{head} {whole} {tail}")) == ({whole}, {whole, tail})
+
+
+def laid_out(*parts, start=0, may_quote=True):
+    """Page text and its table rows as the adapter reads them: a plain string is running text, a list is one row."""
+    rows, position = [], start
+    for part in parts:
+        words = part if isinstance(part, str) else part[0]
+        if isinstance(part, list):
+            rows.append((position, position + len(words), may_quote))
+        position += len(words) + 1
+    text = " ".join(part if isinstance(part, str) else part[0] for part in parts)
+    return replace(Ports().evidence()[0], quote=text, original_start=start, original_end=start + len(text),
+                   original_sha256="a" * 64, rows=tuple(rows))
+
+
+def test_a_table_row_is_offered_whole_together_with_its_header():
+    header, value, note = "회차 상장여부 조정전 전환가액 (원) 조정후 전환가액 (원)", "30 비상장 70,111 57,200", "조정 근거 " + "가" * 290
+    item = laid_out("1. 조정에 관한 사항", [header], [value], [note], [note], start=100)
+    offered = list(offered_segments([item], "조정후 전환가액은 얼마인가요?", {"e1"}).values())
+    assert [span.quote for span in offered] == [f"1. 조정에 관한 사항 {header} {value}", note, note]
+    assert all(item.quote[span.original_start - 100:span.original_end - 100] == span.quote for span in offered)
+
+
+def test_a_table_row_cut_by_the_storage_slices_is_not_offered():
+    whole = "3. 금전대여 목적 전환사채 일부 상환"
+    page = laid_out(["2. 금전대여 내역 대여금액(원) 9,000,000,000"], [whole], ["4. 이사회결의일(결정일) 2023-08-10"])
+    first, last = page.rows[0][0] + 9, page.rows[2][1] - 6
+    item = replace(page, evidence_id=f"DART-1-e0-0123456789ab-{first}", quote=page.quote[first:last],
+                   original_start=first, original_end=first + 900)
+    assert {span.quote for span in offered_segments([item], "대여 목적은?", set()).values()} == {whole}
+
+    share = laid_out([whole], ["(주)가나홀딩스 6,646,007 19.03 7,944,077"], start=900)
+    end = share.quote.index("19.") + 3  # the cut falls inside 19.03, so the slice ends with what looks like a full stop
+    item = replace(share, evidence_id="DART-1-e0-0123456789ab-900", quote=share.quote[:end], original_end=900 + 900)
+    assert {span.quote for span in offered_segments([item], "지분율은?", set()).values()} == {whole}
+
+
+def test_a_table_about_people_is_not_offered_in_any_form():
+    item = laid_out("소송 현황은 다음과 같다.", ["1 홍길동 가나건설 하자보수금 청구소송 90 1심 진행중"], may_quote=False)
+    assert {span.quote for span in offered_segments([item], "소송 현황은?", {"e1"}).values()} == {"소송 현황은 다음과 같다."}
+
+
+def test_the_passage_that_answers_is_offered_even_from_the_last_of_many_sources():
+    def source(number, *rows):
+        return replace(laid_out(*([row] for row in rows)), evidence_id=f"e{number}", original_sha256=f"{number:x}" * 64)
+
+    general = [source(number, f"대양금속이 맡긴 영풍제지 주식 계약 {number} " + "가" * 280) for number in range(9)]
+    pledge = source(9, "3 대양금속 1,666,667 농협은행 2023.05.10 " + "나" * 280, "2 대양금속 8,325,000 대구은행 2023.05.10 " + "다" * 280)
+    offered = list(offered_segments([*general, pledge], "대양금속이 대구은행에 맡긴 영풍제지 주식은 몇 주인가요?", set()).values())
+    assert "대구은행" in offered[0].quote  # 대구은행에 in the question still finds 대구은행 in the table
+    assert len({span.evidence_id for span in offered}) > 4 and 2000 < sum(len(span.quote) for span in offered) <= 2400
+
+
+def test_overlapping_spans_do_not_send_the_same_row_twice():
+    borrower, amount, purpose = ["1. 대여 상대 (주)가나금속"], ["2. 대여금액(원) 9,000,000,000"], ["3. 대여 목적 운영자금"]
+    whole = replace(laid_out(borrower, amount, purpose), evidence_id="section")
+    start = whole.rows[1][0]
+    risk = replace(whole, evidence_id="e1", quote=amount[0], original_start=start, original_end=start + len(amount[0]))
+    assert {(span.evidence_id, span.quote) for span in offered_segments([whole, risk], "대여금액은?", {"e1"}).values()} == {
+        ("e1", amount[0]), ("section", borrower[0]), ("section", purpose[0])}
+
+
+def test_the_page_reader_marks_where_each_table_row_is(tmp_path):
+    from hashlib import sha256
+
+    from riskgraph.adapters.analysis_runtime import original_page
+
+    path = tmp_path / "page.html"
+    path.write_text("<!-- note --><p>가.  계약</p><table><tr><th>성명</th><th>생년월일 또는<br>사업자등록번호</th></tr>"
+                    "<tr><td>(주)<b>가나</b></td><td> 134-81-32459 </td></tr><tr><td></td></tr></table>끝"
+                    "<table><tr><td>성명 홍길동</td><td>생년월일 800101</td></tr><tr><td>변동 1,000주</td></tr></table>")
+    text, rows = original_page(path, 0, sha256(path.read_bytes()).hexdigest())
+    assert text == "가. 계약 성명 생년월일 또는 사업자등록번호 (주) 가나 134-81-32459 끝 성명 홍길동 생년월일 800101 변동 1,000주"
+    assert [(text[start:end], may_quote) for start, end, may_quote in rows] == [
+        ("성명 생년월일 또는 사업자등록번호", True), ("(주) 가나 134-81-32459", True),
+        ("성명 홍길동 생년월일 800101", False), ("변동 1,000주", False)]
+
+
+def test_an_item_number_stays_with_its_heading_and_a_date_stays_whole():
+    items = ["5. 사채만기일 2024년 03월 21일", "6. 이자지급방법 본 사채의 이자는 매 3개월마다 후급한다.", "9-1. 옵션에 관한 사항은 '10. 기타 사항'을 참고한다.",
+             "나. 변론기일은 2023. 6. 9. 오전이다."]
+    item = replace(Ports().evidence()[0], quote=" ".join(items))
+    assert [span.quote for span in offered_segments([item], "", {"e1"}).values()] == items
 
 
 def test_a_planned_date_keeps_the_word_that_says_it_is_planned():
