@@ -30,7 +30,8 @@ def public_receipt(result: dict) -> dict:
             if url:
                 entry["source_url"] = url
             selections.append(entry)
-    model_call_fields = (*timing, "purpose", "requested_model", "response_model", "http_status")
+    model_call_fields = (*timing, "purpose", "requested_model", "response_model", "http_status",
+                         "input_tokens", "output_tokens")
     excerpt = qwen.get("verified_excerpt")
     return {
         "company": result["company"], "cutoff": result["cutoff"],

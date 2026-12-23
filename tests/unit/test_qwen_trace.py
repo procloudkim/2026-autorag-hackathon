@@ -21,7 +21,7 @@ def test_provider_call_trace_keeps_public_metadata_only(tmp_path, monkeypatch):
         path.write_text(contents, encoding="utf-8")
         path.chmod(0o600)
     provider_response = {
-        "model": "qwen-test-version", "id": uuid4().hex,
+        "model": "qwen-test-version", "id": uuid4().hex, "usage": {"prompt_tokens": 530, "completion_tokens": 27},
         "choices": [{"message": {"role": "assistant", "content": '```json\n{"status":"abstain","claims":[]}\n```'}}],
     }
 
@@ -39,6 +39,7 @@ def test_provider_call_trace_keeps_public_metadata_only(tmp_path, monkeypatch):
     assert call["purpose"] == "grounded_evidence_generation"
     assert call["http_status"] == 200
     assert call["started_at"].endswith("Z") and call["elapsed_ms"] >= 0
+    assert (call["input_tokens"], call["output_tokens"]) == (530, 27)
     trace = json.dumps(call)
     assert files["qwen.key"] not in trace
     assert provider_response["id"] not in trace

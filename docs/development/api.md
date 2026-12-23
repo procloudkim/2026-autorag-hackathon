@@ -36,7 +36,7 @@ curl -sS -i http://127.0.0.1:8000/analyze \
 | --- | --- |
 | `company`, `cutoff` | 어떤 기업과 시점에 대한 결과인지 확인해요. |
 | `execution` | `id`, UTC `started_at`과 해당 요청의 `cpu_embedding` 사용 상태입니다. |
-| `coverage` | `etl`, `evidence`, `autorag`, `graph`, `openai`, `qwen` 각각의 `status`를 읽습니다. 수행 단계에 따라 카운트, 조회한 출처, 경로, 모델 호출 기록이 추가돼요. |
+| `coverage` | `etl`, `evidence`, `autorag`, `graph`, `openai`, `qwen` 각각의 `status`를 읽습니다. 수행 단계에 따라 카운트, 조회한 출처, 경로, 모델 호출 기록이 추가돼요. 모델 호출 기록에는 응답 시간, HTTP 상태와 함께 모델 회사가 알려 준 토큰 수(`input_tokens`, `output_tokens`)가 있습니다. 회사가 알려 주지 않은 값은 0으로 채우지 않고 필드를 뺍니다. |
 | `cards` | 근거 카드 목록입니다. `path_kind=risk`는 근거가 뒷받침하는 관계, `provenance`는 공시에서 원문 구간까지 이어지는 출처 경로를 뜻해요. |
 | `pledged_total` | 담보로 맡긴 주식의 합계를 물었을 때만 값이 있고, 다른 질문에서는 `null`입니다. `status`가 `answered`이면 `value`(적힌 합계), `row_sum`(계약별 주식 수의 합, 비교하지 못하면 `null`), `contracts`(계약 수), `decision`과 출처 공시를 읽습니다. `decision`은 두 값이 같으면 `supported`이고, 다르거나 비교하지 못하면 `qualified`입니다. `undecided`는 질문에 맞는 합계를 하나로 정하지 못했다는 뜻이고, `not_stored`는 기준일까지 나온 합계를 저장하지 않았다는 뜻입니다. `not_collected`는 기준일이 보고서를 모은 마지막 날(`until`)보다 늦다는 뜻입니다. `not_connected`는 사실 DB를 읽지 못했다는 뜻이에요. 원문 스냅샷을 읽지 못한 응답에는 이 필드가 없습니다. [규칙](../adr/4001-deterministic-facts.md) |
 | `selected` | Qwen이 고르고 서버가 원문과 대조한 인용입니다. 모델이 고른 순서대로 담고, 고른 것이 없으면 필드가 없습니다. 필드는 카드의 인용과 같고 `later_days`가 더 있습니다. `later_days`는 인용문에 적힌 날짜 중 기준일보다 뒤의 날짜이며, 없으면 빈 배열입니다. |

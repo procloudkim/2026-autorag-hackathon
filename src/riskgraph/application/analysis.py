@@ -86,6 +86,13 @@ def call_timing(started_at: str, start: float) -> dict:
     return {"started_at": started_at, "elapsed_ms": round((monotonic() - start) * 1000)}
 
 
+def call_tokens(usage: dict | None, sent: str, received: str) -> dict:
+    """The token counts that the provider reported. One that it left out stays out, because missing is not zero."""
+    reported = usage if isinstance(usage, dict) else {}
+    return {name: reported[field] for name, field in (("input_tokens", sent), ("output_tokens", received))
+            if type(reported.get(field)) is int}
+
+
 class Analysis:
     def __init__(self, ports: AnalysisPorts):
         self.ports = ports

@@ -3,7 +3,7 @@ from dataclasses import replace
 import pytest
 
 from riskgraph.application.analysis import (
-    Analysis, AnalysisUnavailable, Evidence, GraphLineageMismatch, offered_segments, verified_selections,
+    Analysis, AnalysisUnavailable, Evidence, GraphLineageMismatch, call_tokens, offered_segments, verified_selections,
 )
 
 
@@ -543,3 +543,9 @@ def test_a_citation_says_where_each_table_row_begins():
     assert [item.quote[start:] for start in item.citation()["line_starts"]] == ["이자율 1.0 이어지는 글", "이어지는 글"]
     assert "line_starts" not in replace(item, rows=()).citation()
     assert set(item.citation()) - set(item.source()) == {"quote", "line_starts"}
+
+
+def test_a_token_count_the_provider_left_out_is_missing_and_not_zero():
+    assert call_tokens({"prompt_tokens": 530}, "prompt_tokens", "completion_tokens") == {"input_tokens": 530}
+    assert call_tokens({"prompt_tokens": "530", "completion_tokens": 0}, "prompt_tokens", "completion_tokens") == {"output_tokens": 0}
+    assert call_tokens(None, "input_tokens", "output_tokens") == {}
