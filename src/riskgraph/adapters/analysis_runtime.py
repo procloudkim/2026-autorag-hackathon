@@ -12,10 +12,11 @@ import subprocess
 from urllib.parse import urlsplit
 
 from riskgraph.adapters import fact_store
-from riskgraph.application.analysis import AnalysisUnavailable, ETLNotReady, Evidence, GraphLineageMismatch
+from riskgraph.adapters.filing_tables import table_cells, table_rows
+from riskgraph.application.analysis import AnalysisUnavailable, ETLNotReady, Evidence, GraphLineageMismatch, TableRow
 from riskgraph.adapters.openai_extraction import extract_in_worker
 from riskgraph.adapters.qwen import generate_in_worker
-from riskgraph.domain.table_facts import tables_about_people
+from riskgraph.domain.table_facts import names_elsewhere, tables_about_people
 
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -201,25 +202,8 @@ def linked_edges(path, allowed):
     return lineage
 
 
-def table_rows(soup) -> list[tuple[int, int, int]]:
-    """(start, end, table) of each table row in the page text, which is the same strings joined by single spaces."""
-    from bs4 import CData, NavigableString
-
-    rows, position = {}, 0
-    for string in soup.find_all(string=True):
-        words = " ".join(string.split()) if type(string) in (NavigableString, CData) else ""  # get_text leaves comments out
-        if not words:
-            continue
-        row = string.find_parent("tr")
-        if row is not None:
-            start, _, table = rows.get(id(row), (position, 0, id(row.find_parent("table"))))
-            rows[id(row)] = start, position + len(words), table
-        position += len(words) + 1
-    return list(rows.values())
-
-
 def original_page(path, page, expected_sha):
-    """The page as one line of text, with each table row's place in it and whether a model may see that row."""
+    """The page as one line of text and its table rows."""
     with path.open("rb") as handle:
         raw = handle.read(24 * 1024 * 1024 + 1)
     if len(raw) > 24 * 1024 * 1024 or sha256(raw).hexdigest() != expected_sha:
@@ -233,8 +217,14 @@ def original_page(path, page, expected_sha):
     soup = BeautifulSoup(raw, "html.parser")
     text = " ".join(soup.get_text(" ", strip=True).split())
     rows = table_rows(soup)
-    about_people = tables_about_people((table, text[start:end]) for start, end, table in rows)
-    return text, tuple((start, end, table not in about_people) for start, end, table in rows)
+    table_of = {id(row): id(row.find_parent("table")) for _, _, row in rows}
+    about_people = tables_about_people((table_of[id(row)], text[start:end]) for start, end, row in rows)
+    names, numbers = {}, {}
+    for number, table in enumerate(soup.find_all("table")):
+        numbers[id(table)], cells = number, table_cells(table)
+        names.update((id(cells[place][0]), found) for place, found in names_elsewhere([row for _, row in cells]).items())
+    return text, tuple(TableRow(start, end, table_of[id(row)] not in about_people, names.get(id(row), ()), numbers[table_of[id(row)]])
+                       for start, end, row in rows)
 
 
 def warehouse_evidence(snapshot, evidence_rows):

@@ -269,8 +269,3 @@ def render_card(card: dict, index: int) -> None:
         if card.get("uncertainty"):
             st.markdown("**판단 유보**")
             st.text(card["uncertainty"])
-        if card.get("generated_claims"):
-            st.markdown("**Qwen이 선택한 원문 인용**")
-            for claim in card["generated_claims"]:
-                st.text(claim["quote"])
-                st.caption(claim["evidence_id"])

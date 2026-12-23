@@ -107,7 +107,7 @@ def assert_grounded(result, originals, etl_sources=None):
     accepted = accepted_openai_spans(result, originals, etl_sources)
     qwen = result.get("coverage", {}).get("qwen", {})
     check(qwen.get("status") == "verified", "Qwen verified stage is missing")
-    claims = [claim for card in result.get("cards", []) for claim in card.get("generated_claims", [])]
+    claims = [*result.get("selected", []), *(claim for card in result.get("cards", []) for claim in card.get("generated_claims", []))]
     check(bool(claims), "Qwen returned no visible verified claim")
     evidence = qwen.get("verified_excerpt")
     if evidence is not None:

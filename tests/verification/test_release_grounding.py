@@ -51,6 +51,15 @@ def test_exact_source_and_selected_subspan_pass(candidate, originals):
     assert_grounded(candidate, originals)
 
 
+def test_a_claim_shown_only_among_the_selected_quotes_is_checked_too(candidate, originals):
+    claim = candidate["cards"][0].pop("generated_claims")[0]
+    candidate["selected"] = [claim]  # its evidence came from the search and is on no graph path
+    assert_grounded(candidate, originals)
+    candidate["selected"] = [{**claim, "quote": "발행회사와의 관계 특별관계자"}]
+    with pytest.raises(AssertionError):
+        assert_grounded(candidate, originals)
+
+
 @pytest.mark.parametrize("mismatch", [
     "stitched_openai", "wrong_openai_id", "wrong_qwen_id", "unselected_exact_source",
     "unverified_qwen_field", "temporal_mismatch", "no_visible_claim",

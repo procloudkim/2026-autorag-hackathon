@@ -3,7 +3,7 @@ from dataclasses import replace
 import pytest
 
 from riskgraph.application.analysis import (
-    Analysis, AnalysisUnavailable, Evidence, GraphLineageMismatch, call_tokens, offered_segments, verified_selections,
+    Analysis, AnalysisUnavailable, Evidence, GraphLineageMismatch, TableRow, call_tokens, offered_segments, verified_selections,
 )
 
 
@@ -360,12 +360,13 @@ def test_a_sentence_cut_by_the_storage_slices_is_not_offered():
 
 
 def laid_out(*parts, start=0, may_quote=True):
-    """Page text and its table rows as the adapter reads them: a plain string is running text, a list is one row."""
+    """Page text and its table rows as the adapter reads them: a plain string is running text, a list is one row.
+    The second item of a list holds the column names that stand above the row, the third the number of its table."""
     rows, position = [], start
     for part in parts:
         words = part if isinstance(part, str) else part[0]
         if isinstance(part, list):
-            rows.append((position, position + len(words), may_quote))
+            rows.append(TableRow(position, position + len(words), may_quote, *part[1:]))
         position += len(words) + 1
     text = " ".join(part if isinstance(part, str) else part[0] for part in parts)
     return replace(Ports().evidence()[0], quote=text, original_start=start, original_end=start + len(text),
@@ -380,10 +381,23 @@ def test_a_table_row_is_offered_whole_together_with_its_header():
     assert all(item.quote[span.original_start - 100:span.original_end - 100] == span.quote for span in offered)
 
 
+def test_a_header_goes_with_its_own_table_and_not_with_the_table_before():
+    above = "1 농협은행 1,666,667 " + "가" * 200
+    below = "1 10,000,000,000 5.72 " + "나" * 100
+    page = laid_out(["연번 계약 상대방 주식 수"], [above], "다. 추가 기재사항", ["연번 대출금액 이자율", (), 1], [below, ("대출금액", "이자율"), 1])
+    assert {span.quote for span in offered_segments([page], "농협은행 대출금액과 이자율은?", set()).values()} == {
+        f"연번 계약 상대방 주식 수 {above}", f"다. 추가 기재사항 연번 대출금액 이자율 {below}"}
+
+
+def test_short_neighbouring_tables_stay_together():
+    cover = laid_out(["보고자 : (주)가나금속"], "요약정보", ["발행회사명 (주)다라제지", (), 1], ["발행회사와의 관계 최대주주", (), 1])
+    assert [span.quote for span in offered_segments([cover], "최대주주는 누구인가요?", set()).values()] == [cover.quote]
+
+
 def test_a_table_row_cut_by_the_storage_slices_is_not_offered():
     whole = "3. 금전대여 목적 전환사채 일부 상환"
     page = laid_out(["2. 금전대여 내역 대여금액(원) 9,000,000,000"], [whole], ["4. 이사회결의일(결정일) 2023-08-10"])
-    first, last = page.rows[0][0] + 9, page.rows[2][1] - 6
+    first, last = page.rows[0].start + 9, page.rows[2].end - 6
     item = replace(page, evidence_id=f"DART-1-e0-0123456789ab-{first}", quote=page.quote[first:last],
                    original_start=first, original_end=first + 900)
     assert {span.quote for span in offered_segments([item], "대여 목적은?", set()).values()} == {whole}
@@ -410,10 +424,64 @@ def test_the_passage_that_answers_is_offered_even_from_the_last_of_many_sources(
     assert len({span.evidence_id for span in offered}) > 4 and 2000 < sum(len(span.quote) for span in offered) <= 2400
 
 
+def test_a_row_far_below_its_header_is_found_by_its_column_names():
+    names = ("계약 상대방", "대출금액", "이자율", "계약 기간")
+    contracts = [[f"{number} (주)가나금속 {number},000,000,000 {number}.5 " + "가" * 300, names] for number in range(1, 5)]
+    notes = [[f"{number} 금액과 기간은 아래 설명을 본다 " + "나" * 300] for number in range(9)]
+    for parts in ([*notes, *contracts], [*contracts, *notes]):
+        offered = list(offered_segments([laid_out(*parts)], "계약별 대출금액과 이자율은 얼마인가요?", set()).values())
+        assert all("가나금속" in span.quote for span in offered[:4]) and "가나금속" not in offered[4].quote
+
+
+def test_the_filing_that_the_question_names_comes_first():
+    row = ["이익잉여금 110,339,718 " + "가" * 290]
+    quarter = replace(laid_out(row), evidence_id="quarter", title="분기보고서 (2023.03)", original_sha256="b" * 64)
+    half = replace(laid_out(row), evidence_id="half", title="반기보고서 (2023.06)", original_sha256="c" * 64)
+    for evidence in ([quarter, half], [half, quarter]):
+        first, _ = offered_segments(evidence, "반기보고서에 적힌 이익잉여금은 얼마인가요?", set()).values()
+        assert first.evidence_id == "half"
+
+
+def test_what_a_graph_relation_rests_on_keeps_its_place_but_not_the_first_rank():
+    def source(name, words):
+        return replace(laid_out([words]), evidence_id=name, original_sha256=name[-1] * 64)
+
+    found = [source(f"found-{number}", f"담보로 맡긴 주식 {number}주 " + "가" * 290) for number in range(9)]
+    relation = source("relation-f", "기한의 이익을 잃으면 상환할 의무가 생긴다 " + "나" * 280)
+    offered = list(offered_segments([*found, relation], "담보로 맡긴 주식은 몇 주인가요?", {"relation-f"}).values())
+    assert relation.evidence_id not in {span.evidence_id for span in offered_segments([*found, relation], "담보로 맡긴 주식은 몇 주인가요?", set()).values()}
+    assert offered[-1].evidence_id == "relation-f" and offered[0].evidence_id.startswith("found-")
+
+
+def test_search_results_outside_the_graph_paths_reach_the_models():
+    class SearchPorts(Ports):
+        answer = "전환가액은 70,111원에서 57,200원으로 조정했습니다."
+
+        def evidence(self):
+            linked, = super().evidence()
+            return [linked, *(replace(linked, evidence_id=f"found-{number}", quote=f"{number}번째 문장. {self.answer}") for number in range(12))]
+
+        def search(self, company, question, allowed):
+            return ["e1", *(f"found-{number}" for number in range(12))], ["minsync-bm25"], False
+
+        def extract(self, evidence):
+            self.offered = {item.evidence_id for item in evidence}
+            return "responded", {"span_ids": [item.segment_id for item in evidence if item.quote == self.answer]}, None
+
+        def generate(self, company, cutoff, question, evidence):
+            return "responded", {"status": "supported", "evidence_ids": ["found-3"]}, None
+
+    ports = SearchPorts()
+    result = Analysis(ports).analyze("회사", "2023-01-01", "조정 후 전환가액은 얼마인가요?")
+    assert ports.offered == {"e1", *(f"found-{number}" for number in range(9))}  # the first ten search results
+    assert [(quote["evidence_id"], quote["quote"]) for quote in result["selected"]] == [("found-3", ports.answer)]
+    assert {source["evidence_id"] for card in result["cards"] for source in card["citations"]} == {"e1"}
+
+
 def test_overlapping_spans_do_not_send_the_same_row_twice():
     borrower, amount, purpose = ["1. 대여 상대 (주)가나금속"], ["2. 대여금액(원) 9,000,000,000"], ["3. 대여 목적 운영자금"]
     whole = replace(laid_out(borrower, amount, purpose), evidence_id="section")
-    start = whole.rows[1][0]
+    start = whole.rows[1].start
     risk = replace(whole, evidence_id="e1", quote=amount[0], original_start=start, original_end=start + len(amount[0]))
     assert {(span.evidence_id, span.quote) for span in offered_segments([whole, risk], "대여금액은?", {"e1"}).values()} == {
         ("e1", amount[0]), ("section", borrower[0]), ("section", purpose[0])}
@@ -430,9 +498,24 @@ def test_the_page_reader_marks_where_each_table_row_is(tmp_path):
                     "<table><tr><td>성명 홍길동</td><td>생년월일 800101</td></tr><tr><td>변동 1,000주</td></tr></table>")
     text, rows = original_page(path, 0, sha256(path.read_bytes()).hexdigest())
     assert text == "가. 계약 성명 생년월일 또는 사업자등록번호 (주) 가나 134-81-32459 끝 성명 홍길동 생년월일 800101 변동 1,000주"
-    assert [(text[start:end], may_quote) for start, end, may_quote in rows] == [
+    assert [(text[row.start:row.end], row.may_quote) for row in rows] == [
         ("성명 생년월일 또는 사업자등록번호", True), ("(주) 가나 134-81-32459", True),
         ("성명 홍길동 생년월일 800101", False), ("변동 1,000주", False)]
+
+
+def test_the_page_reader_names_the_columns_and_the_group_of_a_row(tmp_path):
+    from hashlib import sha256
+
+    from riskgraph.adapters.analysis_runtime import original_page
+
+    path = tmp_path / "page.html"
+    path.write_text("<table><tr><td rowspan='2'>전환에 관한 사항</td><td>전환비율 (%)</td><td>100</td></tr><tr><td>전환가액 (원)</td><td>70,111</td></tr></table>"
+                    "<table><tr><th>연번</th><th>계약 상대방</th><th>대출금액</th></tr><tr><td></td><td></td><td></td></tr>"
+                    "<tr><td>1</td><td>농협은행</td><td>5,000</td></tr><tr><td>2</td><td>대구은행</td><td>7,000</td></tr></table>")
+    text, rows = original_page(path, 0, sha256(path.read_bytes()).hexdigest())
+    assert [(text[row.start:row.end], row.names) for row in rows] == [
+        ("전환에 관한 사항 전환비율 (%) 100", ()), ("전환가액 (원) 70,111", ("전환에 관한 사항",)),
+        ("연번 계약 상대방 대출금액", ()), ("1 농협은행 5,000", ("계약 상대방", "대출금액")), ("2 대구은행 7,000", ("계약 상대방", "대출금액"))]
 
 
 def test_an_item_number_stays_with_its_heading_and_a_date_stays_whole():
@@ -537,12 +620,60 @@ def test_a_model_that_finds_no_answer_is_told_apart_from_a_model_that_failed():
     assert abstained["cards"] and failed["cards"]
 
 
+class ManyPorts(Ports):
+    """Four sources; only the first is on a graph path. No model has a key."""
+    quotes = ("조건이 성립하면 의무가 생깁니다.", "전환가액은 57,200원입니다.", "전환사채의 납입일은 2023-02-01입니다.", "이사회는 전환을 논의했습니다.")
+
+    def evidence(self):
+        linked, = super().evidence()
+        return [replace(linked, evidence_id=f"e{number}", quote=quote) for number, quote in enumerate(self.quotes, 1)]
+
+    def search(self, company, question, allowed):
+        return ["e1", "e2", "e3", "e4"], ["minsync-bm25"], False
+
+
+def test_without_a_model_the_passages_closest_to_the_question_are_shown():
+    result = Analysis(ManyPorts()).analyze("회사", "2023-01-01", "전환사채의 전환가액은 얼마인가요?")
+    assert "selected" not in result and result["coverage"]["qwen"]["status"] == "unverified_missing_key"
+    assert [quote["evidence_id"] for quote in result["closest"]] == ["e2", "e3", "e4"]
+    assert [quote["later_days"] for quote in result["closest"]] == [[], ["2023-02-01"], []]
+
+
+def unavailable(*_):
+    raise AnalysisUnavailable
+
+
+@pytest.mark.parametrize(("port", "reply"), [("search", unavailable), ("paths", unavailable), ("paths", lambda *_: [])])
+def test_the_closest_passages_stay_when_the_search_or_the_graph_gives_nothing(port, reply):
+    ports = ManyPorts()
+    setattr(ports, port, reply)
+    result = Analysis(ports).analyze("회사", "2023-01-01", "전환사채의 전환가액은 얼마인가요?")
+    assert result["cards"] == [] and result["closest"][0]["quote"] == "전환가액은 57,200원입니다."
+
+
+def test_nothing_is_quoted_when_the_two_databases_disagree():
+    def mismatch(*_):
+        raise GraphLineageMismatch
+
+    ports = ManyPorts()
+    ports.paths = mismatch
+    assert "closest" not in Analysis(ports).analyze("회사", "2023-01-01", "전환가액은?")
+
+
 def test_a_citation_says_where_each_table_row_begins():
     item = laid_out(["머리 값"], ["이자율 1.0"], "이어지는 글", start=100)
     assert item.quote == "머리 값 이자율 1.0 이어지는 글"
     assert [item.quote[start:] for start in item.citation()["line_starts"]] == ["이자율 1.0 이어지는 글", "이어지는 글"]
     assert "line_starts" not in replace(item, rows=()).citation()
     assert set(item.citation()) - set(item.source()) == {"quote", "line_starts"}
+
+
+def test_a_citation_names_the_columns_that_stand_above_the_quoted_rows():
+    names = ("계약 상대방", "대출금액")
+    table = laid_out(["연번 계약 상대방 대출금액"], ["1 농협은행 5,000", names], ["2 대구은행 7,000", names], ["합계(대출금액) 12,000"], start=100)
+    lower = replace(table, quote="2 대구은행 7,000 합계(대출금액) 12,000", original_start=table.rows[2].start)
+    assert lower.citation()["names_above"] == ["계약 상대방", "대출금액"]  # the total says one of them, but not above the value
+    assert "names_above" not in table.citation()  # the quote has its header row
 
 
 def test_a_token_count_the_provider_left_out_is_missing_and_not_zero():

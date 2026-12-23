@@ -141,6 +141,15 @@ def read_table(table: Sequence[Sequence[RawCell]], number: int = 0) -> list[Fact
     return [fact for _, facts in _read(table, number) for fact in facts or []]
 
 
+def names_elsewhere(table: Sequence[Sequence[RawCell]]) -> dict[int, tuple[str, ...]]:
+    """Per row, what its values are called where another row says it: the column header and a group cell further up."""
+    names: dict[int, dict[str, None]] = {}
+    for fact in read_table(table):
+        written = "".join("".join(text for text, _, _ in table[fact.row]).split())
+        names.setdefault(fact.row, {}).update((label, None) for label in (*fact.path, fact.column or "") if "".join(label.split()) not in written)
+    return {row: tuple(found) for row, found in names.items() if found}
+
+
 def unread_rows(table: Sequence[Sequence[RawCell]]) -> list[int]:
     """Rows with values that fit no known shape: the honest denominator for coverage."""
     return [row for row, facts in _read(table, 0) if facts is None]

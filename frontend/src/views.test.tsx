@@ -374,7 +374,7 @@ describe("질문 분석 결과", () => {
 
     expect(markup).toMatch(WITHHELD_HEADING);
     expect(markup).not.toContain("근거가 충분하지 않습니다");
-    expect(markup).toContain("공시에 근거가 없다는 뜻은 아닙니다.");
+    expect(markup).toContain("확인하지 못해 관계와 인용을 표시하지 않았습니다. 공시에 근거가 없다는 뜻은 아닙니다.");
   });
 
   it("장애 없이 근거를 찾지 못하면 근거가 부족하다고 알린다", () => {
@@ -497,6 +497,14 @@ describe("모델이 고른 원문", () => {
     expect(answered()).toContain("회차 전환가액\n𝟛𝟘 57,200\n납입일 2019-03-22");
   });
 
+  it("인용한 행의 열 이름이 인용문 밖에 있으면 인용문 앞에 적는다", () => {
+    const markup = answered([{ ...chosen, names_above: ["계약 상대방", "대출금액 (원)"] }]);
+
+    expect(markup).toContain("표의 열과 항목 이름: 계약 상대방, 대출금액 (원)");
+    expect(markup.indexOf("표의 열과 항목 이름")).toBeLessThan(markup.indexOf("quote-block"));
+    expect(answered()).not.toContain("표의 열과 항목 이름");
+  });
+
   it("기준일보다 뒤의 날짜가 적힌 원문에는 예정이라는 설명을 붙인다", () => {
     expect(answered()).toContain("기준일(2019-03-21)보다 뒤인 2019-03-22이 적혀 있습니다.");
     expect(answered([{ ...chosen, later_days: [] }])).not.toContain("보다 뒤인");
@@ -505,6 +513,38 @@ describe("모델이 고른 원문", () => {
   it("고른 원문이 없으면 이 칸도 없다", () => {
     expect(answered([])).not.toContain("질문에 맞춰 고른 원문");
     expect(html(<AskResult result={askBody({ cards: [card] })} question="q" />)).not.toContain("질문에 맞춰 고른 원문");
+  });
+
+  it("모델이 고르지 않았으면 안내 다음에 질문과 가까운 원문을 보여 주고, 답이 아닐 수 있다고 적는다", () => {
+    const markup = html(
+      <AskResult result={askBody({ closest: [chosen], cards: [card], warnings: ["Qwen 키가 없습니다."] })} question="q" />,
+    );
+    const place = markup.indexOf("질문과 가까운 원문</h3>");
+
+    expect(place).toBeGreaterThan(markup.indexOf("Qwen 키가 없습니다."));
+    expect(place).toBeLessThan(markup.indexOf("전환사채 발행 경로"));
+    expect(markup).toContain("아래 원문은 모델이 고른 답이 아닙니다.");
+    expect(markup).toContain("보다 뒤인 2019-03-22이 적혀 있습니다.");
+    expect(markup).not.toContain("질문에 맞춰 고른 원문");
+  });
+
+  it("모델이 고른 원문이 있으면 질문과 가까운 원문은 보여 주지 않는다", () => {
+    expect(html(<AskResult result={askBody({ selected: [chosen], closest: [chosen] })} question="q" />)).not.toContain(
+      "질문과 가까운 원문",
+    );
+  });
+
+  it("검색이나 그래프가 멈췄어도 가까운 원문을 보여 주고, 관계만 확인하지 못했다고 적는다", () => {
+    const down = askBody({
+      closest: [chosen],
+      cards: [],
+      warnings: ["AutoRAG 응답을 확인하지 못했습니다."],
+      summary: { ...askBody().summary, autorag_status: "unavailable" },
+    });
+    const markup = html(<AskResult result={down} question="q" />);
+
+    expect(markup).toContain("질문과 가까운 원문");
+    expect(markup).toContain("확인하지 못해 기업 사이의 관계를 표시하지 않았습니다.");
   });
 
   it("쪽수는 쪽이 있는 PDF에만 적는다", () => {

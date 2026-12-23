@@ -150,15 +150,16 @@ function CardView({ card }: { card: AnalysisCard }) {
   );
 }
 
-// 답을 먼저 읽도록 모델이 고른 원문을 관계 카드보다 앞에 둡니다.
-function ChosenQuotes({ quotes, asOf }: { quotes: ChosenQuote[]; asOf: string }) {
+// 답을 먼저 읽도록 원문을 관계 카드보다 앞에 둡니다.
+function Quotes({ quotes, asOf, byModel }: { quotes: ChosenQuote[]; asOf: string; byModel: boolean }) {
   if (quotes.length === 0) return null;
   return (
     <section className="flex flex-col gap-2 rounded border border-line px-3 py-3">
-      <h3 className="text-base">질문에 맞춰 고른 원문</h3>
+      <h3 className="text-base">{byModel ? "질문에 맞춰 고른 원문" : "질문과 가까운 원문"}</h3>
       <p className="text-sm text-ink-2">
-        아래는 Qwen이 공시에서 고른 부분입니다. 모델이 새로 쓴 문장은 없습니다. 글자가 원문과 같은지는 서버가 확인했지만,
-        이 부분이 질문의 답으로 맞는지는 원문에서 확인해 주세요.
+        {byModel
+          ? "아래는 Qwen이 공시에서 고른 부분입니다. 모델이 새로 쓴 문장은 없습니다. 글자가 원문과 같은지는 서버가 확인했지만, 이 부분이 질문의 답으로 맞는지는 원문에서 확인해 주세요."
+          : "아래 원문은 모델이 고른 답이 아닙니다. 서버가 공시에서 질문과 겹치는 글자가 많은 부분을 순서대로 골랐습니다. 이 중에 질문의 답이 없을 수도 있습니다."}
       </p>
       <div className="rounded border border-line">
         {quotes.map((item) => (
@@ -240,7 +241,8 @@ const OUTAGES = ["unavailable", "inconsistent_lineage"];
 function withheldNote(result: AskResponse): string {
   if (result.withheld_reason) return result.withheld_reason;
   if (OUTAGES.includes(result.summary?.autorag_status) || OUTAGES.includes(result.summary?.graph_status)) {
-    return "검색이나 그래프 조회 결과를 확인하지 못해 관계와 인용을 표시하지 않았습니다. 공시에 근거가 없다는 뜻은 아닙니다. 검색 서버(AutoRAG)와 그래프 DB(Neo4j)를 확인한 뒤 다시 질문해 주세요.";
+    const missing = result.closest?.length ? "기업 사이의 관계를" : "관계와 인용을";
+    return `검색이나 그래프 조회 결과를 확인하지 못해 ${missing} 표시하지 않았습니다. 공시에 근거가 없다는 뜻은 아닙니다. 검색 서버(AutoRAG)와 그래프 DB(Neo4j)를 확인한 뒤 다시 질문해 주세요.`;
   }
   return result.pledged_total?.status === "answered"
     ? "기업 사이의 관계는 기준일까지 공개된 근거로 확인하지 못했습니다."
@@ -252,6 +254,7 @@ export function AskResult({ result, question }: { result: AskResponse; question:
   const withheld = result.display === "withheld";
   const warnings = result.warnings ?? [];
   const cards = result.cards ?? [];
+  const selected = result.selected ?? [];
   const judgmentWithheld = withheld || (cards.length === 0 && warnings.length > 0);
   return (
     <section className="panel" aria-labelledby="ask-result-title">
@@ -269,7 +272,7 @@ export function AskResult({ result, question }: { result: AskResponse; question:
         {result.pledged_total && (
           <PledgedTotalPanel total={result.pledged_total} company={result.company} alone={judgmentWithheld} />
         )}
-        <ChosenQuotes quotes={result.selected ?? []} asOf={result.as_of} />
+        <Quotes quotes={selected} asOf={result.as_of} byModel />
         {warnings.length > 0 && (
           <ul className="flex flex-col gap-1 rounded border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
             {warnings.map((warning, index) => (
@@ -277,16 +280,19 @@ export function AskResult({ result, question }: { result: AskResponse; question:
             ))}
           </ul>
         )}
-        {judgmentWithheld ? (
+        {judgmentWithheld && (
           <div className="rounded border border-line bg-canvas px-3 py-3">
             <h3 className="text-base">판단 유보</h3>
             <p className="mt-1 text-sm text-ink-2">{withheldNote(result)}</p>
           </div>
-        ) : cards.length === 0 ? (
-          <p className="text-sm text-ink-2">응답에 표시할 경로 카드가 없습니다.</p>
-        ) : (
-          cards.map((card, index) => <CardView key={index} card={card} />)
         )}
+        {selected.length === 0 && <Quotes quotes={result.closest ?? []} asOf={result.as_of} byModel={false} />}
+        {!judgmentWithheld &&
+          (cards.length === 0 ? (
+            <p className="text-sm text-ink-2">응답에 표시할 경로 카드가 없습니다.</p>
+          ) : (
+            cards.map((card, index) => <CardView key={index} card={card} />)
+          ))}
       </div>
     </section>
   );

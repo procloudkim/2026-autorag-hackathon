@@ -7,11 +7,19 @@ from itertools import chain
 from math import fsum
 import re
 from time import monotonic
-from typing import Mapping, Protocol
+from typing import Mapping, NamedTuple, Protocol
 from uuid import uuid4
 
 from riskgraph.application.fact_lookup import pledged_total
 from riskgraph.domain.table_facts import days_after, mentions_person
+
+
+class TableRow(NamedTuple):
+    start: int  # place in the page text
+    end: int
+    may_quote: bool  # whether a model may see it
+    names: tuple[str, ...] = ()  # what its values are called where another row says it
+    table: int = 0  # which table of the page
 
 
 @dataclass(frozen=True)
@@ -31,7 +39,7 @@ class Evidence:
     relations: tuple[tuple[str, str, str], ...] = ()
     source_page: int | None = None
     segment_id: str | None = None
-    rows: tuple[tuple[int, int, bool], ...] = ()  # table rows of the page: where, and whether a model may see them
+    rows: tuple[TableRow, ...] = ()  # the table rows of the whole page
 
     def source(self) -> dict:
         """Where the quote comes from, without its text."""
@@ -48,11 +56,19 @@ class Evidence:
             source["source_span"] = [self.original_start, self.original_end]
         return source
 
+    def names_above(self) -> list[str]:
+        """What the values of the quoted rows are called, unless the quote has the header row that says it."""
+        start, quote = self.original_start or 0, "".join(self.quote.split())
+        quoted = dict.fromkeys(row.names for row in self.rows if start <= row.start and row.end <= start + len(self.quote))
+        return list(dict.fromkeys(chain.from_iterable(names for names in quoted if any("".join(name.split()) not in quote for name in names))))
+
     def citation(self) -> dict:
         """The source and its text, with the places where a table row begins or the text after a table goes on."""
-        edges = {edge - (self.original_start or 0) for start, end, _ in self.rows for edge in (start, end + 1)}
+        edges = {edge - (self.original_start or 0) for row in self.rows for edge in (row.start, row.end + 1)}
         line_starts = sorted(edge for edge in edges if 0 < edge < len(self.quote))
-        return {**self.source(), "quote": self.quote, **({"line_starts": line_starts} if line_starts else {})}
+        names = self.names_above()
+        return {**self.source(), "quote": self.quote, **({"line_starts": line_starts} if line_starts else {}),
+                **({"names_above": names} if names else {})}
 
 
 class AnalysisUnavailable(Exception):
@@ -156,10 +172,18 @@ class Analysis:
             warnings.append("선택한 기업과 기준일에 적격 원문 근거가 없어 판단을 유보합니다.")
             return result
 
+        def quotes(spans) -> list[dict]:
+            return [{**span.citation(), "later_days": days_after(span.quote, cutoff)} for span in spans]
+
+        def closest(evidence) -> list[dict]:
+            """What the ranking alone finds. It needs no server and no model, so an outage does not take it away."""
+            return quotes(list(offered_segments(evidence, question, set()).values())[:CLOSEST])
+
         started_at, started = utc_now(), monotonic()
         try:
             seeds, methods, stale = self.ports.search(company, question, allowed)
         except AnalysisUnavailable:
+            result["closest"] = closest(list(allowed.values()))
             coverage["autorag"].update({"status": "unavailable", "call": call_timing(started_at, started)})
             warnings.append("AutoRAG 응답을 확인하지 못해 판단을 유보합니다.")
             return result
@@ -174,6 +198,7 @@ class Analysis:
         if not seeds:
             warnings.append("검색에서 적격 근거를 찾지 못해 판단을 유보합니다.")
             return result
+        found = [allowed[eid] for eid in seeds[:SEARCHED]]
 
         try:
             paths = self.ports.paths(company, cutoff, allowed, seeds)
@@ -182,6 +207,7 @@ class Analysis:
             warnings.append("그래프와 ETL 창고의 원천 기록이 일치하지 않아 판단을 유보합니다.")
             return result
         except AnalysisUnavailable:
+            result["closest"] = closest(found)
             coverage["graph"]["status"] = "unavailable"
             warnings.append("Neo4j에서 관계 경로를 확인하지 못해 판단을 유보합니다.")
             return result
@@ -196,10 +222,11 @@ class Analysis:
         paths.sort(key=lambda path: path["path_kind"] == "provenance")
         coverage["graph"] = {"status": "ok" if paths else "no_path", "paths": paths}
         if not paths:
+            result["closest"] = closest(found)
             warnings.append("적격 근거로 연결되는 두 단계 관계가 없어 판단을 유보합니다.")
             return result
 
-        used = {}
+        used, relation_ids = {}, set()
         for path in paths:
             provenance = path["path_kind"] == "provenance"
             evidence = [allowed[eid] for eid in dict.fromkeys(path["evidence_ids"])]
@@ -209,6 +236,7 @@ class Analysis:
                 and set(item.entities.values()).intersection(path["entities"])
             ]
             used.update((item.evidence_id, item) for item in evidence + mitigations)
+            relation_ids.update(item.evidence_id for item in evidence + mitigations if not provenance)
             result["cards"].append({
                 "title": " → ".join(path["entities"]),
                 "path_kind": path["path_kind"],
@@ -227,13 +255,14 @@ class Analysis:
                 **({} if provenance else conditional_details(evidence)),
             })
 
-        risk_ids = {eid for path in paths if path["path_kind"] == "risk" for eid in path["evidence_ids"]}
-        offered = offered_segments(list(used.values()), question, risk_ids)
+        used.update((item.evidence_id, item) for item in found)
+        offered = offered_segments(list(used.values()), question, relation_ids)
         if not offered:
             coverage["openai"]["status"] = "no_eligible_excerpts"
             coverage["qwen"]["status"] = "not_run_no_verified_selection"
             warnings.append("검증된 원문 카드만 표시합니다. 추출할 수 있는 발췌가 없습니다.")
             return result
+        result["closest"] = quotes(list(offered.values())[:CLOSEST])
         extraction_status, selection, extraction_call = self.ports.extract(list(offered.values()))
         selection_coverage = coverage["openai"]
         selection_coverage["call"] = extraction_call
@@ -253,7 +282,7 @@ class Analysis:
         ]
         if not selections:
             coverage["qwen"]["status"] = "not_run_no_verified_selection"
-            warnings.append("OpenAI 선택 인용을 확인하지 못해 Qwen 생성을 유보합니다. 원문과 관계 경로를 표시합니다.")
+            warnings.append("OpenAI가 고른 근거를 확인하지 못해 Qwen에 묻지 않았습니다. 질문과 가까운 원문과 관계만 표시합니다.")
             return result
 
         qwen_status, answer, qwen_call = self.ports.generate(company, cutoff, question, list(selections.values()))
@@ -265,8 +294,7 @@ class Analysis:
                 claims = verified_claims(answer, selections)
                 qwen_status = "verified" if claims else "unverified_output"
                 if claims:
-                    chosen = [selections[claim["evidence_id"]].citation() for claim in claims]
-                    result["selected"] = [{**source, "later_days": days_after(source["quote"], cutoff)} for source in chosen]
+                    result["selected"] = quotes(selections[claim["evidence_id"]] for claim in claims)
                     coverage["qwen"]["selection_mode"] = "evidence_ids" if "evidence_ids" in answer else "quotes"
                     coverage["qwen"]["verified_excerpt"] = next(
                         (claim for claim in claims if len(claim["quote"]) <= JOINED), None
@@ -276,11 +304,11 @@ class Analysis:
                         card["generated_claims"] = [claim for claim in claims if claim["evidence_id"] in linked]
         coverage["qwen"]["status"] = qwen_status
         if qwen_status == "unverified_missing_key":
-            warnings.append("Qwen 키가 등록되지 않아 생성 응답은 미검증입니다. 원문과 관계 경로를 표시합니다.")
+            warnings.append("Qwen 키가 없어 모델에 묻지 않았습니다. 질문과 가까운 원문과 관계만 표시합니다.")
         elif qwen_status == "abstained":
             warnings.append("Qwen은 찾은 원문에 이 질문의 답이 없다고 판단했습니다. 아래에는 질문과 가까운 원문과 관계만 표시합니다.")
         elif qwen_status != "verified":
-            warnings.append("Qwen에서 인용을 검증한 답변을 확보하지 못했습니다. 원문과 관계 경로를 표시합니다.")
+            warnings.append("Qwen이 고른 근거를 확인하지 못했습니다. 질문과 가까운 원문과 관계만 표시합니다.")
         return result
 
 
@@ -313,6 +341,8 @@ SLICE = 900  # db/scripts/filing_catalog.py stores a DART section in slices of t
 JOINED = 320  # the answer screen shows a selected passage of up to this length
 LONGEST = 500  # a longer row is taken sentence by sentence
 SENT_AT_MOST = 2400
+SEARCHED = 10  # search results that join the evidence of the graph paths
+CLOSEST = 3  # passages shown when no model has chosen one
 NUMBERING = "Ⅰ-Ⅻ가나다라마바사아자차카타파하"
 SENTENCE_END = re.compile(rf"(?<=[.?!])\s+(?!예정)|\s+(?=(?:\d{{1,2}}|[{NUMBERING}])\.\s)"
                           r"|\s+(?=(?:합계\s*\((?!비율)|\d{1,2} (?:주식회사|㈜|\(주\))))")
@@ -333,7 +363,7 @@ def passages(item: Evidence, taken: set[tuple[int, int]]) -> list[tuple[int, int
     `taken` holds the rows and sentences of this page already offered from another span; new ones are added to it."""
     base, size = item.original_start or 0, len(item.quote)
     cut_before, cut_after = cut_ends(item)
-    units = []  # (begin, end, whether it is a table row)
+    units = []  # (begin, end, the table it is a row of)
 
     def sentences(begin: int, end: int):
         part = item.quote[begin:max(begin, end)]
@@ -343,31 +373,41 @@ def passages(item: Evidence, taken: set[tuple[int, int]]) -> list[tuple[int, int
             first, last = begin + first, begin + last
             if first == 0 and cut_before or last == size and cut_after and not re.search(r"(?<!\d)[.?!]$", item.quote):
                 continue  # half a sentence may have lost its condition, and 19. may be the start of 19.03
-            units.append((first, last, False))
+            units.append((first, last, None))
 
     position = 0
-    for start, stop, may_quote in item.rows:
+    for start, stop, may_quote, _, table in item.rows:
         begin, end = max(start - base, position), min(stop - base, size)
         if begin >= end:
             continue
         sentences(position, begin - 1)
         if may_quote and start >= base and stop - base <= size and end - begin <= LONGEST:
-            units.append((begin, end, True))
+            units.append((begin, end, table))
         elif may_quote:
             sentences(begin, end)
         position = end + 1
     sentences(position, size)
 
-    joined = []
-    for begin, end, row in units:
-        if begin == end or (base + begin, base + end) in taken or mentions_person(item.quote[begin:end]):
-            continue
-        taken.add((base + begin, base + end))
-        if joined and (row or joined[-1][2]) and begin == joined[-1][1] + 1 and end - joined[-1][0] <= JOINED:
-            joined[-1] = joined[-1][0], end, row
+    kept = []
+    for begin, end, table in units:
+        if begin < end and (base + begin, base + end) not in taken and not mentions_person(item.quote[begin:end]):
+            taken.add((base + begin, base + end))
+            kept.append((begin, end, table))
+    # A header first joins the rows below it, so that it does not end up behind the last rows of the table above.
+    kept = joined(kept, lambda before, table: table is not None and before in (None, table))
+    kept = joined(kept, lambda before, table: before is not None or table is not None)
+    return [(begin, end) for begin, end, _ in kept if 12 <= end - begin <= LONGEST]
+
+
+def joined(parts: list[tuple], belong) -> list[tuple]:
+    """Neighbouring (begin, end, table) parts as one, where they belong together and stay within JOINED characters."""
+    groups = []
+    for begin, end, table in parts:
+        if groups and begin == groups[-1][1] + 1 and end - groups[-1][0] <= JOINED and belong(groups[-1][2], table):
+            groups[-1] = groups[-1][0], end, groups[-1][2] if table is None else table
         else:
-            joined.append((begin, end, row))
-    return [(begin, end) for begin, end, _ in joined if 12 <= end - begin <= LONGEST]
+            groups.append((begin, end, table))
+    return groups
 
 
 def letter_pairs(text: str) -> set[str]:
@@ -376,35 +416,34 @@ def letter_pairs(text: str) -> set[str]:
     return {text[i:i + 2] for i in range(len(text) - 1)}
 
 
-def offered_segments(evidence: list[Evidence], question: str, risk_ids: set[str]) -> dict[str, Evidence]:
-    """The passages a model may choose from, the most relevant first, up to SENT_AT_MOST characters."""
-    taken = defaultdict(set)
-    spans = []
-    for item in sorted(evidence, key=lambda source: source.evidence_id not in risk_ids):
-        placed = item.original_start is not None
-        seen_before = taken[item.original_sha256, item.source_page] if item.original_sha256 and placed else set()
-        spans += [
-            replace(item, quote=item.quote[begin:end], segment_id=f"{item.evidence_id}:{begin}:{end}",
-                    original_start=item.original_start + begin if placed else None,
-                    original_end=item.original_start + end if placed else None)
-            for begin, end in passages(item, seen_before)
-        ]
+def offered_segments(evidence: list[Evidence], question: str, relation_ids: set[str]) -> dict[str, Evidence]:
+    """The passages a model may choose from, the most relevant first, up to SENT_AT_MOST characters.
 
+    Those from `relation_ids`, the evidence of a graph relation, get their place before the others."""
     asked = set().union(*map(letter_pairs, re.findall(r"\w+", question)))
-    shared = {span.segment_id: letter_pairs(span.quote) & asked for span in spans}
+    taken = defaultdict(set)
+    spans, shared = [], {}
+    for item in sorted(evidence, key=lambda source: source.evidence_id not in relation_ids):
+        placed, base = item.original_start is not None, item.original_start or 0
+        seen_before = taken[item.original_sha256, item.source_page] if item.original_sha256 and placed else set()
+        for begin, end in passages(item, seen_before):
+            span = replace(item, quote=item.quote[begin:end], segment_id=f"{item.evidence_id}:{begin}:{end}",
+                           original_start=base + begin if placed else None, original_end=base + end if placed else None)
+            spans.append(span)
+            shared[span.segment_id] = letter_pairs(" ".join((item.title, *span.names_above(), span.quote))) & asked
     passages_with = Counter(chain.from_iterable(shared.values()))
     wants_total = any(term in question for term in ("담보", "지분", "합계", "주식 수"))
 
     def relevance(span: Evidence) -> float:  # a pair found in few passages tells them apart, one found in all of them does not
         return fsum(1 / passages_with[pair] for pair in shared[span.segment_id]) + (wants_total and "합계" in span.quote)
 
-    offered = {}
-    remaining = SENT_AT_MOST
-    for span in sorted(spans, key=relevance, reverse=True):
+    ranked = sorted(spans, key=relevance, reverse=True)
+    offered, remaining = set(), SENT_AT_MOST
+    for span in sorted(ranked, key=lambda span: span.evidence_id not in relation_ids):
         if len(span.quote) <= remaining:
-            offered[span.segment_id] = span
+            offered.add(span.segment_id)
             remaining -= len(span.quote)
-    return offered
+    return {span.segment_id: span for span in ranked if span.segment_id in offered}
 
 
 def verified_selections(answer: dict | None, offered: Mapping[str, Evidence]) -> tuple[dict[str, Evidence], int]:

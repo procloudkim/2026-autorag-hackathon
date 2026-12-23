@@ -1,3 +1,4 @@
+import pytest
 from fastapi.testclient import TestClient
 
 from riskgraph.application.analysis import ETLNotReady, Evidence
@@ -137,7 +138,7 @@ def test_ask_returns_traceable_cards_with_summary_and_receipt():
                                  "openai_status": "verified", "qwen_status": "verified"}
     assert answer["receipt"]["execution"]["id"] == "exec-1" and answer["warnings"] == ["알림"]
     assert (answer["company"], answer["as_of"], answer["question"]) == ("가나", "2023-01-10", "계약의 조건은?")
-    assert set(answer) == {"company", "as_of", "question", "display", "withheld_reason", "pledged_total", "selected", "cards", "warnings",
+    assert set(answer) == {"company", "as_of", "question", "display", "withheld_reason", "pledged_total", "selected", "closest", "cards", "warnings",
                            "summary", "receipt"}
 
 
@@ -149,12 +150,13 @@ def test_a_stored_total_is_passed_on_unless_the_answer_is_withheld():
         assert ask(result | {"pledged_total": total})["pledged_total"] is None
 
 
-def test_the_chosen_quotes_are_passed_on_unless_the_answer_is_withheld():
-    chosen = [SOURCE | {"later_days": []}]
-    assert ask(analysis_result() | {"selected": chosen})["selected"] == chosen
-    assert ask(analysis_result())["selected"] == []
+@pytest.mark.parametrize("field", ["selected", "closest"])
+def test_quotes_are_passed_on_unless_the_answer_is_withheld(field):
+    quotes = [SOURCE | {"later_days": []}]
+    assert ask(analysis_result() | {field: quotes})[field] == quotes
+    assert ask(analysis_result())[field] == []
     for result in (analysis_result(run_id="another-run"), analysis_result(etl_status="not_ready")):
-        assert ask(result | {"selected": chosen})["selected"] == []
+        assert ask(result | {field: quotes})[field] == []
 
 
 def test_ask_withholds_every_card_when_one_is_not_traceable():
