@@ -1,9 +1,16 @@
 """공시 이력: one company's 행동 공시 and 주의 사건 in date order, as the public lookup shows them (ADR 4003)."""
 
-from collections.abc import Iterable, Mapping
 import re
+from collections.abc import Iterable, Mapping
 
-from riskgraph.domain.watch_events import ALLOTMENT_RULES, BEHAVIOUR_RULES_V2, NOT_ITS_OWN_EVENT, REFILED, behaviour_filing, watch_event
+from riskgraph.domain.watch_events import (
+    ALLOTMENT_RULES,
+    BEHAVIOUR_RULES_V2,
+    NOT_ITS_OWN_EVENT,
+    REFILED,
+    behaviour_filing,
+    watch_event,
+)
 
 # What the fixed analysis calls 주의 사건 is shown as two lanes, the way the exchange and the regulator sort them (ADR 4003.09).
 TOLD_BY_THE_COMPANY, TAKEN_BY_THE_EXCHANGE = "기업이 알린 문제", "거래소가 내린 조치"
@@ -108,6 +115,22 @@ def disclosure_histories(rows: Iterable[Mapping], sizes: Mapping[str, str]) -> d
     listed = sorted(companies.values(), key=lambda company: (company["name"], company["stock_code"]))
     return {"period": [days[0], days[-1]] if days else [],
             "companies": [{key: company[key] for key in ("name", "stock_code", "market", "events")} for company in listed]}
+
+
+def history_index(histories: Mapping) -> tuple[set[str], dict[str, tuple]]:
+    """Identify each DART filing by receipt and retain its issuer and original event fields."""
+    companies, receipts = set(), {}
+    for company in histories["companies"]:
+        code = company["stock_code"]
+        if not code or code in companies:
+            raise ValueError("missing or duplicate stock code")
+        companies.add(code)
+        for event in company["events"]:
+            receipt = event[3]
+            if not receipt or receipt in receipts:
+                raise ValueError("missing or duplicate DART receipt")
+            receipts[receipt] = (code, *event)
+    return companies, receipts
 
 
 def extended(histories: Mapping, rows: Iterable[Mapping], through: str) -> dict:

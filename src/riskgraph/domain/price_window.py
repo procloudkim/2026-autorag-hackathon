@@ -13,23 +13,38 @@ def around(calendar: Sequence[str], stock: Mapping[str, tuple[float, int]], mark
 
     `calendar` is the trading days in order; `stock` gives the day's change in percent and the volume, `market` the index's
     change. Day 0 is the first trading day on or after the disclosure. A day's figure is the stock's change minus the
-    index's; a window's figure is the sum over the days the stock traded. A day with no volume is a halt and adds nothing.
+    index's; a window's figure is the sum over the days the stock traded. Observed zero volume adds nothing.
     None when the disclosure falls after the last day of the calendar."""
     at = bisect_left(calendar, disclosed)
     if at >= len(calendar):
         return None
 
-    def over(days: Sequence[str]) -> tuple[float | None, int]:
+    def over(days: Sequence[str], name: str) -> dict:
         traded = [day for day in days if day in stock and stock[day][1] > 0 and day in market]
-        whole = len(days) == span
-        return (round(sum(stock[day][0] - market[day] for day in traded), 2) if whole and len(traded) >= ENOUGH else None), len(traded)
+        zero = sum(day in stock and stock[day][1] == 0 for day in days)
+        missing = len(days) - zero - len(traded)
+        usable = len(days) == span and len(traded) >= ENOUGH
+        return {
+            name: round(sum(stock[day][0] - market[day] for day in traded), 2) if usable else None,
+            f"{name}_traded": len(traded),
+            f"zero_volume_{name}": zero,
+            f"missing_days_{name}": missing,
+            f"no_trading_{name}": zero == span,
+            f"incomplete_{name}": len(days) < span,
+            f"missing_{name}": missing > 0,
+        }
 
-    before, before_traded = over(calendar[max(at - span, 0):at] if at >= span else [])
-    after, after_traded = over(calendar[at + 1:at + 1 + span])
     day0 = calendar[at]
-    on_the_day = round(stock[day0][0] - market[day0], 2) if day0 in stock and stock[day0][1] > 0 and day0 in market else None
-    return {"day0": day0, "before": before, "before_traded": before_traded, "on_the_day": on_the_day,
-            "after": after, "after_traded": after_traded}
+    priced = day0 in stock and stock[day0][1] > 0 and day0 in market
+    halted = day0 in stock and stock[day0][1] == 0
+    return {
+        "day0": day0,
+        "on_the_day": round(stock[day0][0] - market[day0], 2) if priced else None,
+        "halted_on_the_day": halted,
+        "missing_on_the_day": not priced and not halted,
+        **over(calendar[max(at - span, 0):at], "before"),
+        **over(calendar[at + 1:at + 1 + span], "after"),
+    }
 
 
 def summary(values: Sequence[float]) -> dict:

@@ -7,20 +7,21 @@ private path, as every other script here reads it, and is never printed.
 """
 
 import argparse
-from datetime import date, datetime, timedelta
 import http.client
 import json
-from pathlib import Path
 import ssl
 import sys
 import time
+from datetime import date, datetime, timedelta
+from pathlib import Path
 from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 
 import disclosure_index  # noqa: E402
-from riskgraph.domain.disclosure_history import KINDS, extended  # noqa: E402
+
+from riskgraph.domain.disclosure_history import KINDS, extended, history_index  # noqa: E402
 
 MARKETS = ("Y", "K", "E")  # the two boards, and E for companies no longer listed, which the list files apart
 FIELDS = ("dart_corp_code", "company", "stock_code", "market", "title", "receipt_no", "published_at")
@@ -37,9 +38,14 @@ def weeks(first_day: str, last_day: str) -> list[tuple[str, str]]:
 
 def checked(base: dict, found: dict) -> dict:
     """Refuse a result that lost a company or a filing, so a bad answer never replaces the public file."""
-    filings = lambda histories: sum(len(company["events"]) for company in histories["companies"])  # noqa: E731
-    if len(found["companies"]) < len(base["companies"]) or filings(found) < filings(base) or found["period"][1] < base["period"][1]:
-        raise SystemExit("the refreshed file would hold less than the one it replaces; nothing was written")
+    try:
+        old_codes, old = history_index(base)
+        new_codes, new = history_index(found)
+    except ValueError as exc:
+        raise SystemExit("invalid disclosure history; nothing was written") from exc
+    if (not old_codes <= new_codes or not old.items() <= new.items()
+            or found["period"][0] != base["period"][0] or found["period"][1] < base["period"][1]):
+        raise SystemExit("the refreshed file would lose or alter prior history; nothing was written")
     return found
 
 

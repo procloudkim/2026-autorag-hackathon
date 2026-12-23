@@ -7,87 +7,160 @@ to .scratch/prices-study.json: the exchange's terms do not allow passing its val
 """
 
 import json
-from pathlib import Path
 import sys
+from bisect import bisect_left
+from collections import defaultdict
+from datetime import date, timedelta
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 
+from price_fetch import validate_day  # noqa: E402
+
+from riskgraph.domain.disclosure_history import history_index  # noqa: E402
 from riskgraph.domain.price_window import around, sign_test, summary  # noqa: E402
 
 PRICES = ROOT / ".scratch/prices"
 HISTORIES = ROOT / "deploy/history/data.json"
 TARGET = ROOT / ".scratch/prices-study.json"
 SPAN = 7
+ISSUES = ("no_trading", "missing", "incomplete")
+QUALITY = ("halted_on_the_day", "missing_on_the_day", *(f"{flag}_{period}" for period in ("before", "after") for flag in ISSUES))
+USUAL_QUALITY = tuple(f"{flag}_usual" for flag in ISSUES)
 EARLIER = 60  # trading days: the same company's window that ends this long before, as its own usual movement
 
 
 def load() -> tuple[list[str], dict[str, dict], dict[str, dict]]:
     """The trading days, each stock's (change, volume) per day, and each market's index change per day."""
     calendar, stocks, markets = [], {}, {}
-    for path in sorted(PRICES.glob("*.json")):
+    files = sorted(PRICES.glob("*.json"))
+    if not files:
+        raise ValueError("no exchange files")
+    first, last = date.fromisoformat(files[0].stem), date.fromisoformat(files[-1].stem)
+    for offset in range((last - first).days + 1):
+        current = first + timedelta(days=offset)
+        if current.weekday() >= 5:
+            continue
+        day = str(current)
+        path = PRICES / f"{day}.json"
+        if not path.is_file():
+            raise ValueError(f"missing exchange file for {day}")
         record = json.loads(path.read_text(encoding="utf-8"))
         if record is None:
             continue
-        day = path.stem
+        try:
+            validate_day(record)
+        except (ValueError, KeyError, IndexError, TypeError):
+            raise ValueError(f"invalid exchange file for {day}") from None
         calendar.append(day)
         for code, (change, volume, market) in record["stocks"].items():
             stocks.setdefault(code, {})[day] = (change, volume, market)
         for market, change in record["index"].items():
             markets.setdefault(market, {})[day] = change
+    if not calendar:
+        raise ValueError("no trading days")
     return calendar, stocks, markets
 
 
-def first_of_each_run(days: list[tuple[int, str, str]], span: int) -> list[tuple[int, str, str]]:
-    """A company's disclosures with those that follow another within `span` trading days left out, so windows do not overlap."""
-    kept: list[tuple[int, str, str]] = []
+def first_of_each_run(days: list[tuple], span: int) -> list[tuple]:
+    """Retain the first disclosure in each chain, measuring gaps from the last disclosure seen."""
+    kept: list[tuple] = []
+    previous = None
     for item in sorted(days):
-        if not kept or item[0] - kept[-1][0] > span:
+        if previous is None or item[0] - previous > span:
             kept.append(item)
+        previous = item[0]
     return kept
 
 
-def main():
-    from bisect import bisect_left
+def study_status(events: list, calendar: list[str], has_prices: bool) -> dict[str, str]:
+    """Classify each receipt against the company's full history, including non-case filings."""
+    status, eligible = {}, []
+    for day, kind, _, receipt, _, followup in events:
+        if followup:
+            status[receipt] = "followups"
+        elif not calendar[0] <= day <= calendar[-1]:
+            status[receipt] = "outside_calendar"
+        elif not has_prices:
+            status[receipt] = "events_without_prices"
+        else:
+            # Receipt breaks ties only within the same trading day, publication day and kind.
+            eligible.append((bisect_left(calendar, day), day, kind, receipt))
+            status[receipt] = "left_out_as_overlapping"
+    for _, _, _, receipt in first_of_each_run(eligible, SPAN):
+        status[receipt] = "disclosures"
+    return status
 
-    calendar, stocks, markets = load()
-    histories = json.loads(HISTORIES.read_text(encoding="utf-8"))
-    kinds, groups, counted = histories["kinds"], {}, {"companies_without_prices": 0, "disclosures": 0, "left_out_as_overlapping": 0}
+
+def new_group() -> dict:
+    return {"before": [], "on_the_day": [], "after": [], "usual": [], "paired": [],
+            **dict.fromkeys(QUALITY + USUAL_QUALITY, 0), "n": 0}
+
+
+def record_window(group: dict, found: dict, usual: dict | None) -> None:
+    group["n"] += 1
+    for flag in QUALITY:
+        group[flag] += found[flag]
+    for name in ("before", "on_the_day", "after"):
+        if found[name] is not None:
+            group[name].append(found[name])
+    for flag in ISSUES:
+        group[f"{flag}_usual"] += usual[f"{flag}_before"] if usual else flag == "incomplete"
+    if usual and usual["before"] is not None:
+        group["usual"].append(usual["before"])
+        if found["before"] is not None:
+            group["paired"].append(round(found["before"] - usual["before"], 2))
+
+
+def summarize_group(kind: dict, group: dict) -> dict:
+    paired = group["paired"]
+    p_value = sign_test(sum(value < 0 for value in paired), sum(value != 0 for value in paired))
+    return {
+        "label": kind["label"], "lane": kind["lane"], "disclosures": group["n"],
+        **{name: group[name] for name in QUALITY + USUAL_QUALITY},
+        **{name: summary(group[name]) for name in ("before", "on_the_day", "after", "usual")},
+        "before_minus_usual": {**summary(paired), "sign_test_p": p_value},
+    }
+
+
+def daily_changes(prices: dict, markets: dict) -> tuple[dict, dict]:
+    """Follow each day's listing market, even when a transfer falls inside the window."""
+    market = {d: markets[board][d] for d, (_, _, board) in prices.items() if d in markets.get(board, {})}
+    stock = {d: (change, volume) for d, (change, volume, _) in prices.items()}
+    return stock, market
+
+
+def study(histories: dict, calendar: list[str], stocks: dict, markets: dict) -> dict:
+    kinds, groups = histories["kinds"], defaultdict(new_group)
+    _, receipts = history_index(histories)
+    counted = dict.fromkeys(("followups", "outside_calendar", "events_without_prices",
+                            "companies_without_prices", "disclosures", "left_out_as_overlapping"), 0)
     for company in histories["companies"]:
         prices = stocks.get(company["stock_code"])
-        events = [(bisect_left(calendar, event[0]), event[0], event[1]) for event in company["events"]
-                  if not event[5] and calendar[0] <= event[0] <= calendar[-1]]
-        if not events:
+        status = study_status(company["events"], calendar, bool(prices))
+        for reason in status.values():
+            counted[reason] += 1
+        counted["companies_without_prices"] += "events_without_prices" in status.values()
+        if "disclosures" not in status.values():
             continue
-        if prices is None:
-            counted["companies_without_prices"] += 1
-            continue
-        kept = first_of_each_run(events, SPAN)
-        counted["disclosures"] += len(kept)
-        counted["left_out_as_overlapping"] += len(events) - len(kept)
-        for at, day, kind in kept:
-            market = markets[next((prices[d][2] for d in calendar[max(at - SPAN, 0):at + 1] if d in prices), "KOSDAQ")]
-            stock = {d: prices[d][:2] for d in calendar[max(at - EARLIER - 2 * SPAN, 0):at + SPAN + 2] if d in prices}
+        stock, market = daily_changes(prices, markets)
+        for day, kind, _, receipt, _, _ in company["events"]:
+            if status[receipt] != "disclosures":
+                continue
+            at = bisect_left(calendar, day)
             found = around(calendar, stock, market, day, SPAN)
-            usual = around(calendar, stock, market, calendar[at - EARLIER], SPAN) if at >= EARLIER + SPAN else None
-            group = groups.setdefault(kind, {"before": [], "on_the_day": [], "after": [], "usual": [], "paired": [], "halted_on_the_day": 0, "no_trading_after": 0, "n": 0})
-            group["n"] += 1
-            group["halted_on_the_day"] += found["on_the_day"] is None
-            group["no_trading_after"] += found["after_traded"] == 0
-            for name in ("before", "on_the_day", "after"):
-                if found[name] is not None:
-                    group[name].append(found[name])
-            if usual and usual["before"] is not None:
-                group["usual"].append(usual["before"])
-                if found["before"] is not None:
-                    group["paired"].append(round(found["before"] - usual["before"], 2))  # the same company, two months apart
-    result = {"prices": [calendar[0], calendar[-1]], "span_trading_days": SPAN, **counted, "kinds": {}}
-    for kind, group in groups.items():
-        result["kinds"][kind] = {"label": kinds[kind]["label"], "lane": kinds[kind]["lane"], "disclosures": group["n"],
-                                 "halted_on_the_day": group["halted_on_the_day"], "no_trading_after": group["no_trading_after"],
-                                 **{name: summary(group[name]) for name in ("before", "on_the_day", "after", "usual")},
-                                 "before_minus_usual": {**summary(group["paired"]),
-                                                        "sign_test_p": sign_test(sum(value < 0 for value in group["paired"]), sum(value != 0 for value in group["paired"]))}}
+            usual = around(calendar, stock, market, calendar[at - EARLIER], SPAN) if at >= EARLIER else None
+            record_window(groups[kind], found, usual)
+    return {
+        "prices": [calendar[0], calendar[-1]], "span_trading_days": SPAN, "input_events": len(receipts), **counted,
+        "kinds": {kind: summarize_group(kinds[kind], group) for kind, group in groups.items()},
+    }
+
+
+def main():
+    histories = json.loads(HISTORIES.read_text(encoding="utf-8"))
+    result = study(histories, *load())
     TARGET.write_text(json.dumps(result, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print(json.dumps({key: value for key, value in result.items() if key != "kinds"}, ensure_ascii=False))
     for kind, row in sorted(result["kinds"].items(), key=lambda item: (item[1]["lane"], -item[1]["disclosures"])):
