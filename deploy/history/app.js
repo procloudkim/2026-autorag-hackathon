@@ -21,7 +21,7 @@ function el(name, attributes = {}, ...children) {
 }
 
 const original = (receipt) => `https://dart.fss.or.kr/dsaf001/main.do?rcpNo=${receipt}`;
-const usedUntil = ([name, day]) => `이 기업이 ${day}까지 쓴 이름은 ${name}입니다.`;
+const usedUntil = ([name, day]) => (day ? `이 기업이 ${day}까지 쓴 이름은 ${name}입니다.` : `이 기업이 ${cutoff}에 쓰던 이름은 ${name}입니다.`);
 const described = ([day, kind, title, , size, followUp]) => `${day} ${data.kinds[kind].label}${followUp ? " (후속 공시)" : ""}${size ? `, ${size}` : ""}: ${title}`;
 
 function showTip(event) {
@@ -96,7 +96,7 @@ function showCompany(company, remember = true) {
     el("h2", { text: company.name }),
     el("p", { class: "company-meta", text: `${company.stock_code} / ${MARKETS[company.market] ?? "시장 미상"} / ${data.period[0]} ~ ${data.period[1]}` }),
   ];
-  if (company.old) head.push(el("p", {}, ...formerNames(company).flatMap((former) => [usedUntil(former), el("br")])));
+  if (company.old?.length) head.push(el("p", {}, ...formerNames(company).flatMap((former) => [usedUntil(former), el("br")])));
   head.push(el("dl", { class: "counts" }, ...labels.map(([label, count]) =>
     el("div", {}, el("dt", { text: label }), el("dd", { text: `${count}건` })))));
   if (followUp) head.push(el("p", { class: "help", text: `문제와 조치를 알린 공시 중 ${followUp}건은 이전 공시의 후속 공시입니다.` }));

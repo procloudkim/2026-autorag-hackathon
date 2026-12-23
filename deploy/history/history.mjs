@@ -93,6 +93,12 @@ export function ranking(companies, kinds, from, to, withDelisted = false) {
     .sort((a, b) => b.kinds.length - a.kinds.length || b.count - a.count || a.company.name.localeCompare(b.company.name, "ko"));
 }
 
+// The former names as they stood on `day`: a name taken up later is left out, and the one in use that day has no last day yet.
+function formersOn(company, day) {
+  const inUse = formers(company).filter(([, last]) => last >= day).at(-1)?.[1];
+  return formers(company).flatMap(([name, last]) => (last < day ? [[name, last]] : last === inUse ? [[name, null]] : []));
+}
+
 export function asOf(data, day) {
   if (day === null) return data;
   if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || day < data.period[0] || day > data.period[1] ||
@@ -101,7 +107,7 @@ export function asOf(data, day) {
     ...data,
     period: [data.period[0], day],
     companies: data.companies.map(company => ({
-      ...company, events: company.events.filter(event => event[0] <= day),
+      ...company, old: formersOn(company, day), events: company.events.filter(event => event[0] <= day),
     })),
   };
 }

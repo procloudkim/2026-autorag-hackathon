@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { counts, formerName, formerNames, glossary, marks, ranking, search, yearEnding } from "./history.mjs";
+import { asOf, counts, formerName, formerNames, glossary, marks, ranking, search, yearEnding } from "./history.mjs";
 
 const companies = [
   { name: "가나전자", stock_code: "000010", market: "K", events: [] },
@@ -117,8 +117,7 @@ test("companies are ranked by how many kinds of trouble and measure they had in 
   assert.deepEqual(ranking(listed, kinds, "2023-02-01", "2023-12-31").map((row) => [row.company.name, row.count]), [["가", 2], ["나", 1]]);  // delisted companies on request
 });
 
-test("the cut-off includes its day, hides tomorrow in the table and ranks, and keeps the original", async () => {
-  const { asOf } = await import("./history.mjs");
+test("the cut-off includes its day, hides tomorrow in the table and ranks, and keeps the original", () => {
   const daily = ["2023-08-17", "2023-08-18"].map((day) => [day, "embezzlement", "공시", day, "", 0]);
   const all = { period: ["2019-01-02", "2023-08-31"], kinds, companies: [{ ...companies[0], events: daily }] };
   const before = asOf(all, "2023-08-17");
@@ -130,4 +129,16 @@ test("the cut-off includes its day, hides tomorrow in the table and ranks, and k
   for (const day of ["", "2023-02-29", "2019-01-01", "2023-09-01", "2023-8-17"]) {
     assert.throws(() => asOf(all, day), RangeError);
   }
+});
+
+test("a cut-off day knows no later name, and of the name in use that day not when it was given up", () => {
+  const company = { name: "라마", stock_code: "1", events: [], old: [["다라", "2025-10-02"], ["나다", "2023-03-30"], ["KTB가", "2020-03-27"], ["케이티비가", "2020-03-27"]] };
+  const on = (day) => asOf({ period: ["2019-01-02", "2026-12-11"], companies: [company, companies[0]] }, day).companies;
+  assert.deepEqual(formerNames(on("2021-06-30")[0]), [["나다", null], ["KTB가(케이티비가)", "2020-03-27"]]);
+  assert.deepEqual(formerNames(on("2020-03-27")[0]), [["KTB가(케이티비가)", null]]);  // the day it was given up it was still in use
+  assert.deepEqual(formerNames(on("2025-10-03")[0]), formerNames(company));
+  assert.deepEqual(formerNames(on("2021-06-30")[1]), []);
+  assert.deepEqual(formerName(on("2021-06-30")[0], "나다"), ["나다", null]);
+  assert.deepEqual(search(on("2021-06-30"), "다라"), []);
+  assert.deepEqual(search(on("2021-06-30"), "라마").map((found) => found.stock_code), ["1"]);  // today's name stays, as the page says
 });
