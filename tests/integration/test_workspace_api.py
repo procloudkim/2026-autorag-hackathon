@@ -2,7 +2,7 @@ from fastapi.testclient import TestClient
 
 from riskgraph.application.analysis import ETLNotReady, Evidence
 from riskgraph.application.workspace import Workspace
-from riskgraph.workspace_api import create_workspace_app
+from riskgraph.workspace_api import UNAVAILABLE, create_workspace_app
 
 
 QUOTE = "원문 발췌 문장입니다."
@@ -77,6 +77,7 @@ def test_internal_failures_become_503_without_internal_details():
                                  raise_server_exceptions=False)
     body = {"company": "가나", "as_of": "2023-01-10", "question": "조건은?"}
     responses = [failing_factory.get("/api/v1/companies"), failing_factory.get("/api/v1/cases"),
+                 failing_factory.get("/api/v1/boundaries"), client(BrokenPorts).get("/api/v1/boundaries"),
                  client(BrokenPorts).get("/api/v1/companies"), client(BrokenPorts).get("/api/v1/cases"),
                  client(BrokenPorts).get("/api/v1/workspace", params={"company": "가나", "as_of": "2023-01-10"}),
                  client(BrokenPorts).get("/api/v1/screener", params={"as_of": "2023-01-10"}),
@@ -184,7 +185,7 @@ def test_existing_routes_remain_and_static_mount_depends_on_built_frontend(tmp_p
                                    dist=tmp_path / "missing")
     paths = {route.path for route in without.routes}
     assert {"/ready", "/analyze", "/api/v1/companies", "/api/v1/workspace", "/api/v1/screener", "/api/v1/cases",
-            "/api/v1/ask"} <= paths
+            "/api/v1/ask", "/api/v1/boundaries"} <= paths
     assert all(getattr(route, "name", "") != "workspace-frontend" for route in without.routes)
     api = TestClient(without)
     assert api.get("/").status_code == 404 and api.get("/ready").json() == {"status": "ready"}
@@ -227,3 +228,26 @@ def test_screener_rejects_an_unknown_scope_and_an_out_of_range_limit():
 def test_market_scope_without_a_collected_index_is_a_generic_503():
     response = client().get("/api/v1/screener", params={"as_of": "2023-01-10", "scope": "market"})
     assert response.status_code == 503 and "disclosure_index" not in response.text
+
+
+def test_boundaries_route_lists_the_verified_and_market_days():
+    response = client(MarketPorts).get("/api/v1/boundaries")
+    assert response.status_code == 200
+    assert response.json() == {"verified": ["2023-01-10", "2023-01-11"],
+                               "market": ["2023-01-01", "2023-01-10", "2023-01-11", "2023-02-01"]}
+    assert client().get("/api/v1/boundaries").json() == {"verified": ["2023-01-10", "2023-01-11"], "market": []}
+
+
+def test_boundaries_route_answers_the_generic_503_when_a_port_raises():
+    class BrokenIndexPorts(MarketPorts):
+        def disclosure_index(self):
+            raise ETLNotReady("private index path /secret/location")
+
+    for ports in (BrokenPorts, BrokenIndexPorts):
+        response = client(ports).get("/api/v1/boundaries")
+        assert response.status_code == 503 and response.json() == {"detail": UNAVAILABLE}
+        assert "private" not in response.text and "secret" not in response.text
+
+
+def test_boundaries_route_only_answers_get():
+    assert client().post("/api/v1/boundaries").status_code == 405

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { errorMessage, fetchCompanies, isAbort } from "./api";
-import { ErrorBanner, Placeholder } from "./components/Chips";
+import { ErrorBanner, Placeholder, SourceLink } from "./components/Chips";
 import { formatCount, shortId } from "./lib/format";
 import { CasesTab } from "./tabs/CasesTab";
 import { ExploreTab } from "./tabs/ExploreTab";
@@ -19,10 +19,27 @@ interface ScreenerPreset {
   version: number;
 }
 
+export function CompaniesUnavailable({ message, onRetry }: { message: string; onRetry: () => void }) {
+  return (
+    <section className="mx-auto w-full max-w-2xl px-4 py-10 sm:py-16" aria-labelledby="companies-unavailable">
+      <h1 id="companies-unavailable" className="mb-3 text-xl">기업 목록을 불러오지 못했습니다</h1>
+      <ErrorBanner message={message} onRetry={onRetry} />
+      <p className="mt-6 text-sm text-ink-2">
+        별도 페이지에서 기업별 공시 이력을 검색하거나 영풍제지의 담보계약을 원문과 대조하는 과정을 볼 수 있어요.
+      </p>
+      <div className="mt-3 flex flex-wrap gap-x-6 gap-y-3">
+        <SourceLink url="https://riskgraph-history.vercel.app/" label="공시 이력 검색" />
+        <SourceLink url="https://procloudkim.github.io/2026-autorag-hackathon/" label="영풍제지 녹화 데모 보기 (2분 34초)" />
+      </div>
+    </section>
+  );
+}
+
 export default function App() {
   const [tab, setTab] = useState<TabKey>("explore");
   const [data, setData] = useState<CompaniesResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [companiesAttempt, setCompaniesAttempt] = useState(0);
   const [company, setCompany] = useState("");
   const [asOf, setAsOf] = useState("");
   const [question, setQuestion] = useState("");
@@ -34,19 +51,22 @@ export default function App() {
     const controller = new AbortController();
     fetchCompanies(controller.signal)
       .then((response) => {
-        setData(response);
         const first = response.companies[0];
-        if (first) {
-          setCompany(first.name);
-          setAsOf(first.default_as_of);
-          setQuestion(first.default_question ?? "");
-        }
+        setCompany(first.name);
+        setAsOf(first.default_as_of);
+        setQuestion(first.default_question ?? "");
+        setData(response);
       })
       .catch((reason) => {
         if (!isAbort(reason)) setError(errorMessage(reason));
       });
     return () => controller.abort();
-  }, []);
+  }, [companiesAttempt]);
+
+  function retryCompanies() {
+    setError(null);
+    setCompaniesAttempt((previous) => previous + 1);
+  }
 
   const latestAsOf = useMemo(
     () => companies.reduce((latest, item) => (item.default_as_of > latest ? item.default_as_of : latest), ""),
@@ -84,6 +104,7 @@ export default function App() {
                 key={item.key}
                 type="button"
                 role="tab"
+                disabled={!data}
                 id={`tab-${item.key}`}
                 aria-selected={tab === item.key}
                 aria-controls={`view-${item.key}`}
@@ -110,11 +131,7 @@ export default function App() {
       </header>
 
       <main className="flex flex-1 flex-col">
-        {error && (
-          <div className="p-3">
-            <ErrorBanner message={error} />
-          </div>
-        )}
+        {error && <CompaniesUnavailable message={error} onRetry={retryCompanies} />}
         {!data && !error && (
           <div className="p-3">
             <div className="panel">
@@ -164,8 +181,8 @@ export default function App() {
       </main>
 
       <footer className="border-t border-line bg-surface px-4 py-2 text-xs text-muted">
-        RiskGraph는 투자 권유나 매매 판단을 제공하지 않습니다. 모든 항목은 분석 기준일까지 공개된 공식 원문에
-        근거합니다.
+        RiskGraph는 투자 권유나 매매 판단을 제공하지 않습니다. 원문 인용은 네 기업의 공시에만 있고, 시장 전체
+        스크리너는 공시 제목과 접수일만 사용해요.
       </footer>
     </div>
   );

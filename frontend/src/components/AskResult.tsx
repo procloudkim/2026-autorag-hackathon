@@ -160,10 +160,12 @@ function CardView({ card }: { card: AnalysisCard }) {
   );
 }
 
-export function AskResult({ result }: { result: AskResponse }) {
+// 200 본문만 받습니다. 판단 유보는 표시 보류 응답이거나 카드 없이 경고만 있는 응답에서 보여요.
+export function AskResult({ result, question }: { result: AskResponse; question: string }) {
   const withheld = result.display === "withheld";
   const warnings = result.warnings ?? [];
   const cards = result.cards ?? [];
+  const judgmentWithheld = withheld || (cards.length === 0 && warnings.length > 0);
   return (
     <section className="panel" aria-labelledby="ask-result-title">
       <div className="panel-head">
@@ -176,7 +178,7 @@ export function AskResult({ result }: { result: AskResponse }) {
       </div>
       {!withheld && <ReceiptStrip result={result} />}
       <div className="flex flex-col gap-3 p-3">
-        <p className="text-sm text-ink-2">질문: {result.question}</p>
+        <p className="text-sm text-ink-2">질문: {question}</p>
         {warnings.length > 0 && (
           <ul className="flex flex-col gap-1 rounded border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
             {warnings.map((warning, index) => (
@@ -184,7 +186,7 @@ export function AskResult({ result }: { result: AskResponse }) {
             ))}
           </ul>
         )}
-        {withheld ? (
+        {judgmentWithheld ? (
           <div className="rounded border border-line bg-canvas px-3 py-3">
             <h3 className="text-base">판단 유보</h3>
             <p className="mt-1 text-sm text-ink-2">{result.withheld_reason ?? "기준일까지 공개된 근거가 충분하지 않습니다."}</p>

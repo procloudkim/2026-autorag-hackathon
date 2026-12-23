@@ -1,63 +1,80 @@
+// Outbound-only worker on the WSL host. It publishes the snapshot state, keeps the public read models warm and
+// serves queued reads and asks from the private mailbox through the loopback workspace API. The logic lives in
+// worker-core.mjs; this entry wires the real mailbox, loopback fetch, Python runners, ledger and loop timing.
+//
+// Switches (the systemd unit sets neither):
+//   RISKGRAPH_LOOPBACK_URL     another local base URL for the workspace API (local simulator)
+//   RISKGRAPH_DEV_MAILBOX_DIR  use the filesystem mailbox of deploy/dev instead of the Blob store
 import {spawn} from 'node:child_process';
 import {DatabaseSync} from 'node:sqlite';
 import {setTimeout as sleep} from 'node:timers/promises';
 import {mkdirSync} from 'node:fs';
-import {read, write, list, del} from '../vercel/lib/mailbox.mjs';
-import {parseAnalysis} from '../vercel/lib/request.mjs';
+import {join} from 'node:path';
+import {IDLE_MS, createLedger, createWorker} from './worker-core.mjs';
 
-mkdirSync('.scratch/public-worker', {recursive:true, mode:0o700});
-const ledger = new DatabaseSync('.scratch/public-worker/usage.sqlite');
-ledger.exec('CREATE TABLE IF NOT EXISTS runs(id TEXT PRIMARY KEY, day TEXT NOT NULL)');
-const limit = 80;
+const LOOPBACK_URL = 'http://127.0.0.1:18081';
+const LOOPBACK_TIMEOUT_MS = 20000;
+const PYTHON_TIMEOUT_MS = 135000;
+const MAX_OUTPUT_BYTES = 4 * 1024 * 1024;
 
-async function analyze(input) {
+function loopbackBase(configured) {
+  const base = new URL(configured || LOOPBACK_URL);
+  const local = base.protocol === 'http:' && ['127.0.0.1', 'localhost'].includes(base.hostname);
+  if (!local || base.username || base.pathname !== '/' || base.search) throw new Error('RISKGRAPH_LOOPBACK_URL must be a local http origin');
+  return base.origin;
+}
+
+const base = loopbackBase(process.env.RISKGRAPH_LOOPBACK_URL);
+const simulatedMailbox = process.env.RISKGRAPH_DEV_MAILBOX_DIR;
+let mailbox, database;
+if (simulatedMailbox) {
+  // Simulator mode never reaches a real store and never shares the production usage ledger.
+  delete process.env.BLOB_READ_WRITE_TOKEN;
+  mailbox = (await import('../dev/fs-mailbox.mjs')).createFsMailbox(simulatedMailbox);
+  database = new DatabaseSync(':memory:');
+} else {
+  mailbox = await import('../vercel/lib/mailbox.mjs');
+  mkdirSync('.scratch/public-worker', {recursive: true, mode: 0o700});
+  database = new DatabaseSync('.scratch/public-worker/usage.sqlite');
+}
+
+function loopback(path) {
+  return fetch(base + path, {headers: {Accept: 'application/json'}, redirect: 'error', signal: AbortSignal.timeout(LOOPBACK_TIMEOUT_MS)});
+}
+
+/** Pipe one job input to a projection script and parse the JSON it prints. The mailbox token is not passed on. */
+async function runPython(script, input) {
   const {BLOB_READ_WRITE_TOKEN: _mailboxToken, ...environment} = process.env;
-  const child = spawn('.venv/bin/python',['-B','deploy/wsl/public_result.py'],
-    {env:{...environment,PYTHONPATH:'src'},stdio:['pipe','pipe','ignore'],timeout:135000});
-  child.stdin.on('error',()=>{});
+  const child = spawn('.venv/bin/python', ['-B', join(import.meta.dirname, script)],
+    {env: {...environment, PYTHONPATH: 'src'}, stdio: ['pipe', 'pipe', 'ignore'], timeout: PYTHON_TIMEOUT_MS});
+  child.stdin.on('error', () => {});
   child.stdin.end(JSON.stringify(input));
-  let output='';
+  let output = '';
   child.stdout.setEncoding('utf8');
-  child.stdout.on('data', chunk => {output+=chunk;});
-  const code = await new Promise((resolve,reject)=>{child.once('error',reject);child.once('close',resolve);});
+  child.stdout.on('data', chunk => {
+    output += chunk;
+    if (output.length > MAX_OUTPUT_BYTES) child.kill();
+  });
+  const code = await new Promise((resolve, reject) => { child.once('error', reject); child.once('close', resolve); });
   if (code !== 0) throw Error('analysis unavailable');
   return JSON.parse(output);
 }
 
-async function processJob(path) {
-  const job=await read(path);
-  if (!job) return;
-  const resultPath='results/'+job.id+'.json';
-  if (await read(resultPath)) {await del(path); return;}
-  const day=new Date().toISOString().slice(0,10);
-  let result;
-  if (Date.now()-job.created>180000) {
-    result={status:'error',error:'분석 서버 대기 시간이 지났습니다. 다시 요청하세요.'};
-  } else if (ledger.prepare('SELECT COUNT(*) AS n FROM runs WHERE day=?').get(day).n>=limit) {
-    result={status:'error',error:'오늘의 공개 분석 한도에 도달했습니다. UTC 자정 이후 다시 이용하세요.'};
-  } else if (!ledger.prepare('INSERT OR IGNORE INTO runs VALUES(?,?)').run(job.id,day).changes) {
-    result={status:'error',error:'이전 실행이 중단되었습니다. 새 질문으로 다시 시도하세요.'};
-  } else {
-    try {result=await analyze(parseAnalysis(job.input));}
-    catch {result={status:'error',error:'현재 원문 분석에 연결하지 못했습니다. 잠시 후 다시 시도하세요.'};}
-  }
-  await write(resultPath,result);
-  await del(path);
-  ledger.prepare('DELETE FROM runs WHERE day < ?').run(day);
-  console.log('job',result.status);
-}
+const worker = createWorker({
+  mailbox, loopback,
+  runAsk: input => runPython('public_ask.py', input),
+  runLegacy: input => runPython('public_result.py', input),
+  ledger: createLedger(database),
+  now: Date.now,
+  log: (...parts) => console.log(parts.join(' ')),
+});
 
-let signal, sweep=0;
 for (;;) {
-  let delay=30000;
+  let delay = IDLE_MS;
   try {
-    const latest=(await read('signal.json'))?.id;
-    if (latest !== signal || Date.now()-sweep>3600000) {
-      const pending=await list({prefix:'pending/',limit:100});
-      for (const item of pending.blobs) await processJob(item.pathname);
-      if (!pending.hasMore) {signal=latest; sweep=Date.now();}
-      if (pending.blobs.length) delay=1800;
-    }
-  } catch(e) {console.error('private mailbox unavailable',e.name);}
+    delay = await worker.tick();
+  } catch (e) {
+    console.error('private mailbox unavailable', e.name);
+  }
   await sleep(delay);
 }

@@ -1,5 +1,6 @@
 import cytoscape from "cytoscape";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { displayLabel, treeLayout } from "../lib/graphLayout";
 import type { Relation } from "../types";
 
 interface Props {
@@ -15,7 +16,7 @@ const GRAPH_STYLE = [
     style: {
       label: "data(label)",
       "font-size": 11,
-      "font-family": "Pretendard Variable, Pretendard, Apple SD Gothic Neo, Malgun Gothic, sans-serif",
+      "font-family": "Pretendard, Apple SD Gothic Neo, Malgun Gothic, Noto Sans KR, system-ui, sans-serif",
       color: "#0F1B2D",
       "text-wrap": "wrap",
       "text-max-width": "120px",
@@ -34,6 +35,29 @@ const GRAPH_STYLE = [
   {
     selector: "node[?focus]",
     style: { "background-color": "#1F4E79", "border-color": "#1F4E79", width: 22, height: 22, "font-weight": 600 },
+  },
+  // 위쪽 호의 노드는 이름표를 위에 두어 아래로 나가는 연결선 이름을 가리지 않게 합니다.
+  { selector: "node[?labelAbove]", style: { "text-valign": "top", "text-margin-y": -4 } },
+  {
+    selector: "node[role = 'document']",
+    style: { color: "#3B4A5E", "text-max-width": "150px", "border-color": "#B8C1CE" },
+  },
+  {
+    selector: "node[role = 'section']",
+    style: {
+      width: 8,
+      height: 8,
+      "border-color": "#B8C1CE",
+      color: "#6B7A90",
+      "font-size": 10,
+      "text-wrap": "ellipsis",
+      "text-max-width": "150px",
+      "text-halign": "right",
+      "text-valign": "center",
+      "text-margin-x": 4,
+      "text-margin-y": 0,
+      "text-background-opacity": 0,
+    },
   },
   {
     selector: "edge",
@@ -86,9 +110,18 @@ function wrapKind(kind: string): string {
   return `${head}\n${parts.slice(index).join("_")}`;
 }
 
-function fitGraph(graph: cytoscape.Core) {
+// 이 수보다 노드가 많으면 호 배치 대신 열 배치를 씁니다.
+const ARC_NODE_LIMIT = 8;
+const GRAPH_HEIGHT = 340;
+const GRAPH_MAX_HEIGHT = 620;
+
+const FIT_PADDING = 40;
+// 열 배치는 이미 그림 영역에 맞춰 계산하므로 여백을 줄여 글자가 작아지지 않게 합니다.
+const TREE_FIT_PADDING = 12;
+
+function fitGraph(graph: cytoscape.Core, padding: number) {
   if (graph.elements().length === 0) return;
-  graph.fit(undefined, 40);
+  graph.fit(undefined, padding);
   if (graph.zoom() > 1.15) {
     graph.zoom(1.15);
     graph.center();
@@ -98,6 +131,7 @@ function fitGraph(graph: cytoscape.Core) {
 export function RelationGraph({ company, relations, selectedEvidenceId, onSelectEvidence }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const graphRef = useRef<cytoscape.Core | null>(null);
+  const paddingRef = useRef(FIT_PADDING);
   const selectRef = useRef(onSelectEvidence);
   selectRef.current = onSelectEvidence;
   const [showProvenance, setShowProvenance] = useState(false);
@@ -108,6 +142,13 @@ export function RelationGraph({ company, relations, selectedEvidenceId, onSelect
     () => (showProvenance || provenanceOnly ? relations : relations.filter((item) => item.path_kind === "risk")),
     [relations, showProvenance, provenanceOnly],
   );
+
+  // 열 배치는 가장 긴 열에 맞춰 그림 영역을 늘립니다. 너무 길면 상한에서 멈추고 축소해 맞춰요.
+  const graphHeight = useMemo(() => {
+    const names = new Set(visible.flatMap((item) => [item.from, item.to]));
+    if (!names.has(company) || names.size - 1 <= ARC_NODE_LIMIT) return GRAPH_HEIGHT;
+    return Math.min(treeLayout(company, visible, 640, new Set(visible.filter((item) => item.path_kind === "risk").flatMap((item) => [item.from, item.to]))).height, GRAPH_MAX_HEIGHT);
+  }, [visible, company]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -125,7 +166,7 @@ export function RelationGraph({ company, relations, selectedEvidenceId, onSelect
     });
     const refit = () => {
       graph.resize();
-      fitGraph(graph);
+      fitGraph(graph, paddingRef.current);
     };
     const observer = new ResizeObserver(refit);
     observer.observe(container);
@@ -146,10 +187,23 @@ export function RelationGraph({ company, relations, selectedEvidenceId, onSelect
       names.add(item.from);
       names.add(item.to);
     }
-    const nodes = [...names].map((name) => ({
-      group: "nodes" as const,
-      data: { id: `n:${name}`, label: name, focus: name === company },
-    }));
+    const hasRoot = names.has(company);
+    const ring = [...names].filter((name) => !hasRoot || name !== company);
+    // 출처 연결까지 표시하면 노드가 많아 기업, 문서, 원문 구간을 왼쪽에서 오른쪽 열로 펼칩니다.
+    const riskNames = new Set<string>();
+    for (const item of visible) {
+      if (item.path_kind !== "risk") continue;
+      riskNames.add(item.from);
+      riskNames.add(item.to);
+    }
+    const container = containerRef.current;
+    const width = Math.max(container?.clientWidth ?? 0, 640);
+    const height = Math.max(container?.clientHeight ?? 0, 320);
+    const tree = hasRoot && ring.length > ARC_NODE_LIMIT ? treeLayout(company, visible, width, riskNames) : null;
+    const roleOf = (name: string) => {
+      if (!tree || name === company || riskNames.has(name)) return "entity";
+      return tree.depths[name] >= 2 ? "section" : "document";
+    };
     const edges = visible.map((item, index) => ({
       group: "edges" as const,
       data: {
@@ -162,19 +216,14 @@ export function RelationGraph({ company, relations, selectedEvidenceId, onSelect
         evidenceId: item.evidence_id,
       },
     }));
-    graph.elements().remove();
-    graph.add([...nodes, ...edges]);
-    const hasRoot = names.has(company);
-    const container = containerRef.current;
-    const width = Math.max(container?.clientWidth ?? 0, 640);
-    const height = Math.max(container?.clientHeight ?? 0, 320);
     const centerX = width / 2;
     const centerY = height / 2;
-    const ring = [...names].filter((name) => !hasRoot || name !== company);
     const radiusX = Math.max(width / 2 - 130, 160);
     const radiusY = Math.max(height / 2 - 56, 96);
     const positions: Record<string, { x: number; y: number }> = {};
-    if (hasRoot) {
+    if (tree) {
+      for (const [name, point] of Object.entries(tree.positions)) positions[`n:${name}`] = point;
+    } else if (hasRoot) {
       // 선택한 기업을 왼쪽에 두고 나머지를 오른쪽 호에 배치해 연결선이 기업 노드를 가로지르지 않게 합니다.
       positions[`n:${company}`] = { x: 120, y: centerY };
       const reach = Math.max(width - 300, 280);
@@ -188,22 +237,23 @@ export function RelationGraph({ company, relations, selectedEvidenceId, onSelect
         positions[`n:${name}`] = { x: centerX + radiusX * Math.cos(angle), y: centerY + radiusY * Math.sin(angle) };
       });
     }
-    if (hasRoot && ring.length > 8) {
-      // 출처 연결까지 표시하면 노드가 많아 선택한 기업을 중심으로 한 동심원 배치를 씁니다.
-      graph
-        .layout({
-          name: "concentric",
-          concentric: (node: { data: (key: string) => unknown }) => (node.data("focus") ? 2 : 1),
-          levelWidth: () => 1,
-          minNodeSpacing: 36,
-          avoidOverlap: true,
-          fit: false,
-        } as never)
-        .run();
-    } else {
-      graph.layout({ name: "preset", positions, fit: false }).run();
-    }
-    fitGraph(graph);
+    const nodes = [...names].map((name) => ({
+      group: "nodes" as const,
+      data: {
+        id: `n:${name}`,
+        label: displayLabel(name),
+        focus: name === company,
+        role: roleOf(name),
+        labelAbove: tree
+          ? name !== company && riskNames.has(name)
+          : hasRoot && name !== company && positions[`n:${name}`].y < centerY - radiusY / 2,
+      },
+    }));
+    graph.elements().remove();
+    graph.add([...nodes, ...edges]);
+    graph.layout({ name: "preset", positions, fit: false }).run();
+    paddingRef.current = tree ? TREE_FIT_PADDING : FIT_PADDING;
+    fitGraph(graph, paddingRef.current);
   }, [visible, company]);
 
   useEffect(() => {
@@ -242,7 +292,8 @@ export function RelationGraph({ company, relations, selectedEvidenceId, onSelect
       {relations.length === 0 && <p className="px-3 pt-1 text-xs text-ink-2">표시할 관계가 없습니다.</p>}
       <div
         ref={containerRef}
-        className="h-[340px] w-full"
+        className={visible.length === 0 ? "hidden" : "w-full"}
+        style={visible.length === 0 ? undefined : { height: graphHeight }}
         role="img"
         aria-label={`관계 그래프. 표시 중인 관계 ${visible.length}건. 연결선을 선택하면 근거 패널에 원문이 열립니다.`}
       />
@@ -256,7 +307,7 @@ export function RelationGraph({ company, relations, selectedEvidenceId, onSelect
           공시 추출 관계 <span className="tnum">{riskCount}</span>
         </span>
         <span className="inline-flex items-center gap-2">
-          <span className="inline-block h-0 w-6 border-t-2" style={{ borderTopColor: "#0F766E" }} aria-hidden="true" />
+          <span className="inline-block h-0 w-6 border-t-2 border-[#0F766E]" aria-hidden="true" />
           그중 반증 및 완화
         </span>
         <span className="inline-flex items-center gap-2">
