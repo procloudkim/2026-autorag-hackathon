@@ -1,5 +1,6 @@
 """Read the active ETL snapshot, AutoRAG index and Neo4j graph."""
 
+from collections import defaultdict
 from dataclasses import dataclass, replace
 from datetime import date
 from hashlib import sha256
@@ -12,11 +13,11 @@ import subprocess
 from urllib.parse import urlsplit
 
 from riskgraph.adapters import fact_store
-from riskgraph.adapters.filing_tables import table_cells, table_rows
+from riskgraph.adapters.filing_tables import table_cells, table_rows, title_above
 from riskgraph.application.analysis import AnalysisUnavailable, ETLNotReady, Evidence, GraphLineageMismatch, TableRow
 from riskgraph.adapters.openai_extraction import extract_in_worker
 from riskgraph.adapters.qwen import generate_in_worker
-from riskgraph.domain.table_facts import names_elsewhere, tables_about_people
+from riskgraph.domain.table_facts import mentions_person, names_elsewhere, row_about_person, tables_about_people
 
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -219,12 +220,20 @@ def original_page(path, page, expected_sha):
     rows = table_rows(soup)
     table_of = {id(row): id(row.find_parent("table")) for _, _, row in rows}
     about_people = tables_about_people((table_of[id(row)], text[start:end]) for start, end, row in rows)
-    names, numbers = {}, {}
+    places = defaultdict(list)
+    for start, end, row in rows:
+        places[table_of[id(row)]].append((start, end))
+    names, numbers, titles, above = {}, {}, {}, 0
     for number, table in enumerate(soup.find_all("table")):
-        numbers[id(table)], cells = number, table_cells(table)
+        cells = table_cells(table)
         names.update((id(cells[place][0]), found) for place, found in names_elsewhere([row for _, row in cells]).items())
-    return text, tuple(TableRow(start, end, table_of[id(row)] not in about_people, names.get(id(row), ()), numbers[table_of[id(row)]])
-                       for start, end, row in rows)
+        placed = places[id(table)]
+        numbers[id(table)] = number + (len(placed) < 2)  # DART keeps the line "(단위 : 천원)" in a table of its own: it belongs to the next one
+        if len(placed) > 1:
+            title = title_above(text[above:placed[0][0]])
+            titles[id(table)], above = "" if mentions_person(title) else title, placed[-1][1]
+    return text, tuple(TableRow(start, end, table_of[id(row)] not in about_people and not row_about_person(names.get(id(row), ()), text[start:end]),
+                                names.get(id(row), ()), numbers[table_of[id(row)]], titles.get(table_of[id(row)], "")) for start, end, row in rows)
 
 
 def warehouse_evidence(snapshot, evidence_rows):

@@ -17,7 +17,7 @@ export function EvidenceItem({ item, compact = false, note }: { item: Evidence; 
           {item.page ? <span className="tnum"> (p.{item.page})</span> : null}
         </p>
       )}
-      {item.names_above && <p className="text-xs text-ink-2">표의 열과 항목 이름: {item.names_above.join(", ")}</p>}
+      {item.names_above && <p className="text-xs text-ink-2">표의 제목과 열, 항목 이름: {item.names_above.join(", ")}</p>}
       <blockquote className="quote-block">{quoteLines(item.quote, item.line_starts)}</blockquote>
       {note}
       <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-xs text-ink-2">

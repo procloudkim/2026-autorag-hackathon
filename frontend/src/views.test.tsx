@@ -497,12 +497,12 @@ describe("모델이 고른 원문", () => {
     expect(answered()).toContain("회차 전환가액\n𝟛𝟘 57,200\n납입일 2019-03-22");
   });
 
-  it("인용한 행의 열 이름이 인용문 밖에 있으면 인용문 앞에 적는다", () => {
-    const markup = answered([{ ...chosen, names_above: ["계약 상대방", "대출금액 (원)"] }]);
+  it("표의 제목과 열 이름이 인용문 밖에 있으면 인용문 앞에 적는다", () => {
+    const markup = answered([{ ...chosen, names_above: ["나. 요약 별도재무정보 (단위 : 천원)", "2023년"] }]);
 
-    expect(markup).toContain("표의 열과 항목 이름: 계약 상대방, 대출금액 (원)");
-    expect(markup.indexOf("표의 열과 항목 이름")).toBeLessThan(markup.indexOf("quote-block"));
-    expect(answered()).not.toContain("표의 열과 항목 이름");
+    expect(markup).toContain("표의 제목과 열, 항목 이름: 나. 요약 별도재무정보 (단위 : 천원), 2023년");
+    expect(markup.indexOf("표의 제목과 열, 항목 이름")).toBeLessThan(markup.indexOf("quote-block"));
+    expect(answered()).not.toContain("표의 제목과 열, 항목 이름");
   });
 
   it("기준일보다 뒤의 날짜가 적힌 원문에는 예정이라는 설명을 붙인다", () => {

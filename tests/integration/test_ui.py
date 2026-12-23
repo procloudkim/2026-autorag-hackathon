@@ -83,7 +83,8 @@ def test_retrieved_card_shows_text_path_and_safe_original_link(monkeypatch):
     ui.button[0].click().run()
     assert not ui.exception
     assert any("검증 대상 → 계약 조건 → 잠재적 의무" in t.value for t in ui.text)
-    assert any(t.value == "경로에 없는 근거에서 고른 문장입니다." for t in ui.text)  # in no card, so it is shown on its own
+    chosen = "경로에 없는 근거에서 고른 문장입니다."  # in no card, so it is shown on its own, without a click
+    assert any(t.value == chosen for t in ui.text) and not any(t.value == chosen for box in ui.expander for t in box.text)
     assert any(m.label == "Qwen 생성" and "미호출" in m.value for m in ui.metric)
     assert any("snapshot-123" in item.value for item in ui.caption)
     assert any("b" * 64 in item.value for item in ui.caption)

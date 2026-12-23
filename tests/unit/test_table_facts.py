@@ -5,6 +5,7 @@ from riskgraph.domain.table_facts import (
     correction_notes,
     correction_text_matches,
     days_after,
+    names_elsewhere,
     read_table,
     sum_failures,
     typed,
@@ -54,6 +55,13 @@ def test_a_header_row_names_the_columns_of_the_value_rows_below_it():
     assert (after.number, after.unit) == (Decimal("6242"), "원")
     assert facts[("1. 조정에 관한 사항",), "2", "상장여부"].text == "비상장"
     assert facts[("3. 조정사유",), None, None].text == "시가하락에 따른 전환가액의 조정"
+
+
+def test_a_row_that_says_the_same_in_every_column_is_not_the_header_of_the_rows_below_it():
+    income = [[("투자주식의 평가방법", 1, 1), ("원가법", 1, 1), ("원가법", 1, 1)],
+              [("기 간", 1, 1), ("2023.01.01 ~ 2023.03.31", 1, 1), ("2022.01.01 ~ 2022.12.31", 1, 1)],
+              [("기본주당순이익", 1, 1), ("779", 1, 1), ("2,025", 1, 1)]]
+    assert names_elsewhere(income) == {2: ("2023.01.01 ~ 2023.03.31", "2022.01.01 ~ 2022.12.31")}
 
 
 def test_a_total_row_is_read_as_labelled_values_and_checked_against_its_column():

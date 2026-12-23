@@ -20,6 +20,7 @@ class TableRow(NamedTuple):
     may_quote: bool  # whether a model may see it
     names: tuple[str, ...] = ()  # what its values are called where another row says it
     table: int = 0  # which table of the page
+    title: str = ""  # the heading above its table, with the unit
 
 
 @dataclass(frozen=True)
@@ -57,9 +58,9 @@ class Evidence:
         return source
 
     def names_above(self) -> list[str]:
-        """What the values of the quoted rows are called, unless the quote has the header row that says it."""
+        """The title of the quoted rows' table and what their values are called, each unless the quote says it."""
         start, quote = self.original_start or 0, "".join(self.quote.split())
-        quoted = dict.fromkeys(row.names for row in self.rows if start <= row.start and row.end <= start + len(self.quote))
+        quoted = dict.fromkeys(names for row in self.rows if start <= row.start and row.end <= start + len(self.quote) for names in ((row.title,), row.names))
         return list(dict.fromkeys(chain.from_iterable(names for names in quoted if any("".join(name.split()) not in quote for name in names))))
 
     def citation(self) -> dict:
@@ -277,12 +278,12 @@ class Analysis:
             location["segment_id"] = item.segment_id
             selection_coverage["verified_evidence"].append(location)
         coverage["graph"]["verified_claims"] = [
-            {**edge, "path_kind": path["path_kind"], "verified_quote": selections[edge["evidence_id"]].quote}
+            {**edge, **selections[edge["evidence_id"]].source(), "path_kind": path["path_kind"], "verified_quote": selections[edge["evidence_id"]].quote}
             for path in paths for edge in path.get("lineage", []) if edge["evidence_id"] in selections
         ]
         if not selections:
             coverage["qwen"]["status"] = "not_run_no_verified_selection"
-            warnings.append("OpenAI가 고른 근거를 확인하지 못해 Qwen에 묻지 않았습니다. 질문과 가까운 원문과 관계만 표시합니다.")
+            warnings.append("OpenAI의 선택을 받지 못했거나 확인하지 못해 Qwen에 묻지 않았습니다. 질문과 가까운 원문과 관계만 표시합니다.")
             return result
 
         qwen_status, answer, qwen_call = self.ports.generate(company, cutoff, question, list(selections.values()))
@@ -306,9 +307,10 @@ class Analysis:
         if qwen_status == "unverified_missing_key":
             warnings.append("Qwen 키가 없어 모델에 묻지 않았습니다. 질문과 가까운 원문과 관계만 표시합니다.")
         elif qwen_status == "abstained":
-            warnings.append("Qwen은 찾은 원문에 이 질문의 답이 없다고 판단했습니다. 아래에는 질문과 가까운 원문과 관계만 표시합니다.")
+            warnings.append("Qwen은 전달받은 원문에 이 질문의 답이 없다고 판단했습니다. 아래에는 질문과 가까운 원문과 관계만 표시합니다. "
+                            "그중에는 Qwen이 받지 않은 원문도 있을 수 있습니다.")
         elif qwen_status != "verified":
-            warnings.append("Qwen이 고른 근거를 확인하지 못했습니다. 질문과 가까운 원문과 관계만 표시합니다.")
+            warnings.append("Qwen의 답을 받지 못했거나 확인하지 못했습니다. 질문과 가까운 원문과 관계만 표시합니다.")
         return result
 
 
@@ -389,7 +391,7 @@ def passages(item: Evidence, taken: set[tuple[int, int]], stored: Mapping[str, E
             units.append((first, last, None))
 
     position = 0
-    for start, stop, may_quote, _, table in item.rows:
+    for start, stop, may_quote, _, table, _ in item.rows:
         begin, end = max(start - base, position), min(stop - base, size)
         if begin >= end:
             continue

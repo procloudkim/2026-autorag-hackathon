@@ -1,4 +1,8 @@
-"""The tables of a filing page: where each row stands in the page text, and its cells."""
+"""The tables of a filing page: where each row stands in the page text, its cells, and the title above."""
+
+import re
+
+HEADING = re.compile(r"\s(?=(?:\d{1,2}|[가-하])[.)]\s|\(\d{1,2}\)\s|[<\[【※])")
 
 
 def table_rows(soup) -> list[tuple[int, int, object]]:
@@ -16,6 +20,12 @@ def table_rows(soup) -> list[tuple[int, int, object]]:
             rows[id(row)] = start, position + len(words), row
         position += len(words) + 1
     return list(rows.values())
+
+
+def title_above(text: str) -> str:
+    """The heading that a table stands under: the last numbered or bracketed one in the text before it, unless a paragraph follows it."""
+    parts = HEADING.split(f" {text.strip()}")
+    return parts[-1] if len(parts) > 1 and len(parts[-1]) <= 80 else ""
 
 
 def table_cells(table) -> list[tuple[object, list[tuple[str, int, int]]]]:

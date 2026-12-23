@@ -398,6 +398,13 @@ def test_a_sentence_cut_between_two_stored_slices_is_offered_whole():
     assert [span.quote for span in offered_segments([first], "만기보장수익률은?", set(), stored).values()] == ["평가 결과가 부정적일 경우에는 만기보장수익률을 연복리 6.0%로 올린다."]
 
 
+def test_nothing_that_stands_only_in_the_neighbouring_slice_is_offered():
+    stored, _ = two_slices("농협은행 2023.06.20부터 2023.09.20까지 5,000,000,000원 이자율 6.50", "회사는 이 계약을 공시로 알린다.")
+    first, second = stored.values()
+    assert "공시로" in second.quote and "공시로" not in first.quote
+    assert not any("공시로" in span.quote for span in offered_segments([first], "공시로 알린 계약은?", set(), stored).values())
+
+
 def laid_out(*parts, start=0, may_quote=True):
     """Page text and its table rows as the adapter reads them: a plain string is running text, a list is one row.
     The second item of a list holds the column names that stand above the row, the third the number of its table."""
@@ -517,6 +524,14 @@ def test_search_results_outside_the_graph_paths_reach_the_models():
     assert {source["evidence_id"] for card in result["cards"] for source in card["citations"]} == {"e1"}
 
 
+def test_a_row_too_long_for_one_passage_is_offered_sentence_by_sentence():
+    terms = "전환가액은 매 3개월마다 조정한다.", f"조정한 가액은 {'최초 ' * 150}가액의 70%를 하회할 수 없다.", "회사는 조정 내용을 공시한다."
+    row = " ".join(terms)
+    assert len(row) > 500 > len(terms[1])
+    assert "".join(span.quote for span in offered_segments([laid_out([row])], "가액 조정은?", set()).values()).count("70%") == 1
+    assert not offered_segments([laid_out([row], may_quote=False)], "가액 조정은?", set())
+
+
 def test_overlapping_spans_do_not_send_the_same_row_twice():
     borrower, amount, purpose = ["1. 대여 상대 (주)가나금속"], ["2. 대여금액(원) 9,000,000,000"], ["3. 대여 목적 운영자금"]
     whole = replace(laid_out(borrower, amount, purpose), evidence_id="section")
@@ -542,6 +557,19 @@ def test_the_page_reader_marks_where_each_table_row_is(tmp_path):
         ("성명 홍길동 생년월일 800101", False), ("변동 1,000주", False)]
 
 
+@pytest.mark.parametrize("born", ["800101", "19800101", "80.01.01", "2001-01-01"])
+def test_a_row_without_a_company_number_under_the_mixed_column_is_about_a_person(tmp_path, born):
+    from hashlib import sha256
+
+    from riskgraph.adapters.analysis_runtime import original_page
+
+    path = tmp_path / "page.html"
+    path.write_text("<table><tr><th>성명</th><th>생년월일 또는<br>사업자등록번호</th><th>주식 수</th></tr>"
+                    f"<tr><td>(주)가나</td><td>134-81-32459</td><td>1,000</td></tr><tr><td>홍길동</td><td>{born}</td><td>50</td></tr></table>")
+    text, rows = original_page(path, 0, sha256(path.read_bytes()).hexdigest())
+    assert [(text[row.start:row.end], row.may_quote) for row in rows][1:] == [("(주)가나 134-81-32459 1,000", True), (f"홍길동 {born} 50", False)]
+
+
 def test_the_page_reader_names_the_columns_and_the_group_of_a_row(tmp_path):
     from hashlib import sha256
 
@@ -555,6 +583,28 @@ def test_the_page_reader_names_the_columns_and_the_group_of_a_row(tmp_path):
     assert [(text[row.start:row.end], row.names) for row in rows] == [
         ("전환에 관한 사항 전환비율 (%) 100", ()), ("전환가액 (원) 70,111", ("전환에 관한 사항",)),
         ("연번 계약 상대방 대출금액", ()), ("1 농협은행 5,000", ("계약 상대방", "대출금액")), ("2 대구은행 7,000", ("계약 상대방", "대출금액"))]
+
+
+def test_a_row_carries_the_title_of_its_table_and_the_unit_line_that_stands_apart(tmp_path):
+    from hashlib import sha256
+
+    from riskgraph.adapters.analysis_runtime import original_page
+
+    unit = "<table><tr><td>(단위 : 천원)</td></tr></table>"
+    statement = "<table><tr><th>구 분</th><th>2023년</th><th>2022년</th></tr><tr><td>주당순이익</td><td>{}</td><td>{}</td></tr>" + f"<tr><td>{'긴 항목 ' * 40}</td><td>20</td><td>22</td></tr></table>"
+    path = tmp_path / "page.html"
+    path.write_text(f"<p>1. 요약재무정보</p><p>가. 요약 연결재무정보</p>{unit}{statement.format('1,076', '1,607')}<p>나. 요약 별도재무정보</p>{unit}{statement.format('779', '2,025')}"
+                    f"<p>3. 담당자 연락처</p>{statement.format('1', '2')}<p>4. {'긴 설명입니다. ' * 12}</p>{statement.format('3', '4')}{statement.format('5', '6')}")
+    text, rows = original_page(path, 0, sha256(path.read_bytes()).hexdigest())
+    title = {text[row.start:row.end]: row.title for row in rows}
+    assert title["주당순이익 1,076 1,607"] == "가. 요약 연결재무정보 (단위 : 천원)" and title["주당순이익 779 2,025"] == "나. 요약 별도재무정보 (단위 : 천원)"
+    assert {title[f"주당순이익 {values}"] for values in ("1 2", "3 4", "5 6")} == {""}  # a contact, a whole paragraph and no text at all are no title
+    page = replace(Ports().evidence()[0], quote=text, original_start=0, original_end=len(text), original_sha256="a" * 64, rows=rows)
+    quotes = [span.quote for span in offered_segments([page], "별도 주당순이익은 얼마인가요?", set()).values()]
+    assert quotes[0].startswith("나. 요약 별도재무정보 (단위 : 천원) 구 분") and not any("별도" in quote and "1,076" in quote for quote in quotes)
+    lower = next(row for row in rows if text[row.start:row.end] == "주당순이익 779 2,025")
+    row = replace(page, quote="주당순이익 779 2,025", original_start=lower.start, original_end=lower.end)
+    assert row.citation()["names_above"] == ["나. 요약 별도재무정보 (단위 : 천원)", "2023년", "2022년"]
 
 
 def test_an_item_number_stays_with_its_heading_and_a_date_stays_whole():
@@ -643,6 +693,24 @@ def test_the_chosen_quotes_lead_the_answer_with_their_source_and_the_days_still_
     assert Analysis(Planned()).analyze("회사", "2023-01-02", "납입일은 언제인가요?")["selected"] == [{**source, "quote": Planned.quote, "later_days": []}]
 
 
+def test_a_verified_relation_gives_the_place_of_the_passage_it_quotes():
+    class Linked(ConditionalPorts):
+        quote = f"회사는 계약을 체결했다. {ConditionalPorts.quote}"
+
+        def evidence(self):
+            return [replace(super().evidence()[0], original_start=100, original_end=100 + len(self.quote))]
+
+        def paths(self, *args):
+            return [{**super().paths(*args)[0], "lineage": [{"from": "회사", "evidence_id": "e1", "source_span": [100, 100 + len(self.quote)]}]}]
+
+        def extract(self, evidence):
+            return "responded", {"span_ids": [item.segment_id for item in evidence if item.quote == ConditionalPorts.quote]}, None
+
+    claim, = Analysis(Linked()).analyze("회사", "2023-01-01", "평가 결과는?")["coverage"]["graph"]["verified_claims"]
+    assert (claim["from"], claim["verified_quote"]) == ("회사", ConditionalPorts.quote)
+    assert claim["source_span"] == [100 + Linked.quote.index(ConditionalPorts.quote), 100 + len(Linked.quote)]
+
+
 def test_a_model_that_finds_no_answer_is_told_apart_from_a_model_that_failed():
     class Abstaining(ConditionalPorts):
         def generate(self, *args):
@@ -654,8 +722,9 @@ def test_a_model_that_finds_no_answer_is_told_apart_from_a_model_that_failed():
 
     abstained, failed = (Analysis(ports).analyze("회사", "2023-01-01", "실제로 인상됐나요?") for ports in (Abstaining(), Failing()))
     assert abstained["coverage"]["qwen"]["status"] == "abstained" and "selected" not in abstained
-    assert abstained["warnings"] == ["Qwen은 찾은 원문에 이 질문의 답이 없다고 판단했습니다. 아래에는 질문과 가까운 원문과 관계만 표시합니다."]
-    assert failed["warnings"] and failed["warnings"] != abstained["warnings"]
+    assert abstained["warnings"] == ["Qwen은 전달받은 원문에 이 질문의 답이 없다고 판단했습니다. 아래에는 질문과 가까운 원문과 관계만 표시합니다. "
+                                     "그중에는 Qwen이 받지 않은 원문도 있을 수 있습니다."]
+    assert failed["warnings"] == ["Qwen의 답을 받지 못했거나 확인하지 못했습니다. 질문과 가까운 원문과 관계만 표시합니다."]
     assert abstained["cards"] and failed["cards"]
 
 

@@ -112,6 +112,9 @@ def assert_grounded(result, originals, etl_sources=None):
     check(qwen.get("status") == "verified", "Qwen verified stage is missing")
     claims = [*result.get("selected", []), *(claim for card in result.get("cards", []) for claim in card.get("generated_claims", []))]
     check(bool(claims), "Qwen returned no visible verified claim")
+    for shown in (*result.get("selected", []), *result.get("closest", [])) if etl_sources is not None else ():
+        check(shown.get("evidence_id") in etl_sources, "a shown quote is missing from the active ETL")
+        assert_etl_span(shown, etl_sources[shown["evidence_id"]], etl_sources.values())
     evidence = qwen.get("verified_excerpt")
     if evidence is not None:
         claims.append(evidence)

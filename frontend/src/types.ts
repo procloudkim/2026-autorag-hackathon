@@ -66,7 +66,7 @@ export interface Evidence {
   quote: string;
   // 인용문에서 표의 행이 시작하는 자리입니다. 표가 없으면 오지 않습니다.
   line_starts?: number[];
-  // 인용한 행의 열 이름과 항목 이름 중 인용문에 들어 있지 않은 것입니다.
+  // 인용한 행이 있는 표의 제목, 열 이름과 항목 이름 중 인용문에 들어 있지 않은 것입니다.
   names_above?: string[];
   page?: number | null;
   source_sha256?: string | null;

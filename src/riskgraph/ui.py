@@ -109,7 +109,8 @@ def main():
             st.subheader("질문과 가까운 원문")
             st.caption("모델이 고른 답이 아닙니다. 서버가 공시에서 질문과 겹치는 글자가 많은 부분을 골랐으며, 질문의 답이 없을 수도 있습니다.")
         for number, source in enumerate(quotes):
-            render_citation(source, f"quote-{number}")
+            st.text(source["quote"])
+            render_citation({**source, "quote": None}, f"quote-{number}")
         for index, card in enumerate(result["cards"], start=1):
             render_card(card, index)
 

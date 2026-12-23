@@ -128,7 +128,7 @@ def _read(table: Sequence[Sequence[RawCell]], number: int):
             yield row, labelled(row, path, own)
         elif header and header[0] == path and len(header[1]) == len(own):
             yield row, [fact(row, path, own[0], column, text) for column, text in zip(header[1][1:], own[1:])]
-        elif not any(_is_value(text) for text in own):
+        elif not any(_is_value(text) for text in own) and len(set(own[1:])) > 1:  # columns that all say the same are no names
             header = (path, own)
             yield row, []
         elif _pairs(own):
@@ -232,6 +232,7 @@ BIRTH_DATE = re.compile(r"(?<![\d,.~-])\d\d(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[0
 PLAINTIFF = re.compile(r"(?<![가-힣])[가-힣]{3} 외 \d")  # a lawsuit table names people as "홍길동 외 3명"
 PLAINTIFF_COLUMN = re.compile(r"(?<![가-힣])원\s?고(?![가-힣])")
 MIXED_COLUMN = "생년월일 또는 사업자등록번호"  # the title of a column that also holds companies; it is no one's birth date
+COMPANY_NUMBER = re.compile(r"(?<!\d)\d{3}-\d{2}-\d{5}(?!\d)")
 
 
 def mentions_person(passage: str) -> bool:
@@ -243,6 +244,11 @@ def mentions_person(passage: str) -> bool:
     joined = re.sub(r"(?<![가-힣])([가-힣]) (?=[가-힣](?![가-힣]))", r"\1", passage)
     return bool(BIRTH_DATE.search(passage) or PLAINTIFF.search(passage)) or any(
         personal(word, passage) or "담당자" in word for word in joined.split())
+
+
+def row_about_person(names: Iterable[str], row: str) -> bool:
+    """Below the mixed column, a row that has no company's number has a birth date there, however it is written."""
+    return MIXED_COLUMN in names and not COMPANY_NUMBER.search(row)
 
 
 def tables_about_people(rows: Iterable[tuple[int, str]]) -> set[int]:

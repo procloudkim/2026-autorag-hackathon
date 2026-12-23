@@ -219,6 +219,26 @@ def test_a_quote_may_run_into_the_next_stored_slice_only_with_the_text_stored_th
             assert_etl_span(selection | mutation, first, stored_text)
 
 
+def test_every_shown_quote_is_checked_against_its_place_in_the_stored_filing(candidate, originals):
+    text = originals[COVER]
+    source = SimpleNamespace(published_at=CUTOFF, original_sha256="a" * 64, source_page=1, original_start=40, original_end=40 + len(text), quote=text)
+
+    def cited(quote):
+        start = 40 + text.index(quote)
+        return {"evidence_id": COVER, "quote": quote, "source_sha256": "a" * 64, "source_span": [start, start + len(quote)]}
+
+    chosen, near = cited(f"{ISSUER} {ROLE}"), cited("보고자 : 주식회사 대양금속")
+    candidate["coverage"]["openai"]["verified_evidence"] = [chosen]
+    shown = candidate | {"selected": [chosen], "closest": [near]}
+    assert_grounded(shown, originals, {COVER: source})
+    for mutation in (
+        {"selected": [chosen | {"source_span": [40, 45]}]}, {"selected": [chosen | {"quote": ROLE}]},
+        {"closest": [near | {"quote": "보고자 : 주식회사 가나금속"}]}, {"closest": [near | {"evidence_id": "unknown"}]},
+    ):
+        with pytest.raises(AssertionError):
+            assert_grounded(shown | mutation, originals, {COVER: source})
+
+
 @pytest.mark.skipif(os.getenv("RISKGRAPH_GROUNDING_LIVE") != "1", reason="opt-in product API call")
 def test_live_analyze_openai_to_qwen():
     originals = source_ranges()
