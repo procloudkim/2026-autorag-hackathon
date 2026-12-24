@@ -1,7 +1,9 @@
 """Read the active ETL snapshot, AutoRAG index and Neo4j graph."""
 
+from collections import defaultdict
 from dataclasses import dataclass, replace
 from datetime import date
+from functools import lru_cache
 from hashlib import sha256
 from io import BytesIO
 import json
@@ -11,10 +13,12 @@ import re
 import subprocess
 from urllib.parse import urlsplit
 
-from riskgraph.adapters import fact_store
-from riskgraph.application.analysis import AnalysisUnavailable, ETLNotReady, Evidence, GraphLineageMismatch
+from riskgraph.adapters import fact_store, item_meaning
+from riskgraph.adapters.filing_tables import table_cells, table_rows, title_above
+from riskgraph.application.analysis import AnalysisUnavailable, ETLNotReady, Evidence, GraphLineageMismatch, TableRow
 from riskgraph.adapters.openai_extraction import extract_in_worker
 from riskgraph.adapters.qwen import generate_in_worker
+from riskgraph.domain.table_facts import item_names, mentions_person, names_elsewhere, row_about_person, tables_about_people
 
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -98,6 +102,12 @@ class LocalAnalysisPorts:
 
     def standing_facts(self, **scope):
         return stored_facts(fact_store.standing_facts, scope)
+
+    def fact_companies(self):
+        return stored_facts(lambda database: fact_store.reader(database, "fact_companies"), {})
+
+    def near(self, question, names):
+        return stored_facts(item_meaning.nearness, {"question": question, "names": names})
 
     def search(self, company, question, allowed):
         scope = self.snapshot.scope
@@ -196,26 +206,53 @@ def linked_edges(path, allowed):
         }
         if graph_sources[index] != expected:
             return None
-        fields = evidence.citation()
-        fields.pop("quote")
-        lineage.append({"from": edge[0], "kind": edge[1], "to": edge[2], **fields})
+        lineage.append({"from": edge[0], "kind": edge[1], "to": edge[2], **evidence.source()})
     return lineage
 
 
 def original_page(path, page, expected_sha):
+    """The page as one line of text and its table rows."""
     with path.open("rb") as handle:
         raw = handle.read(24 * 1024 * 1024 + 1)
     if len(raw) > 24 * 1024 * 1024 or sha256(raw).hexdigest() != expected_sha:
         raise ValueError("raw capture SHA mismatch")
+    return read_page(raw, page)
+
+
+@lru_cache(maxsize=256)  # every question reads all 86 pages of the snapshot again, and parsing them takes seconds
+def read_page(raw, page):
     if page:
         from pypdf import PdfReader
 
-        text = PdfReader(BytesIO(raw)).pages[page - 1].extract_text()
-    else:
-        from bs4 import BeautifulSoup
+        return " ".join(PdfReader(BytesIO(raw)).pages[page - 1].extract_text().split()), ()
+    from bs4 import BeautifulSoup
 
-        text = BeautifulSoup(raw, "html.parser").get_text(" ", strip=True)
-    return " ".join(text.split())
+    soup = BeautifulSoup(raw, "html.parser")
+    text = " ".join(soup.get_text(" ", strip=True).split())
+    rows = table_rows(soup)
+    table_of = {id(row): id(row.find_parent("table")) for _, _, row in rows}
+    about_people = tables_about_people((table_of[id(row)], text[start:end]) for start, end, row in rows)
+    places = defaultdict(list)
+    for start, end, row in rows:
+        places[table_of[id(row)]].append((start, end))
+    names, items, numbers, titles, above = {}, {}, {}, {}, 0
+    for number, table in enumerate(soup.find_all("table")):
+        cells = table_cells(table)
+        texts = [row for _, row in cells]
+        names.update((id(cells[place][0]), found) for place, found in names_elsewhere(texts).items())
+        items.update((id(cells[place][0]), tuple(sorted(found))) for place, found in item_names(texts).items())
+        placed = places[id(table)]
+        numbers[id(table)] = number + (len(placed) < 2)  # DART keeps the line "(단위 : 천원)" in a table of its own: it belongs to the next one
+        if len(placed) > 1:
+            title = title_above(text[above:placed[0][0]])
+            titles[id(table)], above = "" if mentions_person(title) else title, placed[-1][1]
+
+    def described(start, end, row):
+        table, named = table_of[id(row)], names.get(id(row), ())
+        may_quote = table not in about_people and not row_about_person(named, text[start:end])
+        return TableRow(start, end, may_quote, named, numbers[table], titles.get(table, ""), items.get(id(row), ()))
+
+    return text, tuple(described(*row) for row in rows)
 
 
 def warehouse_evidence(snapshot, evidence_rows):
@@ -245,7 +282,7 @@ def warehouse_evidence(snapshot, evidence_rows):
         page_key = (source_id, page, sha)
         if page_key not in pages:
             pages[page_key] = original_page(snapshot.raw_paths[source_id], page, sha)
-        original = pages[page_key]
+        original, rows = pages[page_key]
         if sha256(original.encode()).hexdigest() != normalized_sha or original[start:end] != quote:
             raise ValueError("ETL evidence does not match normalized original")
         indexed = snapshot.corpus / f"{evidence_id}.txt"
@@ -256,6 +293,6 @@ def warehouse_evidence(snapshot, evidence_rows):
                     validated = quote
         entries[evidence_id] = Evidence(
             evidence_id, document_id, title, date.fromisoformat(published).isoformat(),
-            source_url, location, validated, names, stance, sha, start, end, (relation,), page,
+            source_url, location, validated, names, stance, sha, start, end, (relation,), page, rows=rows,
         )
     return list(entries.values())

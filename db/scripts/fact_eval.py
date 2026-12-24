@@ -9,12 +9,15 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 
+from item_vectors import covered  # noqa: E402
 from riskgraph.adapters.fact_store import catalog, reader, standing_facts  # noqa: E402
-from riskgraph.application.fact_lookup import answer, as_of  # noqa: E402
+from riskgraph.adapters.item_meaning import nearness  # noqa: E402
+from riskgraph.application.fact_lookup import SHOWN, answer, as_of  # noqa: E402
 from riskgraph.domain.table_facts import correction_text_matches  # noqa: E402
 
 DATABASE = ROOT / ".scratch/bench/facts.duckdb"
 SET_A = ROOT / "db/seed/bench/set-a-facts.json"
+ITEM_QUESTIONS = ROOT / "db/seed/bench/item-questions.json"
 KEYS = ("base_form", "item_path", "row_key", "column_name")
 
 
@@ -22,7 +25,7 @@ def identity(fact: dict) -> str:
     return "/".join(str(fact[key]) for key in ("document_id", *KEYS, "value_text"))
 
 
-def generated(database: Path, size: int, reworded: dict[str, str] | None = None, choose=None) -> dict:
+def generated(database: Path, size: int, reworded: dict[str, str] | None = None, choose=None, near=None) -> dict:
     """Ask for sampled facts on their own day: by their own labels (a ceiling), or in reworded questions."""
     items, facts = catalog(database), standing_facts(database)
     counts = dict.fromkeys(("questions", "top1", "top3", "value_correct", "single_value", "unanswered"), 0)
@@ -33,7 +36,7 @@ def generated(database: Path, size: int, reworded: dict[str, str] | None = None,
             if identity(fact) not in reworded:
                 continue
             question = reworded[identity(fact)]
-        ranked = answer(items, facts, fact["company"], question, str(fact["published_at"]), choose)
+        ranked = answer(items, facts, fact["company"], question, str(fact["published_at"]), choose, near=near)
         same = [all(entry[key] == fact[key] for key in KEYS) for entry, _ in ranked]
         values = ranked[0][1] if same[:1] == [True] else []
         correct = any(value["document_id"] == fact["document_id"] and value["value_text"] == fact["value_text"] for value in values)
@@ -43,6 +46,17 @@ def generated(database: Path, size: int, reworded: dict[str, str] | None = None,
         counts["value_correct"] += correct
         counts["single_value"] += correct and len(values) == 1
         counts["unanswered"] += not ranked
+    return counts
+
+
+def everyday(database: Path, questions: list[dict], near=None) -> dict:
+    """Is the item that an everyday question means the first one, and is it among those the number screen shows?"""
+    items, counts = catalog(database), {"questions": len(questions), "first": 0, "shown": 0}
+    for asked in questions:
+        ranked = answer(items, lambda **_: [], asked["company"], asked["question"], asked["as_of"], top=SHOWN, near=near)
+        same = [all(entry[key] == asked[key] for key in KEYS) for entry, _ in ranked]
+        counts["first"] += same[:1] == [True]
+        counts["shown"] += any(same)
     return counts
 
 
@@ -159,14 +173,19 @@ def main():
     parser.add_argument("--record", action="store_true", help="keep this run under docs/benchmark/runs/")
     parser.add_argument("--pick", action="store_true", help="also let the model pick among thirty candidates (paid)")
     args = parser.parse_args()
-    report = {"run": "fact-eval", "generated": generated(DATABASE, args.size), "over_time": over_time(DATABASE),
+    near, everyday_questions = nearness(DATABASE), json.loads(ITEM_QUESTIONS.read_text(encoding="utf-8"))
+    report = {"run": "fact-eval",
+              "by_meaning": covered(DATABASE),  # False: some or all questions were compared by letters alone
+              "generated": generated(DATABASE, args.size, near=near),
+              "everyday": {part: everyday(DATABASE, [asked for asked in everyday_questions if asked["part"] == part], near)
+                           for part in ("look", "decide")},
+              "over_time": over_time(DATABASE),
               "links": links(DATABASE),
               "title_agreement": title_agreement(DATABASE),
               "set_a": set_a(DATABASE, json.loads(SET_A.read_text(encoding="utf-8")))}
     if args.reworded:
         questions = reword(DATABASE, args.reworded, ROOT / ".scratch/bench/reworded-questions.json")
-        report["reworded"] = generated(DATABASE, args.reworded, questions)
-        report["reworded_examples"] = list(questions.values())[:5]
+        report["reworded"] = generated(DATABASE, args.reworded, questions, near=near)
         if args.pick:
             report["reworded_picked"] = generated(DATABASE, args.reworded, questions,
                                                   model_chooser(ROOT / ".scratch/bench/picks.json"))

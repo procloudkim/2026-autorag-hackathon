@@ -12,7 +12,7 @@ from urllib.parse import urlsplit
 
 import httpx
 
-from riskgraph.application.analysis import call_timing, utc_now
+from riskgraph.application.analysis import call_timing, call_tokens, utc_now
 
 
 def read_private(path: Path) -> str:
@@ -121,6 +121,7 @@ def _generate(private: Path, context: dict) -> tuple[str, dict | None, dict | No
                         return result("unverified_output")
                     body.extend(chunk)
         payload = json.loads(body)
+        call.update(call_tokens(payload.get("usage"), "prompt_tokens", "completion_tokens"))
         reported_model = payload.get("model")
         if isinstance(reported_model, str) and re.fullmatch(r"qwen[0-9A-Za-z.-]{1,127}", reported_model):
             call["response_model"] = reported_model

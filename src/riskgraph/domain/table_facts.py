@@ -6,14 +6,16 @@ from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal
 from hashlib import sha256
-from typing import Sequence
+from typing import Iterable, Sequence
 
 RawCell = tuple[str, int, int]  # text, rowspan, colspan
 
 # Commas must group by three: a mistyped amount such as 30,1000,000,000 stays text instead of becoming a number.
 NUMBER = re.compile(r"^(\d{1,3}(,\d{3})+|\d+)(\.\d+)?$")
 DAY = re.compile(r"^(\d{4})\s*[-.년]\s*(\d{1,2})\s*[-.월]\s*(\d{1,2})\s*[.일]?$")
+WRITTEN_DAY = re.compile(r"(?<!\d)((?:19|20)\d\d)\s*[-.년]\s*(\d{1,2})\s*[-.월]\s*(\d{1,2})(?!\d)")
 UNIT = re.compile(r"\((원|주|%|명|백만원|천원|억원|건|개|배|회)\)")
+NUMBERING = re.compile(r"^\s*(?:\d{1,2}(?:-\d{1,2})?|[가-하])\s*[.)]\s*|^[-\s※*]+")
 TOTAL = re.compile(r"^(?:합계|총계)\((.+)\)$")
 SUBTOTAL = re.compile(r"합계|총계|소계")
 EMPTY = {"", "-"}
@@ -56,6 +58,17 @@ def typed(text: str, label: str) -> tuple[Decimal | None, str | None, str | None
         return None, None, unit
     number = Decimal(digits.replace(",", ""))
     return -number if negative else number, None, unit
+
+
+def days_after(text: str, cutoff: str) -> list[str]:
+    """Days written in a quote that had not come yet on the cutoff day, so what it says of them is a plan."""
+    days = set()
+    for year, month, day in WRITTEN_DAY.findall(text):
+        try:
+            days.add(date(int(year), int(month), int(day)).isoformat())
+        except ValueError:
+            continue
+    return sorted(day for day in days if day > cutoff)
 
 
 def _rows(table: Sequence[Sequence[RawCell]]):
@@ -116,7 +129,7 @@ def _read(table: Sequence[Sequence[RawCell]], number: int):
             yield row, labelled(row, path, own)
         elif header and header[0] == path and len(header[1]) == len(own):
             yield row, [fact(row, path, own[0], column, text) for column, text in zip(header[1][1:], own[1:])]
-        elif not any(_is_value(text) for text in own):
+        elif not any(_is_value(text) for text in own) and len(set(own[1:])) > 1:  # columns that all say the same are no names
             header = (path, own)
             yield row, []
         elif _pairs(own):
@@ -127,6 +140,30 @@ def _read(table: Sequence[Sequence[RawCell]], number: int):
 
 def read_table(table: Sequence[Sequence[RawCell]], number: int = 0) -> list[Fact]:
     return [fact for _, facts in _read(table, number) for fact in facts or []]
+
+
+def names_elsewhere(table: Sequence[Sequence[RawCell]]) -> dict[int, tuple[str, ...]]:
+    """Per row, what its values are called where another row says it: the column header and a group cell further up."""
+    names: dict[int, dict[str, None]] = {}
+    for fact in read_table(table):
+        written = "".join("".join(text for text, _, _ in table[fact.row]).split())
+        names.setdefault(fact.row, {}).update((label, None) for label in (*fact.path, fact.column or "") if "".join(label.split()) not in written)
+    return {row: tuple(found) for row, found in names.items() if found}
+
+
+def plain_name(name: str) -> str:
+    """An item as a question would say it: without its number, what stands in brackets, and spaces."""
+    return "".join(re.sub(r"\([^)]*\)", "", NUMBERING.sub("", name)).split()).strip("[]【】<>-ㆍ·※*")
+
+
+def item_names(table: Sequence[Sequence[RawCell]]) -> dict[int, set[str]]:
+    """Per row, the items whose values it states."""
+    names: dict[int, set[str]] = {}
+    for fact in read_table(table):
+        name = plain_name(fact.key or "".join(fact.path[-1:]))
+        if len(re.findall("[가-힣A-Za-z]", name)) > 1:
+            names.setdefault(fact.row, set()).add(name)
+    return names
 
 
 def unread_rows(table: Sequence[Sequence[RawCell]]) -> list[int]:
@@ -209,6 +246,9 @@ def personal(label: str, value: str = "") -> bool:
 BIRTH_DATE = re.compile(r"(?<![\d,.~-])\d\d(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])(?![\d,.~-])"
                         r"|(?<!\d)19[2-9]\d\s?[-./년]\s?(?:0?[1-9]|1[0-2])(?!\d)")
 PLAINTIFF = re.compile(r"(?<![가-힣])[가-힣]{3} 외 \d")  # a lawsuit table names people as "홍길동 외 3명"
+PLAINTIFF_COLUMN = re.compile(r"(?<![가-힣])원\s?고(?![가-힣])")
+MIXED_COLUMN = "생년월일 또는 사업자등록번호"  # the title of a column that also holds companies; it is no one's birth date
+COMPANY_NUMBER = re.compile(r"(?<!\d)\d{3}-\d{2}-\d{5}(?!\d)")
 
 
 def mentions_person(passage: str) -> bool:
@@ -216,8 +256,35 @@ def mentions_person(passage: str) -> bool:
 
     Labels are compared word by word: '주주 소유' without its space would read as '주소'. A label spaced out
     letter by letter ('주 소') is joined first."""
+    passage = passage.replace(MIXED_COLUMN, "")
     joined = re.sub(r"(?<![가-힣])([가-힣]) (?=[가-힣](?![가-힣]))", r"\1", passage)
-    return bool(BIRTH_DATE.search(passage) or PLAINTIFF.search(passage)) or any(personal(word, passage) for word in joined.split())
+    return bool(BIRTH_DATE.search(passage) or PLAINTIFF.search(passage)) or any(
+        personal(word, passage) or "담당자" in word for word in joined.split())
+
+
+def masked(quote: str) -> str:
+    """The quote as a screen shows it: birth dates, resident and phone numbers as asterisks, so that its length stays."""
+    for pattern in (BIRTH_DATE, PERSONAL_VALUE):
+        quote = pattern.sub(lambda found: re.sub(r"\d", "*", found.group()), quote)
+    return quote
+
+
+def row_about_person(names: Iterable[str], row: str) -> bool:
+    """Below the mixed column, a row that has no company's number has a birth date there, however it is written."""
+    return any(MIXED_COLUMN in name for name in names) and not COMPANY_NUMBER.search(row)
+
+
+def tables_about_people(rows: Iterable[tuple[int, str]]) -> set[int]:
+    """Tables no row of which may be sent to a model, from (table, row text) pairs in reading order.
+
+    A table that opens with a person's details is about that person to its last row, and a lawsuit table
+    lists its plaintiffs by name alone."""
+    about, seen = set(), set()
+    for table, text in rows:
+        if PLAINTIFF_COLUMN.search(text) or table not in seen and mentions_person(text):
+            about.add(table)
+        seen.add(table)
+    return about
 
 
 def correction_notes(text: str) -> dict[str, dict]:

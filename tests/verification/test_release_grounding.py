@@ -51,6 +51,15 @@ def test_exact_source_and_selected_subspan_pass(candidate, originals):
     assert_grounded(candidate, originals)
 
 
+def test_a_claim_shown_only_among_the_selected_quotes_is_checked_too(candidate, originals):
+    claim = candidate["cards"][0].pop("generated_claims")[0]
+    candidate["selected"] = [claim]  # its evidence came from the search and is on no graph path
+    assert_grounded(candidate, originals)
+    candidate["selected"] = [{**claim, "quote": "발행회사와의 관계 특별관계자"}]
+    with pytest.raises(AssertionError):
+        assert_grounded(candidate, originals)
+
+
 @pytest.mark.parametrize("mismatch", [
     "stitched_openai", "wrong_openai_id", "wrong_qwen_id", "unselected_exact_source",
     "unverified_qwen_field", "temporal_mismatch", "no_visible_claim",
@@ -189,6 +198,45 @@ def test_etl_span_requires_exact_offsets_and_cutoff():
     source.published_at = "2023-08-19"
     with pytest.raises(AssertionError):
         assert_etl_span(selection, source)
+
+
+def test_a_quote_may_run_into_the_next_stored_slice_only_with_the_text_stored_there():
+    def stored(start, quote, sha="a" * 64):
+        return SimpleNamespace(published_at=CUTOFF, original_sha256=sha, source_page=0, original_start=start, original_end=start + len(quote), quote=quote)
+
+    first, second = stored(0, "계약 상대방은 농협은행이고 이자율은"), stored(20, "연 6.50%입니다. 끝")
+    whole = "농협은행이고 이자율은 연 6.50%입니다."
+    start = first.quote.index("농협")
+    selection = {"source_sha256": "a" * 64, "source_span": [start, start + len(whole)], "quote": whole}
+    assert first.original_end + 1 == second.original_start  # the space at the cut is not stored
+    assert_etl_span(selection, first, [first, second])
+    for stored_text, mutation in (
+        ([first], {}), ([first, stored(20, "연 9.50%입니다. 끝")], {}), ([first, stored(20, second.quote, "b" * 64)], {}),
+        ([first, stored(30, second.quote)], {}),  # text is missing between the two
+        ([first, second], {"quote": whole.replace("6.50", "9.50")}), ([first, second], {"source_span": [20, 30], "quote": second.quote[:10]}),
+    ):
+        with pytest.raises(AssertionError):
+            assert_etl_span(selection | mutation, first, stored_text)
+
+
+def test_every_shown_quote_is_checked_against_its_place_in_the_stored_filing(candidate, originals):
+    text = originals[COVER]
+    source = SimpleNamespace(published_at=CUTOFF, original_sha256="a" * 64, source_page=1, original_start=40, original_end=40 + len(text), quote=text)
+
+    def cited(quote):
+        start = 40 + text.index(quote)
+        return {"evidence_id": COVER, "quote": quote, "source_sha256": "a" * 64, "source_span": [start, start + len(quote)]}
+
+    chosen, near = cited(f"{ISSUER} {ROLE}"), cited("보고자 : 주식회사 대양금속")
+    candidate["coverage"]["openai"]["verified_evidence"] = [chosen]
+    shown = candidate | {"selected": [chosen], "closest": [near]}
+    assert_grounded(shown, originals, {COVER: source})
+    for mutation in (
+        {"selected": [chosen | {"source_span": [40, 45]}]}, {"selected": [chosen | {"quote": ROLE}]},
+        {"closest": [near | {"quote": "보고자 : 주식회사 가나금속"}]}, {"closest": [near | {"evidence_id": "unknown"}]},
+    ):
+        with pytest.raises(AssertionError):
+            assert_grounded(shown | mutation, originals, {COVER: source})
 
 
 @pytest.mark.skipif(os.getenv("RISKGRAPH_GROUNDING_LIVE") != "1", reason="opt-in product API call")

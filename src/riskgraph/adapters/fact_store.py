@@ -44,8 +44,12 @@ def catalog(database: Path):
     keys = ("base_form", "item_path", "row_key", "column_name")
 
     def items(**parameters):
-        entries = {tuple(row[key] for key in keys) for row in latest_reports(read(**parameters))}
-        return [dict(zip(keys, entry)) for entry in sorted(entries, key=lambda e: [(v is None, v) for v in e])]
+        found = {}
+        for row in latest_reports(read(**parameters)):
+            kinds = found.setdefault(tuple(row[key] for key in keys), {"has_number": False, "has_day": False})
+            for kind in kinds:  # one filing may leave empty what another one states
+                kinds[kind] |= row[kind]
+        return [dict(zip(keys, place), **found[place]) for place in sorted(found, key=lambda p: [(v is None, v) for v in p])]
 
     return items
 

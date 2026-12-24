@@ -1,6 +1,9 @@
+from dataclasses import replace
+
+import pytest
 from fastapi.testclient import TestClient
 
-from riskgraph.application.analysis import ETLNotReady, Evidence
+from riskgraph.application.analysis import AnalysisUnavailable, ETLNotReady, Evidence
 from riskgraph.application.workspace import Workspace
 from riskgraph.workspace_api import UNAVAILABLE, create_workspace_app
 
@@ -137,7 +140,14 @@ def test_ask_returns_traceable_cards_with_summary_and_receipt():
                                  "openai_status": "verified", "qwen_status": "verified"}
     assert answer["receipt"]["execution"]["id"] == "exec-1" and answer["warnings"] == ["알림"]
     assert (answer["company"], answer["as_of"], answer["question"]) == ("가나", "2023-01-10", "계약의 조건은?")
-    assert set(answer) == {"company", "as_of", "question", "display", "withheld_reason", "pledged_total", "cards", "warnings", "summary", "receipt"}
+    assert set(answer) == {"company", "as_of", "question", "display", "withheld_reason", "pledged_total", "filing_words", "selected", "closest", "cards", "warnings",
+                           "summary", "receipt"}
+
+
+def test_the_names_added_to_the_search_are_passed_on_to_the_screen_and_not_to_the_receipt():
+    answer = ask(analysis_result() | {"filing_words": ["채무보증금액"]})
+    assert answer["filing_words"] == ["채무보증금액"] and "채무보증금액" not in str(answer["receipt"])
+    assert ask(analysis_result())["filing_words"] == []
 
 
 def test_a_stored_total_is_passed_on_unless_the_answer_is_withheld():
@@ -146,6 +156,15 @@ def test_a_stored_total_is_passed_on_unless_the_answer_is_withheld():
     assert ask(analysis_result())["pledged_total"] is None
     for result in (analysis_result(run_id="another-run"), analysis_result(etl_status="not_ready")):
         assert ask(result | {"pledged_total": total})["pledged_total"] is None
+
+
+@pytest.mark.parametrize("field", ["selected", "closest"])
+def test_quotes_are_passed_on_unless_the_answer_is_withheld(field):
+    quotes = [SOURCE | {"later_days": []}]
+    assert ask(analysis_result() | {field: quotes})[field] == quotes
+    assert ask(analysis_result())[field] == []
+    for result in (analysis_result(run_id="another-run"), analysis_result(etl_status="not_ready")):
+        assert ask(result | {field: quotes})[field] == []
 
 
 def test_ask_withholds_every_card_when_one_is_not_traceable():
@@ -259,3 +278,90 @@ def test_boundaries_route_answers_the_generic_503_when_a_port_raises():
 
 def test_boundaries_route_only_answers_get():
     assert client().post("/api/v1/boundaries").status_code == 405
+
+
+class StoredFacts:
+    """Two filings of one company as the fact store returns them."""
+
+    def fact_companies(self):
+        return [{"company": "가나", "names": ["가나", "옛이름"], "documents": 2, "first_day": "2023-08-10", "last_day": "2023-08-20"}]
+
+    def catalog(self, company, day):
+        return [{"base_form": "금전대여결정", "item_path": "이율(%)", "row_key": None, "column_name": None, "has_number": True, "has_day": False}]
+
+    def standing_facts(self, day, item, **_):
+        return [{"document_id": name, "company": "옛이름", "table_no": 0, "row_no": 1, "item_path": item, "row_key": None, "column_name": None, "value_text": text,
+                 "base_form": "금전대여결정", "form": "금전대여결정", "reporter": None, "published_at": on, "current_cells": [],
+                 "source_url": f"https://example.org/{name}"}
+                for name, on, text in (("B", "2023-08-20", "5.5"), ("A", "2023-08-10", "4.6")) if on <= day]
+
+    def near(self, question, names):
+        return [1.0] * len(names)
+
+
+def test_a_number_is_looked_up_in_the_stored_facts_as_of_the_day():
+    api = client(facts=StoredFacts)
+    assert api.get("/api/v1/facts/companies").json() == {
+        "status": "ready", "companies": [
+            {"name": "가나", "names": ["가나", "옛이름"], "documents": 2, "first_day": "2023-08-10", "last_day": "2023-08-20"}]}
+    asked = {"company": "가나", "as_of": "2023-08-19", "question": "이율은 몇 %인가요?"}
+    found = api.post("/api/v1/facts", json=asked).json()
+    assert {key: found[key] for key in asked} == asked and found["status"] == "ready" and found["pledged_total"] is None
+    assert found["by_meaning"]
+    assert [(item["item"], [value["value"] for value in item["values"]]) for item in found["items"]] == [("이율(%)", ["4.6"])]
+    assert api.post("/api/v1/facts", json=asked | {"as_of": "2023-02-30"}).status_code == 422
+
+
+def test_opening_the_number_screen_reads_the_model_before_the_first_question():
+    asked = []
+
+    class Warm(StoredFacts):
+        def near(self, question, names):
+            asked.append((question, names))
+            return []
+
+    class NotConnected(Warm):
+        def fact_companies(self):
+            raise AnalysisUnavailable
+
+    assert client(facts=Warm).get("/api/v1/facts/companies").json()["status"] == "ready"
+    assert client(facts=NotConnected).get("/api/v1/facts/companies").json()["status"] == "not_connected"
+    assert asked == [("", [])]
+
+
+def test_the_number_screen_learns_from_the_filings_who_the_largest_shareholder_is(monkeypatch):
+    passed = []
+
+    def lookup(*_, largest_holder):
+        passed.append(largest_holder)
+        return {"pledged_total": None, "items": [], "by_meaning": False}
+
+    class Told(StoredFacts):
+        def evidence(self):
+            return [replace(Ports().evidence()[0], published_at=day, relations=(
+                ("가나", "HAS_MAJOR_SHAREHOLDER", holder), ("다라", "HAS_MAJOR_SHAREHOLDER", "마법인")))
+                for day, holder in (("2023-08-19", "나법인"), ("2023-08-20", "바법인"))]
+
+    class NoSnapshot(StoredFacts):
+        def evidence(self):
+            raise ETLNotReady
+
+    monkeypatch.setattr("riskgraph.application.fact_lookup.lookup", lookup)
+    asked = {"company": "가나", "as_of": "2023-08-19", "question": "최대주주가 담보로 맡긴 주식은 모두 몇 주인가요?"}
+    for facts, question in ((Told, asked["question"]), (NoSnapshot, asked["question"]), (StoredFacts, "이율은 몇 %인가요?")):
+        assert client(facts=facts).post("/api/v1/facts", json=asked | {"question": question}).json()["status"] == "ready"
+    assert passed == ["나법인", None, None]  # without the word the filings are not even read
+
+
+def test_a_missing_fact_store_is_told_apart_from_an_empty_answer():
+    class NotConnected(StoredFacts):
+        def fact_companies(self):
+            raise AnalysisUnavailable
+
+        def catalog(self, **_):
+            raise AnalysisUnavailable
+
+    api = client(facts=NotConnected)
+    assert api.get("/api/v1/facts/companies").json() == {"status": "not_connected", "companies": []}
+    found = api.post("/api/v1/facts", json={"company": "가나", "as_of": "2023-08-19", "question": "이율은?"}).json()
+    assert found["status"] == "not_connected" and found["items"] == [] and not found["by_meaning"]

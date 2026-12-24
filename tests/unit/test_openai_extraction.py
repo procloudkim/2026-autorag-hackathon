@@ -20,7 +20,7 @@ def test_extraction_posts_only_public_excerpts_and_returns_public_metadata(tmp_p
         assert payload["store"] is False
         assert payload["text"]["format"]["schema"]["properties"]["span_ids"]["items"]["enum"] == [evidence[0]["span_id"]]
         return httpx.Response(200, json={
-            "id": uuid4().hex, "model": "gpt-6-luna", "status": "completed",
+            "id": uuid4().hex, "model": "gpt-6-luna", "status": "completed", "usage": {"input_tokens": 812, "output_tokens": 43},
             "output": [{"type": "message", "role": "assistant", "content": [
                 {"type": "output_text", "text": json.dumps({"span_ids": [evidence[0]["span_id"]]})}
             ]}],
@@ -34,4 +34,5 @@ def test_extraction_posts_only_public_excerpts_and_returns_public_metadata(tmp_p
     assert status == "responded" and selection == {"span_ids": [evidence[0]["span_id"]]}
     assert call["response_model"] == "gpt-6-luna"
     assert call["http_status"] == 200 and call["elapsed_ms"] >= 0
+    assert (call["input_tokens"], call["output_tokens"]) == (812, 43)
     assert key.read_text() not in json.dumps(call)

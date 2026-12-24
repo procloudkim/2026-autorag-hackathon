@@ -10,7 +10,7 @@ RiskGraph는 사용자가 고른 기업과 기준일에 공개돼 있던 공시�
 | 문서 해석 | HTML 표와 본문, PDF 페이지를 정규화합니다. 지원 서식은 발행 주체, 금액, 날짜, 조건과 상대방을 파싱해요. 일반 공시는 본문 구간과 발행 출처를 보존합니다. | [서식별 파서](db/scripts/dev03_etl.py), [일반 공시 적재](db/scripts/filing_catalog.py) |
 | 영속 저장 | DuckDB의 트랜잭션에 원천, 문서, 인용, 개체, 사건, 관계를 저장합니다. 같은 실행의 행을 읽어 Neo4j에 개체와 방향성 관계를 투영해요. | [DuckDB 스키마](db/duckdb/migrations/dev03_etl_001_staging.sql), [Neo4j 투영](db/neo4j/queries/dev03_etl_edges.cypher) |
 | 검색 준비 | 스냅숏별 읽기 전용 DuckDB와 발췌 파일을 만들고, AutoRAG Lite의 MinSync 새로고침 성공을 확인한 뒤 활성 포인터를 교체합니다. | [재구축 코드](db/scripts/dev03_etl.py) |
-| 요청 시 검색 | Streamlit 폼이 FastAPI의 `POST /analyze`를 호출해요. 기업과 공개일로 후보를 정한 뒤 활성 스냅숏에서 `minsync-bm25` 결과를 걸러냅니다. Neo4j의 두 간선이 모두 허용된 시점과 원문에 속하는 경로를 찾습니다. | [API](src/riskgraph/api.py), [조회 어댑터](src/riskgraph/adapters/analysis_runtime.py), [경로 조건](db/neo4j/queries/dev03_etl_paths.cypher) |
+| 요청 시 검색 | Streamlit 폼이 FastAPI의 `POST /analyze`를 호출해요. 기업과 공개일로 후보를 정한 뒤 활성 스냅숏에서 `minsync-bm25` 결과를 걸러냅니다. Neo4j의 두 간선이 모두 허용된 시점과 원문에 속하는 경로를 찾습니다. 경로의 근거와 검색 결과 상위 30개를 표의 행에 맞춰 나누고, 질문과 가까운 구간을 2,400자까지 골라 모델에 보냅니다. | [API](src/riskgraph/api.py), [조회 어댑터](src/riskgraph/adapters/analysis_runtime.py), [경로 조건](db/neo4j/queries/dev03_etl_paths.cypher) |
 | 인용 및 화면 | 카드의 두 간선을 창고와 맞추고, 각 근거를 원본 해시와 정규화 텍스트 구간으로 검증합니다. OpenAI가 선택한 연속 인용이 확인되면 Qwen에 근거를 전달해요. 화면은 원문, 관계 경로, 완화 근거와 공급자 실행 상태를 보여줍니다. | [응답 조립](src/riskgraph/application/analysis.py), [화면](src/riskgraph/ui.py) |
 
 ## 실패와 재시도

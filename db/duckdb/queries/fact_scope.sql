@@ -1,6 +1,11 @@
 -- Shared by the catalog and the item lookup. Related parties are not the reporter.
-WITH filings AS (
-    SELECT * FROM rg_fact.standing_documents($day) WHERE company = $company
+WITH names AS (  -- a company keeps its code when its name changes; a filing stored without the code goes by its name
+    SELECT DISTINCT other.company
+    FROM rg_fact.document one
+    JOIN rg_fact.document other USING (corp_code)
+    WHERE one.company = $company
+), filings AS (
+    SELECT * FROM rg_fact.standing_documents($day) WHERE company = $company OR company IN (SELECT company FROM names)
 ), reporters AS (
     SELECT n.document_id, CASE WHEN count(DISTINCT trim(n.value_text)) = 1 THEN min(trim(n.value_text)) END AS reporter
     FROM filings d

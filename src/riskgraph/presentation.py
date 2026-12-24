@@ -30,7 +30,8 @@ def public_receipt(result: dict) -> dict:
             if url:
                 entry["source_url"] = url
             selections.append(entry)
-    model_call_fields = (*timing, "purpose", "requested_model", "response_model", "http_status")
+    model_call_fields = (*timing, "purpose", "requested_model", "response_model", "http_status",
+                         "input_tokens", "output_tokens")
     excerpt = qwen.get("verified_excerpt")
     return {
         "company": result["company"], "cutoff": result["cutoff"],
@@ -192,6 +193,8 @@ def render_citation(source: dict, key: str) -> None:
     ref = source["evidence_id"]
     st.text(source.get("title") or ref)
     st.caption("  /  ".join(filter(None, (source.get("published_at"), source.get("location"), ref))))
+    if source.get("names_above"):
+        st.caption(f"표의 제목과 열, 항목 이름: {', '.join(source['names_above'])}")
     if source.get("source_span"):
         start, end = source["source_span"]
         st.caption(f"정규화한 원문의 문자 구간 [{start}, {end})")
@@ -268,8 +271,3 @@ def render_card(card: dict, index: int) -> None:
         if card.get("uncertainty"):
             st.markdown("**판단 유보**")
             st.text(card["uncertainty"])
-        if card.get("generated_claims"):
-            st.markdown("**Qwen이 선택한 원문 인용**")
-            for claim in card["generated_claims"]:
-                st.text(claim["quote"])
-                st.caption(claim["evidence_id"])

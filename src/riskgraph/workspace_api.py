@@ -4,7 +4,7 @@ from datetime import date
 import os
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import BackgroundTasks, FastAPI, HTTPException, Query
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
@@ -40,6 +40,12 @@ def local_workspace():
     from riskgraph.application.workspace import Workspace
 
     return Workspace(LocalWorkspacePorts())
+
+
+def local_facts():
+    from riskgraph.adapters.analysis_runtime import LocalAnalysisPorts
+
+    return LocalAnalysisPorts()
 
 
 def calendar_day(value: str) -> str:
@@ -87,6 +93,9 @@ def answer(result: dict, company: str, as_of: str, question: str) -> dict:
         "company": company, "as_of": as_of, "question": question,
         "display": "withheld" if reason else "cards", "withheld_reason": reason,
         "pledged_total": None if reason else result.get("pledged_total"),
+        "filing_words": result.get("filing_words", []),
+        "selected": [] if reason else result.get("selected", []),
+        "closest": [] if reason else result.get("closest", []),
         "cards": cards, "warnings": list(result["warnings"]),
         "summary": {
             "eligible": evidence.get("eligible", 0),
@@ -101,7 +110,7 @@ def answer(result: dict, company: str, as_of: str, question: str) -> dict:
 
 
 def create_workspace_app(workspace_factory=local_workspace, analyzer=run_analysis, readiness=verified_snapshot,
-                         dist: Path | str | None = None) -> FastAPI:
+                         dist: Path | str | None = None, facts=local_facts) -> FastAPI:
     service = create_app(analyzer, readiness)
 
     def read(view):
@@ -142,6 +151,43 @@ def create_workspace_app(workspace_factory=local_workspace, analyzer=run_analysi
             return answer(result, request.company, request.as_of, request.question)
         except Exception:
             raise HTTPException(status_code=503, detail=ASK_UNAVAILABLE) from None
+
+    def stored(view, empty: dict) -> dict:
+        """The fact store is optional, so a missing one is an answer of its own and not a failure."""
+        from riskgraph.application.analysis import AnalysisUnavailable
+
+        try:
+            return {"status": "ready", **view(facts())}
+        except AnalysisUnavailable:
+            return {"status": "not_connected", **empty}
+        except Exception:
+            raise HTTPException(status_code=503, detail=UNAVAILABLE) from None
+
+    @service.get("/api/v1/facts/companies")
+    def fact_companies(after: BackgroundTasks) -> dict:
+        found = stored(lambda ports: {"companies": [
+            {"name": row["company"], **{key: row[key] for key in ("names", "documents", "first_day", "last_day")}}
+            for row in ports.fact_companies()]}, {"companies": []})
+        if found["status"] == "ready":  # the screen asks this when it opens, so the model is read while the question is typed
+            after.add_task(lambda: facts().near("", []))
+        return found
+
+    @service.post("/api/v1/facts")
+    def fact_lookup(request: AskRequest) -> dict:
+        from riskgraph.application.analysis import AnalysisUnavailable, largest_holder
+        from riskgraph.application.fact_lookup import lookup
+
+        def named_by_filings(ports):
+            """Who the largest shareholder is stands in the filings of the other tabs, whose store may be missing."""
+            try:
+                return largest_holder(ports.evidence(), request.company, request.as_of) if "최대주주" in request.question else None
+            except AnalysisUnavailable:
+                return None
+
+        asked = {"company": request.company, "as_of": request.as_of, "question": request.question}
+        return stored(lambda ports: asked | lookup(ports.catalog, ports.standing_facts, request.company, request.question,
+                                                   request.as_of, ports.near, largest_holder=named_by_filings(ports)),
+                      asked | {"pledged_total": None, "items": [], "by_meaning": False})
 
     built = Path(dist) if dist is not None else default_dist()
     if (built / "index.html").is_file():

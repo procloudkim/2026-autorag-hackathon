@@ -64,6 +64,10 @@ export interface Evidence {
   source_url: string;
   location: string;
   quote: string;
+  // 인용문에서 표의 행이 시작하는 자리입니다. 표가 없으면 오지 않습니다.
+  line_starts?: number[];
+  // 인용한 행이 있는 표의 제목, 열 이름과 항목 이름 중 인용문에 들어 있지 않은 것입니다.
+  names_above?: string[];
   page?: number | null;
   source_sha256?: string | null;
   source_span?: [number, number] | null;
@@ -192,7 +196,6 @@ export interface AnalysisCard {
   uncertainty?: string | null;
   risk_trigger?: string | null;
   potential_impact?: string | null;
-  generated_claims?: { evidence_id: string; quote: string }[];
 }
 
 export interface ModelCall {
@@ -239,6 +242,11 @@ export type PledgedTotal =
   | { status: "undecided" | "not_stored" | "not_connected" }
   | { status: "not_collected"; until: string };
 
+// 질문에 대해 고른 인용문입니다. later_days는 인용문에 적힌 날짜 중 기준일보다 뒤의 날짜입니다.
+export interface ChosenQuote extends Evidence {
+  later_days: string[];
+}
+
 export interface AskResponse {
   company: string;
   as_of: string;
@@ -248,6 +256,11 @@ export interface AskResponse {
   withheld_reason: string | null;
   // question과 같이 로컬 API만 돌려줍니다.
   pledged_total?: PledgedTotal | null;
+  // 질문의 말을 공시에서 쓰는 이름으로 바꿔 검색에 더한 것입니다.
+  filing_words?: string[];
+  selected?: ChosenQuote[];
+  // 모델이 고르기 전에 질문과 가까운 순서로 추린 원문입니다.
+  closest?: ChosenQuote[];
   cards: AnalysisCard[];
   warnings: string[];
   summary: {
@@ -263,7 +276,45 @@ export interface AskResponse {
   receipt: Receipt;
 }
 
-export type TabKey = "explore" | "screener" | "cases";
+// 사실 DB는 선택 사항입니다. 연결하지 않으면 목록과 결과 대신 not_connected가 옵니다.
+export interface FactCompaniesResponse {
+  status: "ready" | "not_connected";
+  // name은 가장 최근 공시의 이름이고, names는 저장한 공시에 적힌 모든 이름입니다.
+  companies: { name: string; names: string[]; documents: number; first_day: string; last_day: string }[];
+}
+
+export interface FactItem {
+  form: string;
+  item: string | null;
+  row: string | null;
+  column: string | null;
+  // 찾은 값의 수입니다. values에는 최근 것부터 몇 개만 담습니다.
+  count: number;
+  values: {
+    value: string;
+    company: string;
+    published_at: string;
+    title: string;
+    source_url: string;
+    held: boolean;
+    note: string | null;
+    // 적재할 때 AI 모델이 이름 칸을 가리킨 값입니다. 값은 어느 경우에도 모델이 쓰지 않습니다.
+    named_by_model: boolean;
+  }[];
+}
+
+export interface FactsResponse {
+  status: "ready" | "not_connected";
+  company: string;
+  as_of: string;
+  question: string;
+  pledged_total: PledgedTotal | null;
+  items: FactItem[];
+  /** False when only letters were compared: no vectors are stored for the names, or the local model is missing. */
+  by_meaning: boolean;
+}
+
+export type TabKey = "explore" | "numbers" | "screener" | "cases";
 
 export type Selection =
   | { type: "document"; documentId: string }

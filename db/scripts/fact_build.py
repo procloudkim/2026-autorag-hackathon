@@ -17,6 +17,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 import bench_corpus  # noqa: E402
 
+from riskgraph.adapters.filing_tables import table_cells  # noqa: E402
 from riskgraph.domain.fact_proposal import accepted  # noqa: E402
 from riskgraph.domain.filing import (  # noqa: E402
     STATE_FORMS,
@@ -44,14 +45,8 @@ SPACE = re.compile(r"\s+")
 
 def tables(archive: bytes) -> list[list[list[tuple[str, int, int]]]]:
     """Each table as rows of (text, rowspan, colspan); nested tables are read on their own."""
-    found = []
-    for table in bench_corpus.parsed(archive).find_all("table"):
-        rows = [[(" ".join(cell.get_text(" ").split()), int(cell.get("rowspan") or 1), int(cell.get("colspan") or 1))
-                 for cell in row.find_all(["td", "th", "tu", "te"], recursive=False)]
-                for row in table.find_all("tr") if row.find_parent("table") is table]
-        if any(rows):
-            found.append([cells for cells in rows if cells])
-    return found
+    found = ([cells for _, cells in table_cells(table)] for table in bench_corpus.parsed(archive).find_all("table"))
+    return [rows for rows in found if rows]
 
 
 def _storable(fact) -> bool:

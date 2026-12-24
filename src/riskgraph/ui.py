@@ -6,7 +6,7 @@ from datetime import date
 import httpx
 import streamlit as st
 
-from riskgraph.presentation import render_card, render_coverage, render_execution, render_timeline, traceable_card
+from riskgraph.presentation import render_card, render_citation, render_coverage, render_execution, render_timeline, traceable_card
 
 
 CASES = {
@@ -79,6 +79,8 @@ def main():
         st.header(f"{company} 분석 결과")
         st.caption(f"분석 기준일 {payload['cutoff']}")
         st.text(payload["question"])
+        if result.get("filing_words"):
+            st.caption(f"질문에 나온 말을 공시에서 쓰는 이름으로도 찾았습니다. 함께 찾은 이름: {', '.join(result['filing_words'])}")
         with st.form(f"followup-{company}", clear_on_submit=True):
             followup = st.text_input("후속 질문", key=f"followup-input-{company}", max_chars=2000)
             if st.form_submit_button("후속 질문 분석") and submit_question(
@@ -101,6 +103,16 @@ def main():
         render_execution(result)
         if not result["cards"]:
             st.info("판단 유보. 선택한 기준일과 질문에 대해 제시할 수 있는 근거 카드가 없습니다.")
+        quotes = result.get("selected") or result.get("closest", [])
+        if result.get("selected"):
+            st.subheader("질문에 맞춰 고른 원문")
+            st.caption("Qwen이 공시에서 고른 부분입니다. 모델이 새로 쓴 문장은 없습니다.")
+        elif quotes:
+            st.subheader("질문과 가까운 원문")
+            st.caption("모델이 고른 답이 아닙니다. 서버가 공시에서 질문의 글자나 항목 이름과 많이 겹치는 부분을 골랐으며, 질문의 답이 없을 수도 있습니다.")
+        for number, source in enumerate(quotes):
+            st.text(source["quote"])
+            render_citation({**source, "quote": None}, f"quote-{number}")
         for index, card in enumerate(result["cards"], start=1):
             render_card(card, index)
 

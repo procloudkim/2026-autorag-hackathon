@@ -4,11 +4,13 @@ import { ErrorBanner, Placeholder, SourceLink } from "./components/Chips";
 import { formatCount, shortId } from "./lib/format";
 import { CasesTab } from "./tabs/CasesTab";
 import { ExploreTab } from "./tabs/ExploreTab";
+import { NumbersTab } from "./tabs/NumbersTab";
 import { ScreenerTab } from "./tabs/ScreenerTab";
 import type { CaseItem, CompaniesResponse, TabKey } from "./types";
 
 const TABS: { key: TabKey; label: string }[] = [
   { key: "explore", label: "기업 탐색" },
+  { key: "numbers", label: "숫자 찾기" },
   { key: "screener", label: "스크리너" },
   { key: "cases", label: "사례 라이브러리" },
 ];
@@ -158,6 +160,11 @@ export default function App() {
                 onQuestionChange={setQuestion}
               />
             </div>
+            {tab === "numbers" && (
+              <div role="tabpanel" id="view-numbers" aria-labelledby="tab-numbers">
+                <NumbersTab />
+              </div>
+            )}
             {tab === "screener" && (
               <div role="tabpanel" id="view-screener" aria-labelledby="tab-screener">
                 <ScreenerTab
@@ -182,7 +189,7 @@ export default function App() {
 
       <footer className="border-t border-line bg-surface px-4 py-2 text-xs text-muted">
         RiskGraph는 투자 권유나 매매 판단을 제공하지 않습니다. 원문 인용은 네 기업의 공시에만 있고, 시장 전체
-        스크리너는 공시 제목과 접수일만 사용해요.
+        스크리너는 공시 제목과 접수일만 사용해요. 숫자 찾기는 따로 저장한 공시의 표에서 읽은 값을 보여 줍니다.
       </footer>
     </div>
   );

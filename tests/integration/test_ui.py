@@ -74,7 +74,10 @@ def test_retrieved_card_shows_text_path_and_safe_original_link(monkeypatch):
                  for i, kind in enumerate(card["graph_path"]["relations"])]
         card["graph_path"].update(namespace="audit", run_id="snapshot-123", lineage=edges)
         return httpx.Response(200, request=httpx.Request("POST", "http://localhost/analyze"), json={
-            "company": json["company"], "cutoff": json["cutoff"], "cards": [card], "coverage": {"etl": READY_ETL, "evidence": {"status": "ok", "eligible": 1}, "autorag": {"status": "ok", "methods": ["minsync-bm25"]}, "graph": {"status": "ok", "paths": [card["graph_path"]]}, "qwen": {"status": "unverified_missing_key"}}, "warnings": []
+            "company": json["company"], "cutoff": json["cutoff"], "cards": [card], "coverage": {"etl": READY_ETL, "evidence": {"status": "ok", "eligible": 1}, "autorag": {"status": "ok", "methods": ["minsync-bm25"]}, "graph": {"status": "ok", "paths": [card["graph_path"]]}, "qwen": {"status": "unverified_missing_key"}}, "warnings": [],
+            "selected": [{**card["citations"][0], "evidence_id": "SEARCH-ONLY", "quote": "경로에 없는 근거에서 고른 문장입니다.",
+                          "names_above": ["요약 별도재무정보 (단위 : 천원)", "제 51 기"]}],
+            "filing_words": ["채무보증금액"],
         })
 
     monkeypatch.setattr(httpx.Client, "post", found)
@@ -82,6 +85,10 @@ def test_retrieved_card_shows_text_path_and_safe_original_link(monkeypatch):
     ui.button[0].click().run()
     assert not ui.exception
     assert any("검증 대상 → 계약 조건 → 잠재적 의무" in t.value for t in ui.text)
+    chosen = "경로에 없는 근거에서 고른 문장입니다."  # in no card, so it is shown on its own, without a click
+    assert any(t.value == chosen for t in ui.text) and not any(t.value == chosen for box in ui.expander for t in box.text)
+    assert any("요약 별도재무정보 (단위 : 천원), 제 51 기" in item.value for item in ui.caption)  # the quote does not say which statement it is from
+    assert any("함께 찾은 이름: 채무보증금액" in item.value for item in ui.caption)
     assert any(m.label == "Qwen 생성" and "미호출" in m.value for m in ui.metric)
     assert any("snapshot-123" in item.value for item in ui.caption)
     assert any("b" * 64 in item.value for item in ui.caption)

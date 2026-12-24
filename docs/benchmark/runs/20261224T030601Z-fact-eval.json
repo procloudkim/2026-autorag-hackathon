@@ -1,0 +1,141 @@
+{
+  "run": "fact-eval",
+  "by_meaning": true,
+  "generated": {
+    "questions": 300,
+    "top1": 272,
+    "top3": 294,
+    "value_correct": 267,
+    "single_value": 142,
+    "unanswered": 0
+  },
+  "everyday": {
+    "look": {
+      "questions": 40,
+      "first": 14,
+      "shown": 23
+    },
+    "decide": {
+      "questions": 79,
+      "first": 30,
+      "shown": 54
+    }
+  },
+  "over_time": {
+    "pairs": 2945,
+    "before_correct": 2945,
+    "after_correct": 2945
+  },
+  "links": {
+    "comparable": 548,
+    "agree": 464
+  },
+  "title_agreement": {
+    "business_suspension": {
+      "titles": 2,
+      "with_case": 2
+    },
+    "capital_reduction": {
+      "titles": 3,
+      "with_case": 3
+    },
+    "collateral_for_others": {
+      "titles": 13,
+      "with_case": 13
+    },
+    "control_dispute": {
+      "titles": 15,
+      "with_case": 15
+    },
+    "controlling_shareholder_change": {
+      "titles": 31,
+      "with_case": 31
+    },
+    "controlling_stake_pledged": {
+      "titles": 11,
+      "with_case": 11
+    },
+    "convertible_bond_issue": {
+      "titles": 61,
+      "with_case": 61
+    },
+    "customer_loss": {
+      "titles": 1,
+      "with_case": 1
+    },
+    "debt_assumption": {
+      "titles": 10,
+      "with_case": 10
+    },
+    "debt_guarantee": {
+      "titles": 99,
+      "with_case": 99
+    },
+    "lending": {
+      "titles": 16,
+      "with_case": 16
+    }
+  },
+  "set_a": [
+    {
+      "id": "A11",
+      "values": [
+        13256667
+      ],
+      "source": [
+        "DART-20230818000424"
+      ],
+      "decisions": [
+        "supported"
+      ],
+      "passed": true
+    },
+    {
+      "id": "A12",
+      "values": [
+        12791667
+      ],
+      "source": [
+        "DART-20230706000443"
+      ],
+      "decisions": [
+        "supported"
+      ],
+      "passed": true
+    },
+    {
+      "id": "A16",
+      "values": [
+        5089947
+      ],
+      "source": [
+        "DART-20230725000371"
+      ],
+      "decisions": [
+        "qualified"
+      ],
+      "passed": true
+    },
+    {
+      "id": "A17",
+      "values": [
+        5089957
+      ],
+      "source": [
+        "DART-20230822000285"
+      ],
+      "decisions": [
+        "supported"
+      ],
+      "passed": true
+    }
+  ],
+  "reworded": {
+    "questions": 100,
+    "top1": 58,
+    "top3": 80,
+    "value_correct": 58,
+    "single_value": 25,
+    "unanswered": 0
+  }
+}

@@ -277,7 +277,7 @@ curl --fail-with-body -sS http://127.0.0.1:8000/analyze \
 | 행사 Qwen 답변 생성과 근거 인용 | 주최 측이 허용한 전용 주소와 모델을 `provider.json`의 `base_url`, `model`에 저장합니다. 현재 검증 모델은 `qwen3.7-plus`예요. 기존 파일이 있다면 제공자가 발급한 설정과 일치하는지 본인이 확인합니다. WSL 대화형 터미널에서 `environment/qwen-setup`으로 키를 숨김 입력하고 `environment/qwen-check --status`로 로컬 준비 상태를 확인하세요. `--status`를 생략하면 인증 요청 1회가 발생합니다. [점검기](../../environment/qwen-check) |
 | OpenDART 공시 목록 대조 | `dart.key`는 [공시 목록 수집기](../../db/scripts/disclosure_index.py)와 [단일 접수번호 점검기](../opendart-disclosure-check.md)에서 공식 목록을 다시 조회할 때 사용해요. 커밋된 시장 목록 조회와 공개 DART 원문 재취득은 키 없이 가능합니다. 단일 점검의 과거 HTTP 302 기록과 [6개 시장 목록 질의 결과](../../db/seed/opendart-disclosure-index.json)는 별개의 실행입니다. |
 
-**분석 키가 없을 때의 결과**도 재현할 수 있어요. 적격 원문과 두 단계 경로가 있으면 서비스가 먼저 근거 카드를 만듭니다. OpenAI 키가 없거나 선택한 원문을 대조할 수 없으면 Qwen 상태는 `not_run_no_verified_selection`이고 원문 및 관계를 표시해요. OpenAI 인용은 검증됐으나 Qwen 키가 없으면 Qwen 상태는 `unverified_missing_key`입니다. 적격 원문이 없거나 유효한 그래프 경로를 확인하지 못하면 생성 단계에 들어가기 전에 판단을 유보합니다. [분석 유스케이스](../../src/riskgraph/application/analysis.py)
+**분석 키가 없을 때의 결과**도 재현할 수 있어요. 적격 원문과 두 단계 경로가 있으면 서비스가 먼저 근거 카드를 만듭니다. OpenAI 키가 없거나 선택한 원문을 대조할 수 없으면 Qwen 상태는 `not_run_no_verified_selection`이고 원문 및 관계를 표시해요. OpenAI 인용은 검증됐으나 Qwen 키가 없으면 Qwen 상태는 `unverified_missing_key`입니다. 모델이 고른 원문이 없을 때 화면은 서버가 질문과 가까운 순서로 추린 원문을 세 개까지 보여 줍니다. 적격 원문이 없거나 유효한 그래프 경로를 확인하지 못하면 생성 단계에 들어가기 전에 판단을 유보합니다. [분석 유스케이스](../../src/riskgraph/application/analysis.py)
 
 | 증상 | 확인과 복구 |
 | --- | --- |

@@ -6,8 +6,9 @@ import { AskResult } from "./components/AskResult";
 import { readPhase } from "./lib/phase";
 import { CasesTab } from "./tabs/CasesTab";
 import { ExploreTab, ExploreView } from "./tabs/ExploreTab";
+import { NumbersResult } from "./tabs/NumbersTab";
 import { ScreenerResults, ScreenerTab } from "./tabs/ScreenerTab";
-import type { AnalysisCard, AskResponse, Company, PledgedTotal, ScreenerResponse, WorkspaceResponse } from "./types";
+import type { AnalysisCard, AskResponse, ChosenQuote, Company, FactsResponse, PledgedTotal, ScreenerResponse, WorkspaceResponse } from "./types";
 
 const DEADLINE = "분석 서버 응답이 늦어지고 있습니다. 잠시 후 다시 시도하세요.";
 const EMPTY_RESULT_TEXTS = [
@@ -330,6 +331,14 @@ describe("질문 분석 결과", () => {
     expect(markup).not.toContain("undefined");
   });
 
+  it("검색에 더한 공시의 이름을 질문 아래에 적는다", () => {
+    const shown = (words?: string[]) => html(<AskResult result={askBody({ cards: [card], filing_words: words })} question="q" />);
+
+    expect(shown(["채무보증금액", "채무보증 총 잔액"])).toContain("함께 찾은 이름: 채무보증금액, 채무보증 총 잔액");
+    expect(shown([])).not.toContain("함께 찾은 이름");
+    expect(shown()).not.toContain("함께 찾은 이름");
+  });
+
   it("표시 보류 응답은 판단 유보와 사유를 보인다", () => {
     const markup = html(
       <AskResult result={askBody({ display: "withheld", withheld_reason: "계보가 맞지 않습니다." })} question="q" />,
@@ -374,7 +383,7 @@ describe("질문 분석 결과", () => {
 
     expect(markup).toMatch(WITHHELD_HEADING);
     expect(markup).not.toContain("근거가 충분하지 않습니다");
-    expect(markup).toContain("공시에 근거가 없다는 뜻은 아닙니다.");
+    expect(markup).toContain("확인하지 못해 관계와 인용을 표시하지 않았습니다. 공시에 근거가 없다는 뜻은 아닙니다.");
   });
 
   it("장애 없이 근거를 찾지 못하면 근거가 부족하다고 알린다", () => {
@@ -461,5 +470,165 @@ describe("저장한 담보 주식의 합계", () => {
 
   it("합계를 묻지 않은 답과 공개 응답에는 합계 칸이 없다", () => {
     for (const total of [null, undefined]) expect(withTotal(total)).not.toContain("담보 주식 합계");
+  });
+});
+
+describe("모델이 고른 원문", () => {
+  const chosen: ChosenQuote = {
+    evidence_id: "e1",
+    document_id: "d1",
+    title: "증권 발행결과(자율공시)",
+    published_at: "2019-03-21",
+    source_url: "https://example.org/report",
+    location: "본문",
+    page: 0,
+    quote: "회차 전환가액 𝟛𝟘 57,200 납입일 2019-03-22",
+    line_starts: [8, 18],
+    later_days: ["2019-03-22"],
+  };
+  const answered = (selected: ChosenQuote[] = [chosen]) =>
+    html(<AskResult result={askBody({ selected, cards: [card], warnings: ["색인 갱신이 필요합니다."] })} question="q" />);
+
+  it("경고와 관계 카드보다 먼저 나오고 문서 이름, 공개일과 원문 링크가 붙는다", () => {
+    const markup = answered();
+    const place = markup.indexOf("질문에 맞춰 고른 원문");
+
+    expect(place).toBeGreaterThan(0);
+    expect(place).toBeLessThan(markup.indexOf("색인 갱신이 필요합니다."));
+    expect(place).toBeLessThan(markup.indexOf("전환사채 발행 경로"));
+    expect(markup).toContain("증권 발행결과(자율공시)");
+    expect(markup).toContain("공개일 2019-03-21");
+    expect(markup).toContain('href="https://example.org/report"');
+    expect(markup).toContain("모델이 새로 쓴 문장은 없습니다.");
+  });
+
+  it("표의 행이 시작하는 자리에서 줄을 바꾼다", () => {
+    expect(answered()).toContain("회차 전환가액\n𝟛𝟘 57,200\n납입일 2019-03-22");
+  });
+
+  it("생년월일과 전화번호를 별표로 가린 원문에는 가렸다는 설명이 붙는다", () => {
+    const note = "생년월일과 전화번호로 보이는 숫자는 별표로 가렸습니다.";
+    expect(answered([{ ...chosen, quote: "주주 홍길동 ****** 1,000주" }])).toContain(note);
+    expect(answered()).not.toContain(note);
+  });
+
+  it("표의 제목과 열 이름이 인용문 밖에 있으면 인용문 앞에 적는다", () => {
+    const markup = answered([{ ...chosen, names_above: ["나. 요약 별도재무정보 (단위 : 천원)", "2023년"] }]);
+
+    expect(markup).toContain("표의 제목과 열, 항목 이름: 나. 요약 별도재무정보 (단위 : 천원), 2023년");
+    expect(markup.indexOf("표의 제목과 열, 항목 이름")).toBeLessThan(markup.indexOf("quote-block"));
+    expect(answered()).not.toContain("표의 제목과 열, 항목 이름");
+  });
+
+  it("기준일보다 뒤의 날짜가 적힌 원문에는 예정이라는 설명을 붙인다", () => {
+    expect(answered()).toContain("기준일(2019-03-21)보다 뒤인 2019-03-22이 적혀 있습니다.");
+    expect(answered([{ ...chosen, later_days: [] }])).not.toContain("보다 뒤인");
+  });
+
+  it("고른 원문이 없으면 이 칸도 없다", () => {
+    expect(answered([])).not.toContain("질문에 맞춰 고른 원문");
+    expect(html(<AskResult result={askBody({ cards: [card] })} question="q" />)).not.toContain("질문에 맞춰 고른 원문");
+  });
+
+  it("모델이 고르지 않았으면 안내 다음에 질문과 가까운 원문을 보여 주고, 답이 아닐 수 있다고 적는다", () => {
+    const markup = html(
+      <AskResult result={askBody({ closest: [chosen], cards: [card], warnings: ["Qwen 키가 없습니다."] })} question="q" />,
+    );
+    const place = markup.indexOf("질문과 가까운 원문</h3>");
+
+    expect(place).toBeGreaterThan(markup.indexOf("Qwen 키가 없습니다."));
+    expect(place).toBeLessThan(markup.indexOf("전환사채 발행 경로"));
+    expect(markup).toContain("아래 원문은 모델이 고른 답이 아닙니다.");
+    expect(markup).toContain("보다 뒤인 2019-03-22이 적혀 있습니다.");
+    expect(markup).not.toContain("질문에 맞춰 고른 원문");
+  });
+
+  it("모델이 고른 원문이 있으면 질문과 가까운 원문은 보여 주지 않는다", () => {
+    expect(html(<AskResult result={askBody({ selected: [chosen], closest: [chosen] })} question="q" />)).not.toContain(
+      "질문과 가까운 원문",
+    );
+  });
+
+  it("검색이나 그래프가 멈췄어도 가까운 원문을 보여 주고, 관계만 확인하지 못했다고 적는다", () => {
+    const down = askBody({
+      closest: [chosen],
+      cards: [],
+      warnings: ["AutoRAG 응답을 확인하지 못했습니다."],
+      summary: { ...askBody().summary, autorag_status: "unavailable" },
+    });
+    const markup = html(<AskResult result={down} question="q" />);
+
+    expect(markup).toContain("질문과 가까운 원문");
+    expect(markup).toContain("확인하지 못해 기업 사이의 관계를 표시하지 않았습니다.");
+  });
+
+  it("쪽수는 쪽이 있는 PDF에만 적는다", () => {
+    expect(answered()).not.toContain("(p.");
+    expect(answered([{ ...chosen, page: 2 }])).toContain("(p.2)");
+  });
+
+  it("관계의 제목과 경로에는 접수번호가 섞이지 않는다", () => {
+    const entities = ["신라젠", "사업보고서 [DART-20190401004453]"];
+    const provenance = { ...card, title: entities.join(" → "), graph_path: { entities, relations: ["FILED_DISCLOSURE"] } };
+    const markup = html(<AskResult result={askBody({ cards: [provenance] })} question="q" />);
+
+    expect(markup).toContain("신라젠 → 사업보고서</h3>");
+    expect(markup).not.toContain("DART-20190401004453");
+  });
+});
+
+describe("숫자 찾기", () => {
+  const facts = (overrides: Partial<FactsResponse> = {}): FactsResponse => ({
+    status: "ready", company: "가나", as_of: "2023-08-31", question: "보증한 돈은 얼마인가요?", pledged_total: null, items: [], by_meaning: true, ...overrides,
+  });
+  const value = (text: string, day: string, company = "가나(주)") => ({
+    value: text, company, published_at: day, title: "타인에대한채무보증결정", source_url: `https://example.org/${day}`, held: false, note: null, named_by_model: false,
+  });
+
+  it("항목 이름, 공개일, 값, 원문 링크를 함께 보여 주고 모두 몇 건인지 알린다", () => {
+    const markup = html(<NumbersResult result={facts({ items: [
+      { form: "타인에대한채무보증결정", item: "4. 채무보증내역 > 채무보증금액(원)", row: null, column: null, count: 7,
+        values: [value("7,000", "2023-08-20"), value("5,000", "2023-08-10", "옛이름")] },
+      { form: "타인에대한채무보증결정", item: "", row: "다라법인", column: "채무보증잔액(원)", count: 1, values: [value("900", "2023-08-20")] },
+    ] })} />);
+    expect(markup).toContain("<h3 class=\"text-base\">채무보증금액(원)</h3>");
+    expect(markup).toContain("<h3 class=\"text-base\">다라법인, 채무보증잔액(원)</h3>");
+    expect(markup).toContain("타인에대한채무보증결정, 4. 채무보증내역");
+    for (const text of ["7,000", "2023-08-20", "5,000", "2023-08-10", 'href="https://example.org/2023-08-20"']) expect(markup).toContain(text);
+    expect(markup).toContain("찾은 값 7개 중 최근 2개입니다.");
+    expect(markup.match(/공시에 적힌 기업 이름/g)).toHaveLength(1);
+    expect(markup).toContain("공시에 적힌 기업 이름: 옛이름");
+    expect(markup).toContain("보증한 돈은 얼마인가요?");
+  });
+
+  it("글자만 비교했을 때는 뜻까지 비교하는 방법을 알린다", () => {
+    const items = [{ form: "계약", item: "금액", row: null, column: null, count: 1, values: [value("7,000", "2023-08-20")] }];
+    expect(html(<NumbersResult result={facts({ items })} />)).toContain("질문과 글자나 뜻이 가까운 항목부터");
+    const letters = html(<NumbersResult result={facts({ items, by_meaning: false })} />);
+    expect(letters).toContain("질문과 글자가 가까운 항목부터");
+    expect(letters).toContain("벡터");
+  });
+
+  it("항목 이름을 AI 모델이 가리킨 값에만 그 사실을 적는다", () => {
+    const markup = html(<NumbersResult result={facts({ items: [{ form: "계약", item: "금액", row: null, column: null, count: 2,
+      values: [{ ...value("7,000", "2023-08-20"), named_by_model: true }, value("5,000", "2023-08-10")] }] })} />);
+    expect(markup.match(/AI 모델이 이 값의 항목 이름을/g)).toHaveLength(1);
+  });
+
+  it("값을 확정할 수 없으면 그 이유를 값과 함께 적는다", () => {
+    const held = { ...value("-", "2023-08-20"), held: true, note: "빈칸으로 해당 값을 확인할 수 없습니다." };
+    const markup = html(<NumbersResult result={facts({ items: [{ form: "계약", item: "금액", row: null, column: null, count: 1, values: [held] }] })} />);
+    expect(markup).toContain("값을 확정할 수 없습니다");
+    expect(markup).toContain("빈칸으로 해당 값을 확인할 수 없습니다.");
+  });
+
+  it("찾지 못한 것, DB가 연결되지 않은 것, 담보 합계를 구별한다", () => {
+    expect(html(<NumbersResult result={facts()} />)).toContain("항목을 찾지 못했습니다");
+    const missing = html(<NumbersResult result={facts({ status: "not_connected" })} />);
+    expect(missing).toContain("데이터베이스가 연결되지 않았습니다");
+    expect(missing).not.toContain("찾지 못했습니다");
+    const total = html(<NumbersResult result={facts({ pledged_total: { status: "undecided" } })} />);
+    expect(total).toContain("담보 주식 합계");
+    expect(total).not.toContain("찾지 못했습니다");
   });
 });

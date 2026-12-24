@@ -65,16 +65,19 @@ def assert_document_prepublication(result):
     check("20230818000424" not in output, "a post-cutoff DART document or its lineage leaked")
 
 
-def assert_etl_span(selection, source):
+def assert_etl_span(selection, source, stored=()):
+    """`stored` is the evidence of the active ETL: a quote may run into the slices next to `source`, not past a gap."""
     check(source.published_at <= CUTOFF, "ETL source was published after cutoff")
     check(selection.get("source_sha256") == source.original_sha256, "ETL source SHA mismatch")
     span = selection.get("source_span")
     check(isinstance(span, list) and len(span) == 2 and all(type(n) is int for n in span),
           "ETL source offsets are missing or invalid")
     start, end = span
-    check(source.original_start <= start < end <= source.original_end, "ETL source offsets exceed the original span")
-    check(selection["quote"] == source.quote[start-source.original_start:end-source.original_start],
-          "ETL source offsets do not reproduce the selected quote")
+    check(start < end and start < source.original_end and source.original_start < end, "ETL source offsets miss the original span")
+    same_page = [other for other in stored if (other.original_sha256, other.source_page) == (source.original_sha256, source.source_page)]
+    page = {place: letter for piece in (source, *same_page) for place, letter in enumerate(piece.quote, piece.original_start)}
+    quoted = "".join(page.get(place, " ") for place in range(start, end))  # the one space at a cut is not stored
+    check(selection["quote"] == quoted and "  " not in quoted, "ETL source offsets do not reproduce the selected quote")
 
 
 def accepted_openai_spans(result, originals, etl_sources=None):
@@ -94,7 +97,7 @@ def accepted_openai_spans(result, originals, etl_sources=None):
               "OpenAI evidence ID or quote is invalid")
         if etl_sources is not None:
             check(evidence_id in etl_sources, "OpenAI selection is missing from the active ETL")
-            assert_etl_span(item, etl_sources[evidence_id])
+            assert_etl_span(item, etl_sources[evidence_id], etl_sources.values())
         if original_id in originals:
             check(quote in originals[original_id], "OpenAI quote is not contiguous under its original source ID")
         else:
@@ -107,8 +110,11 @@ def assert_grounded(result, originals, etl_sources=None):
     accepted = accepted_openai_spans(result, originals, etl_sources)
     qwen = result.get("coverage", {}).get("qwen", {})
     check(qwen.get("status") == "verified", "Qwen verified stage is missing")
-    claims = [claim for card in result.get("cards", []) for claim in card.get("generated_claims", [])]
+    claims = [*result.get("selected", []), *(claim for card in result.get("cards", []) for claim in card.get("generated_claims", []))]
     check(bool(claims), "Qwen returned no visible verified claim")
+    for shown in (*result.get("selected", []), *result.get("closest", [])) if etl_sources is not None else ():
+        check(shown.get("evidence_id") in etl_sources, "a shown quote is missing from the active ETL")
+        assert_etl_span(shown, etl_sources[shown["evidence_id"]], etl_sources.values())
     evidence = qwen.get("verified_excerpt")
     if evidence is not None:
         claims.append(evidence)

@@ -12,7 +12,7 @@ from time import monotonic
 import httpx
 
 from riskgraph.adapters.qwen import read_private
-from riskgraph.application.analysis import call_timing, utc_now
+from riskgraph.application.analysis import call_timing, call_tokens, utc_now
 
 
 ENDPOINT = "https://api.openai.com/v1/responses"
@@ -99,6 +99,7 @@ def extract(private: Path, excerpts: list[dict]):
                         return result("unverified_output")
                     body.extend(chunk)
         payload = json.loads(body)
+        call.update(call_tokens(payload.get("usage"), "input_tokens", "output_tokens"))
         reported_model = payload.get("model")
         if isinstance(reported_model, str) and re.fullmatch(r"gpt-6-luna(?:-[0-9]{4}-[0-9]{2}-[0-9]{2})?", reported_model):
             call["response_model"] = reported_model

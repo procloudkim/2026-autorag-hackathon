@@ -2,7 +2,7 @@ from decimal import Decimal
 
 import pytest
 
-from riskgraph.application.fact_lookup import answer, as_of, pledged_total
+from riskgraph.application.fact_lookup import SHOWN, answer, as_of, lookup, pledged_total
 
 
 def stored(document_id, form, value, base_form=None):
@@ -162,6 +162,15 @@ def test_a_question_is_connected_within_the_catalog_and_values_come_from_the_sto
     assert answer(catalog, facts, "가나", "오늘 날씨", "2023-08-31") == []
 
 
+@pytest.mark.parametrize("name", ["가나기술", "가나기술(주)", "주식회사 가나기술", "㈜가나기술"])
+def test_the_name_of_the_chosen_company_does_not_pull_the_rows_that_carry_it(name):
+    asked, named = ({"base_form": "공개매수신고서", "item_path": "", "row_key": key, "column_name": column}
+                    for key, column in (("임원", "보유 수량"), ("가나기술(주) 가나기술 기명식", "비고")))
+    for company in ("가나기술", "가나기술(주)"):
+        (entry, _), *_ = answer(port([named, asked])[0], port([])[0], company, f"{name} 임원은 주식을 얼마나 보유하나요?", "2023-08-31")
+        assert entry == asked
+
+
 def test_a_selected_labelled_cell_does_not_include_its_groups_other_columns():
     entry = {"base_form": "보증결정", "item_path": "채무보증금액", "row_key": None, "column_name": None}
     catalog, _ = port([entry])
@@ -281,11 +290,14 @@ def test_no_total_is_given_for_a_day_after_the_last_collected_report():
     assert pledged_total(*store(JULY), "가나", "대구은행에 맡긴 담보 주식은 모두 몇 주인가요?", "2023-09-01", {"A"}) == {"status": "undecided"}
 
 
-def test_the_largest_shareholder_is_the_holder_only_when_the_same_filing_says_so():
+def test_the_largest_shareholder_is_the_holder_only_when_a_filing_says_so():
     question = "최대주주가 담보로 맡긴 가나 주식은 모두 몇 주인가요?"
     statuses = [pledged_total(*store(JULY), "가나", question, "2023-08-31", {"A"}, stated)["status"]
-                for stated in ({("A", "나법인")}, {("B", "나법인")}, {("A", "다법인")}, set())]
-    assert statuses == ["answered", "undecided", "undecided", "undecided"]
+                for stated in ("나법인", "다법인", None)]
+    assert statuses == ["answered", "undecided", "undecided"]
+    on_the_number_screen = [lookup(*store(JULY), "가나", question, "2023-08-31", largest_holder=stated)["pledged_total"]["status"]
+                            for stated in ("나법인", None)]
+    assert on_the_number_screen == ["answered", "undecided"]
 
 
 def test_a_question_about_a_lien_needs_a_table_of_liens():
@@ -308,3 +320,64 @@ def test_a_question_about_something_else_never_opens_the_store():
         raise AssertionError("not asked")
 
     assert pledged_total(closed, closed, "가나", "가나의 발행주식 총수는 몇 주인가요?", "2023-08-31", {"A"}) is None
+
+
+GUARANTEE = "타인에대한채무보증결정"
+
+
+def guarantee(document_id, day, item, text, number=None, **more):
+    return dict(cell(document_id, 0, 1, item, text), company="가나", value_number=number, base_form=GUARANTEE, form=GUARANTEE, reporter=None,
+                published_at=day, source_url=f"https://example.org/{document_id}", current_cells=[], has_number=number is not None, **more)
+
+
+def test_the_screen_gets_the_closest_items_with_every_filing_that_states_them():
+    amount = "4. 채무보증내역 > 채무보증&cr금액(원)"
+    rows = [guarantee("B", "2023-08-20", amount, "7,000", Decimal(7000)), guarantee("A", "2023-08-10", amount, "5,000", Decimal(5000)),
+            guarantee("A", "2023-08-10", amount, "5,000", Decimal(5000)), guarantee("A", "2023-08-10", "2. 채권자", "나은행")]
+    catalog, facts = store(rows)
+    found = lookup(catalog, facts, "가나", "채무보증금액은 얼마인가요?", "2023-08-31")
+    first = found["items"][0]
+    assert found["pledged_total"] is None and (first["form"], first["item"]) == (GUARANTEE, "4. 채무보증내역 > 채무보증 금액(원)")
+    assert first["count"] == 2 and first["values"] == [
+        {"value": "7,000", "company": "가나", "published_at": "2023-08-20", "title": GUARANTEE, "source_url": "https://example.org/B",
+         "held": False, "note": None, "named_by_model": False},
+        {"value": "5,000", "company": "가나", "published_at": "2023-08-10", "title": GUARANTEE, "source_url": "https://example.org/A",
+         "held": False, "note": None, "named_by_model": False}]
+    assert [value["value"] for value in lookup(catalog, facts, "가나", "채무보증금액은 얼마인가요?", "2023-08-19")["items"][0]["values"]] == ["5,000"]
+
+
+def test_a_name_that_a_model_pointed_at_is_told_apart():
+    rows = [guarantee("A", "2023-08-10", "채무보증금액", "5,000", Decimal(5000), origin="proposal")]
+    assert lookup(*store(rows), "가나", "채무보증금액은 얼마인가요?", "2023-08-31")["items"][0]["values"][0]["named_by_model"]
+
+
+def test_the_screen_shows_only_the_closest_few_items():
+    rows = [guarantee("A", "2023-08-10", f"{number}. 채무보증금액", "5", Decimal(5)) for number in range(SHOWN + 2)]
+    assert len(lookup(*store(rows), "가나", "채무보증금액", "2023-08-31")["items"]) == SHOWN
+
+
+def test_the_screen_says_whether_the_meaning_of_the_names_was_compared():
+    rows = [guarantee("A", "2023-08-10", "채무보증금액", "5,000", Decimal(5000)), guarantee("A", "2023-08-10", "영업이익", "70", Decimal(70))]
+    asked = []
+
+    def near(question, names):
+        asked.append(question)
+        return [float(name.endswith("영업이익")) for name in names]
+
+    found = lookup(*store(rows), "가나", "가나는 장사로 얼마를 남겼나요?", "2023-08-31", near)
+    assert found["by_meaning"] and found["items"][0]["item"] == "영업이익"
+    assert "가나" not in asked[0]  # every item is the company's own
+    assert not lookup(*store(rows), "가나", "채무보증금액은 얼마인가요?", "2023-08-31", lambda question, names: None)["by_meaning"]
+    assert not lookup(*store(rows), "가나", "채무보증금액은 얼마인가요?", "2023-08-31")["by_meaning"]
+
+
+def test_the_line_break_code_of_the_filing_is_not_shown():
+    rows = [guarantee("A", "2023-08-10", "2. 채권자", "나은행&cr(본점)")]
+    assert lookup(*store(rows), "가나", "채권자는?", "2023-08-31")["items"][0]["values"][0]["value"] == "나은행 (본점)"
+
+
+def test_a_question_about_the_whole_pledge_never_gets_single_contracts_instead():
+    found = lookup(*store(AUGUST, JULY), "가나", WHOLE, "2023-08-31")
+    assert found["items"] == [] and found["pledged_total"]["value"] == "1,050" and not found["by_meaning"]
+    unclear = lookup(*store(AUGUST), "가나", "다법인이 담보로 맡긴 가나 주식은 모두 몇 주인가요?", "2023-08-31")
+    assert unclear == {"pledged_total": {"status": "undecided"}, "items": [], "by_meaning": False}
