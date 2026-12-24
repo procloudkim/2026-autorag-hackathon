@@ -2,8 +2,8 @@
 
 A line reads "names in the filing: what people say", the latter without spaces because people put them in many ways.
 The lines were written from item names that are common in the filings of 670 companies or stand in those of the four
-companies that can be asked about. Do not add one because of a question in db/seed/bench/everyday-rows.json: those
-questions test this list."""
+companies that can be asked about. Do not add one because of a question in everyday-rows.json or
+sentence-questions.json (db/seed/bench): those questions test this list."""
 
 LINES = """
 영업이익, 당기순이익, 매출액: 얼마나벌었, 얼마벌었, 얼마를벌었, 돈벌었, 돈을벌었, 돈잘버, 벌어들인돈
