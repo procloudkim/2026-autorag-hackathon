@@ -193,6 +193,8 @@ def render_citation(source: dict, key: str) -> None:
     ref = source["evidence_id"]
     st.text(source.get("title") or ref)
     st.caption("  /  ".join(filter(None, (source.get("published_at"), source.get("location"), ref))))
+    if source.get("names_above"):
+        st.caption(f"표의 제목과 열, 항목 이름: {', '.join(source['names_above'])}")
     if source.get("source_span"):
         start, end = source["source_span"]
         st.caption(f"정규화한 원문의 문자 구간 [{start}, {end})")

@@ -40,7 +40,8 @@ curl -sS -i http://127.0.0.1:8000/analyze \
 | `cards` | 근거 카드 목록입니다. `path_kind=risk`는 근거가 뒷받침하는 관계, `provenance`는 공시에서 원문 구간까지 이어지는 출처 경로를 뜻해요. |
 | `pledged_total` | 담보로 맡긴 주식의 합계를 물었을 때만 값이 있고, 다른 질문에서는 `null`입니다. `status`가 `answered`이면 `value`(적힌 합계), `row_sum`(계약별 주식 수의 합, 비교하지 못하면 `null`), `contracts`(계약 수), `decision`과 출처 공시를 읽습니다. `decision`은 두 값이 같으면 `supported`이고, 다르거나 비교하지 못하면 `qualified`입니다. `undecided`는 질문에 맞는 합계를 하나로 정하지 못했다는 뜻이고, `not_stored`는 기준일까지 나온 합계를 저장하지 않았다는 뜻입니다. `not_collected`는 기준일이 보고서를 모은 마지막 날(`until`)보다 늦다는 뜻입니다. `not_connected`는 사실 DB를 읽지 못했다는 뜻이에요. 원문 스냅샷을 읽지 못한 응답에는 이 필드가 없습니다. [규칙](../adr/4001-deterministic-facts.md) |
 | `selected` | Qwen이 고르고 서버가 원문과 대조한 인용입니다. 모델이 고른 순서대로 담고, 고른 것이 없으면 필드가 없습니다. 필드는 카드의 인용과 같고 `later_days`가 더 있습니다. `later_days`는 인용문에 적힌 날짜 중 기준일보다 뒤의 날짜이며, 없으면 빈 배열입니다. |
-| `closest` | 서버가 질문과 겹치는 글자가 많은 순서로 추린 원문입니다. 최대 세 개이고 필드는 `selected`와 같습니다. 검색 서버나 Neo4j가 응답하지 않아도 담습니다. 모델이 고른 답이 아니므로, `selected`가 없을 때 그 사실을 적은 설명과 함께 표시하세요. |
+| `filing_words` | 질문에 나온 말에 해당하는 공시의 항목 이름입니다. 검색과 순위에 함께 썼으므로 질문 아래에 표시하세요. 해당하는 이름이 없으면 빈 배열이고, 적격 근거가 없어 검색하지 않은 응답에는 필드가 없습니다. |
+| `closest` | 서버가 질문과 가까운 순서로 추린 원문입니다. 질문과 겹치는 글자, 질문이나 `filing_words`에 나온 항목 이름, 얼마나 언제를 물었을 때 숫자가 많은지를 함께 봅니다. 최대 세 개이고 필드는 `selected`와 같습니다. 검색 서버나 Neo4j가 응답하지 않아도 담습니다. 모델이 고른 답이 아니므로, `selected`가 없을 때 그 사실을 적은 설명과 함께 표시하세요. |
 | `warnings` | 근거 누락, 조회 실패, 생성 유보 등 화면에 전달할 한국어 안내 목록입니다. |
 
 2019-03-18 예제의 전체 응답 중 확인할 값은 아래와 같아요. 표의 점 표기는 JSON 필드를 따라가는 경로입니다.
@@ -53,7 +54,7 @@ curl -sS -i http://127.0.0.1:8000/analyze \
 | `cards` | `[]` |
 | `warnings[0]` | 선택한 기업과 기준일에 적격 원문 근거가 없어 판단을 유보합니다. |
 
-근거가 있는 카드에는 `graph_path`, `citations`, `mitigations`, `uncertainty`가 있습니다. 인용의 `evidence_id`, `document_id`, `published_at`, `source_url`, `location`, `quote`로 어느 공시를 가리키는지 확인하세요. 원본 바이트 해시는 `source_sha256`, 정규화한 텍스트의 0부터 세는 문자 구간은 `source_span=[start,end)`로 표현합니다. JSON 값 자체는 두 정수의 배열이며 끝 위치 문자는 제외해요. `page`, 해시와 구간은 해당 위치 정보가 있을 때 들어갑니다. `line_starts`는 인용문에서 표의 행이 시작하는 자리이고, 표에서 온 인용에만 있습니다. 자리는 유니코드 문자 단위로 세므로, JavaScript에서는 문자열을 `Array.from`으로 나눈 뒤에 쓰세요. `names_above`는 인용한 행의 열 이름과 항목 이름이 인용문에 없을 때만 있는 목록입니다. `generated_claims`는 검증된 생성 결과가 카드와 연결됐을 때 사용하세요. 검증된 Qwen 응답은 `coverage.qwen.status=verified`로 식별합니다. [인용과 응답 조립](../../src/riskgraph/application/analysis.py), [DB의 원문 구간](database.md)
+근거가 있는 카드에는 `graph_path`, `citations`, `mitigations`, `uncertainty`가 있습니다. 인용의 `evidence_id`, `document_id`, `published_at`, `source_url`, `location`, `quote`로 어느 공시를 가리키는지 확인하세요. 원본 바이트 해시는 `source_sha256`, 정규화한 텍스트의 0부터 세는 문자 구간은 `source_span=[start,end)`로 표현합니다. JSON 값 자체는 두 정수의 배열이며 끝 위치 문자는 제외해요. `page`, 해시와 구간은 해당 위치 정보가 있을 때 들어갑니다. `line_starts`는 인용문에서 표의 행이 시작하는 자리이고, 표에서 온 인용에만 있습니다. 자리는 유니코드 문자 단위로 세므로, JavaScript에서는 문자열을 `Array.from`으로 나눈 뒤에 쓰세요. `names_above`는 인용한 행이 있는 표의 제목과 단위, 열 이름, 항목 이름 가운데 인용문에 없는 것을 담은 목록이고, 모두 인용문에 있으면 필드가 없습니다. `generated_claims`는 검증된 생성 결과가 카드와 연결됐을 때 사용하세요. 검증된 Qwen 응답은 `coverage.qwen.status=verified`로 식별합니다. [인용과 응답 조립](../../src/riskgraph/application/analysis.py), [DB의 원문 구간](database.md)
 
 ## 실패 처리와 계약 테스트
 

@@ -79,6 +79,8 @@ def main():
         st.header(f"{company} 분석 결과")
         st.caption(f"분석 기준일 {payload['cutoff']}")
         st.text(payload["question"])
+        if result.get("filing_words"):
+            st.caption(f"질문에 나온 말을 공시에서 쓰는 이름으로도 찾았습니다. 함께 찾은 이름: {', '.join(result['filing_words'])}")
         with st.form(f"followup-{company}", clear_on_submit=True):
             followup = st.text_input("후속 질문", key=f"followup-input-{company}", max_chars=2000)
             if st.form_submit_button("후속 질문 분석") and submit_question(
