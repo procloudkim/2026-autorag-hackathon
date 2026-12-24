@@ -1,0 +1,5 @@
+# The daily refresh (.github/workflows/history-refresh.yml) installs only these, to read the tables of new filing bodies.
+# Versions and hashes are those of uv.lock; db/scripts/test_history_refresh.py compares them.
+beautifulsoup4==4.15.0 --hash=sha256:d6f88de62e1d4e38ecb1077eb9724cd0eff29d2a08ca16a401e9b9e93f117cf9
+soupsieve==4.1.4 --hash=sha256:03bbb16915c1e13a4746fdc84a97e5999888aae3208516604d7bfc786aba0aef
+typing-extensions==4.16.0 --hash=sha256:481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8

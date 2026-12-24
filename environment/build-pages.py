@@ -24,11 +24,17 @@ def validate_history(raw):
             raise ValueError
         start, end = map(date.fromisoformat, data["period"])
         for company in data["companies"]:
-            if (set(company) != {"name", "market", "stock_code", "events"}
+            if (set(company) - {"old"} != {"name", "market", "stock_code", "events"}
                     or not re.fullmatch("[A-Z0-9]{6}", company["stock_code"])
                     or company["market"] not in {"K", "Y", "E", "N"}
                     or not isinstance(company["name"], str) or not company["name"].strip()):
                 raise ValueError
+            if "old" in company and not (isinstance(company["old"], list) and company["old"]):
+                raise ValueError
+            for name, day in company.get("old", ()):
+                if (not isinstance(name, str) or not name.strip() or name == company["name"]
+                        or not start <= date.fromisoformat(day) <= end):
+                    raise ValueError
             for day, kind, title, receipt, size, followup in company["events"]:
                 if (not start <= date.fromisoformat(day) <= end or kind not in data["kinds"]
                         or not re.fullmatch("[0-9]{14}", receipt) or not isinstance(title, str)

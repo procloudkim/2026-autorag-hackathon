@@ -73,3 +73,16 @@ class PagesTests(unittest.TestCase):
         del company["private"]
         result = attempt()
         self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_a_former_name_is_published_only_as_a_name_and_a_day_the_file_covers(self):
+        data = json.loads((ROOT / "deploy/history/data.json").read_text())
+        company, snapshot = data["companies"][0], self.folder / "refresh.json"
+        for old in ([], "옛이름", [["옛이름"]], [["옛이름", "2020-03-27", "20200327900001"]], [["", "2020-03-27"]], [["옛이름", "2020-02-30"]],
+                    [["옛이름", "2018-12-31"]], [[company["name"], "2020-03-27"]]):
+            company["old"] = old
+            snapshot.write_text(json.dumps(data, ensure_ascii=False))
+            self.assertNotEqual(self.build("--history", snapshot).returncode, 0, old)
+        company["old"] = [["옛이름", "2020-03-27"], ["더옛이름", "2019-03-29"]]
+        snapshot.write_text(json.dumps(data, ensure_ascii=False))
+        result = self.build("--history", snapshot)
+        self.assertEqual(result.returncode, 0, result.stderr)

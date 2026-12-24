@@ -1,5 +1,6 @@
 """The public lookup page is written for a first-time reader: no house jargon, and its numbers are the recorded ones."""
 
+from datetime import date, timedelta
 import json
 from pathlib import Path
 import re
@@ -9,7 +10,7 @@ PAGE = ROOT / "deploy/history"
 WRITTEN = [PAGE / name for name in ("index.html", "app.js", "history.mjs", "comparison.svg")]
 MAIN_RUN = ROOT / "docs/benchmark/runs/20261211T100906Z-case-compare.json"
 # Words only the makers use, the two punctuation marks the house style leaves out, and a second word for 기업.
-NOT_FOR_READERS = re.compile(r"크기 값|제목 규칙|대응 묶음|보정 후 유의|—|·|ㆍ| 및 |(?<![자열])회사")
+NOT_FOR_READERS = re.compile(r"크기 값|제목 규칙|대응 묶음|보정 후 유의|—|·|ㆍ| 및 |(?<![자열])(?<!주식)회사")
 
 
 def test_the_page_and_its_figure_use_no_house_jargon():
@@ -65,6 +66,8 @@ def visible_sentences() -> list[tuple[str, str]]:
     blocks += [("index.html", text) for pair in head for text in pair if text]
     script = (PAGE / "app.js").read_text(encoding="utf-8")
     blocks += [("app.js", re.sub(r"\$\{[^}]*\}", "N", text)) for text in re.findall(r"[`\"]([^`\"\n]*[가-힣][^`\"\n]*)[`\"]", script)]
+    histories = json.loads((PAGE / "data.json").read_text(encoding="utf-8"))
+    blocks += [("data.json", size) for size in {re.sub(r"[\d.,]*\d", "0", event[4]) for company in histories["companies"] for event in company["events"]}]
     blocks += [("KINDS", plain) for _, _, plain in KINDS.values()] + [("KINDS", label) for label, _, _ in KINDS.values()]
     figure = re.sub(r"<desc.*?</desc>", "", (PAGE / "comparison.svg").read_text(encoding="utf-8"), flags=re.S)
     blocks += [("comparison.svg", markup.unescape(text)) for text in re.findall(r">([^<>]*[가-힣][^<>]*)<", figure)]
@@ -88,3 +91,13 @@ def test_every_visible_sentence_passes_the_machine_gate():
             if hit:
                 broken.append(f"[{rule}] {where}: {sentence}")
     assert not broken, "\n" + "\n".join(broken)
+
+
+def test_the_latest_filings_of_the_data_file_have_been_read():
+    # a filing without a size here has none on the site either, so a longer list is committed only after filing_sizes.py has read its new bodies
+    from riskgraph.domain.filing_size import RULES
+
+    histories = json.loads((PAGE / "data.json").read_text(encoding="utf-8"))
+    since = str(date.fromisoformat(histories["period"][1]) - timedelta(days=90))
+    sizes = [event[4] for company in histories["companies"] for event in company["events"] if event[1] in RULES and event[0] >= since]
+    assert sum(map(bool, sizes)) > 0.8 * len(sizes)
