@@ -1,7 +1,7 @@
 import pytest
 from fastapi.testclient import TestClient
 
-from riskgraph.application.analysis import ETLNotReady, Evidence
+from riskgraph.application.analysis import AnalysisUnavailable, ETLNotReady, Evidence
 from riskgraph.application.workspace import Workspace
 from riskgraph.workspace_api import UNAVAILABLE, create_workspace_app
 
@@ -276,3 +276,45 @@ def test_boundaries_route_answers_the_generic_503_when_a_port_raises():
 
 def test_boundaries_route_only_answers_get():
     assert client().post("/api/v1/boundaries").status_code == 405
+
+
+class StoredFacts:
+    """Two filings of one company as the fact store returns them."""
+
+    def fact_companies(self):
+        return [{"company": "가나", "names": ["가나", "옛이름"], "documents": 2, "first_day": "2023-08-10", "last_day": "2023-08-20"}]
+
+    def catalog(self, company, day):
+        return [{"base_form": "금전대여결정", "item_path": "이율(%)", "row_key": None, "column_name": None, "has_number": True, "has_day": False}]
+
+    def standing_facts(self, day, item, **_):
+        return [{"document_id": name, "company": "옛이름", "table_no": 0, "row_no": 1, "item_path": item, "row_key": None, "column_name": None, "value_text": text,
+                 "base_form": "금전대여결정", "form": "금전대여결정", "reporter": None, "published_at": on, "current_cells": [],
+                 "source_url": f"https://example.org/{name}"}
+                for name, on, text in (("B", "2023-08-20", "5.5"), ("A", "2023-08-10", "4.6")) if on <= day]
+
+
+def test_a_number_is_looked_up_in_the_stored_facts_as_of_the_day():
+    api = client(facts=StoredFacts)
+    assert api.get("/api/v1/facts/companies").json() == {
+        "status": "ready", "companies": [
+            {"name": "가나", "names": ["가나", "옛이름"], "documents": 2, "first_day": "2023-08-10", "last_day": "2023-08-20"}]}
+    asked = {"company": "가나", "as_of": "2023-08-19", "question": "이율은 몇 %인가요?"}
+    found = api.post("/api/v1/facts", json=asked).json()
+    assert {key: found[key] for key in asked} == asked and found["status"] == "ready" and found["pledged_total"] is None
+    assert [(item["item"], [value["value"] for value in item["values"]]) for item in found["items"]] == [("이율(%)", ["4.6"])]
+    assert api.post("/api/v1/facts", json=asked | {"as_of": "2023-02-30"}).status_code == 422
+
+
+def test_a_missing_fact_store_is_told_apart_from_an_empty_answer():
+    class NotConnected(StoredFacts):
+        def fact_companies(self):
+            raise AnalysisUnavailable
+
+        def catalog(self, **_):
+            raise AnalysisUnavailable
+
+    api = client(facts=NotConnected)
+    assert api.get("/api/v1/facts/companies").json() == {"status": "not_connected", "companies": []}
+    found = api.post("/api/v1/facts", json={"company": "가나", "as_of": "2023-08-19", "question": "이율은?"}).json()
+    assert found["status"] == "not_connected" and found["items"] == []

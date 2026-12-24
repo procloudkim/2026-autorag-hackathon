@@ -16,6 +16,16 @@ def test_the_item_sharing_the_most_wording_with_the_question_comes_first():
     assert route("대량보유상황보고서 1번 계약의 주식등의 수", ENTRIES)[0] == ENTRIES[3]
 
 
+def test_when_asks_for_a_day_and_how_much_for_a_number():
+    kind = entry("2. 지정예고 유형", form="불성실공시법인지정예고")
+    day = entry("4. 예고일자", form="불성실공시법인지정예고") | {"has_day": True}
+    fine = entry("5. 부과벌점", form="불성실공시법인지정예고") | {"has_number": True}
+    assert route("불성실공시법인 지정예고 유형은?", [kind, day, fine])[0] == kind
+    assert route("불성실공시법인 지정예고는 언제였나요?", [kind, day, fine]) == [day]
+    assert route("불성실공시법인 지정예고로 받은 벌점은 얼마인가요?", [kind, day, fine]) == [fine]
+    assert route("불성실공시법인 지정예고 유형은 언제 정했나요?", [kind, fine])[0] == kind  # no item has a day: none is left out
+
+
 def test_only_the_best_few_candidates_are_offered():
     assert len(route("채무보증", ENTRIES, top=2)) == 2
 

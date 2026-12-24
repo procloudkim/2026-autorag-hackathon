@@ -26,16 +26,18 @@ SHORTLIST = 30  # how many candidates a chooser is shown; wording alone often le
 
 
 def answer(catalog: Rows, standing_facts: Rows, company: str, question: str, day: str,
-           choose: Callable[[str, list[dict]], int | None] | None = None) -> list[tuple[dict, list[dict]]]:
+           choose: Callable[[str, list[dict]], int | None] | None = None, top: int = 3) -> list[tuple[dict, list[dict]]]:
     """The closest items with their values, best first; empty means the question is left unanswered.
 
     With a chooser, a wider shortlist is offered and only the one item it picks is answered. The chooser returns
     a position in the shortlist or None; it never supplies a value: values always come from the store."""
     entries = catalog(company=company, day=day)
+    # Every entry is the company's own, so its name in the question would only favour rows that happen to carry it.
+    asked = COMPANY_MARK.sub(" ", question).replace(COMPANY_MARK.sub("", company).strip(), " ")
     if choose is None:
-        picked = route(question, entries)
+        picked = route(asked, entries, top=top)
     else:
-        shortlist = route(question, entries, top=SHORTLIST)
+        shortlist = route(asked, entries, top=SHORTLIST)
         position = choose(question, shortlist) if shortlist else None
         picked = [shortlist[position]] if position is not None and 0 <= position < len(shortlist) else []
     answers = []
@@ -51,13 +53,14 @@ COLLECTED_UNTIL = "2023-08-31"  # shortcut: later holder reports exist but were 
 
 
 def pledged_total(catalog: Rows, standing_facts: Rows, company: str, question: str, day: str,
-                  citable: Container[str], largest_holders: Container[tuple[str, str]] = ()) -> dict | None:
+                  citable: Container[str] | None = None, largest_holders: Container[tuple[str, str]] = ()) -> dict | None:
     """The written total of the pledge contracts standing on the day, with its source and the sum of its rows.
 
     None when the question asks for something else or, without a word such as "모두", for a part. "not_stored" when no
     total was published by the day. "undecided" unless exactly one report states a readable total, every contract in
     its table is the kind of pledge asked for, the product can cite the filing and the question sets no further
-    condition. "not_collected" when only the day is too late. `largest_holders` pairs a filing with the reporter it
+    condition. "not_collected" when only the day is too late. Without `citable` every stored filing may be cited.
+    `largest_holders` pairs a filing with the reporter it
     calls the largest shareholder; only then does "최대주주" name the holder."""
     if not asks_pledged_total(question):
         return None
@@ -73,7 +76,7 @@ def pledged_total(catalog: Rows, standing_facts: Rows, company: str, question: s
     total, = totals
     if total["decision"] == "abstain" or total["value_number"] is None:
         return undecided
-    if not total["reporter"] or total["document_id"] not in citable:
+    if not total["reporter"] or citable is not None and total["document_id"] not in citable:
         return undecided
     group = total["item_path"].rpartition(" > ")[0]
     contracts = [fact["value_text"] for fact in as_of(standing_facts, company, group, day, total["base_form"], column="계약의 종류")
@@ -93,3 +96,28 @@ def pledged_total(catalog: Rows, standing_facts: Rows, company: str, question: s
         "document_id": total["document_id"], "title": total["form"], "published_at": str(total["published_at"]),
         "source_url": total["source_url"],
     }
+
+
+SHOWN, FILINGS = 5, 5  # items on the number screen, and filings per item. Of 84 reworded questions 74 had the right item among five
+
+
+def lookup(catalog: Rows, standing_facts: Rows, company: str, question: str, day: str) -> dict:
+    """What the number screen shows: the closest items, each with the filings that state it, newest first.
+
+    The total of a pledge keeps its own rule, because single contracts of its table would pass for the total."""
+    total = pledged_total(catalog, standing_facts, company, question, day)
+    if total:
+        return {"pledged_total": total, "items": []}
+
+    def plain(name: str | None) -> str | None:
+        return name and " ".join(name.replace("&cr", " ").split())  # DART's mark for a new line
+
+    items = []
+    for entry, rows in answer(catalog, standing_facts, company, question, day, top=SHOWN):
+        values = list({(row["document_id"], row["value_text"]): {
+            "value": row["value_text"], "company": row["company"], "published_at": str(row["published_at"]), "title": row["form"],
+            "source_url": row["source_url"], "held": row["decision"] == "abstain", "note": row["check_note"],
+            "named_by_model": row.get("origin") == "proposal"} for row in rows}.values())
+        items.append({"form": entry["base_form"], "item": plain(entry["item_path"]), "row": plain(entry["row_key"]),
+                      "column": plain(entry["column_name"]), "count": len(values), "values": values[:FILINGS]})
+    return {"pledged_total": None, "items": items}

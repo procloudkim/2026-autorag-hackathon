@@ -102,6 +102,9 @@ class LocalAnalysisPorts:
     def standing_facts(self, **scope):
         return stored_facts(fact_store.standing_facts, scope)
 
+    def fact_companies(self):
+        return stored_facts(lambda database: fact_store.reader(database, "fact_companies"), {})
+
     def search(self, company, question, allowed):
         scope = self.snapshot.scope
         try:

@@ -276,7 +276,43 @@ export interface AskResponse {
   receipt: Receipt;
 }
 
-export type TabKey = "explore" | "screener" | "cases";
+// 사실 DB는 선택 사항입니다. 연결하지 않으면 목록과 결과 대신 not_connected가 옵니다.
+export interface FactCompaniesResponse {
+  status: "ready" | "not_connected";
+  // name은 가장 최근 공시의 이름이고, names는 저장한 공시에 적힌 모든 이름입니다.
+  companies: { name: string; names: string[]; documents: number; first_day: string; last_day: string }[];
+}
+
+export interface FactItem {
+  form: string;
+  item: string | null;
+  row: string | null;
+  column: string | null;
+  // 찾은 값의 수입니다. values에는 최근 것부터 몇 개만 담습니다.
+  count: number;
+  values: {
+    value: string;
+    company: string;
+    published_at: string;
+    title: string;
+    source_url: string;
+    held: boolean;
+    note: string | null;
+    // 적재할 때 AI 모델이 이름 칸을 가리킨 값입니다. 값은 어느 경우에도 모델이 쓰지 않습니다.
+    named_by_model: boolean;
+  }[];
+}
+
+export interface FactsResponse {
+  status: "ready" | "not_connected";
+  company: string;
+  as_of: string;
+  question: string;
+  pledged_total: PledgedTotal | null;
+  items: FactItem[];
+}
+
+export type TabKey = "explore" | "numbers" | "screener" | "cases";
 
 export type Selection =
   | { type: "document"; documentId: string }

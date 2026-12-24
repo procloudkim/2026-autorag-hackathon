@@ -6,8 +6,9 @@ import { AskResult } from "./components/AskResult";
 import { readPhase } from "./lib/phase";
 import { CasesTab } from "./tabs/CasesTab";
 import { ExploreTab, ExploreView } from "./tabs/ExploreTab";
+import { NumbersResult } from "./tabs/NumbersTab";
 import { ScreenerResults, ScreenerTab } from "./tabs/ScreenerTab";
-import type { AnalysisCard, AskResponse, ChosenQuote, Company, PledgedTotal, ScreenerResponse, WorkspaceResponse } from "./types";
+import type { AnalysisCard, AskResponse, ChosenQuote, Company, FactsResponse, PledgedTotal, ScreenerResponse, WorkspaceResponse } from "./types";
 
 const DEADLINE = "분석 서버 응답이 늦어지고 있습니다. 잠시 후 다시 시도하세요.";
 const EMPTY_RESULT_TEXTS = [
@@ -567,5 +568,53 @@ describe("모델이 고른 원문", () => {
 
     expect(markup).toContain("신라젠 → 사업보고서</h3>");
     expect(markup).not.toContain("DART-20190401004453");
+  });
+});
+
+describe("숫자 찾기", () => {
+  const facts = (overrides: Partial<FactsResponse> = {}): FactsResponse => ({
+    status: "ready", company: "가나", as_of: "2023-08-31", question: "보증한 돈은 얼마인가요?", pledged_total: null, items: [], ...overrides,
+  });
+  const value = (text: string, day: string, company = "가나(주)") => ({
+    value: text, company, published_at: day, title: "타인에대한채무보증결정", source_url: `https://example.org/${day}`, held: false, note: null, named_by_model: false,
+  });
+
+  it("항목 이름, 공개일, 값, 원문 링크를 함께 보여 주고 모두 몇 건인지 알린다", () => {
+    const markup = html(<NumbersResult result={facts({ items: [
+      { form: "타인에대한채무보증결정", item: "4. 채무보증내역 > 채무보증금액(원)", row: null, column: null, count: 7,
+        values: [value("7,000", "2023-08-20"), value("5,000", "2023-08-10", "옛이름")] },
+      { form: "타인에대한채무보증결정", item: "", row: "다라법인", column: "채무보증잔액(원)", count: 1, values: [value("900", "2023-08-20")] },
+    ] })} />);
+    expect(markup).toContain("<h3 class=\"text-base\">채무보증금액(원)</h3>");
+    expect(markup).toContain("<h3 class=\"text-base\">다라법인, 채무보증잔액(원)</h3>");
+    expect(markup).toContain("타인에대한채무보증결정, 4. 채무보증내역");
+    for (const text of ["7,000", "2023-08-20", "5,000", "2023-08-10", 'href="https://example.org/2023-08-20"']) expect(markup).toContain(text);
+    expect(markup).toContain("찾은 값 7개 중 최근 2개입니다.");
+    expect(markup.match(/공시에 적힌 기업 이름/g)).toHaveLength(1);
+    expect(markup).toContain("공시에 적힌 기업 이름: 옛이름");
+    expect(markup).toContain("보증한 돈은 얼마인가요?");
+  });
+
+  it("항목 이름을 AI 모델이 가리킨 값에만 그 사실을 적는다", () => {
+    const markup = html(<NumbersResult result={facts({ items: [{ form: "계약", item: "금액", row: null, column: null, count: 2,
+      values: [{ ...value("7,000", "2023-08-20"), named_by_model: true }, value("5,000", "2023-08-10")] }] })} />);
+    expect(markup.match(/AI 모델이 이 값의 항목 이름을/g)).toHaveLength(1);
+  });
+
+  it("값을 확정할 수 없으면 그 이유를 값과 함께 적는다", () => {
+    const held = { ...value("-", "2023-08-20"), held: true, note: "빈칸으로 해당 값을 확인할 수 없습니다." };
+    const markup = html(<NumbersResult result={facts({ items: [{ form: "계약", item: "금액", row: null, column: null, count: 1, values: [held] }] })} />);
+    expect(markup).toContain("값을 확정할 수 없습니다");
+    expect(markup).toContain("빈칸으로 해당 값을 확인할 수 없습니다.");
+  });
+
+  it("찾지 못한 것, DB가 연결되지 않은 것, 담보 합계를 구별한다", () => {
+    expect(html(<NumbersResult result={facts()} />)).toContain("항목을 찾지 못했습니다");
+    const missing = html(<NumbersResult result={facts({ status: "not_connected" })} />);
+    expect(missing).toContain("데이터베이스가 연결되지 않았습니다");
+    expect(missing).not.toContain("찾지 못했습니다");
+    const total = html(<NumbersResult result={facts({ pledged_total: { status: "undecided" } })} />);
+    expect(total).toContain("담보 주식 합계");
+    expect(total).not.toContain("찾지 못했습니다");
   });
 });

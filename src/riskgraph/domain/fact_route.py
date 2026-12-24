@@ -11,8 +11,16 @@ def label(entry: dict) -> str:
     return " ".join(str(entry[name]) for name in ("base_form", "item_path", "row_key", "column_name") if entry[name])
 
 
+DAY_ASKED, NUMBER_ASKED = re.compile("언제|날짜|며칠|일자"), re.compile("얼마|몇")
+
+
 def route(question: str, entries: Sequence[dict], top: int = 3) -> list[dict]:
-    """The catalog entries closest to the question, best first; empty when nothing is shared."""
+    """The catalog entries closest to the question, best first; empty when nothing is shared.
+
+    "언제" asks for a day and "얼마" for a number: when some items have such a value, only they can answer."""
+    asked = "has_day" if DAY_ASKED.search(question) else "has_number" if NUMBER_ASKED.search(question) else None
+    if asked:
+        entries = [entry for entry in entries if entry.get(asked)] or entries
     counts = {str(number): Counter(bigrams(label(entry))) for number, entry in enumerate(entries)}
     return [entries[int(number)] for number in bm25(bigrams(question), counts, counts)[:top]]
 

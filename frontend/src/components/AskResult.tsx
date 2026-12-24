@@ -191,7 +191,7 @@ const TOTAL_NOT_SHOWN = {
     "공시 표의 값을 저장한 데이터베이스가 연결되지 않아 합계를 확인하지 못했습니다. docs/workspace.md의 안내대로 연결하고 서버를 다시 켜면 합계를 볼 수 있습니다.",
 };
 
-function PledgedTotalPanel({ total, company, alone }: { total: PledgedTotal; company: string; alone: boolean }) {
+export function PledgedTotalPanel({ total, company, alone }: { total: PledgedTotal; company: string; alone: boolean }) {
   if (total.status !== "answered") {
     return (
       <section className="rounded border border-line bg-canvas px-3 py-3">

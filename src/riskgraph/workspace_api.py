@@ -42,6 +42,12 @@ def local_workspace():
     return Workspace(LocalWorkspacePorts())
 
 
+def local_facts():
+    from riskgraph.adapters.analysis_runtime import LocalAnalysisPorts
+
+    return LocalAnalysisPorts()
+
+
 def calendar_day(value: str) -> str:
     try:
         return date.fromisoformat(value).isoformat()
@@ -104,7 +110,7 @@ def answer(result: dict, company: str, as_of: str, question: str) -> dict:
 
 
 def create_workspace_app(workspace_factory=local_workspace, analyzer=run_analysis, readiness=verified_snapshot,
-                         dist: Path | str | None = None) -> FastAPI:
+                         dist: Path | str | None = None, facts=local_facts) -> FastAPI:
     service = create_app(analyzer, readiness)
 
     def read(view):
@@ -145,6 +151,31 @@ def create_workspace_app(workspace_factory=local_workspace, analyzer=run_analysi
             return answer(result, request.company, request.as_of, request.question)
         except Exception:
             raise HTTPException(status_code=503, detail=ASK_UNAVAILABLE) from None
+
+    def stored(view, empty: dict) -> dict:
+        """The fact store is optional, so a missing one is an answer of its own and not a failure."""
+        from riskgraph.application.analysis import AnalysisUnavailable
+
+        try:
+            return {"status": "ready", **view(facts())}
+        except AnalysisUnavailable:
+            return {"status": "not_connected", **empty}
+        except Exception:
+            raise HTTPException(status_code=503, detail=UNAVAILABLE) from None
+
+    @service.get("/api/v1/facts/companies")
+    def fact_companies() -> dict:
+        return stored(lambda ports: {"companies": [
+            {"name": row["company"], **{key: row[key] for key in ("names", "documents", "first_day", "last_day")}}
+            for row in ports.fact_companies()]}, {"companies": []})
+
+    @service.post("/api/v1/facts")
+    def fact_lookup(request: AskRequest) -> dict:
+        from riskgraph.application.fact_lookup import lookup
+
+        asked = {"company": request.company, "as_of": request.as_of, "question": request.question}
+        return stored(lambda ports: asked | lookup(ports.catalog, ports.standing_facts, request.company, request.question, request.as_of),
+                      asked | {"pledged_total": None, "items": []})
 
     built = Path(dist) if dist is not None else default_dist()
     if (built / "index.html").is_file():

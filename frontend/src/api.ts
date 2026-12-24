@@ -4,6 +4,8 @@ import type {
   AskResponse,
   CasesResponse,
   CompaniesResponse,
+  FactCompaniesResponse,
+  FactsResponse,
   ScreenerResponse,
   WorkspaceResponse,
 } from "./types";
@@ -228,9 +230,9 @@ export function fetchCases(signal?: AbortSignal, options?: RequestOptions): Prom
   return request("/api/v1/cases", { signal }, options);
 }
 
-export function postAsk(payload: AskRequest, signal?: AbortSignal, options?: RequestOptions): Promise<AskResponse> {
+function post<T>(path: string, payload: AskRequest, signal?: AbortSignal, options?: RequestOptions): Promise<T> {
   return request(
-    ASK_PATH,
+    path,
     {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -239,6 +241,18 @@ export function postAsk(payload: AskRequest, signal?: AbortSignal, options?: Req
     },
     options,
   );
+}
+
+export function postAsk(payload: AskRequest, signal?: AbortSignal, options?: RequestOptions): Promise<AskResponse> {
+  return post(ASK_PATH, payload, signal, options);
+}
+
+export function fetchFactCompanies(signal?: AbortSignal, options?: RequestOptions): Promise<FactCompaniesResponse> {
+  return request("/api/v1/facts/companies", { signal }, options);
+}
+
+export function postFacts(payload: AskRequest, signal?: AbortSignal, options?: RequestOptions): Promise<FactsResponse> {
+  return post("/api/v1/facts", payload, signal, options);
 }
 
 export function isAbort(error: unknown): boolean {
