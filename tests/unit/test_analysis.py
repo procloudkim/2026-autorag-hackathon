@@ -559,6 +559,14 @@ def test_a_follow_up_takes_the_words_of_the_question_before_it_only_when_it_name
     assert first("그건 얼마야?") == loan.quote and first("자본총계는 얼마야?") == capital.quote
 
 
+def test_a_follow_up_that_names_only_a_period_or_a_ratio_asks_about_the_same_subject():
+    debtor = laid_out(["전년도 3,000,000 1,000,000", (), 1, "채무자의 요약 재무상황", ("전년도", "자기자본")])
+    words = lambda question: added_names(f"이전 질문: 빌린 돈은 얼마야?\n후속 질문: {question}", [debtor])  # noqa: E731
+    for question in ("전년도에는 얼마였어?", "지난 분기에는?", "자기자본 대비 몇 퍼센트야?"):
+        assert "단기차입금" in words(question)
+    assert words("자기자본은 얼마야?") == []
+
+
 def test_a_question_for_the_separate_statement_is_not_answered_from_the_consolidated_one():
     consolidated = laid_out(["당기순손실 56,236,181,150", (), 1, "(1) 요약연결 재무정보", ("당기순손실",)])
     separate = replace(laid_out(["당기순손실 27,894,740,245", (), 2, "(2) 요약재무정보", ("당기순손실",)], start=100), evidence_id="e2")
@@ -567,12 +575,29 @@ def test_a_question_for_the_separate_statement_is_not_answered_from_the_consolid
     assert first("당기순손실은 얼마인가요?") == first("연결 당기순손실은 별도와 얼마나 다른가요?") == consolidated.quote
 
 
+def test_an_item_that_only_the_consolidated_statement_has_is_still_found_beside_the_word_for_separate():
+    only = laid_out(["투자부동산 9,000,000", (), 1, "(1) 요약연결 재무정보", ("투자부동산",)])
+    others = [replace(laid_out([f"당기순손실 {number},894,740,245", (), 2, "(2) 요약재무정보", ("당기순손실",)], start=100 * number), evidence_id=f"other-{number}")
+              for number in range(1, 9)]
+    first = lambda question: next(iter(offered_segments([*others, only], question, set()).values())).quote  # noqa: E731
+    assert first("투자부동산은 별도로 얼마야?") == only.quote  # 별도로: apart from that
+    assert first("이전 질문: 별도 기준 매출액은 얼마야?\n후속 질문: 투자부동산은 얼마야?") == only.quote
+
+
 def test_a_short_item_name_inside_the_one_that_the_question_names_does_not_count():
     asked = [replace(laid_out([f"기타비유동자산 {number},000,000", (), number, "", ("기타비유동자산",)], start=100 * number), evidence_id=f"asked-{number}")
              for number in range(1, 9)]
     other = laid_out(["4 2,000,000 12,000,000,000 주식회사 대양금속", ("기타",), 9], start=1000)
     first = lambda question: next(iter(offered_segments([other, *asked], question, set()).values())).quote  # noqa: E731
     assert first("기타비유동자산은 얼마야?").startswith("기타비유동자산") and first("기타는 얼마야?") == other.quote
+
+
+def test_two_items_count_when_the_question_names_both_and_one_name_is_inside_the_other():
+    rows = [replace(laid_out([f"{name} 1,000,000", (), 1, "", (name,)], start=start), evidence_id=name)
+            for start, name in ((0, "유동자산"), (100, "비유동자산"))]
+    other = laid_out(["유동부채 각각 1,000,000", (), 2, "", ("유동부채",)], start=200)
+    ranked = [span.evidence_id for span in offered_segments([other, *rows], "유동자산과 비유동자산은 각각 얼마인가요?", set()).values()]
+    assert set(ranked[:2]) == {"유동자산", "비유동자산"}
 
 
 def test_a_question_for_a_number_prefers_the_passage_with_figures():

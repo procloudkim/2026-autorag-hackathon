@@ -354,6 +354,7 @@ SENT_AT_MOST = 2400
 SEARCHED = 30  # search results that join the evidence of the graph paths
 CLOSEST = 3  # passages shown when no model has chosen one
 CONSOLIDATED = re.compile(r"연결\s?재무")  # the title of a consolidated statement: 요약연결 재무정보, 요약 연결재무제표
+SAME_SUBJECT = re.compile(r"(?:년도|연도|시작일|종료일|전년동기실적|전기실적)$")  # a follow-up with only a period or a day
 NUMBERING = "Ⅰ-Ⅻ가나다라마바사아자차카타파하"
 SENTENCE_END = re.compile(rf"(?<=[.?!])\s+(?!예정)|\s+(?=(?:\d{{1,2}}|[{NUMBERING}])\.\s)"
                           r"|\s+(?=(?:합계\s*\((?!비율)|\d{1,2} (?:주식회사|㈜|\(주\))))")
@@ -443,11 +444,12 @@ def letter_pairs(text: str) -> set[str]:
 
 def added_names(question: str, evidence: Iterable[Evidence]) -> list[str]:
     """The filing names for the everyday words of the question. Those of the question before a follow-up count only when
-    the follow-up ("언제까지야?") has none of its own and names no item of the filings either."""
+    the follow-up has no subject of its own: "언제까지야?", "전년도에는?", "자기자본 대비 몇 %야?"."""
     last = question.rsplit("후속 질문: ", 1)[-1]  # ui.py puts the question before it above a follow-up
-    asked = "".join(last.split())
-    names_an_item = any(len(name) > 2 and name in asked for item in evidence for row in item.rows for name in row.items)
-    return filing_words(last) or ([] if names_an_item else filing_words(question))
+    asked = "".join(re.sub(r"\S+\s*대비", "", last).split())
+    items = (name for item in evidence for row in item.rows for name in row.items if len(name) > 2 and name in asked)
+    own = any(not SAME_SUBJECT.search(name) for name in chain(filing_words(last), items))
+    return filing_words(last if own else question)
 
 
 def offered_segments(evidence: list[Evidence], question: str, relation_ids: set[str],
@@ -458,7 +460,7 @@ def offered_segments(evidence: list[Evidence], question: str, relation_ids: set[
     evidence that may be used, where a row cut between two slices finds its other half."""
     words = added_names(question, stored.values() or evidence)
     asked = set().union(*map(letter_pairs, re.findall(r"\w+", " ".join((question, *words)))))
-    named, asked_text = set(map(plain_name, words)), "".join(question.split())
+    named, unread = set(map(plain_name, words)), "".join(question.split())
     taken = defaultdict(set)
     spans, shared, items = [], {}, {}
     for item in sorted(evidence, key=lambda source: source.evidence_id not in relation_ids):
@@ -472,22 +474,24 @@ def offered_segments(evidence: list[Evidence], question: str, relation_ids: set[
             above = span.names_above()
             items[span.segment_id] = set(map(plain_name, above)).union(*(row.items for row in span.quoted_rows()))
             shared[span.segment_id] = letter_pairs(" ".join((item.title, *above, span.quote))) & asked
-    said = {name for names in items.values() for name in names if len(name) > 1 and name in asked_text}
-    named |= {name for name in said if not any(name in longer for longer in said - {name})}  # 기타 in 기타비유동자산 is not meant
+    for name in sorted(set().union(*items.values()), key=len, reverse=True):  # 기타 in 기타비유동자산 is not meant
+        if len(name) > 1 and name in unread:
+            named.add(name)
+            unread = unread.replace(name, " ")
     for segment_id, names in items.items():
         shared[segment_id] |= {("item", name) for name in names & named}
     passages_with = Counter(chain.from_iterable(shared.values()))
     wants_total = any(term in question for term in ("담보", "지분", "합계", "주식 수"))
     wants_number = any(term in question for term in ("얼마", "몇", "언제"))
-    wants_separate = "별도" in question and "연결" not in question
+    wants_separate = re.search("별도(?![로의])", question) and "연결" not in question  # 별도로: apart from that
 
-    def relevance(span: Evidence) -> tuple[bool, float]:
-        """First what is not from the wrong statement: some reports do not say 별도 above the separate one. Then the clues:
-        one found in few passages tells them apart, one found in all of them does not."""
-        wrong = wants_separate and any(CONSOLIDATED.search(row.title) for row in span.quoted_rows())
+    def relevance(span: Evidence) -> float:
+        """A clue found in few passages tells them apart, one found in all of them does not. A row of the consolidated
+        statement counts half when the separate one is asked for, because some reports do not say 별도 above that one."""
         figures = len(re.findall(r"\d[\d,.]*", span.quote)) * 60 >= len(span.quote)
-        return not wrong, (fsum(1 / passages_with[clue] for clue in shared[span.segment_id])
-                           + (wants_total and "합계" in span.quote) + (wants_number and figures))
+        score = (fsum(1 / passages_with[clue] for clue in shared[span.segment_id])
+                 + (wants_total and "합계" in span.quote) + (wants_number and figures))
+        return score / 2 if wants_separate and any(CONSOLIDATED.search(row.title) for row in span.quoted_rows()) else score
 
     ranked = sorted(spans, key=relevance, reverse=True)
     offered, remaining = set(), SENT_AT_MOST

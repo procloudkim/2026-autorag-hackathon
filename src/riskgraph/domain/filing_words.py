@@ -201,7 +201,7 @@ LINES = """
 MEANINGS = tuple(tuple(tuple(side.split(", ")) for side in line.split(": ")) for line in LINES.strip().splitlines())
 
 
-NAMED_BANK = re.compile(r"[가-힣A-Za-z]{2,}은행")
+NAMED_BANK = re.compile(r"(?<![가-힣A-Za-z])(?!(?:시중|저축|주?거래|국책|지방|외국계?|어느|무슨|다른)은행)[가-힣A-Za-z]{2,}은행")
 
 
 def filing_words(question: str) -> list[str]:
