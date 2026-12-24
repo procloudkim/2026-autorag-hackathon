@@ -5,6 +5,8 @@ The lines were written from item names that are common in the filings of 670 com
 companies that can be asked about. Do not add one because of a question in everyday-rows.json or
 sentence-questions.json (db/seed/bench): those questions test this list."""
 
+import re
+
 LINES = """
 영업이익, 당기순이익, 매출액: 얼마나벌었, 얼마벌었, 얼마를벌었, 돈벌었, 돈을벌었, 돈잘버, 벌어들인돈
 영업이익: 본업으로번, 본업에서번, 본업이익, 장사해서번, 장사로번, 장사해서남, 영업으로번, 영업해서번
@@ -21,7 +23,6 @@ LINES = """
 법인세비용차감전계속사업손실, 법인세비용차감전순손실: 법차손, 세전손실, 세전적자
 기본주당이익, 주당순이익, 기본주당손실: EPS, eps, 주당얼마벌, 한주당번, 한주당벌, 한주당이익, 한주당순이익, 한주당손실, 한주당손해, 1주당번, 1주당벌, 1주당이익, 1주당손실, 주식하나당번, 주식하나당이익, 한주가벌어
 매출액 또는 손익구조 변동 주요원인: 적자이유, 적자난이유, 적자가난이유, 왜적자, 적자왜, 실적이왜, 실적왜, 왜실적, 이익이왜, 왜이익이, 매출이왜, 왜매출이, 실적이나빠진, 실적나빠진, 실적이좋아진, 실적악화, 이익이줄어든, 이익이늘어난, 매출이줄어든, 매출이늘어난
-증감비율, 증감금액, 직전사업연도: 작년보다, 작년대비, 작년이랑비교, 작년과비교, 작년에비해, 지난해보다, 지난해대비, 지난해와비교, 지난해에비해, 전년보다, 1년전보다, 일년전보다, 몇프로늘, 몇프로줄, 몇퍼센트늘, 몇퍼센트줄, 몇%늘, 몇%줄
 전년동기실적: 작년이맘때, 작년같은기간, 작년같은분기, 지난해같은기간, 지난해같은분기
 전기실적: 지난분기, 직전분기, 전분기, 저번분기
 이자비용, 금융원가, 금융비용: 이자로나간, 이자로나가, 이자로낸, 이자로쓴, 이자로얼마나나, 이자로얼마나냈, 이자로얼마나내, 이자낸, 이자를낸, 이자냈, 이자를냈, 이자내느라, 이자부담, 이자를얼마나냈, 이자얼마나냈, 이자를얼마나내
@@ -200,6 +201,12 @@ LINES = """
 MEANINGS = tuple(tuple(tuple(side.split(", ")) for side in line.split(": ")) for line in LINES.strip().splitlines())
 
 
+NAMED_BANK = re.compile(r"[가-힣A-Za-z]{2,}은행")
+
+
 def filing_words(question: str) -> list[str]:
-    asked = "".join(question.split())
-    return list(dict.fromkeys(name for names, said in MEANINGS if any(word in asked for word in said) for name in names))
+    """The names for all everyday words in the question. Beside the name of a bank those of loans in general stay out:
+    they would lift every other loan above the row of that bank."""
+    asked, bank = "".join(question.split()), NAMED_BANK.search(question)
+    return list(dict.fromkeys(name for names, said in MEANINGS if any(word in asked for word in said)
+                              and not (bank and "차입금" in names) for name in names))

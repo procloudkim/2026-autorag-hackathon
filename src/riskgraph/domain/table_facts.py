@@ -262,9 +262,16 @@ def mentions_person(passage: str) -> bool:
         personal(word, passage) or "담당자" in word for word in joined.split())
 
 
+def masked(quote: str) -> str:
+    """The quote as a screen shows it: birth dates, resident and phone numbers as asterisks, so that its length stays."""
+    for pattern in (BIRTH_DATE, PERSONAL_VALUE):
+        quote = pattern.sub(lambda found: re.sub(r"\d", "*", found.group()), quote)
+    return quote
+
+
 def row_about_person(names: Iterable[str], row: str) -> bool:
     """Below the mixed column, a row that has no company's number has a birth date there, however it is written."""
-    return MIXED_COLUMN in names and not COMPANY_NUMBER.search(row)
+    return any(MIXED_COLUMN in name for name in names) and not COMPANY_NUMBER.search(row)
 
 
 def tables_about_people(rows: Iterable[tuple[int, str]]) -> set[int]:

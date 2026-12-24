@@ -54,7 +54,7 @@ curl -sS -i http://127.0.0.1:8000/analyze \
 | `cards` | `[]` |
 | `warnings[0]` | 선택한 기업과 기준일에 적격 원문 근거가 없어 판단을 유보합니다. |
 
-근거가 있는 카드에는 `graph_path`, `citations`, `mitigations`, `uncertainty`가 있습니다. 인용의 `evidence_id`, `document_id`, `published_at`, `source_url`, `location`, `quote`로 어느 공시를 가리키는지 확인하세요. 원본 바이트 해시는 `source_sha256`, 정규화한 텍스트의 0부터 세는 문자 구간은 `source_span=[start,end)`로 표현합니다. JSON 값 자체는 두 정수의 배열이며 끝 위치 문자는 제외해요. `page`, 해시와 구간은 해당 위치 정보가 있을 때 들어갑니다. `line_starts`는 인용문에서 표의 행이 시작하는 자리이고, 표에서 온 인용에만 있습니다. 자리는 유니코드 문자 단위로 세므로, JavaScript에서는 문자열을 `Array.from`으로 나눈 뒤에 쓰세요. `names_above`는 인용한 행이 있는 표의 제목과 단위, 열 이름, 항목 이름 가운데 인용문에 없는 것을 담은 목록이고, 모두 인용문에 있으면 필드가 없습니다. `generated_claims`는 검증된 생성 결과가 카드와 연결됐을 때 사용하세요. 검증된 Qwen 응답은 `coverage.qwen.status=verified`로 식별합니다. [인용과 응답 조립](../../src/riskgraph/application/analysis.py), [DB의 원문 구간](database.md)
+근거가 있는 카드에는 `graph_path`, `citations`, `mitigations`, `uncertainty`가 있습니다. 인용의 `evidence_id`, `document_id`, `published_at`, `source_url`, `location`, `quote`로 어느 공시를 가리키는지 확인하세요. `quote`는 원문의 글자 그대로이며, 생년월일과 전화번호로 보이는 숫자만 같은 길이의 별표로 바꿉니다. 원본 바이트 해시는 `source_sha256`, 정규화한 텍스트의 0부터 세는 문자 구간은 `source_span=[start,end)`로 표현합니다. JSON 값 자체는 두 정수의 배열이며 끝 위치 문자는 제외해요. `page`, 해시와 구간은 해당 위치 정보가 있을 때 들어갑니다. `line_starts`는 인용문에서 표의 행이 시작하는 자리이고, 표에서 온 인용에만 있습니다. 자리는 유니코드 문자 단위로 세므로, JavaScript에서는 문자열을 `Array.from`으로 나눈 뒤에 쓰세요. `names_above`는 인용한 행이 있는 표의 제목과 단위, 열 이름, 항목 이름 가운데 인용문에 없는 것을 담은 목록이고, 모두 인용문에 있으면 필드가 없습니다. `generated_claims`는 검증된 생성 결과가 카드와 연결됐을 때 사용하세요. 검증된 Qwen 응답은 `coverage.qwen.status=verified`로 식별합니다. [인용과 응답 조립](../../src/riskgraph/application/analysis.py), [DB의 원문 구간](database.md)
 
 ## 실패 처리와 계약 테스트
 

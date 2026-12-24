@@ -19,6 +19,9 @@ export function EvidenceItem({ item, compact = false, note }: { item: Evidence; 
       )}
       {item.names_above && <p className="text-xs text-ink-2">표의 제목과 열, 항목 이름: {item.names_above.join(", ")}</p>}
       <blockquote className="quote-block">{quoteLines(item.quote, item.line_starts)}</blockquote>
+      {item.quote.includes("****") && (
+        <p className="text-xs text-ink-2">생년월일과 전화번호로 보이는 숫자는 별표로 가렸습니다. 공시 원문에는 그대로 있습니다.</p>
+      )}
       {note}
       <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-xs text-ink-2">
         {item.source_span && (

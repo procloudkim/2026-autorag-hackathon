@@ -7,12 +7,12 @@ from itertools import chain
 from math import fsum
 import re
 from time import monotonic
-from typing import Mapping, NamedTuple, Protocol
+from typing import Iterable, Mapping, NamedTuple, Protocol
 from uuid import uuid4
 
 from riskgraph.application.fact_lookup import pledged_total
 from riskgraph.domain.filing_words import filing_words
-from riskgraph.domain.table_facts import days_after, mentions_person, plain_name
+from riskgraph.domain.table_facts import days_after, masked, mentions_person, plain_name
 
 
 class TableRow(NamedTuple):
@@ -74,7 +74,7 @@ class Evidence:
         edges = {edge - (self.original_start or 0) for row in self.rows for edge in (row.start, row.end + 1)}
         line_starts = sorted(edge for edge in edges if 0 < edge < len(self.quote))
         names = self.names_above()
-        return {**self.source(), "quote": self.quote, **({"line_starts": line_starts} if line_starts else {}),
+        return {**self.source(), "quote": masked(self.quote), **({"line_starts": line_starts} if line_starts else {}),
                 **({"names_above": names} if names else {})}
 
 
@@ -187,7 +187,7 @@ class Analysis:
             return quotes(list(offered_segments(evidence, question, set(), allowed).values())[:CLOSEST])
 
         started_at, started = utc_now(), monotonic()
-        words = result["filing_words"] = filing_words(question)
+        words = result["filing_words"] = added_names(question, allowed.values())
         try:
             seeds, methods, stale = self.ports.search(company, " ".join((question, *words)), allowed)
         except AnalysisUnavailable:
@@ -353,6 +353,7 @@ LONGEST = 500  # a longer row is taken sentence by sentence
 SENT_AT_MOST = 2400
 SEARCHED = 30  # search results that join the evidence of the graph paths
 CLOSEST = 3  # passages shown when no model has chosen one
+CONSOLIDATED = re.compile(r"연결\s?재무")  # the title of a consolidated statement: 요약연결 재무정보, 요약 연결재무제표
 NUMBERING = "Ⅰ-Ⅻ가나다라마바사아자차카타파하"
 SENTENCE_END = re.compile(rf"(?<=[.?!])\s+(?!예정)|\s+(?=(?:\d{{1,2}}|[{NUMBERING}])\.\s)"
                           r"|\s+(?=(?:합계\s*\((?!비율)|\d{1,2} (?:주식회사|㈜|\(주\))))")
@@ -440,17 +441,26 @@ def letter_pairs(text: str) -> set[str]:
     return {text[i:i + 2] for i in range(len(text) - 1)}
 
 
+def added_names(question: str, evidence: Iterable[Evidence]) -> list[str]:
+    """The filing names for the everyday words of the question. Those of the question before a follow-up count only when
+    the follow-up ("언제까지야?") has none of its own and names no item of the filings either."""
+    last = question.rsplit("후속 질문: ", 1)[-1]  # ui.py puts the question before it above a follow-up
+    asked = "".join(last.split())
+    names_an_item = any(len(name) > 2 and name in asked for item in evidence for row in item.rows for name in row.items)
+    return filing_words(last) or ([] if names_an_item else filing_words(question))
+
+
 def offered_segments(evidence: list[Evidence], question: str, relation_ids: set[str],
                      stored: Mapping[str, Evidence] = {}) -> dict[str, Evidence]:
     """The passages a model may choose from, the most relevant first, up to SENT_AT_MOST characters.
 
     Those from `relation_ids`, the evidence of a graph relation, get their place before the others. `stored` is all the
     evidence that may be used, where a row cut between two slices finds its other half."""
-    words = filing_words(question)
+    words = added_names(question, stored.values() or evidence)
     asked = set().union(*map(letter_pairs, re.findall(r"\w+", " ".join((question, *words)))))
     named, asked_text = set(map(plain_name, words)), "".join(question.split())
     taken = defaultdict(set)
-    spans, shared = [], {}
+    spans, shared, items = [], {}, {}
     for item in sorted(evidence, key=lambda source: source.evidence_id not in relation_ids):
         placed, base = item.original_start is not None, item.original_start or 0
         seen_before = taken[item.original_sha256, item.source_page] if item.original_sha256 and placed else set()
@@ -460,17 +470,24 @@ def offered_segments(evidence: list[Evidence], question: str, relation_ids: set[
                            original_start=start if placed else None, original_end=end if placed else None)
             spans.append(span)
             above = span.names_above()
-            items = set(map(plain_name, above)).union(*(row.items for row in span.quoted_rows()))
-            shared[span.segment_id] = letter_pairs(" ".join((item.title, *above, span.quote))) & asked | {
-                ("item", name) for name in items if name in named or len(name) > 1 and name in asked_text}
+            items[span.segment_id] = set(map(plain_name, above)).union(*(row.items for row in span.quoted_rows()))
+            shared[span.segment_id] = letter_pairs(" ".join((item.title, *above, span.quote))) & asked
+    said = {name for names in items.values() for name in names if len(name) > 1 and name in asked_text}
+    named |= {name for name in said if not any(name in longer for longer in said - {name})}  # 기타 in 기타비유동자산 is not meant
+    for segment_id, names in items.items():
+        shared[segment_id] |= {("item", name) for name in names & named}
     passages_with = Counter(chain.from_iterable(shared.values()))
     wants_total = any(term in question for term in ("담보", "지분", "합계", "주식 수"))
     wants_number = any(term in question for term in ("얼마", "몇", "언제"))
+    wants_separate = "별도" in question and "연결" not in question
 
-    def relevance(span: Evidence) -> float:  # a clue found in few passages tells them apart, one found in all of them does not
+    def relevance(span: Evidence) -> tuple[bool, float]:
+        """First what is not from the wrong statement: some reports do not say 별도 above the separate one. Then the clues:
+        one found in few passages tells them apart, one found in all of them does not."""
+        wrong = wants_separate and any(CONSOLIDATED.search(row.title) for row in span.quoted_rows())
         figures = len(re.findall(r"\d[\d,.]*", span.quote)) * 60 >= len(span.quote)
-        return (fsum(1 / passages_with[clue] for clue in shared[span.segment_id])
-                + (wants_total and "합계" in span.quote) + (wants_number and figures))
+        return not wrong, (fsum(1 / passages_with[clue] for clue in shared[span.segment_id])
+                           + (wants_total and "합계" in span.quote) + (wants_number and figures))
 
     ranked = sorted(spans, key=relevance, reverse=True)
     offered, remaining = set(), SENT_AT_MOST

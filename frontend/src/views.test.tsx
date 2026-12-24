@@ -506,6 +506,12 @@ describe("모델이 고른 원문", () => {
     expect(answered()).toContain("회차 전환가액\n𝟛𝟘 57,200\n납입일 2019-03-22");
   });
 
+  it("생년월일과 전화번호를 별표로 가린 원문에는 가렸다는 설명이 붙는다", () => {
+    const note = "생년월일과 전화번호로 보이는 숫자는 별표로 가렸습니다.";
+    expect(answered([{ ...chosen, quote: "주주 홍길동 ****** 1,000주" }])).toContain(note);
+    expect(answered()).not.toContain(note);
+  });
+
   it("표의 제목과 열 이름이 인용문 밖에 있으면 인용문 앞에 적는다", () => {
     const markup = answered([{ ...chosen, names_above: ["나. 요약 별도재무정보 (단위 : 천원)", "2023년"] }]);
 

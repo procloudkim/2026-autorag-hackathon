@@ -3,7 +3,8 @@ from dataclasses import replace
 import pytest
 
 from riskgraph.application.analysis import (
-    Analysis, AnalysisUnavailable, Evidence, GraphLineageMismatch, TableRow, call_tokens, offered_segments, verified_selections,
+    Analysis, AnalysisUnavailable, Evidence, GraphLineageMismatch, TableRow, added_names, call_tokens, offered_segments,
+    verified_selections,
 )
 
 
@@ -419,6 +420,11 @@ def laid_out(*parts, start=0, may_quote=True):
                    original_sha256="a" * 64, rows=tuple(rows))
 
 
+def test_a_quote_on_the_screen_hides_birth_dates_and_phone_numbers():
+    quote = laid_out(["홍길동 800101 1,000 주주"], ["담당자 김가나 02-1234-5678 2023-06-14 6,703,398"]).citation()["quote"]
+    assert quote == "홍길동 ****** 1,000 주주 담당자 김가나 **-****-**** 2023-06-14 6,703,398"
+
+
 def test_a_table_row_is_offered_whole_together_with_its_header():
     header, value, note = "회차 상장여부 조정전 전환가액 (원) 조정후 전환가액 (원)", "30 비상장 70,111 57,200", "조정 근거 " + "가" * 290
     item = laid_out("1. 조정에 관한 사항", [header], [value], [note], [note], start=100)
@@ -540,16 +546,41 @@ def test_a_question_in_everyday_words_finds_the_row_by_the_name_the_filing_gives
 
 def test_an_item_that_the_question_names_word_for_word_counts_as_one_more_clue():
     named = laid_out(["2. 이율(%) 연 이자", (), 1, "", ("이율",)], start=0)
-    letters = laid_out(["이율에 관한 이율표", (), 2, "", ("이율표",)], start=100)
+    letters = laid_out(["이율에 관한 이율표의 안내", (), 2, "", ("이율표의안내",)], start=100)
     assert [span.quote for span in offered_segments([letters, named], "이율을 알려 주세요", set()).values()][0] == "2. 이율(%) 연 이자"
+
+
+def test_a_follow_up_takes_the_words_of_the_question_before_it_only_when_it_names_nothing_itself():
+    loan, capital = laid_out(["단기차입금 5,000,000,000", (), 1, "", ("단기차입금",)]), laid_out(["자본총계 7,000,000,000", (), 2, "", ("자본총계",)], start=100)
+    first = lambda question: next(iter(offered_segments([loan, capital], f"이전 질문: 빌린 돈은 얼마야?\n후속 질문: {question}", set()).values())).quote  # noqa: E731
+    assert added_names("이전 질문: 빌린 돈은 얼마야?\n후속 질문: 언제까지야?", [loan, capital]) == added_names("빌린 돈은 얼마야?", []) != []
+    assert added_names("이전 질문: 빌린 돈은 얼마야?\n후속 질문: 자본총계는?", [loan, capital]) == []
+    assert added_names("이전 질문: 빌린 돈은 얼마야?\n후속 질문: 보증 서준 돈은?", [loan, capital])[0] == "채무보증금액"
+    assert first("그건 얼마야?") == loan.quote and first("자본총계는 얼마야?") == capital.quote
+
+
+def test_a_question_for_the_separate_statement_is_not_answered_from_the_consolidated_one():
+    consolidated = laid_out(["당기순손실 56,236,181,150", (), 1, "(1) 요약연결 재무정보", ("당기순손실",)])
+    separate = replace(laid_out(["당기순손실 27,894,740,245", (), 2, "(2) 요약재무정보", ("당기순손실",)], start=100), evidence_id="e2")
+    first = lambda question: next(iter(offered_segments([consolidated, separate], question, set()).values())).quote  # noqa: E731
+    assert first("별도 기준 당기순손실은 얼마인가요?") == separate.quote  # this report calls its separate statement only 요약재무정보
+    assert first("당기순손실은 얼마인가요?") == first("연결 당기순손실은 별도와 얼마나 다른가요?") == consolidated.quote
+
+
+def test_a_short_item_name_inside_the_one_that_the_question_names_does_not_count():
+    asked = [replace(laid_out([f"기타비유동자산 {number},000,000", (), number, "", ("기타비유동자산",)], start=100 * number), evidence_id=f"asked-{number}")
+             for number in range(1, 9)]
+    other = laid_out(["4 2,000,000 12,000,000,000 주식회사 대양금속", ("기타",), 9], start=1000)
+    first = lambda question: next(iter(offered_segments([other, *asked], question, set()).values())).quote  # noqa: E731
+    assert first("기타비유동자산은 얼마야?").startswith("기타비유동자산") and first("기타는 얼마야?") == other.quote
 
 
 def test_a_question_for_a_number_prefers_the_passage_with_figures():
     words, figures = "이자율은 시장 금리를 기준으로 정한다고 적었다.", "이자율은 농협은행이 6.50, 대구은행이 7.20이라고 적었다."
     item = replace(Ports().evidence()[0], quote=f"{words} {figures}")
     first = lambda question: next(iter(offered_segments([item], question, set()).values())).quote  # noqa: E731
-    assert first("이자율은 얼마인가요?") == figures
-    assert first("이자율은 무엇을 기준으로 하나요?") == words
+    assert first("이자율은 얼마인가요?") == first("이자율은 몇 %인가요?") == first("이자율은 언제 바뀌나요?") == figures
+    assert first("이자율은 어떤가요?") == words
 
 
 def test_the_search_gets_the_filing_words_and_the_model_gets_the_question_as_it_was_asked():
@@ -602,7 +633,7 @@ def test_a_row_without_a_company_number_under_the_mixed_column_is_about_a_person
     from riskgraph.adapters.analysis_runtime import original_page
 
     path = tmp_path / "page.html"
-    path.write_text("<table><tr><th>성명</th><th>생년월일 또는<br>사업자등록번호</th><th>주식 수</th></tr>"
+    path.write_text("<table><tr><th>성명</th><th>생년월일 또는<br>사업자등록번호 등</th><th>주식 수</th></tr>"
                     f"<tr><td>(주)가나</td><td>134-81-32459</td><td>1,000</td></tr><tr><td>홍길동</td><td>{born}</td><td>50</td></tr></table>")
     text, rows = original_page(path, 0, sha256(path.read_bytes()).hexdigest())
     assert [(text[row.start:row.end], row.may_quote) for row in rows][1:] == [("(주)가나 134-81-32459 1,000", True), (f"홍길동 {born} 50", False)]
