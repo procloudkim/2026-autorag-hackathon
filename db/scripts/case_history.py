@@ -13,7 +13,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from case_sample import BACKFILL, COLLECTED, titles  # noqa: E402
 from riskgraph.adapters.fact_store import behavior_cases  # noqa: E402
-from riskgraph.domain.disclosure_history import KINDS, disclosure_histories, size_text  # noqa: E402
+from riskgraph.domain.disclosure_history import TERMS, disclosure_histories, size_text  # noqa: E402
 
 FACTS = ROOT / ".scratch/bench/facts.duckdb"
 TARGET = ROOT / "deploy/history/data.json"
@@ -29,7 +29,7 @@ def sizes(cases: list[dict]) -> dict[str, str]:
 def main():
     rows = titles(COLLECTED + BACKFILL)
     found = disclosure_histories(rows, sizes(behavior_cases(FACTS)(day=max(row["published_at"] for row in rows))))
-    found["kinds"] = {kind: {"label": label, "lane": lane, "plain": plain} for kind, (label, lane, plain) in KINDS.items()}
+    found["kinds"] = TERMS
     TARGET.parent.mkdir(parents=True, exist_ok=True)
     TARGET.write_text(json.dumps(found, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
     shutil.copyfile(FIGURE, TARGET.with_name(FIGURE.name))

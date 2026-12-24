@@ -1,6 +1,7 @@
 name: history-refresh
 
-# Once a day: add yesterday's filings to the public lookup's data file and deploy it (docs/adr/4003, row 4003.11).
+# Once a day: add yesterday's filings, and the sizes their bodies state, to the public lookup's data file and deploy it
+# (docs/adr/4003, rows 4003.11 and 4003.13).
 # The same file then goes to GitHub Pages next to the verified cases (docs/adr/4005, row 4005.05).
 # The file the site serves is the state. Nothing is written back to the repository.
 on:
@@ -31,6 +32,9 @@ jobs:
         run: |
           curl -fsS --retry 3 https://riskgraph-history.vercel.app/data.json -o "$RUNNER_TEMP/base.json" \
             || cp deploy/history/data.json "$RUNNER_TEMP/base.json"
+      - name: Install what reads the tables of new filing bodies
+        continue-on-error: true # without it the list is still brought up to date, and the sizes wait for a later run
+        run: python -m pip install --require-hashes -r db/scripts/history-refresh-requirements.txt
       - name: Put the OpenDART key where the scripts read it
         env:
           OPENDART_API_KEY: ${{ secrets.OPENDART_API_KEY }}

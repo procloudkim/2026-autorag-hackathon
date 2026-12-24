@@ -1,6 +1,6 @@
 import re
 
-from riskgraph.domain.disclosure_history import KINDS, disclosure_histories, history_kind, size_text
+from riskgraph.domain.disclosure_history import KINDS, disclosure_histories, history_kind, size_text, with_size
 
 
 def test_a_title_is_placed_as_a_behaviour_filing_a_rights_issue_or_a_watch_event():
@@ -131,3 +131,11 @@ def test_a_new_name_in_the_listing_leaves_the_stored_one_as_a_former_name():
     renamed = extended(unchanged, [row("2026-12-14", "다", "2"), row("2026-12-15", "다", "3")], "2026-12-15")
     assert renamed["companies"][0]["old"] == [["나", "2026-12-14"], ["가", "2020-03-27"]]
     assert extended(renamed, [], "2026-12-16")["companies"] == renamed["companies"]                 # a day without filings keeps them
+
+
+def test_a_filing_that_only_tells_an_outcome_without_guilt_is_a_follow_up():
+    confirmed = ["2026-07-13", "embezzlement_confirmed", "횡령ㆍ배임사실확인", "20260713800795", "", 0]
+    assert with_size(confirmed, "불송치") == [*confirmed[:4], "불송치", 1]
+    assert with_size([*confirmed[:4], "무죄", 1], "50억 원") == [*confirmed[:4], "50억 원", 0]  # the mark goes with the size
+    later = ["2026-07-13", "embezzlement_suspected", "횡령ㆍ배임혐의진행사항", "20260713900001", "", 1]
+    assert with_size(later, "50억 원") == [*later[:4], "50억 원", 1]

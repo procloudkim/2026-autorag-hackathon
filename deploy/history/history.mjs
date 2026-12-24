@@ -41,10 +41,12 @@ export function formerNames(company) {
   });
 }
 
+// Follow-ups are left out here as they are in the ranking: some only tell that nobody was found guilty.
 export function counts(events, kinds) {
-  const told = events.filter((event) => kinds[event[1]].lane === TOLD).length;
-  const taken = events.filter((event) => kinds[event[1]].lane === TAKEN).length;
-  return { behaviour: events.length - told - taken, told, taken, followUp: events.filter((event) => event[5]).length };
+  const first = events.filter((event) => !event[5]);
+  const told = first.filter((event) => kinds[event[1]].lane === TOLD).length;
+  const taken = first.filter((event) => kinds[event[1]].lane === TAKEN).length;
+  return { behaviour: first.length - told - taken, told, taken, followUp: events.length - first.length };
 }
 
 // The terms a reader of this company's history meets, each with its plain explanation.

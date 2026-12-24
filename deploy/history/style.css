@@ -98,7 +98,8 @@ table { width: 100%; border-collapse: collapse; margin-top: 16px; font-size: 14p
 caption { text-align: left; padding-bottom: 8px; }
 th, td { text-align: left; vertical-align: top; padding: 8px 12px 8px 0; border-top: 1px solid var(--line); }
 th { color: var(--muted); font-weight: 600; white-space: nowrap; }
-.day, .size { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.day, .size { font-variant-numeric: tabular-nums; }
+.day { white-space: nowrap; }
 .kind { display: inline-block; padding: 0 8px; border-radius: 4px; background: var(--accent-weak); color: var(--accent); white-space: nowrap; }
 .kind.watch { background: #fdebe1; color: #9a3412; }
 .context img { max-width: 100%; height: auto; display: block; margin: 16px 0; }

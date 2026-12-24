@@ -88,8 +88,8 @@ test("a company lists each time it changed its name once, with every spelling of
   assert.deepEqual(formerNames(companies[0]), []);
 });
 
-test("events are counted apart: management filings, troubles the company told, measures the exchange took", () => {
-  assert.deepEqual(counts(events, kinds), { behaviour: 1, told: 2, taken: 1, followUp: 1 });
+test("events are counted apart: management filings, troubles the company told, measures the exchange took, and follow-ups", () => {
+  assert.deepEqual(counts(events, kinds), { behaviour: 1, told: 1, taken: 1, followUp: 1 });
 });
 
 test("the terms to explain are the kinds this company has, in the order the kinds are listed", () => {
