@@ -7,20 +7,46 @@ export const isWatch = (lane) => lane === TOLD || lane === TAKEN;
 
 export const option = (company) => `${company.name} (${company.stock_code})`;
 
-export function search(companies, query) {
-  const wanted = query.trim();
-  if (!wanted) return [];
-  const exact = companies.filter((company) => option(company) === wanted || company.stock_code === wanted);
-  if (wanted === "영풍제지" && !companies.some((company) => company.name === wanted)) {
-    return companies.filter((company) => company.stock_code === "006740");
-  }
-  return exact.length ? exact : companies.filter((company) => company.name.includes(wanted)).slice(0, 20);
+const formers = (company) => company.old ?? [];  // [name, last day], the latest first; a company that kept its name has no such field
+
+const key = (name) => name.replace(/\s/g, "").replace(/\(주\)|㈜|주식회사/g, "").toUpperCase();  // 포스코 ICT is also typed 포스코ict, or copied as (주)포스코 ICT
+
+// How a query finds a company: 0 the name it has now, 1 a former name, 2 a part of its name, 3 a part of a former name, -1 not at all.
+function closeness(company, query) {
+  const wanted = key(query), present = key(company.name), old = formers(company).map(([name]) => key(name));
+  return [present === wanted, old.includes(wanted), present.includes(wanted), old.some((name) => name.includes(wanted))].indexOf(true);
 }
 
+export function search(companies, query) {
+  const wanted = query.trim();
+  if (!key(wanted)) return [];
+  const exact = companies.filter((company) => option(company) === wanted || company.stock_code === wanted);
+  if (exact.length) return exact;
+  const found = companies.map((company) => [closeness(company, wanted), company]).filter(([rank]) => rank >= 0).sort(([a], [b]) => a - b);
+  const present = found[0]?.[0] === 0;  // a whole name in use now brings only the names in use now that contain it as typed
+  return found.filter(([rank, company]) => !present || rank < 2 || company.name.includes(wanted)).slice(0, 20).map(([, company]) => company);
+}
+
+// The former name and its last day when a query finds a company by it and not by the name it has now.
+export function formerName(company, query) {
+  if (![1, 3].includes(closeness(company, query))) return undefined;
+  return formers(company).find(([name]) => key(name) === key(query)) ?? formers(company).find(([name]) => key(name).includes(key(query)));
+}
+
+// A company's former names, one entry for each last day: names given up on one day are two spellings of one name.
+export function formerNames(company) {
+  return [...new Set(formers(company).map(([, day]) => day))].map((day) => {
+    const [name, ...spellings] = formers(company).filter((former) => former[1] === day).map((former) => former[0]);
+    return [spellings.length ? `${name}(${spellings.join(", ")})` : name, day];
+  });
+}
+
+// Follow-ups are left out here as they are in the ranking: some only tell that nobody was found guilty.
 export function counts(events, kinds) {
-  const told = events.filter((event) => kinds[event[1]].lane === TOLD).length;
-  const taken = events.filter((event) => kinds[event[1]].lane === TAKEN).length;
-  return { behaviour: events.length - told - taken, told, taken, followUp: events.filter((event) => event[5]).length };
+  const first = events.filter((event) => !event[5]);
+  const told = first.filter((event) => kinds[event[1]].lane === TOLD).length;
+  const taken = first.filter((event) => kinds[event[1]].lane === TAKEN).length;
+  return { behaviour: first.length - told - taken, told, taken, followUp: events.length - first.length };
 }
 
 // The terms a reader of this company's history meets, each with its plain explanation.
@@ -69,6 +95,12 @@ export function ranking(companies, kinds, from, to, withDelisted = false) {
     .sort((a, b) => b.kinds.length - a.kinds.length || b.count - a.count || a.company.name.localeCompare(b.company.name, "ko"));
 }
 
+// The former names as they stood on `day`: a name taken up later is left out, and the one in use that day has no last day yet.
+function formersOn(company, day) {
+  const inUse = formers(company).filter(([, last]) => last >= day).at(-1)?.[1];
+  return formers(company).flatMap(([name, last]) => (last < day ? [[name, last]] : last === inUse ? [[name, null]] : []));
+}
+
 export function asOf(data, day) {
   if (day === null) return data;
   if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || day < data.period[0] || day > data.period[1] ||
@@ -77,7 +109,7 @@ export function asOf(data, day) {
     ...data,
     period: [data.period[0], day],
     companies: data.companies.map(company => ({
-      ...company, events: company.events.filter(event => event[0] <= day),
+      ...company, old: formersOn(company, day), events: company.events.filter(event => event[0] <= day),
     })),
   };
 }

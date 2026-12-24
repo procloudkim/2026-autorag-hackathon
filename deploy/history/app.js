@@ -1,4 +1,4 @@
-import { asOf, LANES, counts, glossary, isWatch, marks, option, ranking, search, yearEnding, years } from "./history.mjs";
+import { asOf, LANES, counts, formerName, formerNames, glossary, isWatch, marks, option, ranking, search, yearEnding, years } from "./history.mjs";
 
 const SVG = "http://www.w3.org/2000/svg";
 const MARKETS = { Y: "유가증권시장", K: "코스닥", N: "코넥스", E: "상장폐지" };
@@ -21,6 +21,7 @@ function el(name, attributes = {}, ...children) {
 }
 
 const original = (receipt) => `https://dart.fss.or.kr/dsaf001/main.do?rcpNo=${receipt}`;
+const usedUntil = ([name, day]) => (day ? `이 기업이 ${day}까지 쓴 이름은 ${name}입니다.` : `이 기업이 ${cutoff}에 쓰던 이름은 ${name}입니다.`);
 const described = ([day, kind, title, , size, followUp]) => `${day} ${data.kinds[kind].label}${followUp ? " (후속 공시)" : ""}${size ? `, ${size}` : ""}: ${title}`;
 
 function showTip(event) {
@@ -65,6 +66,8 @@ function timeline(events) {
 
 function table(events) {
   const sized = events.some((event) => event[4]);  // a column that is empty for every row only raises a question
+  const explained = [["지분율", "지분율은 기업의 전체 주식에서 한 주주가 가진 주식의 비율입니다."], ["자기자본", "자기자본은 기업의 자산에서 빚을 뺀 금액입니다."]]
+    .filter(([word]) => events.some((event) => event[4].includes(word))).map(([, meaning]) => ` ${meaning}`).join("");
   const rows = [...events].reverse().map(([day, kind, title, receipt, size, followUp], index) => el("tr", index < FIRST_ROWS ? {} : { hidden: "" },
     el("td", { class: "day", text: day }),
     el("td", {}, el("span", { class: isWatch(data.kinds[kind].lane) ? "kind watch" : "kind", text: data.kinds[kind].label }),
@@ -72,8 +75,8 @@ function table(events) {
     el("td", {}, el("a", { href: original(receipt), target: "_blank", rel: "noopener", text: title }), el("span", { class: "muted", text: " (원문 보기)" })),
     ...(sized ? [el("td", { class: "size", text: size })] : [])));
   const list = el("table", {},
-    el("caption", { text: `최근 공시가 위에 있습니다. 제목을 누르면 DART 원문이 열립니다.${sized ? " 규모는 공시 본문에 적힌 금액이나 비율입니다. 이 화면을 만들 때 본문까지 읽은 일부 공시에만 표시합니다." : ""}` }),
-    el("thead", {}, el("tr", {}, ...["날짜", "종류", "공시 제목", ...(sized ? ["공시에 적힌 규모"] : [])].map((name) => el("th", { scope: "col", text: name })))),
+    el("caption", { text: `최근 공시가 위에 있습니다. 제목을 누르면 DART 원문이 열립니다.${sized ? " 금액이나 비율 같은 주요 내용은 각 공시가 처음 나왔을 때의 본문에서 읽었습니다. 나중에 정정된 값과 다를 수 있습니다. 주요 내용이 없는 공시는 본문에서 값을 읽지 못했거나 읽을 항목을 정하지 않은 공시입니다." : ""}${explained}` }),
+    el("thead", {}, el("tr", {}, ...["날짜", "종류", "공시 제목", ...(sized ? ["주요 내용"] : [])].map((name) => el("th", { scope: "col", text: name })))),
     el("tbody", {}, ...rows));
   if (rows.length <= FIRST_ROWS) return [list];
   const more = el("button", { type: "button", class: "more", text: `더 오래된 공시 ${rows.length - FIRST_ROWS}건 보기` });
@@ -95,10 +98,10 @@ function showCompany(company, remember = true) {
     el("h2", { text: company.name }),
     el("p", { class: "company-meta", text: `${company.stock_code} / ${MARKETS[company.market] ?? "시장 미상"} / ${data.period[0]} ~ ${data.period[1]}` }),
   ];
-  if (company.stock_code === "006740") head.push(el("p", { text: "이 기업은 2023년 공시에 영풍제지라는 이름으로 나옵니다." }));
+  if (company.old?.length) head.push(el("p", {}, ...formerNames(company).flatMap((former) => [usedUntil(former), el("br")])));
   head.push(el("dl", { class: "counts" }, ...labels.map(([label, count]) =>
     el("div", {}, el("dt", { text: label }), el("dd", { text: `${count}건` })))));
-  if (followUp) head.push(el("p", { class: "help", text: `문제와 조치를 알린 공시 중 ${followUp}건은 이전 공시의 후속 공시입니다.` }));
+  if (followUp) head.push(el("p", { class: "help", text: `위의 건수에는 후속 공시 ${followUp}건을 넣지 않았습니다. 후속 공시는 앞서 알린 일을 다시 알렸거나 죄가 인정되지 않은 결과만 알린 공시입니다. 아래 목록에서는 후속 공시도 볼 수 있습니다.` }));
   const legend = el("p", { class: "legend" }, el("span", { class: "key" }), "주요 경영 공시 ", el("span", { class: "key watch" }), "기업이 알린 문제와 거래소가 내린 조치 ", el("span", { class: "key watch follow-up" }), "후속 공시");
   const body = company.events.length
     ? [legend, timeline(company.events), terms(company.events), ...table(company.events)]
@@ -122,7 +125,8 @@ function lookUp(query, remember = true) {
   const choices = found.map((company) => {
     const button = el("button", { type: "button", text: option(company) });
     button.addEventListener("click", () => showCompany(company));
-    return el("li", {}, button);
+    const before = formerName(company, query);
+    return el("li", {}, button, ...(before ? [" ", el("span", { class: "muted", text: usedUntil(before) })] : []));
   });
   result.replaceChildren(el("p", { text: `기업 ${found.length}곳을 찾았습니다. 아래에서 하나를 고르면 됩니다.` }), el("ul", { class: "choices" }, ...choices));
 }

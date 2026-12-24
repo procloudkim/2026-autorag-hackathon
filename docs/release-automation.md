@@ -50,7 +50,7 @@ python3 -m http.server 4182 --bind 127.0.0.1 --directory "$preview"
 
 [history-refresh](../.github/workflows/history-refresh.yml)를 매일 06:30(한국 시각)에 예약했습니다. GitHub가 예약한 작업을 몇 시간 늦게 시작할 때가 많습니다.
 
-1. 공개 중인 `data.json`을 받아 전날까지의 공시를 더합니다. 기존 공시가 하나라도 빠지거나 바뀌면 멈춥니다.
+1. 공개 중인 `data.json`을 받아 전날까지의 공시를 더합니다. 기존 공시가 하나라도 빠지거나 바뀌면 멈춥니다. 이어서 새 공시의 본문을 받아 금액이나 비율 같은 주요 내용을 읽습니다. 읽지 못한 공시는 칸을 비워 두고 다음 갱신 때 다시 읽어요([결정 4003.13](adr/4003-public-disclosure-history.md)). 저장소의 `data.json`에 목록을 더해 커밋할 때는 먼저 `db/scripts/filing_sizes.py`의 `fetch`와 `fill`을 실행합니다. 저장소에서 빈칸인 공시는 공개 자료에서도 빈칸이 되기 때문이에요.
 2. Vercel의 공시 이력 페이지를 배포합니다.
 3. 갱신한 파일을 저장소의 검토된 파일과 대조하고, 같은 자료로 Pages 묶음 8개 파일을 만듭니다.
 4. `pages` 작업이 그 묶음을 GitHub Pages에 올립니다.
