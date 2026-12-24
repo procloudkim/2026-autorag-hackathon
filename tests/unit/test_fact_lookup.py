@@ -295,6 +295,9 @@ def test_the_largest_shareholder_is_the_holder_only_when_the_same_filing_says_so
     statuses = [pledged_total(*store(JULY), "가나", question, "2023-08-31", {"A"}, stated)["status"]
                 for stated in ({("A", "나법인")}, {("B", "나법인")}, {("A", "다법인")}, set())]
     assert statuses == ["answered", "undecided", "undecided", "undecided"]
+    on_the_number_screen = [lookup(*store(JULY), "가나", question, "2023-08-31", largest_holders=stated)["pledged_total"]["status"]
+                            for stated in ({("A", "나법인")}, ())]
+    assert on_the_number_screen == ["answered", "undecided"]
 
 
 def test_a_question_about_a_lien_needs_a_table_of_liens():

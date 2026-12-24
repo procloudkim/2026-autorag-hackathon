@@ -1,3 +1,5 @@
+from dataclasses import replace
+
 import pytest
 from fastapi.testclient import TestClient
 
@@ -308,6 +310,29 @@ def test_a_number_is_looked_up_in_the_stored_facts_as_of_the_day():
     assert found["by_meaning"]
     assert [(item["item"], [value["value"] for value in item["values"]]) for item in found["items"]] == [("이율(%)", ["4.6"])]
     assert api.post("/api/v1/facts", json=asked | {"as_of": "2023-02-30"}).status_code == 422
+
+
+def test_the_number_screen_learns_from_the_covers_of_the_filings_who_the_largest_shareholder_is(monkeypatch):
+    passed = []
+
+    def lookup(*_, largest_holders):
+        passed.append(largest_holders)
+        return {"pledged_total": None, "items": [], "by_meaning": False}
+
+    class Covers(StoredFacts):
+        def evidence(self):
+            return [replace(Ports().evidence()[0], document_id="A", relations=(
+                ("가나", "HAS_MAJOR_SHAREHOLDER", "나법인"), ("다라", "HAS_MAJOR_SHAREHOLDER", "마법인")))]
+
+    class NoCovers(StoredFacts):
+        def evidence(self):
+            raise ETLNotReady
+
+    monkeypatch.setattr("riskgraph.application.fact_lookup.lookup", lookup)
+    asked = {"company": "가나", "as_of": "2023-08-19", "question": "최대주주가 담보로 맡긴 주식은 모두 몇 주인가요?"}
+    for facts, question in ((Covers, asked["question"]), (NoCovers, asked["question"]), (StoredFacts, "이율은 몇 %인가요?")):
+        assert client(facts=facts).post("/api/v1/facts", json=asked | {"question": question}).json()["status"] == "ready"
+    assert passed == [{("A", "나법인")}, (), ()]  # without the word the covers are not even read
 
 
 def test_a_missing_fact_store_is_told_apart_from_an_empty_answer():

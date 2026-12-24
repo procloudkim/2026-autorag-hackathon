@@ -171,11 +171,19 @@ def create_workspace_app(workspace_factory=local_workspace, analyzer=run_analysi
 
     @service.post("/api/v1/facts")
     def fact_lookup(request: AskRequest) -> dict:
+        from riskgraph.application.analysis import AnalysisUnavailable, largest_holders
         from riskgraph.application.fact_lookup import lookup
+
+        def covers(ports):
+            """Who the largest shareholder is stands on the covers, in the store of the other tabs. It may be missing."""
+            try:
+                return largest_holders(ports.evidence(), request.company) if "최대주주" in request.question else ()
+            except AnalysisUnavailable:
+                return ()
 
         asked = {"company": request.company, "as_of": request.as_of, "question": request.question}
         return stored(lambda ports: asked | lookup(ports.catalog, ports.standing_facts, request.company, request.question,
-                                                   request.as_of, ports.near),
+                                                   request.as_of, ports.near, largest_holders=covers(ports)),
                       asked | {"pledged_total": None, "items": [], "by_meaning": False})
 
     built = Path(dist) if dist is not None else default_dist()

@@ -166,11 +166,10 @@ class Analysis:
             "candidate_document_count": len(eligible_documents),
         }
         # Read before the search: a stored total does not depend on the search server, the graph or a model.
-        largest_holders = {(item.document_id, holder) for item in allowed.values() for owner, kind, holder in item.relations
-                           if (owner, kind) == (company, "HAS_MAJOR_SHAREHOLDER")}
         try:
             result["pledged_total"] = pledged_total(self.ports.catalog, self.ports.standing_facts, company, question, cutoff,
-                                                    {item.document_id for item in allowed.values()}, largest_holders)
+                                                    {item.document_id for item in allowed.values()},
+                                                    largest_holders(allowed.values(), company))
         except AnalysisUnavailable:
             result["pledged_total"] = {"status": "not_connected"}
         if len(allowed) < len(eligible):
@@ -440,6 +439,12 @@ def letter_pairs(text: str) -> set[str]:
     """Neighbouring letters without spaces: 대구은행에 in a question still meets 대구은행 in a table."""
     text = re.sub(r"\s+", "", text.casefold())
     return {text[i:i + 2] for i in range(len(text) - 1)}
+
+
+def largest_holders(library: Iterable[Evidence], company: str) -> set[tuple[str, str]]:
+    """The filings whose cover calls their reporter the largest shareholder of the company, each with that reporter."""
+    return {(item.document_id, holder) for item in library for owner, kind, holder in item.relations
+            if (owner, kind) == (company, "HAS_MAJOR_SHAREHOLDER")}
 
 
 def added_names(question: str, evidence: Iterable[Evidence]) -> list[str]:

@@ -102,11 +102,12 @@ def pledged_total(catalog: Rows, standing_facts: Rows, company: str, question: s
 SHOWN, FILINGS = 5, 5  # items on the number screen, and filings per item. Of 119 everyday questions 77 have the right item among five
 
 
-def lookup(catalog: Rows, standing_facts: Rows, company: str, question: str, day: str, near: Near | None = None) -> dict:
+def lookup(catalog: Rows, standing_facts: Rows, company: str, question: str, day: str, near: Near | None = None,
+           largest_holders: Container[tuple[str, str]] = ()) -> dict:
     """What the number screen shows: the closest items, each with the filings that state it, newest first.
 
     The total of a pledge keeps its own rule, because single contracts of its table would pass for the total."""
-    total = pledged_total(catalog, standing_facts, company, question, day)
+    total = pledged_total(catalog, standing_facts, company, question, day, largest_holders=largest_holders)
     if total:
         return {"pledged_total": total, "items": [], "by_meaning": False}
     compared = []
