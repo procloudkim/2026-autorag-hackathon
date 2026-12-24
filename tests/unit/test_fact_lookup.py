@@ -353,8 +353,28 @@ def test_the_screen_shows_only_the_closest_few_items():
     assert len(lookup(*store(rows), "가나", "채무보증금액", "2023-08-31")["items"]) == SHOWN
 
 
+def test_the_screen_says_whether_the_meaning_of_the_names_was_compared():
+    rows = [guarantee("A", "2023-08-10", "채무보증금액", "5,000", Decimal(5000)), guarantee("A", "2023-08-10", "영업이익", "70", Decimal(70))]
+    asked = []
+
+    def near(question, names):
+        asked.append(question)
+        return [float(name.endswith("영업이익")) for name in names]
+
+    found = lookup(*store(rows), "가나", "가나는 장사로 얼마를 남겼나요?", "2023-08-31", near)
+    assert found["by_meaning"] and found["items"][0]["item"] == "영업이익"
+    assert "가나" not in asked[0]  # every item is the company's own
+    assert not lookup(*store(rows), "가나", "채무보증금액은 얼마인가요?", "2023-08-31", lambda question, names: None)["by_meaning"]
+    assert not lookup(*store(rows), "가나", "채무보증금액은 얼마인가요?", "2023-08-31")["by_meaning"]
+
+
+def test_the_line_break_code_of_the_filing_is_not_shown():
+    rows = [guarantee("A", "2023-08-10", "2. 채권자", "나은행&cr(본점)")]
+    assert lookup(*store(rows), "가나", "채권자는?", "2023-08-31")["items"][0]["values"][0]["value"] == "나은행 (본점)"
+
+
 def test_a_question_about_the_whole_pledge_never_gets_single_contracts_instead():
     found = lookup(*store(AUGUST, JULY), "가나", WHOLE, "2023-08-31")
-    assert found["items"] == [] and found["pledged_total"]["value"] == "1,050"
+    assert found["items"] == [] and found["pledged_total"]["value"] == "1,050" and not found["by_meaning"]
     unclear = lookup(*store(AUGUST), "가나", "다법인이 담보로 맡긴 가나 주식은 모두 몇 주인가요?", "2023-08-31")
-    assert unclear == {"pledged_total": {"status": "undecided"}, "items": []}
+    assert unclear == {"pledged_total": {"status": "undecided"}, "items": [], "by_meaning": False}

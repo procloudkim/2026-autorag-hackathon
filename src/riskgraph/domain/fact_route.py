@@ -2,9 +2,12 @@
 
 import re
 from collections import Counter
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 
-from riskgraph.domain.retrieval_eval import bigrams, bm25
+from riskgraph.domain.filing_words import filing_words
+from riskgraph.domain.retrieval_eval import bigrams, bm25, bm25_scores
+
+Near = Callable[[str, list[str]], Sequence[float] | None]  # a port: how close each name is in meaning, None when unknown
 
 
 def label(entry: dict) -> str:
@@ -14,15 +17,24 @@ def label(entry: dict) -> str:
 DAY_ASKED, NUMBER_ASKED = re.compile("언제|날짜|며칠|일자"), re.compile("얼마|몇")
 
 
-def route(question: str, entries: Sequence[dict], top: int = 3) -> list[dict]:
-    """The catalog entries closest to the question, best first; empty when nothing is shared.
+def route(question: str, entries: Sequence[dict], top: int = 3, near: Near | None = None) -> list[dict]:
+    """The catalog entries closest to the question, best first; by letters alone empty when nothing is shared.
 
-    "언제" asks for a day and "얼마" for a number: when some items have such a value, only they can answer."""
+    "언제" asks for a day and "얼마" for a number: when some items have such a value, only they can answer.
+    With `near` the letters and the meaning weigh the same, and the letters may also match the names that filings
+    give to the everyday words of the question. By letters alone those names cost more exact hits than they won."""
     asked = "has_day" if DAY_ASKED.search(question) else "has_number" if NUMBER_ASKED.search(question) else None
     if asked:
         entries = [entry for entry in entries if entry.get(asked)] or entries
-    counts = {str(number): Counter(bigrams(label(entry))) for number, entry in enumerate(entries)}
-    return [entries[int(number)] for number in bm25(bigrams(question), counts, counts)[:top]]
+    names = [label(entry) for entry in entries]
+    counts = {str(number): Counter(bigrams(name)) for number, name in enumerate(names)}
+    meant = near(question, names) if near and names else None
+    if meant is None:
+        return [entries[int(number)] for number in bm25(bigrams(question), counts, counts)[:top]]
+    written = bm25_scores(bigrams(" ".join([question, *filing_words(question)])), counts, counts)
+    most, low, spread = max(written.values(), default=1), min(meant), max(meant) - min(meant) or 1
+    scores = [written.get(str(number), 0) / most + (value - low) / spread for number, value in enumerate(meant)]
+    return [entries[number] for number in sorted(range(len(entries)), key=lambda number: -scores[number])[:top]]
 
 
 SHARE_TOTAL = re.compile(r"(?:^| > )합계\s*\([^)]*주식[^)]*수\s*\)$")

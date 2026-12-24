@@ -293,6 +293,9 @@ class StoredFacts:
                  "source_url": f"https://example.org/{name}"}
                 for name, on, text in (("B", "2023-08-20", "5.5"), ("A", "2023-08-10", "4.6")) if on <= day]
 
+    def near(self, question, names):
+        return [1.0] * len(names)
+
 
 def test_a_number_is_looked_up_in_the_stored_facts_as_of_the_day():
     api = client(facts=StoredFacts)
@@ -302,6 +305,7 @@ def test_a_number_is_looked_up_in_the_stored_facts_as_of_the_day():
     asked = {"company": "가나", "as_of": "2023-08-19", "question": "이율은 몇 %인가요?"}
     found = api.post("/api/v1/facts", json=asked).json()
     assert {key: found[key] for key in asked} == asked and found["status"] == "ready" and found["pledged_total"] is None
+    assert found["by_meaning"]
     assert [(item["item"], [value["value"] for value in item["values"]]) for item in found["items"]] == [("이율(%)", ["4.6"])]
     assert api.post("/api/v1/facts", json=asked | {"as_of": "2023-02-30"}).status_code == 422
 
@@ -317,4 +321,4 @@ def test_a_missing_fact_store_is_told_apart_from_an_empty_answer():
     api = client(facts=NotConnected)
     assert api.get("/api/v1/facts/companies").json() == {"status": "not_connected", "companies": []}
     found = api.post("/api/v1/facts", json={"company": "가나", "as_of": "2023-08-19", "question": "이율은?"}).json()
-    assert found["status"] == "not_connected" and found["items"] == []
+    assert found["status"] == "not_connected" and found["items"] == [] and not found["by_meaning"]

@@ -40,8 +40,8 @@ def bigrams(text: str) -> list[str]:
     return tokens
 
 
-def bm25(query: Iterable[str], counts: Mapping[str, Counter], eligible_ids: Iterable[str],
-         k1: float = 1.2, b: float = 0.75) -> list[str]:
+def bm25_scores(query: Iterable[str], counts: Mapping[str, Counter], eligible_ids: Iterable[str],
+                k1: float = 1.2, b: float = 0.75) -> dict[str, float]:
     """Okapi BM25 over the eligible documents only, so later documents cannot shift the statistics."""
     pool = list(eligible_ids)
     lengths = {doc: sum(counts[doc].values()) for doc in pool}
@@ -53,6 +53,11 @@ def bm25(query: Iterable[str], counts: Mapping[str, Counter], eligible_ids: Iter
         for doc in holders:
             tf = counts[doc][term]
             scores[doc] += idf * tf * (k1 + 1) / (tf + k1 * (1 - b + b * lengths[doc] / average))
+    return scores
+
+
+def bm25(query: Iterable[str], counts: Mapping[str, Counter], eligible_ids: Iterable[str]) -> list[str]:
+    scores = bm25_scores(query, counts, eligible_ids)
     return sorted(scores, key=lambda doc: (-scores[doc], doc))
 
 

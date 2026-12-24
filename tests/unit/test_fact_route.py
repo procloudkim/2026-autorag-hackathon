@@ -34,6 +34,35 @@ def test_a_question_sharing_no_wording_with_any_item_is_left_unanswered():
     assert route("오늘 날씨", ENTRIES) == []
 
 
+def test_meaning_finds_an_item_that_shares_no_letters_with_the_question():
+    price, trades = (entry("", "2023/04/18", column, form="주요사항보고서(회사분할결정)") for column in ("종가", "거래량"))
+    asked = []
+
+    def near(question, names):
+        asked.append((question, names))
+        return [0.2, 0.7]
+
+    assert route("손바뀜한 물량은?", [price, trades]) == []
+    assert route("손바뀜한 물량은?", [price, trades], near=near) == [trades, price]
+    assert asked == [("손바뀜한 물량은?", ["주요사항보고서(회사분할결정) 2023/04/18 종가", "주요사항보고서(회사분할결정) 2023/04/18 거래량"])]
+
+
+def test_a_name_that_stands_in_the_question_wins_over_one_that_is_a_little_closer_in_meaning():
+    assert route("채무보증금액은 얼마인가요?", ENTRIES, near=lambda question, names: [0.50, 0.55, 0.60, 0.10])[0] == ENTRIES[1]
+
+
+def test_everyday_words_also_match_the_names_that_filings_use_once_meaning_is_compared():
+    items = [entry("매출액"), entry("영업이익")]
+    assert route("본업으로 번 돈은 얼마야?", items) == []
+    assert route("본업으로 번 돈은 얼마야?", items, near=lambda question, names: [0.5, 0.5])[0] == items[1]
+
+
+def test_without_vectors_for_the_names_only_the_letters_count():
+    question = "채무보증금액은 얼마인가요?"
+    assert route(question, ENTRIES, near=lambda question, names: None) == route(question, ENTRIES)
+    assert route(question, [], near=lambda question, names: 1 / 0) == []  # nothing to compare: the model is not even loaded
+
+
 @pytest.mark.parametrize("question", [
     "나법인이 담보로 맡긴 가나 주식은 모두 몇 주인가요?", "가나의 담보 주식 수 합계는?", "담보로 제공된 가나 주식은 총 몇 주입니까?",
     "나법인이 담보로 제공한 가나 주식의 합계는 몇 주인가요?", "근질권이 설정된 가나 주식은 전부 몇 주야?",

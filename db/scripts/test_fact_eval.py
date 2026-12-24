@@ -20,6 +20,15 @@ def test_generated_questions_and_corrections_are_scored_from_the_database(tmp_pa
     assert fact_eval.links(tmp_path / "facts.duckdb") == {"comparable": 1, "agree": 1}
 
 
+def test_everyday_questions_are_scored_by_the_place_of_the_item_they_mean(tmp_path):
+    (tmp_path / "1.zip").write_bytes(zipped(GUARANTEE.format(creditor="농협은행")))
+    fact_build.build([row("1", "타인에대한채무보증결정", published_at="2023-08-18")], tmp_path, tmp_path / "facts.duckdb")
+    items = fact_eval.catalog(tmp_path / "facts.duckdb")(company="가나", day="2023-08-18")
+    asked = [{"company": "가나", "as_of": "2023-08-18", "question": "돈을 빌려준 데는 어디야?", **item} for item in items]
+    meant = lambda question, names: [float(name == names[1]) for name in names]  # noqa: E731
+    assert len(items) > 1 and fact_eval.everyday(tmp_path / "facts.duckdb", asked[:2], meant) == {"questions": 2, "first": 1, "shown": 2}
+
+
 def test_missing_previous_value_does_not_match_the_hyphen_in_a_date(tmp_path):
     database = tmp_path / "facts.duckdb"
     first = row("1", "타인에대한채무보증결정", published_at="2023-08-18")

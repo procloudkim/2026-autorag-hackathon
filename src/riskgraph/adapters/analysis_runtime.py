@@ -12,7 +12,7 @@ import re
 import subprocess
 from urllib.parse import urlsplit
 
-from riskgraph.adapters import fact_store
+from riskgraph.adapters import fact_store, item_meaning
 from riskgraph.adapters.filing_tables import table_cells, table_rows, title_above
 from riskgraph.application.analysis import AnalysisUnavailable, ETLNotReady, Evidence, GraphLineageMismatch, TableRow
 from riskgraph.adapters.openai_extraction import extract_in_worker
@@ -104,6 +104,9 @@ class LocalAnalysisPorts:
 
     def fact_companies(self):
         return stored_facts(lambda database: fact_store.reader(database, "fact_companies"), {})
+
+    def near(self, question, names):
+        return stored_facts(item_meaning.nearness, {"question": question, "names": names})
 
     def search(self, company, question, allowed):
         scope = self.snapshot.scope

@@ -174,8 +174,9 @@ def create_workspace_app(workspace_factory=local_workspace, analyzer=run_analysi
         from riskgraph.application.fact_lookup import lookup
 
         asked = {"company": request.company, "as_of": request.as_of, "question": request.question}
-        return stored(lambda ports: asked | lookup(ports.catalog, ports.standing_facts, request.company, request.question, request.as_of),
-                      asked | {"pledged_total": None, "items": []})
+        return stored(lambda ports: asked | lookup(ports.catalog, ports.standing_facts, request.company, request.question,
+                                                   request.as_of, ports.near),
+                      asked | {"pledged_total": None, "items": [], "by_meaning": False})
 
     built = Path(dist) if dist is not None else default_dist()
     if (built / "index.html").is_file():

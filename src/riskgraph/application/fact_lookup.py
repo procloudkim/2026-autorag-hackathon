@@ -5,7 +5,7 @@ from collections.abc import Callable, Container
 
 from riskgraph.domain.fact_checks import qualify
 from riskgraph.domain.fact_route import (
-    ALL_OF_IT, PLEDGE, SHARE_TOTAL, asks_pledged_total, names_only_the_whole_pledge, route,
+    ALL_OF_IT, PLEDGE, SHARE_TOTAL, Near, asks_pledged_total, names_only_the_whole_pledge, route,
 )
 from riskgraph.domain.filing import latest_reports
 
@@ -26,7 +26,8 @@ SHORTLIST = 30  # how many candidates a chooser is shown; wording alone often le
 
 
 def answer(catalog: Rows, standing_facts: Rows, company: str, question: str, day: str,
-           choose: Callable[[str, list[dict]], int | None] | None = None, top: int = 3) -> list[tuple[dict, list[dict]]]:
+           choose: Callable[[str, list[dict]], int | None] | None = None, top: int = 3,
+           near: Near | None = None) -> list[tuple[dict, list[dict]]]:
     """The closest items with their values, best first; empty means the question is left unanswered.
 
     With a chooser, a wider shortlist is offered and only the one item it picks is answered. The chooser returns
@@ -35,7 +36,7 @@ def answer(catalog: Rows, standing_facts: Rows, company: str, question: str, day
     # Every entry is the company's own, so its name in the question would only favour rows that happen to carry it.
     asked = COMPANY_MARK.sub(" ", question).replace(COMPANY_MARK.sub("", company).strip(), " ")
     if choose is None:
-        picked = route(asked, entries, top=top)
+        picked = route(asked, entries, top=top, near=near)
     else:
         shortlist = route(asked, entries, top=SHORTLIST)
         position = choose(question, shortlist) if shortlist else None
@@ -98,26 +99,31 @@ def pledged_total(catalog: Rows, standing_facts: Rows, company: str, question: s
     }
 
 
-SHOWN, FILINGS = 5, 5  # items on the number screen, and filings per item. Of 84 reworded questions 74 had the right item among five
+SHOWN, FILINGS = 5, 5  # items on the number screen, and filings per item. Of 119 everyday questions 77 have the right item among five
 
 
-def lookup(catalog: Rows, standing_facts: Rows, company: str, question: str, day: str) -> dict:
+def lookup(catalog: Rows, standing_facts: Rows, company: str, question: str, day: str, near: Near | None = None) -> dict:
     """What the number screen shows: the closest items, each with the filings that state it, newest first.
 
     The total of a pledge keeps its own rule, because single contracts of its table would pass for the total."""
     total = pledged_total(catalog, standing_facts, company, question, day)
     if total:
-        return {"pledged_total": total, "items": []}
+        return {"pledged_total": total, "items": [], "by_meaning": False}
+    compared = []
+
+    def noted(asked: str, names: list[str]):
+        compared.append(near(asked, names) if near else None)
+        return compared[-1]
 
     def plain(name: str | None) -> str | None:
         return name and " ".join(name.replace("&cr", " ").split())  # DART's mark for a new line
 
     items = []
-    for entry, rows in answer(catalog, standing_facts, company, question, day, top=SHOWN):
+    for entry, rows in answer(catalog, standing_facts, company, question, day, top=SHOWN, near=noted):
         values = list({(row["document_id"], row["value_text"]): {
-            "value": row["value_text"], "company": row["company"], "published_at": str(row["published_at"]), "title": row["form"],
+            "value": plain(row["value_text"]), "company": row["company"], "published_at": str(row["published_at"]), "title": row["form"],
             "source_url": row["source_url"], "held": row["decision"] == "abstain", "note": row["check_note"],
             "named_by_model": row.get("origin") == "proposal"} for row in rows}.values())
         items.append({"form": entry["base_form"], "item": plain(entry["item_path"]), "row": plain(entry["row_key"]),
                       "column": plain(entry["column_name"]), "count": len(values), "values": values[:FILINGS]})
-    return {"pledged_total": None, "items": items}
+    return {"pledged_total": None, "items": items, "by_meaning": any(found is not None for found in compared)}

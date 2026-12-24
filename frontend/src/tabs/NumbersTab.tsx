@@ -84,7 +84,9 @@ export function NumbersResult({ result }: { result: FactsResponse }) {
         {result.pledged_total && <PledgedTotalPanel total={result.pledged_total} company={result.company} alone={false} />}
         {result.items.length > 0 && (
           <p className="text-sm text-ink-2">
-            질문과 글자가 가까운 항목부터 다섯 개까지 보여 줍니다. 항목 이름이 질문과 맞는지 먼저 확인해 주세요.
+            {`질문과 ${result.by_meaning ? "글자나 뜻이" : "글자가"} 가까운 항목부터 다섯 개까지 보여 줍니다. 항목 이름이 질문과 맞는지 먼저 확인해 주세요.`}
+            {!result.by_meaning &&
+              " 이번에는 글자만 비교했습니다. docs/workspace.md의 안내대로 항목 이름의 벡터를 만들어 두면 뜻도 함께 비교합니다."}
           </p>
         )}
         {result.items.map((item, index) => (
@@ -153,8 +155,8 @@ export function NumbersTab() {
     <div className="flex flex-col gap-3 p-3">
       <h1 className="text-xl">공시에 적힌 숫자 찾기</h1>
       <p className="text-sm text-ink-2">
-        저장한 공시의 표에서 질문과 가까운 항목을 찾아 그 값을 보여 줍니다. 값은 공시에 적힌 그대로이고, 찾을 때 AI
-        모델을 쓰지 않습니다. 질문을 외부 서비스로 보내지 않습니다.
+        저장한 공시의 표에서 질문과 가까운 항목을 찾아 그 값을 보여 줍니다. 값은 공시에 적힌 그대로이며 AI 모델이
+        만들지 않습니다. 항목을 찾는 계산은 모두 이 컴퓨터에서 하므로 질문을 외부 서비스로 보내지 않습니다.
       </p>
       {stored?.status === "not_connected" && <div className="panel p-3 text-sm text-ink-2">{NOT_CONNECTED}</div>}
       {stored?.status === "ready" && (

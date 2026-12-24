@@ -310,6 +310,8 @@ export interface FactsResponse {
   question: string;
   pledged_total: PledgedTotal | null;
   items: FactItem[];
+  /** False when only letters were compared: no vectors are stored for the names, or the local model is missing. */
+  by_meaning: boolean;
 }
 
 export type TabKey = "explore" | "numbers" | "screener" | "cases";

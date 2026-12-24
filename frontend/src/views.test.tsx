@@ -579,7 +579,7 @@ describe("모델이 고른 원문", () => {
 
 describe("숫자 찾기", () => {
   const facts = (overrides: Partial<FactsResponse> = {}): FactsResponse => ({
-    status: "ready", company: "가나", as_of: "2023-08-31", question: "보증한 돈은 얼마인가요?", pledged_total: null, items: [], ...overrides,
+    status: "ready", company: "가나", as_of: "2023-08-31", question: "보증한 돈은 얼마인가요?", pledged_total: null, items: [], by_meaning: true, ...overrides,
   });
   const value = (text: string, day: string, company = "가나(주)") => ({
     value: text, company, published_at: day, title: "타인에대한채무보증결정", source_url: `https://example.org/${day}`, held: false, note: null, named_by_model: false,
@@ -599,6 +599,14 @@ describe("숫자 찾기", () => {
     expect(markup.match(/공시에 적힌 기업 이름/g)).toHaveLength(1);
     expect(markup).toContain("공시에 적힌 기업 이름: 옛이름");
     expect(markup).toContain("보증한 돈은 얼마인가요?");
+  });
+
+  it("글자만 비교했을 때는 뜻까지 비교하는 방법을 알린다", () => {
+    const items = [{ form: "계약", item: "금액", row: null, column: null, count: 1, values: [value("7,000", "2023-08-20")] }];
+    expect(html(<NumbersResult result={facts({ items })} />)).toContain("질문과 글자나 뜻이 가까운 항목부터");
+    const letters = html(<NumbersResult result={facts({ items, by_meaning: false })} />);
+    expect(letters).toContain("질문과 글자가 가까운 항목부터");
+    expect(letters).toContain("벡터");
   });
 
   it("항목 이름을 AI 모델이 가리킨 값에만 그 사실을 적는다", () => {
