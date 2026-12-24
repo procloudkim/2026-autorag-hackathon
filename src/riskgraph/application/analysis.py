@@ -10,7 +10,7 @@ from time import monotonic
 from typing import Iterable, Mapping, NamedTuple, Protocol
 from uuid import uuid4
 
-from riskgraph.application.fact_lookup import pledged_total
+from riskgraph.application.fact_lookup import COMPANY_MARK, pledged_total
 from riskgraph.domain.filing_words import filing_words
 from riskgraph.domain.table_facts import days_after, masked, mentions_person, plain_name
 
@@ -169,7 +169,7 @@ class Analysis:
         try:
             result["pledged_total"] = pledged_total(self.ports.catalog, self.ports.standing_facts, company, question, cutoff,
                                                     {item.document_id for item in allowed.values()},
-                                                    largest_holders(allowed.values(), company))
+                                                    largest_holder(allowed.values(), company, cutoff))
         except AnalysisUnavailable:
             result["pledged_total"] = {"status": "not_connected"}
         if len(allowed) < len(eligible):
@@ -441,10 +441,25 @@ def letter_pairs(text: str) -> set[str]:
     return {text[i:i + 2] for i in range(len(text) - 1)}
 
 
-def largest_holders(library: Iterable[Evidence], company: str) -> set[tuple[str, str]]:
-    """The filings whose cover calls their reporter the largest shareholder of the company, each with that reporter."""
-    return {(item.document_id, holder) for item in library for owner, kind, holder in item.relations
+THEMSELVES = re.compile(r"(\S.*?) 사업자등록번호 [\d-]+ \S+ \S+ \S+ 본인 ")  # a company; a person is listed with a birth date
+
+
+def largest_holder(library: Iterable[Evidence], company: str, day: str) -> str | None:
+    """Who the newest filing published by the day calls the largest shareholder of the company; None if none does or two of one day differ.
+
+    An ownership report says it on its cover. A report on the shares of the largest shareholder lists every holder, that one as 본인."""
+    known = [item for item in library if item.published_at <= day]
+    filed = {item.document_id for item in known for owner, kind, _ in item.relations if (owner, kind) == (company, "FILED_DISCLOSURE")}
+    said = {(item.published_at, holder) for item in known for owner, kind, holder in item.relations
             if (owner, kind) == (company, "HAS_MAJOR_SHAREHOLDER")}
+    for item in known:
+        for row in item.rows if item.document_id in filed else ():
+            begin, end = row.start - (item.original_start or 0), row.end - (item.original_start or 0)
+            holder = THEMSELVES.match(item.quote[begin:end]) if "총괄현황" in row.title and begin >= 0 else None
+            if holder:
+                said.add((item.published_at, COMPANY_MARK.sub("", holder[1]).strip()))
+    newest = {holder for published_at, holder in said if published_at == max(said)[0]}
+    return newest.pop() if len(newest) == 1 else None
 
 
 def added_names(question: str, evidence: Iterable[Evidence]) -> list[str]:

@@ -3,6 +3,7 @@
 from collections import defaultdict
 from dataclasses import dataclass, replace
 from datetime import date
+from functools import lru_cache
 from hashlib import sha256
 from io import BytesIO
 import json
@@ -215,6 +216,11 @@ def original_page(path, page, expected_sha):
         raw = handle.read(24 * 1024 * 1024 + 1)
     if len(raw) > 24 * 1024 * 1024 or sha256(raw).hexdigest() != expected_sha:
         raise ValueError("raw capture SHA mismatch")
+    return read_page(raw, page)
+
+
+@lru_cache(maxsize=256)  # every question reads all 86 pages of the snapshot again, and parsing them takes seconds
+def read_page(raw, page):
     if page:
         from pypdf import PdfReader
 

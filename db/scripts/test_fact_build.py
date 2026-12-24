@@ -365,7 +365,9 @@ def test_the_product_reads_a_pledged_total_only_from_a_current_fact_store(tmp_pa
 
 
 def test_the_four_total_questions_get_the_value_that_stood_on_each_day(tmp_path):
+    from riskgraph.adapters.analysis_runtime import LocalAnalysisPorts
     from riskgraph.adapters.fact_store import catalog, standing_facts
+    from riskgraph.application.analysis import largest_holder
     from riskgraph.application.fact_lookup import pledged_total
 
     active = fact_build.ROOT / ".scratch/dev03-etl/active.json"
@@ -375,19 +377,22 @@ def test_the_four_total_questions_get_the_value_that_stood_on_each_day(tmp_path)
     fact_build.build([], tmp_path, database, extra=fact_build.pledge_documents(active))
     filings = {f"DART-{receipt}" for receipt in ("20230706000443", "20230725000371", "20230818000424", "20230822000285")}
 
-    cover = {("DART-20230818000424", "대양금속")}  # this filing names its reporter as the largest shareholder
+    library = LocalAnalysisPorts().evidence()
 
     def found(company, question, day):
-        answer = pledged_total(catalog(database), standing_facts(database), company, question, day, filings, cover)
+        answer = pledged_total(catalog(database), standing_facts(database), company, question, day, filings, largest_holder(library, company, day))
         return answer["value"], answer["row_sum"], answer["decision"], answer["contracts"], answer["published_at"]
 
     youngpoong = "대양금속이 담보로 맡긴 영풍제지 주식은 모두 몇 주인가요?"
     daeyang = "대양홀딩스컴퍼니가 담보로 맡긴 대양금속 주식은 모두 몇 주인가요?"
     after = ("13,256,667", "13,256,667", "supported", 5, "2023-08-18")
     assert found("영풍제지", youngpoong, "2023-08-31") == found("영풍제지", youngpoong, "2023-08-18") == after  # A11
-    # The public app once answered this very question with one contract of 465,000 shares.
-    assert found("영풍제지", "최대주주가 담보로 맡긴 영풍제지 주식은 모두 몇 주인가요?", "2023-08-31") == after
     assert found("영풍제지", youngpoong, "2023-08-17") == ("12,791,667", "12,791,667", "supported", 4, "2023-07-06")  # A12
+    # The public app once answered the question about 영풍제지 with one contract of 465,000 shares.
+    for company, holder, days in (("영풍제지", youngpoong, ("2023-07-06", "2023-08-17", "2023-08-18", "2023-08-31")),
+                                  ("대양금속", daeyang, ("2023-07-25", "2023-08-21", "2023-08-22", "2023-08-31"))):
+        by_role = f"최대주주가 담보로 맡긴 {company} 주식은 모두 몇 주인가요?"
+        assert [found(company, by_role, day) for day in days] == [found(company, holder, day) for day in days]
     assert found("대양금속", daeyang, "2023-08-21") == ("5,089,947", "5,089,957", "qualified", 8, "2023-07-25")  # A16
     corrected = ("5,089,957", "5,089,957", "supported", 8, "2023-08-22")
     assert found("대양금속", daeyang, "2023-08-31") == found("대양금속", daeyang, "2023-08-22") == corrected  # A17

@@ -312,27 +312,45 @@ def test_a_number_is_looked_up_in_the_stored_facts_as_of_the_day():
     assert api.post("/api/v1/facts", json=asked | {"as_of": "2023-02-30"}).status_code == 422
 
 
-def test_the_number_screen_learns_from_the_covers_of_the_filings_who_the_largest_shareholder_is(monkeypatch):
+def test_opening_the_number_screen_reads_the_model_before_the_first_question():
+    asked = []
+
+    class Warm(StoredFacts):
+        def near(self, question, names):
+            asked.append((question, names))
+            return []
+
+    class NotConnected(Warm):
+        def fact_companies(self):
+            raise AnalysisUnavailable
+
+    assert client(facts=Warm).get("/api/v1/facts/companies").json()["status"] == "ready"
+    assert client(facts=NotConnected).get("/api/v1/facts/companies").json()["status"] == "not_connected"
+    assert asked == [("", [])]
+
+
+def test_the_number_screen_learns_from_the_filings_who_the_largest_shareholder_is(monkeypatch):
     passed = []
 
-    def lookup(*_, largest_holders):
-        passed.append(largest_holders)
+    def lookup(*_, largest_holder):
+        passed.append(largest_holder)
         return {"pledged_total": None, "items": [], "by_meaning": False}
 
-    class Covers(StoredFacts):
+    class Told(StoredFacts):
         def evidence(self):
-            return [replace(Ports().evidence()[0], document_id="A", relations=(
-                ("가나", "HAS_MAJOR_SHAREHOLDER", "나법인"), ("다라", "HAS_MAJOR_SHAREHOLDER", "마법인")))]
+            return [replace(Ports().evidence()[0], published_at=day, relations=(
+                ("가나", "HAS_MAJOR_SHAREHOLDER", holder), ("다라", "HAS_MAJOR_SHAREHOLDER", "마법인")))
+                for day, holder in (("2023-08-19", "나법인"), ("2023-08-20", "바법인"))]
 
-    class NoCovers(StoredFacts):
+    class NoSnapshot(StoredFacts):
         def evidence(self):
             raise ETLNotReady
 
     monkeypatch.setattr("riskgraph.application.fact_lookup.lookup", lookup)
     asked = {"company": "가나", "as_of": "2023-08-19", "question": "최대주주가 담보로 맡긴 주식은 모두 몇 주인가요?"}
-    for facts, question in ((Covers, asked["question"]), (NoCovers, asked["question"]), (StoredFacts, "이율은 몇 %인가요?")):
+    for facts, question in ((Told, asked["question"]), (NoSnapshot, asked["question"]), (StoredFacts, "이율은 몇 %인가요?")):
         assert client(facts=facts).post("/api/v1/facts", json=asked | {"question": question}).json()["status"] == "ready"
-    assert passed == [{("A", "나법인")}, (), ()]  # without the word the covers are not even read
+    assert passed == ["나법인", None, None]  # without the word the filings are not even read
 
 
 def test_a_missing_fact_store_is_told_apart_from_an_empty_answer():

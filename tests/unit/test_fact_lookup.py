@@ -290,13 +290,13 @@ def test_no_total_is_given_for_a_day_after_the_last_collected_report():
     assert pledged_total(*store(JULY), "가나", "대구은행에 맡긴 담보 주식은 모두 몇 주인가요?", "2023-09-01", {"A"}) == {"status": "undecided"}
 
 
-def test_the_largest_shareholder_is_the_holder_only_when_the_same_filing_says_so():
+def test_the_largest_shareholder_is_the_holder_only_when_a_filing_says_so():
     question = "최대주주가 담보로 맡긴 가나 주식은 모두 몇 주인가요?"
     statuses = [pledged_total(*store(JULY), "가나", question, "2023-08-31", {"A"}, stated)["status"]
-                for stated in ({("A", "나법인")}, {("B", "나법인")}, {("A", "다법인")}, set())]
-    assert statuses == ["answered", "undecided", "undecided", "undecided"]
-    on_the_number_screen = [lookup(*store(JULY), "가나", question, "2023-08-31", largest_holders=stated)["pledged_total"]["status"]
-                            for stated in ({("A", "나법인")}, ())]
+                for stated in ("나법인", "다법인", None)]
+    assert statuses == ["answered", "undecided", "undecided"]
+    on_the_number_screen = [lookup(*store(JULY), "가나", question, "2023-08-31", largest_holder=stated)["pledged_total"]["status"]
+                            for stated in ("나법인", None)]
     assert on_the_number_screen == ["answered", "undecided"]
 
 

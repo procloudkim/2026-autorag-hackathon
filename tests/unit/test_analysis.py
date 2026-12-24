@@ -3,7 +3,7 @@ from dataclasses import replace
 import pytest
 
 from riskgraph.application.analysis import (
-    Analysis, AnalysisUnavailable, Evidence, GraphLineageMismatch, TableRow, added_names, call_tokens, offered_segments,
+    Analysis, AnalysisUnavailable, Evidence, GraphLineageMismatch, TableRow, added_names, call_tokens, largest_holder, offered_segments,
     verified_selections,
 )
 
@@ -306,19 +306,47 @@ def test_a_total_is_withheld_when_its_filing_cannot_be_cited():
         assert Analysis(ports).analyze("회사", "2023-01-01", ports.question)["pledged_total"] == {"status": "undecided"}
 
 
-def test_the_largest_shareholder_is_read_from_the_cover_of_the_same_filing():
-    class Cover(PledgePorts):
-        holder = "나법인"
+def cover(day, holder):
+    return replace(Ports().evidence()[0], evidence_id=f"{day}-{holder}", document_id=f"{day}-{holder}", published_at=day,
+                   relations=(("회사", "HAS_MAJOR_SHAREHOLDER", holder),))
+
+
+def holders_report(day, *rows, title="5. 최대주주등 주식소유현황(총괄현황)"):
+    """A 최대주주등소유주식변동신고서: its title belongs to the company, and its last table lists the holders."""
+    table = replace(laid_out("국적 최대주주 및 발행회사와의 관계", *([row, (), 1, title] for row in rows), start=900),
+                    document_id="report", published_at=day)
+    return [replace(table, relations=(("회사", "FILED_DISCLOSURE", "신고서"),), rows=()), table]
+
+
+def test_the_newest_filing_by_the_day_tells_who_the_largest_shareholder_is():
+    person = "홍길동 생년월일 800101 남 국내(개인) 대한민국 본인 - - 500 5.00"
+    itself, relative = ("주식회사 나법인 사업자등록번호 134-81-00000 해당없음 국내(법인) 대한민국 본인 - - 800 8.00",
+                        "다법인 사업자등록번호 110-81-00000 해당없음 국내(법인) 대한민국 계열회사 - - 100 1.00")
+    report = holders_report("2023-05-11", relative, itself, "합계 900 9.00")
+    assert [largest_holder(report, "회사", day) for day in ("2023-05-10", "2023-05-11")] == [None, "나법인"]
+    assert largest_holder(report, "다른회사", "2023-05-11") is None
+    assert largest_holder(holders_report("2023-05-11", itself, title="4. 개인별 세부변동사항"), "회사", "2023-05-11") is None
+    assert largest_holder(holders_report("2023-05-11", person), "회사", "2023-05-11") is None  # a person is not read
+    changed = [*report, cover("2023-08-18", "라법인")]
+    assert [largest_holder(changed, "회사", day) for day in ("2023-08-17", "2023-08-18")] == ["나법인", "라법인"]
+    assert largest_holder([*report, cover("2023-05-11", "나법인")], "회사", "2023-05-11") == "나법인"
+    assert largest_holder([*report, cover("2023-05-11", "라법인")], "회사", "2023-05-11") is None  # two filings of one day differ
+
+
+def test_the_total_is_answered_for_the_largest_shareholder_that_the_filings_name():
+    class Told(PledgePorts):
+        def __init__(self, *more):
+            super().__init__()
+            self.more = more
 
         def evidence(self):
-            return [replace(item, relations=(("회사", "HAS_MAJOR_SHAREHOLDER", self.holder),)) for item in super().evidence()]
+            return [*super().evidence(), *(replace(item, entities={"issuer": "회사"}) for item in self.more)]
 
-    class OtherHolder(Cover):
-        holder = "다법인"
-
-    question = "최대주주가 담보로 맡긴 회사 주식은 모두 몇 주인가요?"
-    found = [Analysis(ports).analyze("회사", "2023-01-01", question)["pledged_total"]["status"] for ports in (Cover(), OtherHolder(), PledgePorts())]
-    assert found == ["answered", "undecided", "undecided"]
+    question, by = "최대주주가 담보로 맡긴 회사 주식은 모두 몇 주인가요?", "2023-01-01"
+    found = [Analysis(ports).analyze("회사", by, question)["pledged_total"]["status"]
+             for ports in (Told(cover("2022-12-01", "나법인")), Told(cover("2022-12-01", "다법인")),
+                           Told(cover("2022-12-01", "나법인"), cover("2022-12-20", "다법인")), Told(cover("2023-01-02", "나법인")), PledgePorts())]
+    assert found == ["answered", "undecided", "undecided", "undecided", "undecided"]
 
 
 def test_a_missing_fact_store_is_named_and_leaves_the_cards_alone():
@@ -633,6 +661,20 @@ def test_overlapping_spans_do_not_send_the_same_row_twice():
     risk = replace(whole, evidence_id="e1", quote=amount[0], original_start=start, original_end=start + len(amount[0]))
     assert {(span.evidence_id, span.quote) for span in offered_segments([whole, risk], "대여금액은?", {"e1"}).values()} == {
         ("e1", amount[0]), ("section", borrower[0]), ("section", purpose[0])}
+
+
+def test_an_unchanged_page_is_parsed_once_and_a_changed_one_is_refused(tmp_path):
+    from hashlib import sha256
+
+    from riskgraph.adapters.analysis_runtime import original_page
+
+    path = tmp_path / "page.html"
+    path.write_text("<table><tr><td>금액</td><td>1,000</td></tr></table>", encoding="utf-8")
+    sha = sha256(path.read_bytes()).hexdigest()
+    assert original_page(path, 0, sha) is original_page(path, 0, sha)
+    path.write_text("<table><tr><td>금액</td><td>9,000</td></tr></table>", encoding="utf-8")
+    with pytest.raises(ValueError):
+        original_page(path, 0, sha)
 
 
 def test_the_page_reader_marks_where_each_table_row_is(tmp_path):

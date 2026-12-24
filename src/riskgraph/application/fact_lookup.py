@@ -54,15 +54,14 @@ COLLECTED_UNTIL = "2023-08-31"  # shortcut: later holder reports exist but were 
 
 
 def pledged_total(catalog: Rows, standing_facts: Rows, company: str, question: str, day: str,
-                  citable: Container[str] | None = None, largest_holders: Container[tuple[str, str]] = ()) -> dict | None:
+                  citable: Container[str] | None = None, largest_holder: str | None = None) -> dict | None:
     """The written total of the pledge contracts standing on the day, with its source and the sum of its rows.
 
     None when the question asks for something else or, without a word such as "모두", for a part. "not_stored" when no
     total was published by the day. "undecided" unless exactly one report states a readable total, every contract in
     its table is the kind of pledge asked for, the product can cite the filing and the question sets no further
     condition. "not_collected" when only the day is too late. Without `citable` every stored filing may be cited.
-    `largest_holders` pairs a filing with the reporter it
-    calls the largest shareholder; only then does "최대주주" name the holder."""
+    "최대주주" in the question names the holder only if the holder is `largest_holder`, whom the filings of the day call so."""
     if not asks_pledged_total(question):
         return None
     whole = ALL_OF_IT.search(question)
@@ -86,7 +85,7 @@ def pledged_total(catalog: Rows, standing_facts: Rows, company: str, question: s
     if not contracts or not all(map(asked_kind.search, contracts)):
         return undecided
     holder = COMPANY_MARK.sub("", total["reporter"]).strip()
-    holders = [holder, "최대주주"] if (total["document_id"], holder) in largest_holders else [holder]
+    holders = [holder, "최대주주"] if holder == largest_holder else [holder]
     if not names_only_the_whole_pledge(COMPANY_MARK.sub("", question), company, *holders):
         return undecided
     if day > COLLECTED_UNTIL:
@@ -103,11 +102,11 @@ SHOWN, FILINGS = 5, 5  # items on the number screen, and filings per item. Of 11
 
 
 def lookup(catalog: Rows, standing_facts: Rows, company: str, question: str, day: str, near: Near | None = None,
-           largest_holders: Container[tuple[str, str]] = ()) -> dict:
+           largest_holder: str | None = None) -> dict:
     """What the number screen shows: the closest items, each with the filings that state it, newest first.
 
     The total of a pledge keeps its own rule, because single contracts of its table would pass for the total."""
-    total = pledged_total(catalog, standing_facts, company, question, day, largest_holders=largest_holders)
+    total = pledged_total(catalog, standing_facts, company, question, day, largest_holder=largest_holder)
     if total:
         return {"pledged_total": total, "items": [], "by_meaning": False}
     compared = []
